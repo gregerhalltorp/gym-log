@@ -88,7 +88,7 @@ function card(x){
 <div class="acts">${l&&x.weighted!==false?'<button class="btn" data-a="copy">Use last weights</button>':''}<button class="btn" data-a="add">+ Set</button>${e.sets.length>1?'<button class="btn" data-a="del">− Set</button>':''}${rest?`<button class="btn pri" data-a="rest" data-s="${rest}">Rest ${mmss(rest)}</button>`:''}</div></div>`;
 }
 function renderCards(){
-  if(!day)day=nextDay();
+  if(!day){day=nextDay();renderDays()}
   if(!draft)draft=makeDraft();
   const exs=program().days[day].exercises;
   let html=exs.length?exs.map(card).join(''):'<p class="empty">No exercises for this day yet. Add some under Program.</p>';
