@@ -253,14 +253,14 @@ function showToast(html,ms){clearTimeout(toastT);toast.innerHTML=html;toast.hidd
 toast.addEventListener('click',ev=>{
   const id=ev.target.id;
   if(id==='upd-restart'){flush();location.reload()}
-  if(id==='upd-later'||id==='upd-ok')toast.hidden=true;
+  if(id==='upd-close'){clearTimeout(toastT);toast.hidden=true}
 });
 // After a restart into a new version, say so once.
 {
   const m=$('ver').textContent.match(/Version (\S+)/),v=m&&m[1];
   try{
     const seen=localStorage.getItem('gymlog.version');
-    if(v&&v!=='dev'){if(seen&&seen!==v)showToast(`<span>Updated to version ${esc(v)}</span><button class="btn" id="upd-ok">OK</button>`,6000);localStorage.setItem('gymlog.version',v)}
+    if(v&&v!=='dev'){if(seen&&seen!==v)showToast(`<span>Updated to version ${esc(v)}</span><button class="x" id="upd-close" aria-label="Dismiss">×</button>`,5000);localStorage.setItem('gymlog.version',v)}
   }catch(e){}
 }
 if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',async()=>{
@@ -269,9 +269,9 @@ if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('l
     const reg=await navigator.serviceWorker.register('sw.js');
     const watch=w=>{
       if(!w||!hadController)return;
-      showToast('<span>Downloading a new version…</span>');
+      showToast('<span>Downloading a new version…</span><button class="x" id="upd-close" aria-label="Dismiss">×</button>');
       w.addEventListener('statechange',()=>{
-        if(w.state==='activated')showToast('<span>New version ready.</span><button class="btn pri" id="upd-restart">Restart</button><button class="btn" id="upd-later">Later</button>');
+        if(w.state==='activated')showToast('<span>New version ready.</span><button class="btn pri" id="upd-restart">Restart</button><button class="x" id="upd-close" aria-label="Dismiss">×</button>');
         else if(w.state==='redundant')toast.hidden=true;
       });
     };
