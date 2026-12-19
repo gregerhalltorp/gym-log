@@ -247,4 +247,37 @@ $('nav').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)
 addEventListener('storage',ev=>{if(ev.key===KEY&&ev.newValue){try{store=JSON.parse(ev.newValue)}catch(e){}if(!touched){draft=null;if(view!=='program')show(view)}}});
 show('train');
 
-if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+/* ---------- Updates ---------- */
+const toast=$('toast');let toastT=null;
+function showToast(html,ms){clearTimeout(toastT);toast.innerHTML=html;toast.hidden=false;if(ms)toastT=setTimeout(()=>{toast.hidden=true},ms)}
+toast.addEventListener('click',ev=>{
+  const id=ev.target.id;
+  if(id==='upd-restart'){flush();location.reload()}
+  if(id==='upd-close'){clearTimeout(toastT);toast.hidden=true}
+});
+// After a restart into a new version, say so once.
+{
+  const m=$('ver').textContent.match(/Version (\S+)/),v=m&&m[1];
+  try{
+    const seen=localStorage.getItem('gymlog.version');
+    if(v&&v!=='dev'){if(seen&&seen!==v)showToast(`<span>Updated to version ${esc(v)}</span><button class="x" id="upd-close" aria-label="Dismiss">×</button>`,5000);localStorage.setItem('gymlog.version',v)}
+  }catch(e){}
+}
+if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',async()=>{
+  try{
+    const hadController=!!navigator.serviceWorker.controller;// false on the very first install: nothing to announce
+    const reg=await navigator.serviceWorker.register('sw.js');
+    const watch=w=>{
+      if(!w||!hadController)return;
+      showToast('<span>Downloading a new version…</span><button class="x" id="upd-close" aria-label="Dismiss">×</button>');
+      w.addEventListener('statechange',()=>{
+        if(w.state==='activated')showToast('<span>New version ready.</span><button class="btn pri" id="upd-restart">Restart</button><button class="x" id="upd-close" aria-label="Dismiss">×</button>');
+        else if(w.state==='redundant')toast.hidden=true;
+      });
+    };
+    if(reg.installing)watch(reg.installing);
+    reg.addEventListener('updatefound',()=>watch(reg.installing));
+    // Look for a new version whenever the app comes back to the screen.
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{})});
+  }catch(e){}
+});

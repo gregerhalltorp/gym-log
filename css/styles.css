@@ -47,8 +47,8 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}button:disa
 .btn{min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:none;font-weight:600;font-size:15px}
 .btn.pri{background:var(--acc);border-color:var(--acc);color:var(--on)}
 .empty{color:var(--mute);padding:24px 0}
-main{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
-body.timing main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+main.wrap{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+body.timing main.wrap{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 
 /* ---------- History view ---------- */
 .filt{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0}
@@ -90,4 +90,13 @@ body.timing main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .filebtn{display:inline-flex;align-items:center}
 .top nav .gear{display:inline-flex;align-items:center;justify-content:center;min-width:44px}
 #app{padding-top:16px}
-.ver{margin:24px 0 0;font-size:13px;color:var(--mute);text-align:center}
+/* The App page fills the screen so the version line always sits at the bottom. */
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+main{flex:1;width:100%;display:flex;flex-direction:column}
+#app:not([hidden]){flex:1;display:flex;flex-direction:column;margin-bottom:-12px}
+.ver{margin:auto 0 0;padding:24px 0 0;font-size:13px;color:var(--mute);text-align:center}
+
+/* ---------- Update notice ---------- */
+#toast{position:fixed;z-index:7;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));top:calc(70px + env(safe-area-inset-top));max-width:520px;margin:0 auto;background:#161616;color:#f1efea;border-radius:12px;padding:8px 8px 8px 14px;display:flex;align-items:center;gap:8px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+#toast span{flex:1;font-weight:600}
+#toast .x{min-width:44px;min-height:44px;border:0;background:none;color:#f1efea;font-size:26px;line-height:1;opacity:.8}
