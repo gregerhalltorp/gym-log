@@ -13,7 +13,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}button:disa
 .top{background:#161616;color:#f1efea;padding-top:env(safe-area-inset-top);position:sticky;top:0;z-index:5}
 .top .wrap{display:flex;align-items:center;gap:12px;padding-block:8px;flex-wrap:wrap}
 .top h1{font-size:30px;flex:1;white-space:nowrap}
-@media(max-width:420px){.top h1{font-size:24px}.top nav button{padding:10px 9px}}
+@media(max-width:460px){.top h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.top nav{flex:1;justify-content:space-between}.top nav button{padding:10px 10px}}
 .top nav{display:flex;gap:4px}
 .top nav button{background:none;border:0;padding:10px 12px;border-radius:8px;min-height:44px;font-weight:600;opacity:.7}
 .top nav button[aria-current=page]{background:var(--acc);color:var(--on);opacity:1}
@@ -88,4 +88,6 @@ body.timing main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 /* ---------- Small helpers ---------- */
 .notice{margin-bottom:12px}
 .filebtn{display:inline-flex;align-items:center}
-.ver{font-size:13px;text-align:center}
+.top nav .gear{display:inline-flex;align-items:center;justify-content:center;min-width:44px}
+#app{padding-top:16px}
+.app-head .ver{margin:0;font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
