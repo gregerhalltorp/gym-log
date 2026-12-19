@@ -1,6 +1,7 @@
 // Gym log service worker: makes the app open and work offline.
-// Bump VERSION when you change the app's files so phones pick up the new version.
-const VERSION = 'gym-log-v1';
+// VERSION is stamped by the release workflow (.github/workflows/release.yml) on every
+// release, e.g. 'gym-log-v1.4.2'. Leave the placeholder below as it is.
+const VERSION = 'gym-log-dev';
 const SHELL = [
   './',
   'index.html',
