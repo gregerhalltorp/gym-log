@@ -8,7 +8,9 @@ Everything is plain HTML, CSS and JavaScript: no build step.
 
 | File | What it is |
 | --- | --- |
-| `index.html` | The whole app |
+| `index.html` | The page's markup |
+| `css/styles.css` | All styles |
+| `js/app.js` | All app code (an ES module) |
 | `sw.js` | Service worker that makes it work offline |
 | `manifest.webmanifest` | App name, colours and icons for installing |
 | `icons/` | App icons |
