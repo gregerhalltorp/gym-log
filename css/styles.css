@@ -90,4 +90,4 @@ body.timing main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .filebtn{display:inline-flex;align-items:center}
 .top nav .gear{display:inline-flex;align-items:center;justify-content:center;min-width:44px}
 #app{padding-top:16px}
-.app-head .ver{margin:0;font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
+.ver{margin:24px 0 0;font-size:13px;color:var(--mute);text-align:center}
