@@ -91,3 +91,8 @@ body.timing main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .top nav .gear{display:inline-flex;align-items:center;justify-content:center;min-width:44px}
 #app{padding-top:16px}
 .ver{margin:24px 0 0;font-size:13px;color:var(--mute);text-align:center}
+
+/* ---------- Update notice ---------- */
+#toast{position:fixed;z-index:7;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));top:calc(70px + env(safe-area-inset-top));max-width:520px;margin:0 auto;background:#161616;color:#f1efea;border-radius:12px;padding:8px 8px 8px 14px;display:flex;align-items:center;gap:8px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+#toast span{flex:1;font-weight:600}
+#toast .btn:not(.pri){border-color:#555;color:#f1efea}
