@@ -1,0 +1,18 @@
+# Plan and open questions
+
+## Next up
+
+1. **New data model (design first).** Write the design in `docs/data-model.md` and agree on it before changing code.
+2. **Logic tests.** Move the logic (next day, last time, summaries, parsing, backup checks, data upgrades) into its own module and test it with Node's built-in test runner, no extra libraries.
+3. **Program changes.** Check that renaming, replacing, removing and reordering exercises, and changing how an exercise is logged, leave history and "last time" correct. Write these cases as tests.
+4. **Browser tests.** Playwright: phone-sized screen, importing a backup, logging a set, working offline.
+
+## Data model: ideas so far
+
+- **Exercise library.** Each real exercise has a stable id, a name, and how it's logged (reps, seconds or metres; with or without weight). Later it could hold equipment, muscle groups and notes.
+- **Program slots point to exercises.** A day is a list of slots; each slot points to exercise ids and adds the prescription (sets, reps, rest, order). Renaming edits the library entry; replacing points the slot at another exercise.
+- **More than one exercise per slot.** A slot has a main exercise plus suggested alternatives, picked from a dropdown while training. This covers today's "Deadlift or trap bar deadlift", "Leg press or goblet squat" and "Captain's chair knee raises or reverse crunch".
+- **Sessions log by exercise id.** Each logged entry records which exercise was actually done in that slot (and its name at the time), so two sessions of the same day can differ. History and "last time" follow the exercise, across days and program changes.
+- **Progressions and hints.** Slots or exercises can carry hints such as "do reverse crunch, then progress to lying leg raises". Later, LLM support can use these to suggest changes to the program.
+- **Data version.** Stored data and backup files carry a version number so the app can upgrade older data automatically, including older backups.
+- **Upgrading today's data.** Sessions store each exercise's name as it was on the day, so the upgrade can split histories that shared a slot, e.g. "Hanging knee raises" vs. later entries under `a5`.

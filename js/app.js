@@ -88,11 +88,11 @@ function card(x){
 <div class="acts">${l&&x.weighted!==false?'<button class="btn" data-a="copy">Use last weights</button>':''}<button class="btn" data-a="add">+ Set</button>${e.sets.length>1?'<button class="btn" data-a="del">− Set</button>':''}${rest?`<button class="btn pri" data-a="rest" data-s="${rest}">Rest ${mmss(rest)}</button>`:''}</div></div>`;
 }
 function renderCards(){
-  if(!day)day=nextDay();
+  if(!day){day=nextDay();renderDays()}
   if(!draft)draft=makeDraft();
   const exs=program().days[day].exercises;
   let html=exs.length?exs.map(card).join(''):'<p class="empty">No exercises for this day yet. Add some under Program.</p>';
-  if(!Object.keys(sessions()).length)html='<div class="panel notice"><p>New here? If you have a backup file, import it under <b>Program → Backup</b> to bring in your history.</p></div>'+html;
+  if(!Object.keys(sessions()).length)html='<div class="panel notice"><p>New here? If you have a backup file, import it on the App page (the gear icon) to bring in your history.</p></div>'+html;
   if(!storageOk)html='<div class="panel notice"><p>This browser won’t let the app save data. Open it from your Home Screen, or turn off private browsing.</p></div>'+html;
   $('cards').innerHTML=html;
   if(!touched)status(sessions()[sid(date,day)]?'Saved':'');
@@ -177,7 +177,6 @@ function renderProgram(){
 <label class="chk"><input type="checkbox" data-k="weighted" id="pw-${id}"${x.weighted!==false?' checked':''}>Log weight</label>
 <div class="acts"><button class="btn" data-a="up"${i?'':' disabled'}>Move up</button><button class="btn" data-a="down"${i<n-1?'':' disabled'}>Move down</button><button class="btn" data-a="rm">Remove</button></div></div>`}).join('')
   +`<div class="acts"><button class="btn" data-a="new">+ Add exercise</button></div><div class="acts savebar"><button class="btn pri" data-a="psave">Save program</button><button class="btn" data-a="pundo">Discard changes</button><span id="pstat">${pdirty?'Unsaved changes':''}</span></div>`;
-  renderBackup();
 }
 function pmark(){pdirty=true;const s=$('pstat');if(s)s.textContent='Unsaved changes'}
 $('pdays').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;pday=b.dataset.d;renderProgram()});
@@ -231,16 +230,17 @@ $('bconfirm').addEventListener('click',ev=>{
   const id=ev.target.id;if(id!=='bdo'&&id!=='bno')return;
   if(id==='bdo'&&pending){Object.assign(store.sessions,clone(pending.sessions));if(pending.program){store.program=clone(pending.program);pdraft=null;pdirty=false}const ok=persist();draft=null;touched=false;day=null;$('bstat').textContent=ok?'Import done.':'Couldn’t save on this device.'}
   pending=null;$('bconfirm').innerHTML='';
-  if(id==='bdo')renderProgram();
+  if(id==='bdo')renderBackup();
 });
 
 /* ---------- Views ---------- */
 function show(v){
-  view=v;for(const s of ['train','history','program'])$(s).hidden=s!==v;
+  view=v;for(const s of ['train','history','program','app'])$(s).hidden=s!==v;
   for(const b of $('nav').children){if(b.dataset.v===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}
   if(v==='train'){renderDays();renderCards()}
   if(v==='history')renderHistory();
   if(v==='program')renderProgram();
+  if(v==='app')renderBackup();
   scrollTo(0,0);
 }
 $('nav').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b){flush();show(b.dataset.v)}});

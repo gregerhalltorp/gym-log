@@ -1,5 +1,9 @@
 # Gym log: notes for Claude
 
+## Working together
+
+- When something goes wrong in git or GitHub (merge conflicts, failed workflows, tangled history), don't fix it straight away. Explain what you see and, if asked, give hints or options. Let Greger work it out first, and step in only when he asks.
+
 ## Commits
 
 - Don't add links to Claude sessions (`Claude-Session: …`) to commit messages.
