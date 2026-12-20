@@ -5,7 +5,8 @@
 1. **New data model (design first).** Write the design in `docs/data-model.md` and agree on it before changing code.
 2. **Logic tests.** Move the logic (next day, last time, summaries, parsing, backup checks, data upgrades) into its own module and test it with Node's built-in test runner, no extra libraries.
 3. **Program changes.** Check that renaming, replacing, removing and reordering exercises, and changing how an exercise is logged, leave history and "last time" correct. Write these cases as tests.
-4. **Browser tests.** Playwright: phone-sized screen, importing a backup, logging a set, working offline.
+4. **Browser tests.** Playwright: phone-sized screen, importing a backup, logging a set, working offline. Include Android and iPhone emulation.
+5. **Android back gesture.** In the installed app, the system back gesture closes the app instead of going to the previous tab. Give each tab its own history entry (e.g. `#history`, `#program`) so back moves between tabs.
 
 ## Data model: ideas so far
 
