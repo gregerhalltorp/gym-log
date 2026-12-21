@@ -2,9 +2,9 @@
 
 ## Next up
 
-1. **New data model.** Design agreed in `docs/data-model.md`; next: build it, logic and tests first.
-2. **Logic tests.** Move the logic (next day, last time, summaries, parsing, backup checks, data upgrades) into its own module and test it with Node's built-in test runner, no extra libraries.
-3. **Program changes.** Check that renaming, replacing, removing and reordering exercises, and changing how an exercise is logged, leave history and "last time" correct. Write these cases as tests.
+1. ~~**New data model.**~~ Built for version 2.0 (`docs/data-model.md`).
+2. ~~**Logic tests.**~~ `test/model.test.js`, run with `node --test`; they run in CI and before every release.
+3. **Program changes.** Partly covered by tests (renaming, replacing, new slots in a saved session, archived exercises). Try it in real use and add tests for anything that looks off.
 4. **Browser tests.** Playwright: phone-sized screen, importing a backup, logging a set, working offline. Include Android and iPhone emulation.
 5. **Android back gesture.** In the installed app, the system back gesture closes the app instead of going to the previous tab. Give each tab its own history entry (e.g. `#history`, `#program`) so back moves between tabs.
 
