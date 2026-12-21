@@ -1,283 +1,422 @@
-const $=id=>document.getElementById(id);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const DAYS=['A','B','C'];
-const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-const fmt=n=>n==null?'':String(n).replace('.',',');
-const num=s=>{s=String(s??'').trim().replace(',','.');if(!s)return null;const v=Number(s);return Number.isFinite(v)?v:null};
-const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-const today=()=>ymd(new Date());
-const dlabel=s=>{const [y,m,d]=String(s).split('-').map(Number);return d+' '+MON[m-1]+(y!==new Date().getFullYear()?' '+y:'')};
-const restSec=t=>{const m=String(t||'').match(/(\d+)/);if(!m)return 0;return /min/.test(t)?+m[1]*60:+m[1]};
-const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
-const sid=(d,k)=>d+'_'+k;
-const clone=o=>JSON.parse(JSON.stringify(o));
-const filled=e=>!!(e&&e.sets&&e.sets.some(s=>s.w!=null||s.r!=null));
+// Gym log screens. Data rules live in model.js, storage in store.js.
 
-/* ---------- Storage (this device) ---------- */
-const KEY='gymlog.v1';
-const ex=(id,name,sets,reps,rest,unit,weighted)=>({id,name,sets,reps,rest,unit,weighted});
-const DEFAULT_PROGRAM={days:{
-  A:{name:'Squat focus',exercises:[ex('a1','Hack squat',4,'6–8','2–3 min','reps',true),ex('a2','Bench press',3,'8','60–90 s','reps',true),ex('a3','Barbell or dumbbell row',3,'8–10','60–90 s','reps',true),ex('a4','Walking lunges',3,'10 per leg','60–90 s','reps',true),ex('a5',"Captain's chair knee raises or reverse crunch",3,'12','Straight into plank','reps',false),ex('a6','Plank',3,'45 s','60 s after each round','s',false)]},
-  B:{name:'Hinge focus',exercises:[ex('b1','Romanian deadlift',4,'8','2–3 min','reps',true),ex('b2','Overhead press',3,'8','60–90 s','reps',true),ex('b3','Pull-ups or lat pulldown',3,'8–10','60–90 s','reps',true),ex('b4','Bulgarian split squat',3,'8 per leg','60–90 s','reps',true),ex('b5','Pallof press',3,'10 per side','Straight into dead bug','reps',true),ex('b6','Dead bug',3,'10 per side','60 s after each round','reps',false)]},
-  C:{name:'Strength and carries',exercises:[ex('c1','Deadlift or trap bar deadlift',3,'5','2–3 min','reps',true),ex('c2','Incline dumbbell press',3,'10','60–90 s','reps',true),ex('c3','Seated cable row',3,'10','60–90 s','reps',true),ex('c4','Leg press or goblet squat',3,'12','60–90 s','reps',true),ex('c5','Calf raises',3,'15','60 s','reps',true),ex('c6','Ab wheel',3,'8–10','Straight into carry','reps',false),ex('c7',"Farmer's carry (per hand)",3,'30–40 m','Straight into side plank','m',true),ex('c8','Side plank',2,'30 s per side','60 s after each round','s',false)]}
-}};
-let store={program:clone(DEFAULT_PROGRAM),sessions:{},lastBackup:null},storageOk=true;
-try{const raw=localStorage.getItem(KEY);if(raw){const s=JSON.parse(raw);if(s&&s.program&&s.sessions)store=s}}catch(e){storageOk=false}
-let persisted=false;
-function persist(){
-  try{localStorage.setItem(KEY,JSON.stringify(store));if(!persisted&&navigator.storage&&navigator.storage.persist){persisted=true;navigator.storage.persist().catch(()=>{})}return true}
-  catch(e){storageOk=false;return false}
-}
-const program=()=>store.program;
-const sessions=()=>store.sessions;
+import * as M from './model.js';
+import * as store from './store.js';
 
-let view='train',day=null,date=today(),draft=null,touched=false,saveT=null;
-let hfilter='all',pday='A',pdraft=null,pdirty=false,pending=null;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const clone = o => JSON.parse(JSON.stringify(o));
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const today = () => ymd(new Date());
+const dlabel = s => { const [y, m, d] = String(s).split('-').map(Number); return d + ' ' + MON[m - 1] + (y !== new Date().getFullYear() ? ' ' + y : ''); };
+const mmss = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+const nice = s => String(s).replace(/-/g, ' ');
 
-function summ(e,x){
-  const sets=(e.sets||[]).filter(s=>s.w!=null||s.r!=null);
-  if(!sets.length)return '';
-  const ws=sets.map(s=>s.w),rs=sets.map(s=>s.r),u=x&&x.unit;
-  let w='';
-  if(ws.some(v=>v!=null))w=(ws.every(v=>v===ws[0])?fmt(ws[0]):ws.map(v=>v==null?'–':fmt(v)).join(' / '))+' kg';
-  const r=rs.some(v=>v!=null)?rs.map(v=>v==null?'–':fmt(v)).join(' / ')+(u==='s'?' s':u==='m'?' m':''):'';
-  return [w,r].filter(Boolean).join(' × ');
-}
-function sorted(){return Object.entries(sessions()).sort((a,b)=>b[1].date.localeCompare(a[1].date)||b[0].localeCompare(a[0]))}
-function lastFor(xid,exclude){
-  for(const [id,s] of sorted()){if(id===exclude)continue;const e=s.entries&&s.entries[xid];if(filled(e))return {s,e}}
-  return null;
-}
-function nextDay(){const l=sorted()[0];return l?DAYS[(DAYS.indexOf(l[1].day)+1)%3]:'A'}
-function status(t){$('status').textContent=t}
+let data = store.load();
+let view = 'train', progId = null, date = today(), draft = null, touched = false, saveT = null;
+let hfilter = 'all', delArm = null;
+let pmode = 'programs', pedit = null, pdirty = false, pprog = null, pex = null;
+let pending = null;
+
+function status(t) { $('status').textContent = t; }
 
 /* ---------- Train ---------- */
-function makeDraft(){
-  const s=sessions()[sid(date,day)],d={date,day,entries:{}};
-  for(const x of program().days[day].exercises){
-    const se=s&&s.entries&&s.entries[x.id],n=Math.max(+x.sets||1,se&&se.sets?se.sets.length:0),sets=[];
-    for(let i=0;i<n;i++){const q=se&&se.sets&&se.sets[i];sets.push({w:q&&q.w!=null?q.w:null,r:q&&q.r!=null?q.r:null})}
-    d.entries[x.id]={name:x.name,sets,note:(se&&se.note)||''};
-  }
-  if(s&&s.entries)for(const k in s.entries)if(!d.entries[k])d.entries[k]=clone(s.entries[k]);
-  return d;
-}
-function renderDays(){
-  const nx=nextDay();
-  $('days').innerHTML=DAYS.map(k=>{
-    const p=program().days[k],last=sorted().find(([,s])=>s.day===k);
-    const sub=k===nx?'<span class="nx">Up next</span>':`<span>${last?'Last '+esc(dlabel(last[1].date)):'Not done yet'}</span>`;
-    return `<button class="day" data-d="${k}" aria-pressed="${k===day}"><b>Day ${k}</b><span>${esc(p?p.name:'')}</span>${sub}</button>`;
-  }).join('');
-  $('date').value=date;
-}
-function setRow(x,s,i,l){
-  const q=l&&l.e.sets[i],lw=q&&q.w!=null?fmt(q.w):'',lr=q&&q.r!=null?fmt(q.r):'',u=x.unit==='s'?'s':x.unit==='m'?'m':'reps',id=esc(x.id);
-  const r=`<label class="f"><input inputmode="decimal" data-k="r" id="r-${id}-${i}" aria-label="Set ${i+1} ${u}" placeholder="${esc(lr)}" value="${esc(fmt(s.r))}"><i>${u}</i></label>`;
-  if(x.weighted===false)return `<div class="set nw" data-i="${i}"><span class="n">${i+1}</span>${r}</div>`;
-  return `<div class="set" data-i="${i}"><span class="n">${i+1}</span><label class="f"><input inputmode="decimal" data-k="w" id="w-${id}-${i}" aria-label="Set ${i+1} weight" placeholder="${esc(lw)}" value="${esc(fmt(s.w))}"><i>kg</i></label><span class="x">×</span>${r}</div>`;
-}
-function card(x){
-  const e=draft.entries[x.id],l=lastFor(x.id,sid(date,day)),rest=restSec(x.rest);
-  const last=l?`Last time, ${esc(dlabel(l.s.date))}: <strong>${esc(summ(l.e,x))}</strong>${l.e.note?` · <em>${esc(l.e.note)}</em>`:''}`:'No earlier sessions logged';
-  return `<div class="card" data-x="${esc(x.id)}"><h3>${esc(x.name)}</h3>
-<div class="tgt">${esc(x.sets)} × ${esc(x.reps)}${x.rest?' · rest '+esc(x.rest):''}</div>
-<div class="last">${last}</div>
-<div class="sets">${e.sets.map((s,i)=>setRow(x,s,i,l)).join('')}</div>
-<input class="note" data-k="note" id="n-${esc(x.id)}" aria-label="Note for ${esc(x.name)}" placeholder="Note" value="${esc(e.note)}">
-<div class="acts">${l&&x.weighted!==false?'<button class="btn" data-a="copy">Use last weights</button>':''}<button class="btn" data-a="add">+ Set</button>${e.sets.length>1?'<button class="btn" data-a="del">− Set</button>':''}${rest?`<button class="btn pri" data-a="rest" data-s="${rest}">Rest ${mmss(rest)}</button>`:''}</div></div>`;
-}
-function renderCards(){
-  if(!day){day=nextDay();renderDays()}
-  if(!draft)draft=makeDraft();
-  const exs=program().days[day].exercises;
-  let html=exs.length?exs.map(card).join(''):'<p class="empty">No exercises for this day yet. Add some under Program.</p>';
-  if(!Object.keys(sessions()).length)html='<div class="panel notice"><p>New here? If you have a backup file, import it on the App page (the gear icon) to bring in your history.</p></div>'+html;
-  if(!storageOk)html='<div class="panel notice"><p>This browser won’t let the app save data. Open it from your Home Screen, or turn off private browsing.</p></div>'+html;
-  $('cards').innerHTML=html;
-  if(!touched)status(sessions()[sid(date,day)]?'Saved':'');
-}
-function exById(k){return program().days[day].exercises.find(q=>q.id===k)}
-$('cards').addEventListener('input',ev=>{
-  const t=ev.target,c=t.closest('.card');if(!c||!draft)return;
-  const e=draft.entries[c.dataset.x],k=t.dataset.k;if(!e||!k)return;
-  if(k==='note')e.note=t.value;else e.sets[+t.closest('.set').dataset.i][k]=num(t.value);
-  touched=true;queueSave();
-});
-$('cards').addEventListener('click',ev=>{
-  const b=ev.target.closest('button[data-a]');if(!b)return;
-  const c=b.closest('.card'),x=exById(c.dataset.x),e=draft.entries[x.id],a=b.dataset.a;
-  if(a==='rest'){startTimer(+b.dataset.s);return}
-  if(a==='add')e.sets.push({w:e.sets.length?e.sets[e.sets.length-1].w:null,r:null});
-  if(a==='del'&&e.sets.length>1)e.sets.pop();
-  if(a==='copy'){const l=lastFor(x.id,sid(date,day));if(l){const lw=l.e.sets.filter(q=>q.w!=null);e.sets.forEach((s,i)=>{const v=l.e.sets[i]&&l.e.sets[i].w!=null?l.e.sets[i].w:(lw.length?lw[lw.length-1].w:null);if(s.w==null)s.w=v})}}
-  c.outerHTML=card(x);touched=true;queueSave();
-});
-function hasData(d){return Object.values(d.entries).some(e=>filled(e)||e.note)}
-function queueSave(){clearTimeout(saveT);const d=draft;saveT=setTimeout(()=>{saveT=null;save(d)},300)}
-function flush(){if(saveT){clearTimeout(saveT);saveT=null;save(draft)}}
-function save(d){
-  if(!d)return;const id=sid(d.date,d.day);
-  if(!hasData(d)&&!sessions()[id]){if(d===draft)status('');return}
-  store.sessions[id]=clone({...d,updated:Date.now()});
-  const ok=persist();if(d===draft)status(ok?'Saved':'Couldn’t save on this device');
-}
-addEventListener('pagehide',flush);
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush()});
-$('days').addEventListener('click',ev=>{const b=ev.target.closest('.day');if(!b)return;flush();day=b.dataset.d;draft=null;touched=false;renderDays();renderCards()});
-$('date').addEventListener('change',ev=>{flush();date=ev.target.value||today();draft=null;touched=false;renderDays();renderCards()});
 
-/* ---------- Timer ---------- */
-let tEnd=0,tInt=null,ac=null;
-function startTimer(s){
-  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
-  tEnd=Date.now()+s*1000;$('timer').className='on';document.body.classList.add('timing');clearInterval(tInt);tick();tInt=setInterval(tick,250);
+function renderProgs() {
+  const next = M.upNext(data);
+  $('progs').innerHTML = M.programList(data).map(p => {
+    const last = M.sessionsNewestFirst(data).find(s => s.program === p.id);
+    const sub = p.id === next ? '<span class="nx">Up next</span>' : `<span>${last ? 'Last ' + esc(dlabel(last.date)) : 'Not done yet'}</span>`;
+    return `<button class="prog" data-p="${esc(p.id)}" aria-pressed="${p.id === progId}"><b>${esc(p.name)}</b>${sub}</button>`;
+  }).join('') || '<p class="empty">No programs yet. Add one under Program.</p>';
+  $('date').value = date;
 }
-function tick(){
-  const l=Math.ceil((tEnd-Date.now())/1000);
-  if(l>0){$('tleft').textContent=mmss(l);return}
-  clearInterval(tInt);$('tleft').textContent='Rest done';$('timer').className='on done';
-  try{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.value=.2;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.4)}catch(e){}
-  try{navigator.vibrate&&navigator.vibrate(300)}catch(e){}
+
+function setRow(ex, ei, s, i, last) {
+  const q = last && last.entry.sets[i];
+  const lw = q && q.w != null ? M.fmtNum(q.w) : '', lr = q && q.r != null ? M.fmtNum(q.r) : '', u = M.unitLabel(ex);
+  const r = `<label class="f"><input inputmode="decimal" data-k="r" id="r-${ei}-${i}" aria-label="Set ${i + 1} ${u}" placeholder="${esc(lr)}" value="${esc(M.fmtNum(s.r))}"><i>${u}</i></label>`;
+  if (ex && ex.weighted === false) return `<div class="set nw" data-i="${i}"><span class="n">${i + 1}</span>${r}</div>`;
+  return `<div class="set" data-i="${i}"><span class="n">${i + 1}</span><label class="f"><input inputmode="decimal" data-k="w" id="w-${ei}-${i}" aria-label="Set ${i + 1} weight" placeholder="${esc(lw)}" value="${esc(M.fmtNum(s.w))}"><i>${M.weightLabel(ex)}</i></label><span class="x">×</span>${r}</div>`;
 }
-$('tplus').addEventListener('click',()=>{if(Date.now()>tEnd)startTimer(30);else tEnd+=30000;tick()});
-$('tstop').addEventListener('click',()=>{clearInterval(tInt);$('timer').className='';document.body.classList.remove('timing')});
+
+function exercisePicker(e, ei, slot) {
+  const planned = slot ? slot.exercise : e.exercise;
+  const alts = M.alternatives(data, planned);
+  const ids = [planned, ...alts.map(a => a.id)];
+  if (!ids.includes(e.exercise)) ids.push(e.exercise);
+  if (ids.length < 2) return '';
+  const label = id => {
+    const ex = data.exercises[id], a = alts.find(x => x.id === id);
+    return esc(ex ? ex.name : id) + (id === planned ? ' (planned)' : a && a.direction !== 'similar' ? ` · ${a.direction}` : '');
+  };
+  return `<label class="pick"><span>Exercise</span><select data-k="exercise" id="x-${ei}">${ids.map(id => `<option value="${esc(id)}"${id === e.exercise ? ' selected' : ''}>${label(id)}</option>`).join('')}</select></label>`;
+}
+
+function card(e) {
+  const ei = draft.entries.indexOf(e), p = data.programs[draft.program];
+  const slot = p && p.slots.find(s => s.id === e.slot), ex = data.exercises[e.exercise];
+  const name = ex ? ex.name : e.name;
+  const target = slot ? `${esc(slot.sets)} × ${esc(slot.reps)}${slot.rest ? ' · rest ' + esc(slot.rest) : ''}` : 'Not in the program';
+  if (e.skipped) {
+    return `<div class="card skipped" data-e="${ei}"><h3>${esc(name)}</h3><div class="tgt">${target}</div><div class="acts"><span class="mute">Skipped</span><button class="btn" data-a="unskip">Undo</button></div></div>`;
+  }
+  const last = M.lastFor(data, e.exercise, draft.id), rest = slot ? M.restSeconds(slot.rest) : 0;
+  const lastTxt = last
+    ? `Last time, ${esc(dlabel(last.session.date))}: <strong>${esc(M.summarize(last.entry, ex))}</strong>${last.entry.note ? ` · <em>${esc(last.entry.note)}</em>` : ''}`
+    : 'No earlier sessions logged';
+  return `<div class="card" data-e="${ei}"><h3>${esc(name)}</h3>
+<div class="tgt">${target}</div>${slot && slot.hint ? `<div class="hint">${esc(slot.hint)}</div>` : ''}
+${exercisePicker(e, ei, slot)}
+<div class="last">${lastTxt}</div>
+<div class="sets">${e.sets.map((s, i) => setRow(ex, ei, s, i, last)).join('')}</div>
+<input class="note" data-k="note" id="n-${ei}" aria-label="Note for ${esc(name)}" placeholder="Note" value="${esc(e.note)}">
+<div class="acts">${last && (!ex || ex.weighted !== false) ? '<button class="btn" data-a="copy">Use last weights</button>' : ''}<button class="btn" data-a="add">+ Set</button>${e.sets.length > 1 ? '<button class="btn" data-a="del">− Set</button>' : ''}${rest ? `<button class="btn pri" data-a="rest" data-s="${rest}">Rest ${mmss(rest)}</button>` : ''}<button class="btn" data-a="skip">Skip</button></div></div>`;
+}
+
+function renderCards() {
+  if (!progId || !data.programs[progId]) { progId = M.upNext(data); renderProgs(); }
+  if (!progId) { $('cards').innerHTML = ''; return; }
+  if (!draft) draft = M.openSession(data, date, progId);
+  let html = M.orderedEntries(data, draft).map(card).join('') || '<p class="empty">This program has no exercises yet. Add some under Program.</p>';
+  if (!Object.keys(data.sessions).length) html = '<div class="panel notice"><p>New here? If you have a backup file, import it on the App page (the gear icon) to bring in your history.</p></div>' + html;
+  if (!store.available) html = '<div class="panel notice"><p>This browser won’t let the app save data. Open it from your Home Screen, or turn off private browsing.</p></div>' + html;
+  $('cards').innerHTML = html;
+  if (!touched) status(data.sessions[draft.id] ? 'Saved' : '');
+}
+
+const entryOf = el => { const c = el.closest('.card'); return c ? { c, e: draft.entries[+c.dataset.e] } : {}; };
+
+$('cards').addEventListener('input', ev => {
+  const t = ev.target, k = t.dataset.k, { e } = entryOf(t);
+  if (!e || !k || k === 'exercise') return;
+  if (k === 'note') e.note = t.value;
+  else e.sets[+t.closest('.set').dataset.i][k] = M.parseNum(t.value);
+  touched = true; queueSave();
+});
+$('cards').addEventListener('change', ev => {
+  const t = ev.target, { c, e } = entryOf(t);
+  if (!e || t.dataset.k !== 'exercise') return;
+  M.pickExercise(data, e, t.value);
+  c.outerHTML = card(e); touched = true; queueSave();
+  const sel = $('x-' + draft.entries.indexOf(e)); if (sel) sel.focus();
+});
+$('cards').addEventListener('click', ev => {
+  const b = ev.target.closest('button[data-a]'); if (!b) return;
+  const { c, e } = entryOf(b); if (!e) return;
+  const a = b.dataset.a;
+  if (a === 'rest') { startTimer(+b.dataset.s); return; }
+  if (a === 'add') e.sets.push({ w: e.sets.length ? e.sets[e.sets.length - 1].w : null, r: null });
+  if (a === 'del' && e.sets.length > 1) e.sets.pop();
+  if (a === 'skip') e.skipped = true;
+  if (a === 'unskip') e.skipped = false;
+  if (a === 'copy') {
+    const last = M.lastFor(data, e.exercise, draft.id);
+    if (last) {
+      const ws = last.entry.sets.filter(q => q.w != null);
+      e.sets.forEach((s, i) => { const q = last.entry.sets[i]; const v = q && q.w != null ? q.w : ws.length ? ws[ws.length - 1].w : null; if (s.w == null) s.w = v; });
+    }
+  }
+  c.outerHTML = card(e); touched = true; queueSave();
+});
+
+function queueSave() { clearTimeout(saveT); const d = draft; saveT = setTimeout(() => { saveT = null; save(d); }, 300); }
+function flush() { if (saveT) { clearTimeout(saveT); saveT = null; save(draft); } }
+function save(d) {
+  if (!d) return;
+  if (!M.sessionHasData(d) && !data.sessions[d.id]) { if (d === draft) status(''); return; }
+  data.sessions[d.id] = clone({ ...d, updated: Date.now() });
+  const ok = store.save(data);
+  if (d === draft) status(ok ? 'Saved' : 'Couldn’t save on this device');
+}
+addEventListener('pagehide', flush);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });
+$('progs').addEventListener('click', ev => { const b = ev.target.closest('.prog'); if (!b) return; flush(); progId = b.dataset.p; draft = null; touched = false; renderProgs(); renderCards(); });
+$('date').addEventListener('change', ev => { flush(); date = ev.target.value || today(); draft = null; touched = false; renderProgs(); renderCards(); });
+
+/* ---------- Rest timer ---------- */
+
+let tEnd = 0, tInt = null, ac = null;
+function startTimer(s) {
+  try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (e) { /* no sound */ }
+  tEnd = Date.now() + s * 1000; $('timer').className = 'on'; document.body.classList.add('timing'); clearInterval(tInt); tick(); tInt = setInterval(tick, 250);
+}
+function tick() {
+  const l = Math.ceil((tEnd - Date.now()) / 1000);
+  if (l > 0) { $('tleft').textContent = mmss(l); return; }
+  clearInterval(tInt); $('tleft').textContent = 'Rest done'; $('timer').className = 'on done';
+  try { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = 880; g.gain.value = 0.2; o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + 0.4); } catch (e) { /* no sound */ }
+  try { if (navigator.vibrate) navigator.vibrate(300); } catch (e) { /* no vibration */ }
+}
+$('tplus').addEventListener('click', () => { if (Date.now() > tEnd) startTimer(30); else tEnd += 30000; tick(); });
+$('tstop').addEventListener('click', () => { clearInterval(tInt); $('timer').className = ''; document.body.classList.remove('timing'); });
 
 /* ---------- History ---------- */
-let delArm=null;
-function renderHistory(){
-  $('hfilt').innerHTML=['all',...DAYS].map(k=>`<button data-f="${k}" aria-pressed="${k===hfilter}">${k==='all'?'All':'Day '+k}</button>`).join('');
-  const list=sorted().filter(([,s])=>hfilter==='all'||s.day===hfilter);
-  $('hlist').innerHTML=list.map(([id,s])=>{
-    const p=program().days[s.day],exs=p?p.exercises:[],ent=s.entries||{};
-    const order=[...exs.map(x=>x.id).filter(k=>ent[k]),...Object.keys(ent).filter(k=>!exs.some(x=>x.id===k))];
-    const rows=order.map(k=>{const e=ent[k];if(!filled(e)&&!e.note)return '';return `<tr><td>${esc(e.name||k)}${e.note?`<small>${esc(e.note)}</small>`:''}</td><td>${esc(summ(e,exs.find(q=>q.id===k)))||'–'}</td></tr>`}).join('');
-    const arm=delArm===id;
-    return `<article class="ses" data-id="${esc(id)}"><div class="sh"><h3>${esc(dlabel(s.date))}</h3><span>Day ${esc(s.day)}${p?' · '+esc(p.name):''}</span></div><table class="rows">${rows}</table><div class="acts"><button class="btn" data-a="open">Edit</button>${arm?'<button class="btn pri" data-a="del2">Delete for good</button><button class="btn" data-a="cancel">Keep</button>':'<button class="btn" data-a="del">Delete</button>'}</div></article>`;
-  }).join('')||'<p class="empty">No sessions logged yet.</p>';
+
+function renderHistory() {
+  const progs = M.programList(data, { includeArchived: true });
+  $('hfilt').innerHTML = [['all', 'All'], ...progs.map(p => [p.id, p.name])]
+    .map(([k, t]) => `<button data-f="${esc(k)}" aria-pressed="${k === hfilter}">${esc(t)}</button>`).join('');
+  const list = M.sessionsNewestFirst(data).filter(s => hfilter === 'all' || s.program === hfilter);
+  $('hlist').innerHTML = list.map(s => {
+    const rows = M.orderedEntries(data, s).map(e => {
+      if (!M.entryHasData(e) && !e.skipped && !e.note) return '';
+      const ex = data.exercises[e.exercise];
+      const result = e.skipped ? 'Skipped' : esc(M.summarize(e, ex)) || '–';
+      return `<tr><td>${esc(e.name)}${e.note ? `<small>${esc(e.note)}</small>` : ''}</td><td>${result}</td></tr>`;
+    }).join('');
+    const arm = delArm === s.id, pname = data.programs[s.program] ? data.programs[s.program].name : s.programName;
+    return `<article class="ses" data-id="${esc(s.id)}"><div class="sh"><h3>${esc(dlabel(s.date))}</h3><span>${esc(pname || '')}</span></div><table class="rows">${rows}</table><div class="acts"><button class="btn" data-a="open">Edit</button>${arm ? '<button class="btn pri" data-a="del2">Delete for good</button><button class="btn" data-a="cancel">Keep</button>' : '<button class="btn" data-a="del">Delete</button>'}</div></article>`;
+  }).join('') || '<p class="empty">No sessions logged yet.</p>';
 }
-$('hfilt').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;hfilter=b.dataset.f;renderHistory()});
-$('hlist').addEventListener('click',ev=>{
-  const b=ev.target.closest('button[data-a]');if(!b)return;const id=b.closest('.ses').dataset.id,s=sessions()[id],a=b.dataset.a;
-  if(a==='open'){day=s.day;date=s.date;draft=null;touched=false;show('train');return}
-  if(a==='del'){delArm=id;renderHistory();return}
-  if(a==='cancel'){delArm=null;renderHistory();return}
-  if(a==='del2'){delArm=null;delete store.sessions[id];persist();if(id===sid(date,day)){draft=null;touched=false}renderHistory()}
+$('hfilt').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; hfilter = b.dataset.f; renderHistory(); });
+$('hlist').addEventListener('click', ev => {
+  const b = ev.target.closest('button[data-a]'); if (!b) return;
+  const id = b.closest('.ses').dataset.id, s = data.sessions[id], a = b.dataset.a;
+  if (a === 'open') { progId = s.program; date = s.date; draft = null; touched = false; show('train'); return; }
+  if (a === 'del') { delArm = id; renderHistory(); return; }
+  if (a === 'cancel') { delArm = null; renderHistory(); return; }
+  if (a === 'del2') { delArm = null; delete data.sessions[id]; store.save(data); if (draft && draft.id === id) { draft = null; touched = false; } renderHistory(); }
 });
 
-/* ---------- Program ---------- */
-function renderProgram(){
-  $('pdays').innerHTML=DAYS.map(k=>`<button data-d="${k}" aria-pressed="${k===pday}">Day ${k}</button>`).join('');
-  if(!pdraft)pdraft=clone(program());
-  const d=pdraft.days[pday],n=d.exercises.length;
-  const opt=(x,v,t)=>`<option value="${v}"${(x.unit||'reps')===v?' selected':''}>${t}</option>`;
-  $('pedit').innerHTML=`<label class="lab">Day name<input id="pname" data-k="dname" value="${esc(d.name)}"></label>`+d.exercises.map((x,i)=>{const id=esc(x.id);return `<div class="pex" data-i="${i}">
-<label class="lab">Exercise<input data-k="name" id="pn-${id}" value="${esc(x.name)}"></label>
-<div class="pg"><label class="lab">Sets<input data-k="sets" id="ps-${id}" inputmode="numeric" value="${esc(x.sets)}"></label><label class="lab">Reps or time<input data-k="reps" id="pr-${id}" value="${esc(x.reps)}"></label><label class="lab">Rest<input data-k="rest" id="pt-${id}" value="${esc(x.rest)}"></label><label class="lab">Log as<select data-k="unit" id="pu-${id}">${opt(x,'reps','Reps')}${opt(x,'s','Seconds')}${opt(x,'m','Metres')}</select></label></div>
-<label class="chk"><input type="checkbox" data-k="weighted" id="pw-${id}"${x.weighted!==false?' checked':''}>Log weight</label>
-<div class="acts"><button class="btn" data-a="up"${i?'':' disabled'}>Move up</button><button class="btn" data-a="down"${i<n-1?'':' disabled'}>Move down</button><button class="btn" data-a="rm">Remove</button></div></div>`}).join('')
-  +`<div class="acts"><button class="btn" data-a="new">+ Add exercise</button></div><div class="acts savebar"><button class="btn pri" data-a="psave">Save program</button><button class="btn" data-a="pundo">Discard changes</button><span id="pstat">${pdirty?'Unsaved changes':''}</span></div>`;
+/* ---------- Program: programs and exercise bank ---------- */
+
+const pdata = () => pedit; // { programs, exercises } being edited
+function ensureEdit() { if (!pedit) pedit = clone({ programs: data.programs, exercises: data.exercises }); }
+function pmark() { pdirty = true; $('pstat').textContent = 'Unsaved changes'; }
+const used = (kind, id) => Object.values(data.sessions).some(s => kind === 'program' ? s.program === id : s.entries.some(e => e.exercise === id));
+
+function renderProgram() {
+  ensureEdit();
+  for (const b of $('pmode').children) b.setAttribute('aria-pressed', b.dataset.m === pmode);
+  $('pstat').textContent = pdirty ? 'Unsaved changes' : '';
+  if (pmode === 'programs') renderPrograms(); else renderExercises();
 }
-function pmark(){pdirty=true;const s=$('pstat');if(s)s.textContent='Unsaved changes'}
-$('pdays').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;pday=b.dataset.d;renderProgram()});
-$('pedit').addEventListener('input',ev=>{
-  const t=ev.target,k=t.dataset.k;if(!k||!pdraft)return;const d=pdraft.days[pday];
-  if(k==='dname'){d.name=t.value;pmark();return}
-  const x=d.exercises[+t.closest('.pex').dataset.i];
-  if(k==='weighted')x.weighted=t.checked;else if(k==='sets')x.sets=Math.max(1,parseInt(t.value)||1);else x[k]=t.value;
+
+function renderPrograms() {
+  const progs = M.programList(pdata(), { includeArchived: true });
+  if (!pprog || !pedit.programs[pprog]) pprog = progs.length ? progs[0].id : null;
+  $('ppick').innerHTML = `<div class="filt">${progs.map(p => `<button data-p="${esc(p.id)}" aria-pressed="${p.id === pprog}">${esc(p.name)}${p.archived ? ' (archived)' : ''}</button>`).join('')}<button data-a="newprog">+ New program</button></div>`;
+  const p = pprog && pedit.programs[pprog];
+  if (!p) { $('pedit').innerHTML = '<p class="empty">No programs yet.</p>'; return; }
+  const exs = M.exerciseList(pdata());
+  const opts = cur => {
+    const list = exs.some(x => x.id === cur) ? exs : [...exs, pedit.exercises[cur] || { id: cur, name: cur }];
+    return list.map(x => `<option value="${esc(x.id)}"${x.id === cur ? ' selected' : ''}>${esc(x.name)}${x.archived ? ' (archived)' : ''}</option>`).join('');
+  };
+  const n = p.slots.length;
+  $('pedit').innerHTML = `<label class="lab">Program name<input id="pname" data-k="pname" value="${esc(p.name)}"></label>`
+    + p.slots.map((s, i) => `<div class="pex" data-i="${i}">
+<label class="lab">Exercise<select data-k="exercise" id="pe-${esc(s.id)}">${opts(s.exercise)}</select></label>
+<div class="pg"><label class="lab">Sets<input data-k="sets" id="ps-${esc(s.id)}" inputmode="numeric" value="${esc(s.sets)}"></label><label class="lab">Reps or time<input data-k="reps" id="pr-${esc(s.id)}" value="${esc(s.reps)}"></label><label class="lab">Rest<input data-k="rest" id="pt-${esc(s.id)}" value="${esc(s.rest)}"></label></div>
+<label class="lab">Hint<input data-k="hint" id="ph-${esc(s.id)}" value="${esc(s.hint)}" placeholder="Optional, e.g. move up when 3 × 12 is easy"></label>
+<div class="acts"><button class="btn" data-a="up"${i ? '' : ' disabled'}>Move up</button><button class="btn" data-a="down"${i < n - 1 ? '' : ' disabled'}>Move down</button><button class="btn" data-a="rm">Remove</button></div></div>`).join('')
+    + `<div class="acts"><button class="btn" data-a="newslot">+ Add exercise</button>${p.archived ? '<button class="btn" data-a="unarchive">Restore program</button>' : `<button class="btn" data-a="archive">${used('program', p.id) ? 'Archive program' : 'Delete program'}</button>`}</div>`;
+}
+
+function renderExercises() {
+  const exs = M.exerciseList(pdata(), { includeArchived: true });
+  if (!pex || !pedit.exercises[pex]) pex = exs.length ? exs[0].id : null;
+  $('ppick').innerHTML = `<div class="acts pickrow"><label class="lab grow">Exercise<select id="pexsel">${exs.map(x => `<option value="${esc(x.id)}"${x.id === pex ? ' selected' : ''}>${esc(x.name)}${x.archived ? ' (archived)' : ''}</option>`).join('')}</select></label><button class="btn" data-a="newex">+ New</button></div>`;
+  const x = pex && pedit.exercises[pex];
+  if (!x) { $('pedit').innerHTML = '<p class="empty">No exercises yet.</p>'; return; }
+  const sel = (k, cur, list, none) => `<select data-k="${k}" id="pex-${k}">${none ? `<option value=""${!cur ? ' selected' : ''}>${none}</option>` : ''}${list.map(([v, t]) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
+  const alts = M.alternatives(pdata(), x.id);
+  const muscleOpts = cur => M.MUSCLES.map(m => `<option value="${m}"${m === cur ? ' selected' : ''}>${nice(m)}</option>`).join('');
+  const free = M.MUSCLES.filter(m => !(x.muscles || []).some(q => q.muscle === m));
+  $('pedit').innerHTML = `<div class="pex">
+<label class="lab">Name<input data-k="name" id="pex-name" value="${esc(x.name)}"></label>
+<div class="pg"><label class="lab">Movement pattern${sel('pattern', x.pattern || '', M.PATTERNS.map(p => [p, nice(p)]), '— not set —')}</label>
+<label class="lab">Log as${sel('measure', x.measure, [['reps', 'Reps'], ['time', 'Seconds'], ['distance', 'Metres']])}</label>
+<label class="lab">Weight is${sel('load', x.load, [['total', 'Total'], ['per-hand', 'Per hand']])}</label></div>
+<label class="chk"><input type="checkbox" data-k="weighted" id="pex-weighted"${x.weighted !== false ? ' checked' : ''}>Log weight</label>
+<h3 class="sub">Muscles <span class="mute">activation 1–5</span></h3>
+${(x.muscles || []).map((m, i) => `<div class="mrow" data-m="${i}"><select data-k="muscle" id="pm-${i}" aria-label="Muscle">${muscleOpts(m.muscle)}</select><select data-k="activation" id="pa-${i}" aria-label="Activation">${[1, 2, 3, 4, 5].map(v => `<option${v === +m.activation ? ' selected' : ''}>${v}</option>`).join('')}</select><button class="btn" data-a="rmmuscle" aria-label="Remove ${esc(nice(m.muscle))}">Remove</button></div>`).join('') || '<p class="mute">No muscles yet.</p>'}
+${free.length ? `<div class="acts"><button class="btn" data-a="addmuscle">+ Add muscle</button></div>` : ''}
+<p class="alts"><b>Alternatives:</b> ${alts.length ? alts.map(a => `${esc(pedit.exercises[a.id].name)} <span class="mute">(${a.direction})</span>`).join(', ') : '<span class="mute">none with this pattern and muscle profile</span>'}</p>
+<label class="lab">Notes<input data-k="notes" id="pex-notes" value="${esc(x.notes || '')}" placeholder="Optional: setup, cues"></label>
+<label class="chk"><input type="checkbox" data-k="archived" id="pex-archived"${x.archived ? ' checked' : ''}>Archived (hidden from pickers, kept in history)</label>
+${!used('exercise', x.id) && !Object.values(pedit.programs).some(p => p.slots.some(s => s.exercise === x.id)) ? '<div class="acts"><button class="btn" data-a="delex">Delete exercise</button></div>' : ''}
+</div>`;
+}
+
+$('pmode').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; pmode = b.dataset.m; renderProgram(); });
+$('ppick').addEventListener('click', ev => {
+  const b = ev.target.closest('button'); if (!b) return;
+  if (b.dataset.p) { pprog = b.dataset.p; renderPrograms(); return; }
+  if (b.dataset.a === 'newprog') {
+    const id = M.uniqueId('New program', pedit.programs);
+    const order = Math.max(-1, ...Object.values(pedit.programs).map(p => p.order ?? 0)) + 1;
+    pedit.programs[id] = { id, name: 'New program', order, slots: [], archived: false, _new: true };
+    pprog = id; pmark(); renderPrograms(); return;
+  }
+  if (b.dataset.a === 'newex') {
+    const id = 'new-' + Date.now().toString(36);
+    pedit.exercises[id] = { id, name: 'New exercise', measure: 'reps', weighted: true, load: 'total', pattern: null, muscles: [], notes: '', archived: false, _new: true };
+    pex = id; pmark(); renderExercises(); const n = $('pex-name'); if (n) n.select(); return;
+  }
+});
+$('ppick').addEventListener('change', ev => { if (ev.target.id === 'pexsel') { pex = ev.target.value; renderExercises(); } });
+
+$('pedit').addEventListener('input', ev => {
+  const t = ev.target, k = t.dataset.k; if (!k) return;
+  if (pmode === 'programs') {
+    const p = pedit.programs[pprog];
+    if (k === 'pname') { p.name = t.value; pmark(); return; }
+    const s = p.slots[+t.closest('.pex').dataset.i];
+    s[k] = k === 'sets' ? Math.max(1, parseInt(t.value) || 1) : t.value;
+  } else {
+    const x = pedit.exercises[pex], row = t.closest('.mrow');
+    if (row) { const m = x.muscles[+row.dataset.m]; if (k === 'muscle') m.muscle = t.value; else m.activation = +t.value; refreshAlts(); }
+    else if (k === 'weighted' || k === 'archived') x[k] = t.checked;
+    else if (k === 'pattern') { x.pattern = t.value || null; refreshAlts(); }
+    else x[k] = t.value;
+  }
   pmark();
 });
-$('pedit').addEventListener('click',ev=>{
-  const b=ev.target.closest('button[data-a]');if(!b||!pdraft)return;const a=b.dataset.a,exs=pdraft.days[pday].exercises,box=b.closest('.pex'),i=box?+box.dataset.i:-1;
-  if(a==='up'&&i>0){[exs[i-1],exs[i]]=[exs[i],exs[i-1]];pmark()}
-  if(a==='down'&&i<exs.length-1){[exs[i+1],exs[i]]=[exs[i],exs[i+1]];pmark()}
-  if(a==='rm'){exs.splice(i,1);pmark()}
-  if(a==='new'){exs.push({id:'x'+Date.now().toString(36),name:'New exercise',sets:3,reps:'10',rest:'60–90 s',unit:'reps',weighted:true});pmark()}
-  if(a==='pundo'){pdraft=null;pdirty=false}
-  if(a==='psave'){store.program=clone(pdraft);const ok=persist();pdirty=!ok;$('pstat').textContent=ok?'Saved':'Couldn’t save on this device';draft=null;touched=false;return}
-  renderProgram();
+function refreshAlts() { const keep = document.activeElement && document.activeElement.id; renderExercises(); if (keep && $(keep)) $(keep).focus(); }
+
+$('pedit').addEventListener('click', ev => {
+  const b = ev.target.closest('button[data-a]'); if (!b) return;
+  const a = b.dataset.a;
+  if (pmode === 'programs') {
+    const p = pedit.programs[pprog], box = b.closest('.pex'), i = box ? +box.dataset.i : -1, sl = p.slots;
+    if (a === 'up' && i > 0) [sl[i - 1], sl[i]] = [sl[i], sl[i - 1]];
+    if (a === 'down' && i < sl.length - 1) [sl[i + 1], sl[i]] = [sl[i], sl[i + 1]];
+    if (a === 'rm') sl.splice(i, 1);
+    if (a === 'newslot') {
+      let n = 1; while (sl.some(s => s.id === 's' + n)) n++;
+      const first = M.exerciseList(pdata())[0];
+      sl.push({ id: 's' + n, exercise: first ? first.id : '', sets: 3, reps: '10', rest: '60–90 s', hint: '' });
+    }
+    if (a === 'archive') { if (used('program', p.id)) p.archived = true; else { delete pedit.programs[p.id]; pprog = null; } }
+    if (a === 'unarchive') p.archived = false;
+    pmark(); renderPrograms(); return;
+  }
+  const x = pedit.exercises[pex];
+  if (a === 'addmuscle') { const free = M.MUSCLES.find(m => !x.muscles.some(q => q.muscle === m)); if (free) x.muscles.push({ muscle: free, activation: 3 }); }
+  if (a === 'rmmuscle') x.muscles.splice(+b.closest('.mrow').dataset.m, 1);
+  if (a === 'delex') { delete pedit.exercises[x.id]; pex = null; }
+  pmark(); renderExercises();
 });
 
-/* ---------- Backup ---------- */
-function renderBackup(){
-  const n=Object.keys(sessions()).length,lb=store.lastBackup;
-  $('bwhen').textContent=`${n} session${n===1?'':'s'} on this device. `+(lb?'Last export: '+dlabel(ymd(new Date(lb)))+'.':'Not exported yet.');
+$('psave').addEventListener('click', () => {
+  if (!pedit) return;
+  // New exercises get an id from their final name; update slots that point at them.
+  for (const x of Object.values(pedit.exercises).filter(x => x._new)) {
+    const others = { ...pedit.exercises }; delete others[x.id];
+    const id = M.uniqueId(x.name || 'exercise', others);
+    delete x._new; delete pedit.exercises[x.id];
+    for (const p of Object.values(pedit.programs)) for (const s of p.slots) if (s.exercise === x.id) s.exercise = id;
+    if (pex === x.id) pex = id;
+    x.id = id; pedit.exercises[id] = x;
+  }
+  for (const p of Object.values(pedit.programs)) delete p._new;
+  data.programs = clone(pedit.programs);
+  data.exercises = clone(pedit.exercises);
+  const ok = store.save(data);
+  pdirty = !ok; $('pstat').textContent = ok ? 'Saved' : 'Couldn’t save on this device';
+  pedit = null; if (!touched) draft = null;
+  renderProgram();
+  $('pstat').textContent = ok ? 'Saved' : 'Couldn’t save on this device';
+});
+$('pundo').addEventListener('click', () => { pedit = null; pdirty = false; renderProgram(); });
+
+/* ---------- App page: backup ---------- */
+
+function renderBackup() {
+  const n = Object.keys(data.sessions).length, lb = data.settings && data.settings.lastBackup;
+  $('bwhen').textContent = `${n} session${n === 1 ? '' : 's'} on this device. ` + (lb ? 'Last export: ' + dlabel(ymd(new Date(lb))) + '.' : 'Not exported yet.');
+  $('bupgrade').hidden = !store.hasV1Copy();
 }
-$('bexport').addEventListener('click',async()=>{
+$('bexport').addEventListener('click', async () => {
   flush();
-  const data={app:'gym-log',version:1,exported:new Date().toISOString(),program:store.program,sessions:store.sessions};
-  const name='gym-log-backup-'+today()+'.json',blob=new Blob([JSON.stringify(data,null,1)],{type:'application/json'});
-  let done=false;
-  try{const file=new File([blob],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});done=true}}
-  catch(e){if(e&&e.name==='AbortError'){$('bstat').textContent='Export cancelled.';return}}
-  if(!done){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
-  store.lastBackup=Date.now();persist();renderBackup();$('bstat').textContent='Backup exported.';
+  const name = 'gym-log-backup-' + today() + '.json';
+  const blob = new Blob([JSON.stringify(M.backupOf(data), null, 1)], { type: 'application/json' });
+  let done = false;
+  try {
+    const file = new File([blob], name, { type: 'application/json' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: name }); done = true; }
+  } catch (e) { if (e && e.name === 'AbortError') { $('bstat').textContent = 'Export cancelled.'; return; } }
+  if (!done) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+  data.settings = data.settings || {}; data.settings.lastBackup = Date.now(); store.save(data); store.dropV1Copy();
+  renderBackup(); $('bstat').textContent = 'Backup exported.';
 });
-$('bfile').addEventListener('change',async ev=>{
-  const f=ev.target.files&&ev.target.files[0];ev.target.value='';if(!f)return;
-  try{
-    const d=JSON.parse(await f.text());
-    if(!d||d.app!=='gym-log'||typeof d.sessions!=='object')throw 0;
-    const ss=Object.entries(d.sessions).filter(([,s])=>s&&s.date&&s.day&&s.entries);
-    if(d.program&&!(d.program.days&&DAYS.every(k=>d.program.days[k]&&Array.isArray(d.program.days[k].exercises))))throw 0;
-    pending={sessions:Object.fromEntries(ss),program:d.program||null};
-    const dates=ss.map(([,s])=>s.date).sort();
-    $('bconfirm').innerHTML=`<p>This file has <b>${ss.length} session${ss.length===1?'':'s'}</b>${dates.length?` (${esc(dlabel(dates[0]))} – ${esc(dlabel(dates[dates.length-1]))})`:''}${pending.program?' and a program':''}. Importing adds them to this device. A session on the same day is replaced${pending.program?', and the program is replaced':''}.</p><div class="acts"><button class="btn pri" id="bdo">Import</button><button class="btn" id="bno">Cancel</button></div>`;
-    $('bstat').textContent='';
-  }catch(e){pending=null;$('bconfirm').innerHTML='';$('bstat').textContent='That file isn’t a Gym log backup.'}
+$('bfile').addEventListener('change', async ev => {
+  const f = ev.target.files && ev.target.files[0]; ev.target.value = ''; if (!f) return;
+  try {
+    pending = M.readBackup(JSON.parse(await f.text()));
+    const ss = Object.values(pending.sessions), dates = ss.map(s => s.date).sort();
+    $('bconfirm').innerHTML = `<p>This file has <b>${ss.length} session${ss.length === 1 ? '' : 's'}</b>${dates.length ? ` (${esc(dlabel(dates[0]))} – ${esc(dlabel(dates[dates.length - 1]))})` : ''}, ${Object.keys(pending.programs).length} programs and ${Object.keys(pending.exercises).length} exercises. Importing adds them to this device; anything with the same date and program, or the same name, is replaced.</p><div class="acts"><button class="btn pri" id="bdo">Import</button><button class="btn" id="bno">Cancel</button></div>`;
+    $('bstat').textContent = '';
+  } catch (e) { pending = null; $('bconfirm').innerHTML = ''; $('bstat').textContent = 'That file isn’t a Gym log backup.'; }
 });
-$('bconfirm').addEventListener('click',ev=>{
-  const id=ev.target.id;if(id!=='bdo'&&id!=='bno')return;
-  if(id==='bdo'&&pending){Object.assign(store.sessions,clone(pending.sessions));if(pending.program){store.program=clone(pending.program);pdraft=null;pdirty=false}const ok=persist();draft=null;touched=false;day=null;$('bstat').textContent=ok?'Import done.':'Couldn’t save on this device.'}
-  pending=null;$('bconfirm').innerHTML='';
-  if(id==='bdo')renderBackup();
+$('bconfirm').addEventListener('click', ev => {
+  const id = ev.target.id; if (id !== 'bdo' && id !== 'bno') return;
+  if (id === 'bdo' && pending) {
+    data = M.mergeData(data, pending);
+    const ok = store.save(data);
+    draft = null; touched = false; progId = null; pedit = null; pdirty = false;
+    $('bstat').textContent = ok ? 'Import done.' : 'Couldn’t save on this device.';
+  }
+  pending = null; $('bconfirm').innerHTML = '';
+  if (id === 'bdo') renderBackup();
 });
 
 /* ---------- Views ---------- */
-function show(v){
-  view=v;for(const s of ['train','history','program','app'])$(s).hidden=s!==v;
-  for(const b of $('nav').children){if(b.dataset.v===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}
-  if(v==='train'){renderDays();renderCards()}
-  if(v==='history')renderHistory();
-  if(v==='program')renderProgram();
-  if(v==='app')renderBackup();
-  scrollTo(0,0);
+
+function show(v) {
+  view = v;
+  for (const s of ['train', 'history', 'program', 'app']) $(s).hidden = s !== v;
+  for (const b of $('nav').children) { if (b.dataset.v === v) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }
+  if (v === 'train') { renderProgs(); renderCards(); }
+  if (v === 'history') renderHistory();
+  if (v === 'program') renderProgram();
+  if (v === 'app') renderBackup();
+  scrollTo(0, 0);
 }
-$('nav').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b){flush();show(b.dataset.v)}});
-addEventListener('storage',ev=>{if(ev.key===KEY&&ev.newValue){try{store=JSON.parse(ev.newValue)}catch(e){}if(!touched){draft=null;if(view!=='program')show(view)}}});
+$('nav').addEventListener('click', ev => { const b = ev.target.closest('button'); if (b) { flush(); show(b.dataset.v); } });
+addEventListener('storage', ev => {
+  if (ev.key !== store.KEY || !ev.newValue) return;
+  try { data = JSON.parse(ev.newValue); } catch (e) { return; }
+  if (!touched) { draft = null; if (view !== 'program') show(view); }
+});
 show('train');
 
 /* ---------- Updates ---------- */
-const toast=$('toast');let toastT=null;
-function showToast(html,ms){clearTimeout(toastT);toast.innerHTML=html;toast.hidden=false;if(ms)toastT=setTimeout(()=>{toast.hidden=true},ms)}
-toast.addEventListener('click',ev=>{
-  const id=ev.target.id;
-  if(id==='upd-restart'){flush();location.reload()}
-  if(id==='upd-close'){clearTimeout(toastT);toast.hidden=true}
+
+const toast = $('toast'); let toastT = null;
+function showToast(html, ms) { clearTimeout(toastT); toast.innerHTML = html; toast.hidden = false; if (ms) toastT = setTimeout(() => { toast.hidden = true; }, ms); }
+const X = '<button class="x" id="upd-close" aria-label="Dismiss">×</button>';
+toast.addEventListener('click', ev => {
+  const id = ev.target.id;
+  if (id === 'upd-restart') { flush(); location.reload(); }
+  if (id === 'upd-close') { clearTimeout(toastT); toast.hidden = true; }
 });
 // After a restart into a new version, say so once.
 {
-  const m=$('ver').textContent.match(/Version (\S+)/),v=m&&m[1];
-  try{
-    const seen=localStorage.getItem('gymlog.version');
-    if(v&&v!=='dev'){if(seen&&seen!==v)showToast(`<span>Updated to version ${esc(v)}</span><button class="x" id="upd-close" aria-label="Dismiss">×</button>`,5000);localStorage.setItem('gymlog.version',v)}
-  }catch(e){}
+  const m = $('ver').textContent.match(/Version (\S+)/), v = m && m[1];
+  try {
+    const seen = localStorage.getItem('gymlog.version');
+    if (v && v !== 'dev') { if (seen && seen !== v) showToast(`<span>Updated to version ${esc(v)}</span>${X}`, 5000); localStorage.setItem('gymlog.version', v); }
+  } catch (e) { /* no storage */ }
 }
-if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',async()=>{
-  try{
-    const hadController=!!navigator.serviceWorker.controller;// false on the very first install: nothing to announce
-    const reg=await navigator.serviceWorker.register('sw.js');
-    const watch=w=>{
-      if(!w||!hadController)return;
-      showToast('<span>Downloading a new version…</span><button class="x" id="upd-close" aria-label="Dismiss">×</button>');
-      w.addEventListener('statechange',()=>{
-        if(w.state==='activated')showToast('<span>New version ready.</span><button class="btn pri" id="upd-restart">Restart</button><button class="x" id="upd-close" aria-label="Dismiss">×</button>');
-        else if(w.state==='redundant')toast.hidden=true;
+if ('serviceWorker' in navigator && location.protocol !== 'file:') addEventListener('load', async () => {
+  try {
+    const hadController = !!navigator.serviceWorker.controller; // false on the very first install: nothing to announce
+    const reg = await navigator.serviceWorker.register('sw.js');
+    const watch = w => {
+      if (!w || !hadController) return;
+      showToast(`<span>Downloading a new version…</span>${X}`);
+      w.addEventListener('statechange', () => {
+        if (w.state === 'activated') showToast(`<span>New version ready.</span><button class="btn pri" id="upd-restart">Restart</button>${X}`);
+        else if (w.state === 'redundant') toast.hidden = true;
       });
     };
-    if(reg.installing)watch(reg.installing);
-    reg.addEventListener('updatefound',()=>watch(reg.installing));
+    if (reg.installing) watch(reg.installing);
+    reg.addEventListener('updatefound', () => watch(reg.installing));
     // Look for a new version whenever the app comes back to the screen.
-    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{})});
-  }catch(e){}
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
+  } catch (e) { /* no service worker */ }
 });

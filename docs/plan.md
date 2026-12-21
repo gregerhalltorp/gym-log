@@ -2,10 +2,17 @@
 
 ## Next up
 
-1. **New data model (design first).** Write the design in `docs/data-model.md` and agree on it before changing code.
-2. **Logic tests.** Move the logic (next day, last time, summaries, parsing, backup checks, data upgrades) into its own module and test it with Node's built-in test runner, no extra libraries.
-3. **Program changes.** Check that renaming, replacing, removing and reordering exercises, and changing how an exercise is logged, leave history and "last time" correct. Write these cases as tests.
-4. **Browser tests.** Playwright: phone-sized screen, importing a backup, logging a set, working offline.
+1. ~~**New data model.**~~ Built for version 2.0 (`docs/data-model.md`).
+2. ~~**Logic tests.**~~ `test/model.test.js`, run with `node --test`; they run in CI and before every release.
+3. **Program changes.** Partly covered by tests (renaming, replacing, new slots in a saved session, archived exercises). Try it in real use and add tests for anything that looks off.
+4. **Browser tests.** Playwright: phone-sized screen, importing a backup, logging a set, working offline. Include Android and iPhone emulation.
+5. **Android back gesture.** In the installed app, the system back gesture closes the app instead of going to the previous tab. Give each tab its own history entry (e.g. `#history`, `#program`) so back moves between tabs.
+
+## From the gym (21 Dec): after the data model release
+
+- **Save indicator → toast.** The "Saved" text at the top is out of view once you've scrolled past the first exercise. Show a short toast instead.
+- **Weights: fill the remaining sets.** Typing the first set's weight fills the same weight into the sets below that are still empty. Try it at the gym and adjust.
+- **Finish button.** Marks the session finished (`finished` time), shows a short summary and moves "Up next" on.
 
 ## Data model: ideas so far
 
@@ -16,3 +23,7 @@
 - **Progressions and hints.** Slots or exercises can carry hints such as "do reverse crunch, then progress to lying leg raises". Later, LLM support can use these to suggest changes to the program.
 - **Data version.** Stored data and backup files carry a version number so the app can upgrade older data automatically, including older backups.
 - **Upgrading today's data.** Sessions store each exercise's name as it was on the day, so the upgrade can split histories that shared a slot, e.g. "Hanging knee raises" vs. later entries under `a5`.
+
+## Ideas (not planned)
+
+- **Slot-specific variants.** Let a slot list its own allowed variants on top of the exercise's alternatives, e.g. when one program should only ever offer two specific choices.

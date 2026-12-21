@@ -16,6 +16,15 @@
 
 ## Code
 
-- Plain HTML, CSS and JavaScript, with no build step: `index.html` (markup), `css/styles.css`, `js/app.js` (an ES module), `sw.js` (service worker).
+- Plain HTML, CSS and JavaScript, with no build step and no dependencies.
+  - `index.html` (markup), `css/styles.css`
+  - `js/model.js`: data rules, pure functions (see `docs/data-model.md`)
+  - `js/seed.js`: the starting exercise bank and program
+  - `js/store.js`: local storage and the version 1 → 2 upgrade on load
+  - `js/app.js`: the screens
+  - `sw.js`: service worker
+- Tests: `node --test` (Node 22, built-in test runner) runs `test/*.test.js`. They run on every push to `dev` and before every release.
+- Logic goes in `model.js` with tests; `app.js` stays screen code.
 - Keep the placeholders `const VERSION = 'gym-log-dev';` in `sw.js` and `Version dev` in `index.html` as they are. The release workflow replaces them and fails if they're missing.
 - When adding a file the app needs offline, add it to `SHELL` in `sw.js`.
+- Don't commit real workout data (the repo is public); test fixtures are made up.

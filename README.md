@@ -10,7 +10,11 @@ Everything is plain HTML, CSS and JavaScript: no build step.
 | --- | --- |
 | `index.html` | The page's markup |
 | `css/styles.css` | All styles |
-| `js/app.js` | All app code (an ES module) |
+| `js/model.js` | Data rules (pure functions, tested) |
+| `js/seed.js` | Starting exercise bank and program |
+| `js/store.js` | Saving on the device, upgrading old data |
+| `js/app.js` | The screens |
+| `test/` | Logic tests: run `node --test` |
 | `sw.js` | Service worker that makes it work offline |
 | `manifest.webmanifest` | App name, colours and icons for installing |
 | `icons/` | App icons |
