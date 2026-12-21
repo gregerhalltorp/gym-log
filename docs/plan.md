@@ -17,3 +17,7 @@
 - **Progressions and hints.** Slots or exercises can carry hints such as "do reverse crunch, then progress to lying leg raises". Later, LLM support can use these to suggest changes to the program.
 - **Data version.** Stored data and backup files carry a version number so the app can upgrade older data automatically, including older backups.
 - **Upgrading today's data.** Sessions store each exercise's name as it was on the day, so the upgrade can split histories that shared a slot, e.g. "Hanging knee raises" vs. later entries under `a5`.
+
+## Ideas (not planned)
+
+- **Slot-specific variants.** Let a slot list its own allowed variants on top of the exercise's alternatives, e.g. when one program should only ever offer two specific choices.
