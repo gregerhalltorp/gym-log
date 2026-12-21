@@ -1,18 +1,19 @@
 # Data model (version 2): design
 
-Status: **draft for review**. No code changes until this is agreed.
+Status: **draft for review, round 2**. No code changes until this is agreed.
 
 ## Why change
 
-In version 1 an exercise is identified by its position in the program (`a1` = first exercise on Day A). Renaming and replacing look the same, the same exercise on two days has two unrelated histories, and a slot like "Deadlift or trap bar deadlift" can't say which one was done.
+In version 1 an exercise is identified by its position in the program (`a1` = first exercise on Day A). Renaming and replacing look the same, the same exercise on two days has two unrelated histories, and a slot like "Deadlift or trap bar deadlift" can't say which one was done. The three days are also locked into one fixed program.
 
-Version 2 separates three things:
+Version 2 is built from four things:
 
-| Concept | What it is | Changes when… |
+| Concept | What it is | Example |
 | --- | --- | --- |
-| **Exercise** | A real movement, e.g. *Hack squat*. Lives in a library. | You rename it or edit its notes. |
-| **Slot** | A place in a program day with a prescription (sets, reps, rest) and the exercises allowed there. | You edit the program. |
-| **Entry** | What you actually did in a session: which exercise, which slot, and the sets. | You log a workout. |
+| **Exercise** | A real movement in the exercise bank, with the muscles it works. | *Hack squat* |
+| **Program** | One workout: an ordered list of slots. What used to be a "day". You can have any number, and do any of them on any day. | *Squat focus* (old Day A) |
+| **Slot** | A place in a program with a prescription (sets, reps, rest), a default exercise and alternatives. | 4 × 6–8, hack squat or goblet squat |
+| **Session** | One program done on one date, with an **entry** per exercise actually done. | 17 Dec, Squat focus |
 
 History and "last time" follow the **exercise**, wherever and whenever it was done.
 
@@ -24,9 +25,8 @@ Everything lives under one key in local storage (`gymlog`), with a schema number
 {
   "schema": 2,
   "exercises": { "hack-squat": { /* Exercise */ }, … },
-  "programs":  { "full-body-3": { /* Program */ } },
-  "activeProgram": "full-body-3",
-  "sessions":  { "2026-12-17_A": { /* Session */ }, … },
+  "programs":  { "squat-focus": { /* Program */ }, … },
+  "sessions":  { "2026-12-17_squat-focus": { /* Session */ }, … },
   "settings":  { "lastBackup": 1797600000000 }
 }
 ```
@@ -35,63 +35,68 @@ Everything lives under one key in local storage (`gymlog`), with a schema number
 
 ```jsonc
 {
-  "id": "hack-squat",          // stable, never reused; renaming does not change it
-  "name": "Hack squat",
-  "measure": "reps",           // "reps" | "time" (seconds) | "distance" (metres)
-  "weighted": true,            // whether a weight is logged
-  "load": "total",             // "total" | "per-hand" (dumbbells, farmer's carry)
-  "harder": ["lying-leg-raise"],  // optional: progressions, easier → harder
-  "notes": "",                 // optional: cues, setup
-  "archived": false            // hidden from pickers, kept for history
+  "id": "hanging-knee-raise",     // stable, never reused; renaming doesn't change it
+  "name": "Hanging knee raises",
+  "measure": "reps",              // "reps" | "time" (seconds) | "distance" (metres)
+  "weighted": false,              // whether a weight is logged
+  "load": "total",                // "total" | "per-hand" (dumbbells, farmer's carry)
+  "muscles": [                    // which muscles it works, and how hard
+    { "muscle": "abs",          "activation": 4 },
+    { "muscle": "hip-flexors",  "activation": 4 },
+    { "muscle": "grip",         "activation": 2 }
+  ],
+  "notes": "",                    // optional: cues, setup
+  "archived": false               // hidden from pickers, kept for history
 }
 ```
 
-- **Ids** are readable slugs made from the name when the exercise is created (`trap-bar-deadlift`), with `-2`, `-3` added on a clash. They are easier to read in backups and for an LLM than random ids.
-- **Progressions** belong to the exercise, not the program: "reverse crunch → lying leg raise" holds in any program. `harder` lists the next steps up. Easier steps are found by reading it backwards.
+- **Ids** are readable slugs made from the name when the exercise is created (`trap-bar-deadlift`), with `-2`, `-3` added on a clash. They're easier to read in backups and for an LLM than random ids.
+- **Muscles** come from a fixed list in the app (see below), so exercises can be compared.
+- **Activation** is a score from 1 (barely works it) to 5 (works it very hard) per muscle. Exercises that work the same muscle can then be ranked from softer to harder. Example: reverse crunch (abs 3), hanging knee raises (abs 4), lying leg raises (abs 4–5). That ranking is how progression works: the app (or later an LLM) can suggest the next harder or softer exercise for a slot.
 
-### Program, day and slot
+#### Muscle list
+
+A short, fixed list that's easy to pick from on a phone:
+
+`chest`, `front-delts`, `side-delts`, `rear-delts`, `triceps`, `biceps`, `forearms`, `grip`, `lats`, `upper-back`, `traps`, `lower-back`, `abs`, `obliques`, `hip-flexors`, `glutes`, `quads`, `hamstrings`, `adductors`, `calves`
+
+### Program and slot
 
 ```jsonc
 {
-  "id": "full-body-3",
-  "name": "Full body, 3 days",
-  "days": [
+  "id": "squat-focus",
+  "name": "Squat focus",
+  "slots": [
     {
-      "id": "A",
-      "name": "Squat focus",
-      "slots": [
-        {
-          "id": "a1",                    // stable within the program
-          "exercise": "hack-squat",      // the default choice
-          "alternatives": ["goblet-squat"],  // also allowed here, picked from a dropdown
-          "sets": 4,
-          "reps": "6–8",                 // free text: "8", "10 per leg", "45 s", "30–40 m"
-          "rest": "2–3 min",             // free text; the timer reads the first number
-          "hint": ""                     // optional free text, e.g. "progress to lying leg raises when 3 × 12 is easy"
-        }
-      ]
+      "id": "s1",                        // stable within the program
+      "exercise": "hack-squat",          // the default choice
+      "alternatives": ["goblet-squat"],  // also allowed here, picked from a dropdown
+      "sets": 4,
+      "reps": "6–8",                     // free text: "8", "10 per leg", "45 s", "30–40 m"
+      "rest": "2–3 min",                 // free text; the timer reads the first number
+      "hint": ""                         // optional free text, e.g. "move up when 3 × 12 is easy"
     }
-  ]
+  ],
+  "archived": false
 }
 ```
 
-- How a slot is measured (reps, time, distance, weight) comes from its exercise, so switching to an alternative switches the inputs too.
-- **One program is active.** The structure allows several (e.g. a holiday program), but the app shows only the active one for now.
-- Days stay an ordered list, so "Up next" is still "the day after the last one done".
+- How a slot is logged (reps, time, distance, weight, per hand) comes from the picked exercise, so switching to an alternative switches the inputs too.
+- **Up next** is the active program done least recently. With three programs done in turn this gives the same rotation as today, and it keeps working with any number of programs or an irregular order.
 
 ### Session and entry
 
 ```jsonc
 {
-  "id": "2026-12-17_A",
+  "id": "2026-12-17_squat-focus",
   "date": "2026-12-17",
-  "program": "full-body-3",
-  "day": "A",
+  "program": "squat-focus",
+  "programName": "Squat focus",  // name on the day, kept for history
   "entries": [
     {
-      "slot": "a1",              // null for an exercise added on the spot (later)
+      "slot": "s1",              // null for an exercise added on the spot (later)
       "exercise": "hack-squat",
-      "name": "Hack squat",      // the name on the day, kept for history
+      "name": "Hack squat",      // name on the day, kept for history
       "sets": [ { "w": 15, "r": 8 }, { "w": 15, "r": 8 } ],   // r = reps, seconds or metres per the exercise
       "note": "",
       "skipped": false
@@ -107,39 +112,43 @@ Everything lives under one key in local storage (`gymlog`), with a schema number
 ## Rules the app follows
 
 - **Last time** for a slot: the newest earlier session with an entry for the *exercise currently picked in that slot* that has at least one logged set. Switching the dropdown to an alternative shows that exercise's last time.
-- **Default pick** in a slot: the exercise done in that slot last time, if it's still allowed there, else the slot's default. (You don't have to re-pick trap bar every week.)
-- **Renaming** an exercise changes the library entry; past entries keep their own `name`.
-- **Replacing** the exercise in a slot points it at another exercise. Its history starts fresh, and the old exercise keeps its own history.
-- **Removing** an exercise from every program archives it instead of deleting it if any session uses it.
+- **Default pick** in a slot: the exercise done in that slot last time, if it's still allowed there, else the slot's default. You don't have to re-pick goblet squat every week.
+- **Renaming** an exercise changes the bank entry; past entries keep their own name.
+- **Replacing** the exercise in a slot points it at another exercise. Its history starts fresh, and the old exercise keeps its history.
+- **Removing** an exercise or program that sessions refer to archives it instead of deleting it.
 - **History** shows entries in the order done, using each entry's own name and the exercise's measure for units.
 
 ## Upgrading version 1 data
 
-Runs automatically on load (and when importing a version 1 backup). The old data is kept under `gymlog.v1` until the next successful backup export.
+Runs automatically on load, and when importing a version 1 backup. The old data is kept under `gymlog.v1` until the next successful backup export.
 
-1. Build the library from the current program, plus every distinct name found in past session entries.
-2. Turn each program exercise into a slot with the same id (`a1`…), pointing at its library exercise.
-3. Map each past entry to an exercise **by slot and name**. Entries whose name differs from today's (e.g. "Hanging knee raises" under `a5`) get their own, archived exercise.
-4. Entries with no sets and the note "Skipped" become `skipped: true`.
-5. Copy `lastBackup` into settings.
+1. **Programs:** Day A, B and C become the programs *Squat focus*, *Hinge focus* and *Strength and carries*. Slot ids become `s1`, `s2`… in their current order.
+2. **Exercises:** split the "X or Y" exercises into two, default first:
+
+   | Version 1 | Default | Alternative | Past logs go to |
+   | --- | --- | --- | --- |
+   | Pull-ups or lat pulldown | Pull-ups | Lat pulldown | Lat pulldown |
+   | Leg press or goblet squat | Leg press | Goblet squat | Goblet squat |
+   | Barbell or dumbbell row | Barbell row | Dumbbell row | Barbell row |
+   | Deadlift or trap bar deadlift | Deadlift | Trap bar deadlift | Deadlift |
+   | Captain's chair knee raises or reverse crunch | Captain's chair knee raises | Reverse crunch | (none logged) |
+
+   Every other exercise maps one to one. Past entries whose name differs from today's (e.g. "Hanging knee raises") get their own, archived exercise.
+3. **Per hand:** incline dumbbell press, goblet squat, calf raises, farmer's carry, dumbbell row, walking lunges and Bulgarian split squat are set to `per-hand`.
+4. **Muscles:** each exercise gets its main muscles and starting activation scores, marked as estimates to adjust.
+5. **Sessions:** get the program id instead of the day letter. Entries with no sets and the note "Skipped" become `skipped: true`.
+6. **Settings:** `lastBackup` is copied over.
 
 ## Open questions
 
-1. **"X or Y" exercises.** Proposal: split them into two exercises, one as the slot's default and one as an alternative. Past logs need one of the two. The numbers suggest:
-   - *Pull-ups or lat pulldown* at 40–45 kg → **lat pulldown**
-   - *Leg press or goblet squat* at 16–18 kg → **goblet squat**
-   - *Barbell or dumbbell row* at 40–50 kg (one note says "Barbell") → **barbell row**
-   - *Deadlift or trap bar deadlift* at 70–75 kg → can't tell: **deadlift or trap bar?**
-   - *Captain's chair knee raises or reverse crunch* → nothing logged yet
-
-   Are these right, and which was the deadlift?
-2. **Per-hand weights.** Farmer's carry, dumbbell presses, goblet squat and calf raises: is the logged weight per hand or total? The proposal records it per exercise (`load`), and the app labels the input "kg per hand" where needed.
-3. **Progressions**: is a `harder` list on the exercise enough to start with, plus the free-text `hint` on the slot?
-4. **Several programs**: keep the structure ready but the app single-program for now?
+1. **Lunges and split squats**: per hand like the others? (Assumed yes above.)
+2. **Activation scale**: is 1–5 per muscle fine-grained enough?
+3. **Muscle list**: anything to add or merge?
+4. **Starting scores**: should I fill in estimated muscles and activation for the current exercises, to adjust later, or start them empty?
 
 ## Code layout after the change
 
-- `js/model.js`: pure functions with no screen or storage code (upgrade, next day, last time, default pick, summaries, backup checks). This is what the logic tests cover.
+- `js/model.js`: pure functions with no screen or storage code (upgrade, up next, last time, default pick, summaries, backup checks). This is what the logic tests cover.
 - `js/store.js`: reading and writing local storage, and the upgrade on load.
 - `js/app.js`: the screens.
 - `test/model.test.js`: run with `node --test`; no extra libraries.
