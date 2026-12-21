@@ -8,6 +8,14 @@
 4. **Browser tests.** Playwright: phone-sized screen, importing a backup, logging a set, working offline. Include Android and iPhone emulation.
 5. **Android back gesture.** In the installed app, the system back gesture closes the app instead of going to the previous tab. Give each tab its own history entry (e.g. `#history`, `#program`) so back moves between tabs.
 
+## From the gym (21 Dec)
+
+Notes from using the app. Details to agree before building.
+
+- **Better save indicator.** It's not clear enough that a set has been saved.
+- **Less typing for weights.** Weights are usually the same across sets or close to last time; entering them should take fewer taps.
+- **Mark a session as finished.** A way to say "done" for the day. Fits the new data model: a `finished` time on the session.
+
 ## Data model: ideas so far
 
 - **Exercise library.** Each real exercise has a stable id, a name, and how it's logged (reps, seconds or metres; with or without weight). Later it could hold equipment, muscle groups and notes.
