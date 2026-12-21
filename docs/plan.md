@@ -2,7 +2,7 @@
 
 ## Next up
 
-1. **New data model (design first).** Write the design in `docs/data-model.md` and agree on it before changing code.
+1. **New data model (design first).** Draft in `docs/data-model.md`; agree on it before changing code.
 2. **Logic tests.** Move the logic (next day, last time, summaries, parsing, backup checks, data upgrades) into its own module and test it with Node's built-in test runner, no extra libraries.
 3. **Program changes.** Check that renaming, replacing, removing and reordering exercises, and changing how an exercise is logged, leave history and "last time" correct. Write these cases as tests.
 4. **Browser tests.** Playwright: phone-sized screen, importing a backup, logging a set, working offline. Include Android and iPhone emulation.
