@@ -1,6 +1,6 @@
 # Data model (version 2): design
 
-Status: **agreed** (21 Dec 2026). Next step: build it, starting with the logic and its tests.
+Status: **agreed** (21 Dec 2026), built in version 2.0.
 
 ## Why change
 
@@ -166,7 +166,7 @@ Runs automatically on load, and when importing a version 1 backup. The old data 
    | Captain's chair knee raises or reverse crunch | Captain's chair knee raises | Reverse crunch | trunk-flexion | (none logged) |
 
    Every other exercise maps one to one. Past entries whose name differs from today's (e.g. "Hanging knee raises") get their own, archived exercise.
-3. **Per hand:** incline dumbbell press, goblet squat, calf raises, farmer's carry, dumbbell row, walking lunges and Bulgarian split squat are logged per hand.
+3. **Per hand:** incline dumbbell press, calf raises, farmer's carry, dumbbell row, walking lunges and Bulgarian split squat are logged per hand. Goblet squat uses one dumbbell held in both hands, so its weight is the total.
 4. **Muscles and patterns:** each exercise gets the starting estimates below, to adjust as you go.
 5. **Sessions:** get the program id instead of the day letter. Entries with no sets and the note "Skipped" become `skipped: true`.
 6. **Settings:** `lastBackup` is copied over.
