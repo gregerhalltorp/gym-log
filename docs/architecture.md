@@ -35,8 +35,10 @@ src/
       form.ts             rules: the session as edited on screen (text fields), add/remove set, last weights
       session.test.ts  form.test.ts  Train.test.tsx
       train.css
-    history/              session list, edit, delete
-      index.ts  History.ts  history.css
+    history/              Solid. Session list, filter, edit, delete
+      index.ts  History.tsx  history.css
+      list.ts             rules: the filter options and what each session card shows
+      list.test.ts  History.test.tsx
     programs/             program editor
       index.ts  Programs.ts  programs.css
     exercises/            exercise bank editor; alternatives

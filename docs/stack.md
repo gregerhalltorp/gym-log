@@ -79,7 +79,8 @@ Screens become Solid components, one slice at a time, starting with Train, which
 | Slice | Solid |
 |---|---|
 | Train | yes (2.1.0) |
-| History, Programs, Exercises, Backup, Updates, Timer | not yet |
+| History | yes |
+| Programs, Exercises, Backup, Updates, Timer | not yet |
 
 ### How Solid is set up
 
