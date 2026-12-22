@@ -70,7 +70,7 @@ The slice folders stay as they are; files become `.ts`, and `js/` becomes `src/`
 Screens become Solid components, one slice at a time, starting with Train, which gains the most. Today Train redraws a whole card and restores focus whenever something changes; with Solid only the changed value updates.
 
 - **Contract stays:** each slice still exports `mount(ctx)` with `show`, `hide` and `reset`. A Solid slice's `mount` renders its component into the slice's section, so Solid and not-yet-converted slices can live side by side.
-- **Shared data:** once two or more slices are Solid, the data moves into a Solid store passed through `ctx`, and the `show()` redraws go away.
+- **Shared data:** the data is one Solid store passed through `ctx` (`src/shared/app-data.ts`); all writes go through `ctx.update`. See `docs/architecture.md`, "The data store".
 - **Component files:** `<Slice>.tsx` for the screen, smaller components beside it when it grows (`SetRow.tsx`, `ExercisePicker.tsx`). Rules stay in plain `.ts` files with their tests.
 - **Component tests:** `bun test` with happy-dom as the DOM, for the parts with behaviour (typing, saving, skip, set filling). See below.
 

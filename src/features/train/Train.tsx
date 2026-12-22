@@ -21,9 +21,7 @@ import { EntryCard, type PickerOption } from './EntryCard';
 const blank = (): SessionForm => ({ id: '', date: '', program: '', programName: '', entries: [] });
 
 export function mount(ctx: AppContext): SliceView {
-  /** Bumped when the data changed outside Train, so everything derived from it is recomputed. */
-  const [rev, setRev] = createSignal(0);
-  const data = (): Data => { rev(); return ctx.data(); };
+  const data = (): Data => ctx.data();
   const [programId, setProgramId] = createSignal<string | null>(null);
   const [date, setDate] = createSignal(today());
   const [status, setStatus] = createSignal('');
@@ -39,7 +37,6 @@ export function mount(ctx: AppContext): SliceView {
     setDate(day);
     setForm(() => (pid ? toForm(openSession(d, day, pid)) : blank()));
     setStatus(pid && d.sessions[sessionId(day, pid)] ? 'Saved' : '');
-    setRev(r => r + 1);
     touched = false;
   }
 
@@ -50,10 +47,9 @@ export function mount(ctx: AppContext): SliceView {
     flush(); // apply pending edits before reading the form
     const s = fromForm(snapshot(form) as SessionForm);
     if (!s.id) return;
-    const d = ctx.data();
-    if (!sessionHasData(s) && !d.sessions[s.id]) { setStatus(''); return; }
-    d.sessions[s.id] = clone({ ...s, updated: Date.now() });
-    setStatus(ctx.save() ? 'Saved' : 'Couldn’t save on this device');
+    if (!sessionHasData(s) && !ctx.data().sessions[s.id]) { setStatus(''); return; }
+    const ok = ctx.update(d => { d.sessions[s.id] = clone({ ...s, updated: Date.now() }); });
+    setStatus(ok ? 'Saved' : 'Couldn’t save on this device');
   }
   function changed(): void {
     touched = true;
@@ -137,8 +133,7 @@ export function mount(ctx: AppContext): SliceView {
     /** params: { program, date } to open a specific session (from History). */
     show(params: ViewParams = {}) {
       if (params.program) { saveNow(); open(params.program, params.date || today()); }
-      else if (!touched) open(programId(), date()); // pick up changes made elsewhere
-      else setRev(r => r + 1);
+      else if (!touched) open(programId(), date()); // pick up program changes made elsewhere
     },
     hide: saveNow,
     reset({ external = false } = {}) {

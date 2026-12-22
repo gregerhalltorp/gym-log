@@ -36,7 +36,7 @@ export function mount(ctx: AppContext): SliceView {
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     }
-    data.settings = data.settings || {}; data.settings.lastBackup = Date.now(); ctx.save(); store.dropV1Copy();
+    ctx.update(d => { d.settings = d.settings || {}; d.settings.lastBackup = Date.now(); }); store.dropV1Copy();
     render(); $('bstat').textContent = 'Backup exported.';
   });
 

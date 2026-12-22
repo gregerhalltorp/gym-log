@@ -3,25 +3,19 @@
 import { test, describe, expect, beforeEach } from 'bun:test';
 import { flush } from 'solid-js';
 import { seedData } from '@shared/upgrade';
-import type { AppContext, SliceView } from '@shared/context';
-import type { Data } from '@shared/types';
+import { clone } from '@shared/data';
+import type { SliceView } from '@shared/context';
 import { mount } from './Exercises';
+import { fakeContext, type FakeContext } from '../../../test/fake-context';
 
-let data: Data, saves: number, view: SliceView;
+let fake: FakeContext, view: SliceView;
+const data = () => fake.ctx.data();
 
 beforeEach(() => {
   document.body.innerHTML = '<div id="exercises"></div>';
-  data = seedData();
-  saves = 0;
-  const ctx: AppContext = {
-    data: () => data,
-    save: () => { saves++; return true; },
-    replaceData: next => { data = next; return true; },
-    navigate: () => {},
-    toast: () => document.createElement('div'),
-    flush: () => {},
-  };
-  view = mount(ctx);
+  const initial = seedData();
+  fake = fakeContext(initial);
+  view = mount(fake.ctx);
   view.show();
   flush();
 });
@@ -52,7 +46,7 @@ function tick(sel: string, on: boolean): void {
 
 describe('Exercises screen', () => {
   test('shows the first exercise by name, with its muscles and alternatives', () => {
-    const first = Object.values(data.exercises).sort((a, b) => a.name.localeCompare(b.name))[0]!;
+    const first = Object.values(data().exercises).sort((a, b) => a.name.localeCompare(b.name))[0]!;
     expect(value('#exsel')).toBe(first.id);
     expect(value('#ex-name')).toBe(first.name);
     expect(value('#ex-pattern')).toBe(first.pattern ?? '');
@@ -78,11 +72,11 @@ describe('Exercises screen', () => {
     tick('#ex-weighted', false);
     choose('#exa-0', '2');
     expect(status()).toBe('Unsaved changes');
-    expect(data.exercises['plank']!.notes).not.toBe('Squeeze glutes');
+    expect(data().exercises['plank']!.notes).not.toBe('Squeeze glutes');
     click('#exsave');
-    const x = data.exercises['plank']!;
+    const x = data().exercises['plank']!;
     expect([x.notes, x.measure, x.weighted, x.muscles[0]!.activation]).toEqual(['Squeeze glutes', 'time', false, 2]);
-    expect(saves).toBe(1);
+    expect(fake.saves()).toBe(1);
     expect(status()).toBe('Saved');
   });
 
@@ -95,7 +89,7 @@ describe('Exercises screen', () => {
     choose('#exm-0', 'abs');
     choose('#exa-0', '4');
     click('#exsave');
-    expect(data.exercises['cable-crunch']).toMatchObject({ name: 'Cable crunch', pattern: 'trunk-flexion', muscles: [{ muscle: 'abs', activation: 4 }] });
+    expect(clone(data().exercises['cable-crunch'])).toMatchObject({ name: 'Cable crunch', pattern: 'trunk-flexion', muscles: [{ muscle: 'abs', activation: 4 }] });
     expect(value('#exsel')).toBe('cable-crunch'); // still showing it under its new id
   });
 
@@ -115,6 +109,6 @@ describe('Exercises screen', () => {
     choose('#exsel', 'goblet-squat');
     click('[data-a="delex"]');
     click('#exsave');
-    expect(data.exercises['goblet-squat']).toBeUndefined();
+    expect(data().exercises['goblet-squat']).toBeUndefined();
   });
 });

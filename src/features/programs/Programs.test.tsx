@@ -3,29 +3,22 @@
 import { test, describe, expect, beforeEach } from 'bun:test';
 import { flush } from 'solid-js';
 import { seedData } from '@shared/upgrade';
-import type { AppContext, SliceView } from '@shared/context';
-import type { Data } from '@shared/types';
+import type { SliceView } from '@shared/context';
 import { mount } from './Programs';
+import { fakeContext, type FakeContext } from '../../../test/fake-context';
 
-let data: Data, saves: number, view: SliceView;
+let fake: FakeContext, view: SliceView;
+const data = () => fake.ctx.data();
 
 beforeEach(() => {
   document.body.innerHTML = '<div id="programs"></div>';
-  data = seedData();
-  data.sessions['2026-12-01_squat-focus'] = {
+  const initial = seedData();
+  initial.sessions['2026-12-01_squat-focus'] = {
     id: '2026-12-01_squat-focus', date: '2026-12-01', program: 'squat-focus', programName: 'Squat focus',
     entries: [{ slot: 's1', exercise: 'hack-squat', name: 'Hack squat', note: '', skipped: false, sets: [{ w: 30, r: 8 }] }],
   };
-  saves = 0;
-  const ctx: AppContext = {
-    data: () => data,
-    save: () => { saves++; return true; },
-    replaceData: next => { data = next; return true; },
-    navigate: () => {},
-    toast: () => document.createElement('div'),
-    flush: () => {},
-  };
-  view = mount(ctx);
+  fake = fakeContext(initial);
+  view = mount(fake.ctx);
   view.show();
   flush();
 });
@@ -66,11 +59,11 @@ describe('Programs screen', () => {
     type('#ps-s1', '5');
     choose('#pe-s2', 'goblet-squat');
     expect(status()).toBe('Unsaved changes');
-    expect(data.programs['squat-focus']!.name).toBe('Squat focus');
+    expect(data().programs['squat-focus']!.name).toBe('Squat focus');
     click('#prsave');
-    const p = data.programs['squat-focus']!;
+    const p = data().programs['squat-focus']!;
     expect([p.name, p.slots[0]!.sets, p.slots[1]!.exercise]).toEqual(['Legs', 5, 'goblet-squat']);
-    expect(saves).toBe(1);
+    expect(fake.saves()).toBe(1);
     expect(status()).toBe('Saved');
     expect(tabs()[0]).toBe('Legs');
   });
@@ -91,7 +84,7 @@ describe('Programs screen', () => {
     click('#predit [data-a="newslot"]');
     expect(exercises().length).toBe(start.length);
     click('#prsave');
-    expect(data.programs['squat-focus']!.slots.map(s => s.id)).toEqual(['s1', 's3', 's4', 's5', 's6', 's2']);
+    expect(data().programs['squat-focus']!.slots.map(s => s.id)).toEqual(['s1', 's3', 's4', 's5', 's6', 's2']);
   });
 
   test('a new program is picked and can be named', () => {
@@ -99,7 +92,7 @@ describe('Programs screen', () => {
     expect(pressed()).toEqual(['new-program']);
     type('#prname', 'Arms');
     click('#prsave');
-    expect(data.programs['new-program']!.name).toBe('Arms');
+    expect(data().programs['new-program']!.name).toBe('Arms');
   });
 
   test('a program with history is archived; one without is deleted', () => {
@@ -116,7 +109,7 @@ describe('Programs screen', () => {
 
   test('unsaved changes survive leaving and coming back; new exercises show up', () => {
     type('#prname', 'Legs');
-    data.exercises['cable-crunch'] = { ...data.exercises['plank']!, id: 'cable-crunch', name: 'Cable crunch' };
+    fake.ctx.update(d => { d.exercises['cable-crunch'] = { ...d.exercises['plank']!, id: 'cable-crunch', name: 'Cable crunch' }; });
     view.show();
     flush();
     expect($<HTMLInputElement>('#prname').value).toBe('Legs');

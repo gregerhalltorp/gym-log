@@ -10,18 +10,14 @@ import type { Data } from '@shared/types';
 import { cards, filterOptions, type Card, type Filter } from './list';
 
 export function mount(ctx: AppContext): SliceView {
-  /** Bumped when the data may have changed, so the lists are worked out again. */
-  const [rev, setRev] = createSignal(0);
-  const data = (): Data => { rev(); return ctx.data(); };
+  const data = (): Data => ctx.data();
   const [filter, setFilter] = createSignal<Filter>('all');
   /** The session whose Delete was pressed once and now asks "Delete for good?". */
   const [armed, setArmed] = createSignal<string | null>(null);
 
   function remove(id: string): void {
     setArmed(null);
-    delete ctx.data().sessions[id];
-    ctx.save();
-    setRev(r => r + 1);
+    ctx.update(d => { delete d.sessions[id]; });
   }
 
   function SessionCard(props: { card: Card }) {
@@ -81,7 +77,7 @@ export function mount(ctx: AppContext): SliceView {
   render(() => <HistoryView />, $('history'));
 
   return {
-    show() { setRev(r => r + 1); },
-    reset() { setArmed(null); setRev(r => r + 1); },
+    show() { /* the list follows the data by itself */ },
+    reset() { setArmed(null); },
   };
 }

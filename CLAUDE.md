@@ -23,7 +23,8 @@
 - **Vertical slices** (see `docs/architecture.md`): each feature lives in `src/features/<slice>/`. Shared code is in `src/shared/` (data types in `types.ts`, the slice contract in `context.ts`) and `src/styles/` (`base.css` tokens, `components.css` building blocks). `src/app.ts` is the shell.
   - Every slice has the same file roles: `index.ts` (public API), `<Slice>.ts` or `<Slice>.tsx` (the screen, PascalCase; a Solid screen may have smaller components beside it), rules files such as `session.ts` with a `.test.ts` beside them, and `<slice>.css` imported by the screen. Solid screens also have component tests (`<Slice>.test.tsx`).
   - Other slices import a slice only as `@features/<slice>`; shared code as `@shared/<file>`. Inside a slice, use relative imports. `src/shared/` never imports from `src/features/`.
-  - Each slice's `mount(ctx)` returns `{ show(params), hide(), reset() }`; slices talk through `ctx` (`data`, `save`, `replaceData`, `navigate`, `toast`, `flush`).
+  - Each slice's `mount(ctx)` returns `{ show(params), hide(), reset() }`; slices talk through `ctx` (`data`, `update`, `replaceData`, `navigate`, `toast`, `flush`).
+  - The data is one Solid store: read it with `ctx.data()` (reactive), change it only with `ctx.update(d => …)`, which also saves.
   - Modules don't touch the page when imported; DOM work happens inside `mount` and the functions it sets up.
   - Rules are pure functions with tests; screen files hold DOM code only.
   - Slice CSS uses the tokens from `src/styles/base.css`, never its own colours. A building block a second slice needs moves to `src/styles/components.css`.

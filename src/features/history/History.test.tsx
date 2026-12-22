@@ -3,11 +3,13 @@
 import { test, describe, expect, beforeEach } from 'bun:test';
 import { flush } from 'solid-js';
 import { seedData } from '@shared/upgrade';
-import type { AppContext, SliceView, View, ViewParams } from '@shared/context';
-import type { Data, Session } from '@shared/types';
+import type { SliceView } from '@shared/context';
+import type { Session } from '@shared/types';
 import { mount } from './History';
+import { fakeContext, type FakeContext } from '../../../test/fake-context';
 
-let data: Data, saves: number, view: SliceView, went: [View, ViewParams | undefined][];
+let fake: FakeContext, view: SliceView;
+const data = () => fake.ctx.data();
 
 const session = (date: string, program: string, w: number): Session => ({
   id: `${date}_${program}`, date, program, programName: '',
@@ -16,18 +18,10 @@ const session = (date: string, program: string, w: number): Session => ({
 
 beforeEach(() => {
   document.body.innerHTML = '<section id="history"></section>';
-  data = seedData();
-  for (const s of [session('2026-12-01', 'squat-focus', 30), session('2026-12-03', 'hinge-focus', 50)]) data.sessions[s.id] = s;
-  saves = 0; went = [];
-  const ctx: AppContext = {
-    data: () => data,
-    save: () => { saves++; return true; },
-    replaceData: next => { data = next; return true; },
-    navigate: (v, p) => { went.push([v, p]); },
-    toast: () => document.createElement('div'),
-    flush: () => {},
-  };
-  view = mount(ctx);
+  const initial = seedData();
+  for (const s of [session('2026-12-01', 'squat-focus', 30), session('2026-12-03', 'hinge-focus', 50)]) initial.sessions[s.id] = s;
+  fake = fakeContext(initial);
+  view = mount(fake.ctx);
   view.show();
   flush();
 });
@@ -53,7 +47,7 @@ describe('History screen', () => {
 
   test('Edit opens the session in Train', () => {
     click('.ses[data-id="2026-12-01_squat-focus"] [data-a="open"]');
-    expect(went).toEqual([['train', { program: 'squat-focus', date: '2026-12-01' }]]);
+    expect(fake.went).toEqual([['train', { program: 'squat-focus', date: '2026-12-01' }]]);
   });
 
   test('Delete asks once more; Keep cancels', () => {
@@ -64,14 +58,13 @@ describe('History screen', () => {
     click(`${card} [data-a="del"]`);
     click(`${card} [data-a="del2"]`);
     expect(ids()).toEqual(['2026-12-01_squat-focus']);
-    expect(Object.keys(data.sessions)).toEqual(['2026-12-01_squat-focus']);
-    expect(saves).toBe(1);
+    expect(Object.keys(data().sessions)).toEqual(['2026-12-01_squat-focus']);
+    expect(fake.saves()).toBe(1);
   });
 
-  test('shows sessions saved elsewhere when opened again', () => {
+  test('shows sessions saved elsewhere straight away', () => {
     const s = session('2026-12-05', 'squat-focus', 32.5);
-    data.sessions[s.id] = s;
-    view.show();
+    fake.ctx.update(d => { d.sessions[s.id] = s; });
     flush();
     expect(ids()[0]).toBe('2026-12-05_squat-focus');
   });

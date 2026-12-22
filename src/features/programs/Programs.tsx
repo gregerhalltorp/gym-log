@@ -13,9 +13,7 @@ import * as E from './editor';
 import { SlotEditor } from './SlotEditor';
 
 export function mount(ctx: AppContext): SliceView {
-  /** Bumped when the data may have changed (new exercises, sessions), so choices are worked out again. */
-  const [rev, setRev] = createSignal(0);
-  const data = (): Data => { rev(); return ctx.data(); };
+  const data = (): Data => ctx.data();
   const [form, setForm] = createStore<{ programs: E.ProgramsForm }>({ programs: {} });
   const [current, setCurrent] = createSignal<string | null>(null);
   const [dirty, setDirty] = createSignal(false);
@@ -37,8 +35,8 @@ export function mount(ctx: AppContext): SliceView {
 
   function save(): void {
     flush(); // apply pending edits before reading the draft
-    ctx.data().programs = clone(E.fromForm(snapshot(form).programs as E.ProgramsForm));
-    const ok = ctx.save();
+    const programs = clone(E.fromForm(snapshot(form).programs as E.ProgramsForm));
+    const ok = ctx.update(d => { d.programs = programs; });
     load();
     setDirty(!ok);
     setStatus(ok ? 'Saved' : 'Couldn’t save on this device');
@@ -123,8 +121,7 @@ export function mount(ctx: AppContext): SliceView {
 
   return {
     show() {
-      if (!dirty()) { load(); setStatus(''); }
-      setRev(r => r + 1);
+      if (!dirty()) { load(); setStatus(''); } // a draft being edited is kept
     },
     reset() { setDirty(false); },
   };

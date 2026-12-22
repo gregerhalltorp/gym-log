@@ -23,6 +23,7 @@ src/
     data.ts               schema, ids, constants (muscles, patterns, measures), lists, sessions newest first
     format.ts             numbers, dates, units, summaries, rest seconds
     store.ts              saving on the device
+    app-data.ts           the data as one Solid store: read reactively, write with update()
     upgrade.ts  seed.ts   version 1 → 2 upgrade; starting exercise bank and program
     dom.ts                $(), esc(), toast(), app version
     data.test.ts  format.test.ts  upgrade.test.ts
@@ -58,6 +59,7 @@ src/
 test/
   architecture.test.ts    checks the rules below
   solid-setup.ts          test preload: a DOM (happy-dom) and Solid's compiler for .tsx
+  fake-context.ts         a slice context for component tests (real store, fake save)
   fixtures/               made-up data
 ```
 
@@ -79,15 +81,16 @@ Each slice's `index.ts` exports `mount(ctx)`, which sets up its part of the page
 ```ts
 // ctx, provided by app.ts
 {
-  data(),                 // the current data
-  save(),                 // write data to the device; returns false if it couldn't
-  replaceData(newData),   // after an import
+  data(),                 // the current data: a read-only Solid store
+  update(d => { … }),     // change the data and save it; returns false if it couldn't be saved
+  replaceData(newData),   // after an import, or when another tab saved
   navigate(view, params), // e.g. navigate('train', { program, date })
   toast(html, ms),        // shared notice
+  flush(),                // save what the current view is holding (before a reload or an export)
 }
 ```
 
-- `show(params)` runs when the tab opens (or when another slice navigates to it), and renders from `ctx.data()`.
+- `show(params)` runs when the tab opens (or when another slice navigates to it). Solid screens follow the data by themselves; `show` only opens what was asked for (Train) or starts a fresh draft (Programs, Exercises).
 - `hide()` runs when leaving: Train uses it to save a pending change.
 - `reset()` runs when the data is replaced (an import, or another tab saving): slices drop their drafts.
 - Programs and Exercises are two views under the Program tab, each with its own draft and Save. A new exercise is saved before it can be picked in a program.
@@ -100,9 +103,19 @@ The markup for each view stays in `index.html` (one `<section>` per tab), so the
 Solid slices and plain ones live side by side; the shell can't tell them apart.
 
 - `mount(ctx)` creates the slice's state (signals and a store), renders the screen component into its section, and returns `show`, `hide` and `reset` as before. Those three only change state; Solid updates the page.
-- `ctx.data()` isn't reactive yet. The screen reads it through a `data()` helper that also reads a `rev` signal, and `show`/`reset` bump `rev` so everything derived from the data is worked out again. Once two or more slices are Solid, the data moves into a shared Solid store and `rev` goes away.
+- Screens read `ctx.data()` directly in JSX and memos, and update when the parts they read change (see "The data store" below).
 - The screen file owns the state; smaller components (`EntryCard.tsx`, `SetRow.tsx`) only display props and report changes through callbacks, so all writes happen in one place.
 - What's being typed lives in the store as text (`form.ts`), and numbers are parsed only when saving, so a field never changes under your fingers (`17,` stays `17,` while you type `17,5`).
+
+### The data store
+
+All data is one Solid store, made in `src/shared/app-data.ts` and handed out through `ctx`.
+
+- **Reading:** `ctx.data()` returns the store. Reading it in a component or memo tracks exactly the parts read, so a screen updates when they change: Train's tiles after a save, History after another tab saves, Programs' exercise lists after a new exercise. No `show()` redraws.
+- **Writing:** only through `ctx.update(d => { … })`, which applies the change and saves the data in one step. Writing to `ctx.data()` directly doesn't work (store proxies are read-only).
+- **Replacing:** `ctx.replaceData(next)` after an import, or with `{ external: true }` when another tab saved (not saved again here). Slices then get `reset()`.
+- **Drafts stay drafts:** Train's session and the Programs and Exercises editors keep their own stores while you edit, and write to the data on save. The data changing underneath doesn't overwrite what's being typed.
+- **Tests:** `test/fake-context.ts` gives component tests a context with the real store and a counting fake save.
 
 ## Where today's code goes
 

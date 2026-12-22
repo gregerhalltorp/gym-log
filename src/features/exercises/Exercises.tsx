@@ -12,9 +12,7 @@ import * as B from './bank';
 import { ExerciseForm } from './ExerciseForm';
 
 export function mount(ctx: AppContext): SliceView {
-  /** Bumped when the data may have changed (programs, sessions), so "in use" is worked out again. */
-  const [rev, setRev] = createSignal(0);
-  const data = (): Data => { rev(); return ctx.data(); };
+  const data = (): Data => ctx.data();
   const [form, setForm] = createStore<{ exercises: B.BankForm }>({ exercises: {} });
   const [current, setCurrent] = createSignal<string | null>(null);
   const [dirty, setDirty] = createSignal(false);
@@ -35,8 +33,7 @@ export function mount(ctx: AppContext): SliceView {
   function save(): void {
     flush(); // apply pending edits before reading the draft
     const { exercises, renamed } = B.finish(snapshot(form).exercises as B.BankForm);
-    ctx.data().exercises = exercises;
-    const ok = ctx.save();
+    const ok = ctx.update(d => { d.exercises = exercises; });
     const c = current();
     if (c && renamed[c]) setCurrent(renamed[c]);
     load();
@@ -101,8 +98,7 @@ export function mount(ctx: AppContext): SliceView {
 
   return {
     show() {
-      if (!dirty()) { load(); setStatus(''); }
-      setRev(r => r + 1);
+      if (!dirty()) { load(); setStatus(''); } // a draft being edited is kept
     },
     reset() { setDirty(false); },
   };
