@@ -1,7 +1,7 @@
 // Gym log screens. Data rules live in model.js, storage in store.js.
 
 import * as M from './model.js';
-import * as store from './store.js';
+import * as store from './shared/store.js';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

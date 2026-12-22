@@ -1,7 +1,8 @@
 // Reading and writing the log in this device's local storage, with the
 // version 1 → 2 upgrade on first load.
 
-import * as M from './model.js';
+import { SCHEMA } from './data.js';
+import { upgradeV1, seedData } from './upgrade.js';
 
 export const KEY = 'gymlog';
 export const V1_KEY = 'gymlog.v1';
@@ -15,13 +16,13 @@ export function load() {
     const raw = localStorage.getItem(KEY);
     if (raw) {
       const d = JSON.parse(raw);
-      if (d && d.schema === M.SCHEMA) return d;
+      if (d && d.schema === SCHEMA) return d;
     }
     const old = localStorage.getItem(V1_KEY);
     if (old) {
       const v1 = JSON.parse(old);
       if (v1 && v1.program && v1.sessions) {
-        const d = M.upgradeV1(v1);
+        const d = upgradeV1(v1);
         localStorage.setItem(KEY, JSON.stringify(d)); // the version 1 copy stays until the next export
         return d;
       }
@@ -29,7 +30,7 @@ export function load() {
   } catch (e) {
     available = false;
   }
-  return M.seedData();
+  return seedData();
 }
 
 export function save(data) {

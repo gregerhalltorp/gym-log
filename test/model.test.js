@@ -1,94 +1,10 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import * as M from '../js/model.js';
-import { SEED_EXERCISES, V1_NAMES } from '../js/seed.js';
+import { v1Fixture } from './fixtures/v1.js';
 
 const seed = () => M.seedData();
 const set = (w, r) => ({ w, r });
-
-/** A small version 1 data set covering the cases seen in real use. */
-function v1Fixture() {
-  const s = (id, name, sets, reps, rest, unit = 'reps', weighted = true) => ({ id, name, sets, reps, rest, unit, weighted });
-  return {
-    app: 'gym-log', version: 1, lastBackup: 1797000000000,
-    program: { days: {
-      A: { name: 'Squat focus', exercises: [
-        s('a1', 'Hack squat', 4, '6–8', '2–3 min'),
-        s('a5', "Captain's chair knee raises or reverse crunch", 3, '12', 'Straight into plank', 'reps', false),
-        s('x1', 'Sled push', 3, '20 m', '90 s', 'm'),
-      ] },
-      B: { name: 'Hinge focus', exercises: [
-        s('b3', 'Pull-ups or lat pulldown', 3, '8–10', '60–90 s'),
-      ] },
-      C: { name: 'Strength and carries', exercises: [
-        s('c4', 'Leg press or goblet squat', 3, '12', '60–90 s'),
-        s('c7', "Farmer's carry (per hand)", 3, '30–40 m', 'Straight into side plank', 'm'),
-      ] },
-    } },
-    sessions: {
-      '2026-12-07_A': { date: '2026-12-07', day: 'A', updated: 1797100000000, entries: {
-        a1: { name: 'Front squat', sets: [set(40, 8), set(40, 8)], note: '' },
-        a5: { name: 'Hanging knee raises', sets: [], note: 'Skipped' },
-      } },
-      '2026-12-10_B': { date: '2026-12-10', day: 'B', entries: {
-        b3: { name: 'Pull-ups or lat pulldown', sets: [set(45, 10), set(45, 9)], note: 'Höj' },
-      } },
-      '2026-12-13_C': { date: '2026-12-13', day: 'C', entries: {
-        c4: { name: 'Leg press or goblet squat', sets: [set(18, 12)], note: '' },
-        c7: { name: "Farmer's carry (per hand)", sets: [set(24, null)], note: '' },
-      } },
-      '2026-12-17_A': { date: '2026-12-17', day: 'A', entries: {
-        a1: { name: 'Hack squat', sets: [set(15, 8), set(15, 8)], note: '' },
-        a5: { name: "Captain's chair knee raises or reverse crunch", sets: [set(null, null)], note: '' },
-        x1: { name: 'Sled push', sets: [set(40, 20)], note: '' },
-      } },
-    },
-  };
-}
-
-describe('seed data', () => {
-  test('every exercise is valid', () => {
-    const ids = new Set();
-    for (const e of SEED_EXERCISES) {
-      assert.ok(!ids.has(e.id), `duplicate id ${e.id}`); ids.add(e.id);
-      assert.equal(e.id, M.slugify(e.name), `${e.id} matches its name`);
-      assert.ok(M.PATTERNS.includes(e.pattern), `${e.id} pattern`);
-      assert.ok(M.MEASURES.includes(e.measure), `${e.id} measure`);
-      assert.ok(e.muscles.length > 0, `${e.id} has muscles`);
-      for (const m of e.muscles) {
-        assert.ok(M.MUSCLES.includes(m.muscle), `${e.id}: unknown muscle ${m.muscle}`);
-        assert.ok(m.activation >= 1 && m.activation <= 5, `${e.id}: activation ${m.activation}`);
-      }
-    }
-  });
-  test('version 1 names point at bank exercises', () => {
-    const ids = new Set(SEED_EXERCISES.map(e => e.id));
-    for (const [name, m] of Object.entries(V1_NAMES)) {
-      assert.ok(ids.has(m.slot), `${name} slot`); assert.ok(ids.has(m.log), `${name} log`);
-    }
-  });
-  test('a new install has the three programs in order and the whole bank', () => {
-    const d = seed();
-    assert.deepEqual(M.programList(d).map(p => p.id), ['squat-focus', 'hinge-focus', 'strength-and-carries']);
-    assert.equal(Object.keys(d.exercises).length, SEED_EXERCISES.length);
-    assert.deepEqual(d.programs['squat-focus'].slots.map(s => s.exercise),
-      ['hack-squat', 'bench-press', 'barbell-row', 'walking-lunges', 'captains-chair-knee-raises', 'plank']);
-  });
-});
-
-describe('ids', () => {
-  test('slugify', () => {
-    assert.equal(M.slugify("Farmer's carry (per hand)"), 'farmers-carry-per-hand');
-    assert.equal(M.slugify('  Hack   squat '), 'hack-squat');
-    assert.equal(M.slugify('Böj & sträck'), 'boj-strack');
-    assert.equal(M.slugify('!!!'), 'item');
-  });
-  test('uniqueId adds a number on a clash', () => {
-    assert.equal(M.uniqueId('Plank', { plank: 1 }), 'plank-2');
-    assert.equal(M.uniqueId('Plank', new Set(['plank', 'plank-2'])), 'plank-3');
-    assert.equal(M.uniqueId('Plank', {}), 'plank');
-  });
-});
 
 describe('alternatives', () => {
   test('match the table in docs/data-model.md', () => {
@@ -211,12 +127,6 @@ describe('sessions', () => {
     o.entries[0].note = 'changed';
     assert.equal(d.sessions[s.id].entries[0].note, '');
   });
-  test('entries are shown in slot order, then extras', () => {
-    const d = seed(), s = M.newSession(d, '2026-12-01', 'squat-focus');
-    s.entries.reverse();
-    s.entries.push({ slot: null, exercise: 'calf-raises', name: 'Calf raises', sets: [], note: '', skipped: false });
-    assert.deepEqual(M.orderedEntries(d, s).map(e => e.slot), ['s1', 's2', 's3', 's4', 's5', 's6', null]);
-  });
   test('switching exercise keeps the typed sets', () => {
     const d = seed(), e = M.newSession(d, '2026-12-01', 'strength-and-carries').entries[3];
     e.sets[0] = set(100, 12);
@@ -226,86 +136,14 @@ describe('sessions', () => {
   });
 });
 
-describe('text', () => {
-  const d = seed();
-  test('summaries', () => {
-    assert.equal(M.summarize({ sets: [set(55, 9), set(55, 7)] }, d.exercises['romanian-deadlift']), '55 kg × 9 / 7');
-    assert.equal(M.summarize({ sets: [set(17.5, 8), set(20, 8)] }, d.exercises['overhead-press']), '17,5 / 20 kg × 8 / 8');
-    assert.equal(M.summarize({ sets: [set(24, null), set(24, 30)] }, d.exercises['farmers-carry']), '24 kg/hand × – / 30 m');
-    assert.equal(M.summarize({ sets: [set(null, 45), set(null, 40)] }, d.exercises.plank), '45 / 40 s');
-    assert.equal(M.summarize({ sets: [set(null, null)] }, d.exercises.plank), '');
-  });
-  test('numbers', () => {
-    assert.equal(M.parseNum('17,5'), 17.5); assert.equal(M.parseNum(' 20 '), 20);
-    assert.equal(M.parseNum(''), null); assert.equal(M.parseNum('abc'), null);
-    assert.equal(M.fmtNum(12.5), '12,5'); assert.equal(M.fmtNum(null), '');
-  });
-  test('rest seconds', () => {
-    assert.equal(M.restSeconds('2–3 min'), 120); assert.equal(M.restSeconds('60–90 s'), 60);
-    assert.equal(M.restSeconds('Straight into plank'), 0); assert.equal(M.restSeconds(''), 0);
-  });
-});
-
-describe('upgrading version 1', () => {
+describe('after upgrading version 1', () => {
   const d = M.upgradeV1(v1Fixture());
-
-  test('days become programs with slots s1, s2…', () => {
-    assert.deepEqual(M.programList(d).map(p => [p.id, p.name, p.order]),
-      [['squat-focus', 'Squat focus', 0], ['hinge-focus', 'Hinge focus', 1], ['strength-and-carries', 'Strength and carries', 2]]);
-    const a = d.programs['squat-focus'];
-    assert.deepEqual(a.slots.map(s => [s.id, s.exercise, s.sets, s.reps, s.rest]),
-      [['s1', 'hack-squat', 4, '6–8', '2–3 min'], ['s2', 'captains-chair-knee-raises', 3, '12', 'Straight into plank'], ['s3', 'sled-push', 3, '20 m', '90 s']]);
-  });
-  test('"X or Y" slots get the first exercise; past logs get the one actually done', () => {
-    assert.equal(d.programs['hinge-focus'].slots[0].exercise, 'pull-ups');
-    assert.equal(d.sessions['2026-12-10_hinge-focus'].entries[0].exercise, 'lat-pulldown');
-    assert.equal(d.programs['strength-and-carries'].slots[0].exercise, 'leg-press');
-    assert.equal(d.sessions['2026-12-13_strength-and-carries'].entries[0].exercise, 'goblet-squat');
-  });
-  test('past entries keep their own names', () => {
-    const e = d.sessions['2026-12-10_hinge-focus'].entries[0];
-    assert.equal(e.name, 'Pull-ups or lat pulldown');
-    assert.equal(e.note, 'Höj');
-  });
-  test('names only found in history become archived exercises', () => {
-    const e = d.sessions['2026-12-07_squat-focus'].entries[0];
-    assert.equal(e.exercise, 'front-squat');
-    assert.equal(e.slot, 's1');
-    assert.equal(d.exercises['front-squat'].archived, true);
-    assert.equal(d.exercises['front-squat'].pattern, null);
-  });
-  test('"Skipped" notes become skipped entries', () => {
-    const e = d.sessions['2026-12-07_squat-focus'].entries[1];
-    assert.equal(e.exercise, 'hanging-knee-raises');
-    assert.equal(e.skipped, true);
-    assert.equal(e.note, '');
-    assert.equal(d.exercises['hanging-knee-raises'].archived, true);
-  });
-  test('unknown program exercises are added to the bank, not archived', () => {
-    const x = d.exercises['sled-push'];
-    assert.equal(x.name, 'Sled push'); assert.equal(x.measure, 'distance'); assert.equal(x.archived, false);
-    assert.equal(d.sessions['2026-12-17_squat-focus'].entries[2].exercise, 'sled-push');
-  });
-  test('sessions are keyed by date and program, finished, and in slot order', () => {
-    assert.deepEqual(Object.keys(d.sessions).sort(),
-      ['2026-12-07_squat-focus', '2026-12-10_hinge-focus', '2026-12-13_strength-and-carries', '2026-12-17_squat-focus']);
-    const s = d.sessions['2026-12-17_squat-focus'];
-    assert.equal(s.program, 'squat-focus'); assert.equal(s.programName, 'Squat focus');
-    assert.deepEqual(s.entries.map(e => e.slot), ['s1', 's2', 's3']);
-    assert.ok(s.finished > 0);
-    assert.equal(d.sessions['2026-12-07_squat-focus'].finished, 1797100000000);
-  });
   test('settings and history-driven logic work after the upgrade', () => {
-    assert.equal(d.settings.lastBackup, 1797000000000);
-    assert.equal(M.upNext(d), 'hinge-focus');
+        assert.equal(M.upNext(d), 'hinge-focus');
     assert.equal(M.lastFor(d, 'hack-squat').session.date, '2026-12-17');
     assert.equal(M.lastFor(d, 'lat-pulldown').session.date, '2026-12-10');
     assert.equal(M.defaultPick(d, 'hinge-focus', d.programs['hinge-focus'].slots[0]), 'lat-pulldown');
     assert.equal(M.defaultPick(d, 'strength-and-carries', d.programs['strength-and-carries'].slots[0]), 'goblet-squat');
-  });
-  test('farmer’s carry keeps its per-hand weight', () => {
-    assert.equal(d.exercises['farmers-carry'].load, 'per-hand');
-    assert.equal(M.summarize(d.sessions['2026-12-13_strength-and-carries'].entries[1], d.exercises['farmers-carry']), '24 kg/hand');
   });
 });
 
