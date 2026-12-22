@@ -1,0 +1,71 @@
+// Rest timer: a countdown bar at the bottom of the screen that beeps (and vibrates where
+// the phone allows) when the rest is over. Arithmetic in countdown.ts.
+
+import './timer.css';
+import { createSignal } from 'solid-js';
+import { render } from '@solidjs/web';
+import { $ } from '@shared/dom';
+import { mmss } from '@shared/format';
+import { plus30, secondsLeft } from './countdown';
+
+type State = 'off' | 'on' | 'done';
+
+const [state, setState] = createSignal<State>('off');
+const [left, setLeft] = createSignal(0);
+/** When the rest ends. A plain number: the interval reads it, nothing on screen does. */
+let endAt = 0;
+let interval: ReturnType<typeof setInterval> | undefined;
+let audio: AudioContext | null = null;
+
+/** Start (or restart) the rest timer. Call from a tap, so the beep is allowed to play. */
+export function start(seconds: number): void {
+  try {
+    const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (Ctx) { audio = audio || new Ctx(); void audio.resume(); }
+  } catch { /* no sound */ }
+  run(Date.now() + seconds * 1000);
+}
+
+function run(end: number): void {
+  endAt = end;
+  setState('on');
+  document.body.classList.add('timing'); // makes room for the bar (timer.css)
+  clearInterval(interval);
+  tick();
+  interval = setInterval(tick, 250);
+}
+
+function tick(): void {
+  const l = secondsLeft(endAt, Date.now());
+  setLeft(l);
+  if (l > 0) return;
+  clearInterval(interval);
+  setState('done');
+  try {
+    if (audio) { const o = audio.createOscillator(), g = audio.createGain(); o.frequency.value = 880; g.gain.value = 0.2; o.connect(g).connect(audio.destination); o.start(); o.stop(audio.currentTime + 0.4); }
+  } catch { /* no sound */ }
+  try { navigator.vibrate?.(300); } catch { /* no vibration */ }
+}
+
+function stop(): void {
+  clearInterval(interval);
+  setState('off');
+  document.body.classList.remove('timing');
+}
+
+function more(): void {
+  if (state() === 'done') start(30);
+  else run(plus30(endAt, Date.now()));
+}
+
+export function mount(): void {
+  render(() => (
+    <div id="timer" class={{ on: state() !== 'off', done: state() === 'done' }}>
+      <div class="wrap">
+        <span id="tleft" role="timer">{state() === 'done' ? 'Rest done' : mmss(left())}</span>
+        <button id="tplus" onClick={more}>+30 s</button>
+        <button id="tstop" onClick={stop}>Stop</button>
+      </div>
+    </div>
+  ), $('timer-root'));
+}

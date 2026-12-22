@@ -4,8 +4,10 @@
 
 import './styles/base.css';
 import './styles/components.css';
-import { $, initToast, toast } from '@shared/dom';
+import { $ } from '@shared/dom';
+import { mountToast, toast } from '@shared/toast';
 import * as store from '@shared/store';
+import { createAppData } from '@shared/app-data';
 import type { AppContext, SliceView, View, ViewParams } from '@shared/context';
 import type { Data } from '@shared/types';
 import * as train from '@features/train';
@@ -18,15 +20,14 @@ import * as timer from '@features/timer';
 
 type TabView = Exclude<View, 'program'>;
 
-let data: Data = store.load();
+const appData = createAppData(store.load(), store.save);
 let current: SliceView | null = null, view: TabView | null = null, programTab: 'programs' | 'exercises' = 'programs';
 
 const ctx: AppContext = {
-  data: () => data,
-  save: () => store.save(data),
+  data: () => appData.data,
+  update: change => appData.update(change),
   replaceData(next, { external = false } = {}) {
-    data = next;
-    const ok = external || store.save(data);
+    const ok = appData.replace(next, { persist: !external });
     for (const s of Object.values(views)) s.reset?.({ external });
     return ok;
   },
@@ -35,7 +36,7 @@ const ctx: AppContext = {
   flush: () => current?.hide?.(),
 };
 
-initToast();
+mountToast($('toast-root'));
 timer.mount();
 const views: Record<TabView, SliceView> = {
   train: train.mount(ctx),

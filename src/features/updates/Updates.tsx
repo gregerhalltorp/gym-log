@@ -1,22 +1,22 @@
 // New-version notices: registers the service worker, says when an update is downloading
-// and ready (with Restart), and once after restarting into a new version.
+// and ready (with Restart), and once after restarting into a new version (version.ts).
+// No screen of its own: it speaks through the shared toast.
 
-import { $, esc, toast, hideToast, appVersion } from '@shared/dom';
+import { appVersion } from '@shared/dom';
+import { hideToast } from '@shared/toast';
 import type { AppContext } from '@shared/context';
+import { startNotice } from './version';
+
+const VERSION_KEY = 'gymlog.version';
 
 export function mount(ctx: AppContext): void {
-  $('toast').addEventListener('click', ev => {
-    if ((ev.target as Element).id === 'upd-restart') { ctx.flush(); location.reload(); }
-  });
+  const restart = () => { ctx.flush(); location.reload(); };
 
   // After a restart into a new version, say so once.
-  const v = appVersion();
   try {
-    const seen = localStorage.getItem('gymlog.version');
-    if (v !== 'dev') {
-      if (seen && seen !== v) toast(`<span>Updated to version ${esc(v)}</span>`, 5000);
-      localStorage.setItem('gymlog.version', v);
-    }
+    const v = appVersion(), { notice, remember } = startNotice(localStorage.getItem(VERSION_KEY), v);
+    if (notice) ctx.toast(notice, 5000);
+    if (remember) localStorage.setItem(VERSION_KEY, v);
   } catch { /* no storage */ }
 
   // No service worker in the dev server: it would cache files that change on every save.
@@ -27,10 +27,11 @@ export function mount(ctx: AppContext): void {
       const reg = await navigator.serviceWorker.register('sw.js');
       const watch = (w: ServiceWorker | null) => {
         if (!w || !hadController) return;
-        toast('<span>Downloading a new version…</span>');
+        ctx.toast('Downloading a new version…');
         w.addEventListener('statechange', () => {
-          if (w.state === 'activated') toast('<span>New version ready.</span><button class="btn pri" id="upd-restart">Restart</button>');
-          else if (w.state === 'redundant') hideToast();
+          if (w.state === 'activated') {
+            ctx.toast(<><span>New version ready.</span><button class="btn pri" id="upd-restart" onClick={restart}>Restart</button></>);
+          } else if (w.state === 'redundant') hideToast();
         });
       };
       if (reg.installing) watch(reg.installing);

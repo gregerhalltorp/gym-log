@@ -23,9 +23,11 @@ src/
     data.ts               schema, ids, constants (muscles, patterns, measures), lists, sessions newest first
     format.ts             numbers, dates, units, summaries, rest seconds
     store.ts              saving on the device
+    app-data.ts           the data as one Solid store: read reactively, write with update()
     upgrade.ts  seed.ts   version 1 → 2 upgrade; starting exercise bank and program
-    dom.ts                $(), esc(), toast()
-    data.test.ts  format.test.ts  upgrade.test.ts
+    dom.ts                $(), app version
+    toast.tsx             the notice at the top of the screen (text or JSX, with a close button)
+    data.test.ts  format.test.ts  upgrade.test.ts  app-data.test.ts  toast.test.tsx
   features/
     train/                Solid. Program tiles, session cards, exercise picker, skip
       index.ts            public API
@@ -35,22 +37,37 @@ src/
       form.ts             rules: the session as edited on screen (text fields), add/remove set, last weights
       session.test.ts  form.test.ts  Train.test.tsx
       train.css
-    history/              session list, edit, delete
-      index.ts  History.ts  history.css
-    programs/             program editor
-      index.ts  Programs.ts  programs.css
-    exercises/            exercise bank editor; alternatives
-      index.ts  Exercises.ts  alternatives.ts  alternatives.test.ts  exercises.css
-    backup/               App page: export, import, version line
-      index.ts  Backup.ts  backup-file.ts  backup-file.test.ts  backup.css
-    updates/              new-version notices
-      index.ts  Updates.ts
-    timer/                rest timer
-      index.ts  Timer.ts  timer.css
+    history/              Solid. Session list, filter, edit, delete
+      index.ts  History.tsx  history.css
+      list.ts             rules: the filter options and what each session card shows
+      list.test.ts  History.test.tsx
+    programs/             Solid. Program editor (a draft until Save)
+      index.ts  Programs.tsx  SlotEditor.tsx  programs.css
+      editor.ts           rules: the draft (sets as text), add/move/remove slots, archive or delete, exercise choices
+      editor.test.ts  Programs.test.tsx
+    exercises/            Solid. Exercise bank editor (a draft until Save); alternatives
+      index.ts  Exercises.tsx  ExerciseForm.tsx  exercises.css
+      bank.ts             rules: the draft, new exercises and their ids, muscles, in use, alternatives shown
+      alternatives.ts     rules: similarity and alternatives (also used by Train)
+      bank.test.ts  alternatives.test.ts  Exercises.test.tsx
+    backup/               Solid. App page: export, import, version line
+      index.ts  Backup.tsx  backup.css
+      backup-file.ts      rules: the file format, reading and merging an import
+      summary.ts          rules: the device line and the import summary
+      backup-file.test.ts  summary.test.ts  Backup.test.tsx
+    updates/              new-version notices (no screen: speaks through the toast)
+      index.ts  Updates.tsx
+      version.ts          rules: when to say "Updated to version x"
+      version.test.ts
+    timer/                Solid. Rest timer bar; start(seconds) is its public API
+      index.ts  Timer.tsx  timer.css
+      countdown.ts        rules: seconds left, +30 s
+      countdown.test.ts  Timer.test.tsx
   service-worker/sw.js    template; scripts/build-sw.ts fills in the version and offline list
 test/
   architecture.test.ts    checks the rules below
   solid-setup.ts          test preload: a DOM (happy-dom) and Solid's compiler for .tsx
+  fake-context.ts         a slice context for component tests (real store, fake save)
   fixtures/               made-up data
 ```
 
@@ -72,30 +89,41 @@ Each slice's `index.ts` exports `mount(ctx)`, which sets up its part of the page
 ```ts
 // ctx, provided by app.ts
 {
-  data(),                 // the current data
-  save(),                 // write data to the device; returns false if it couldn't
-  replaceData(newData),   // after an import
+  data(),                 // the current data: a read-only Solid store
+  update(d => { … }),     // change the data and save it; returns false if it couldn't be saved
+  replaceData(newData),   // after an import, or when another tab saved
   navigate(view, params), // e.g. navigate('train', { program, date })
-  toast(html, ms),        // shared notice
+  toast(message, ms),     // shared notice: text or JSX
+  flush(),                // save what the current view is holding (before a reload or an export)
 }
 ```
 
-- `show(params)` runs when the tab opens (or when another slice navigates to it), and renders from `ctx.data()`.
+- `show(params)` runs when the tab opens (or when another slice navigates to it). Solid screens follow the data by themselves; `show` only opens what was asked for (Train) or starts a fresh draft (Programs, Exercises).
 - `hide()` runs when leaving: Train uses it to save a pending change.
 - `reset()` runs when the data is replaced (an import, or another tab saving): slices drop their drafts.
 - Programs and Exercises are two views under the Program tab, each with its own draft and Save. A new exercise is saved before it can be picked in a program.
 - Slices that aren't tabs (updates, timer) mount without a view and expose what others need: `timer.start(seconds)`.
 
-The markup for each view stays in `index.html` (one `<section>` per tab), so the first screen draws before any script runs. A Solid slice is the exception: its section is empty in `index.html`, and `mount` renders the component into it.
+`index.html` has the header, the tab bar and one empty `<section>` per tab (plus mount points for the toast and the timer); each slice's `mount` renders its component into its own.
 
 ### Solid slices
 
-Solid slices and plain ones live side by side; the shell can't tell them apart.
+Every slice is Solid. The shell (`app.ts`) stays plain TypeScript: it makes the data store, mounts the slices and switches tabs.
 
 - `mount(ctx)` creates the slice's state (signals and a store), renders the screen component into its section, and returns `show`, `hide` and `reset` as before. Those three only change state; Solid updates the page.
-- `ctx.data()` isn't reactive yet. The screen reads it through a `data()` helper that also reads a `rev` signal, and `show`/`reset` bump `rev` so everything derived from the data is worked out again. Once two or more slices are Solid, the data moves into a shared Solid store and `rev` goes away.
+- Screens read `ctx.data()` directly in JSX and memos, and update when the parts they read change (see "The data store" below).
 - The screen file owns the state; smaller components (`EntryCard.tsx`, `SetRow.tsx`) only display props and report changes through callbacks, so all writes happen in one place.
 - What's being typed lives in the store as text (`form.ts`), and numbers are parsed only when saving, so a field never changes under your fingers (`17,` stays `17,` while you type `17,5`).
+
+### The data store
+
+All data is one Solid store, made in `src/shared/app-data.ts` and handed out through `ctx`.
+
+- **Reading:** `ctx.data()` returns the store. Reading it in a component or memo tracks exactly the parts read, so a screen updates when they change: Train's tiles after a save, History after another tab saves, Programs' exercise lists after a new exercise. No `show()` redraws.
+- **Writing:** only through `ctx.update(d => { … })`, which applies the change and saves the data in one step. Writing to `ctx.data()` directly doesn't work (store proxies are read-only).
+- **Replacing:** `ctx.replaceData(next)` after an import, or with `{ external: true }` when another tab saved (not saved again here). Slices then get `reset()`.
+- **Drafts stay drafts:** Train's session and the Programs and Exercises editors keep their own stores while you edit, and write to the data on save. The data changing underneath doesn't overwrite what's being typed.
+- **Tests:** `test/fake-context.ts` gives component tests a context with the real store and a counting fake save.
 
 ## Where today's code goes
 

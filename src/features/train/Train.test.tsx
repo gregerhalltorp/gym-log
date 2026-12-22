@@ -6,26 +6,20 @@ import { flush } from 'solid-js';
 import { seedData } from '@shared/upgrade';
 import { sessionId } from '@shared/data';
 import { today } from '@shared/format';
-import type { AppContext, SliceView } from '@shared/context';
+import type { SliceView } from '@shared/context';
 import type { Data } from '@shared/types';
 import { mount } from './Train';
+import { fakeContext, type FakeContext } from '../../../test/fake-context';
 
-let data: Data, saves: number, view: SliceView;
+let fake: FakeContext, view: SliceView;
+const data = () => fake.ctx.data();
 
 function setUp(prepare: (d: Data) => void = () => {}): void {
   document.body.innerHTML = '<section id="train"></section><div id="timer"></div>';
-  data = seedData();
-  prepare(data);
-  saves = 0;
-  const ctx: AppContext = {
-    data: () => data,
-    save: () => { saves++; return true; },
-    replaceData: next => { data = next; return true; },
-    navigate: () => {},
-    toast: () => document.createElement('div'),
-    flush: () => {},
-  };
-  view = mount(ctx);
+  const initial = seedData();
+  prepare(initial);
+  fake = fakeContext(initial);
+  view = mount(fake.ctx);
   view.show();
   flush();
 }
@@ -65,16 +59,16 @@ describe('Train screen', () => {
     type('#r-0-0', '8');
     view.hide!();
     flush();
-    const s = data.sessions[sessionId(today(), 'squat-focus')]!;
+    const s = data().sessions[sessionId(today(), 'squat-focus')]!;
     expect(s.entries[0]!.sets[0]).toEqual({ w: 17.5, r: 8 });
-    expect(saves).toBe(1);
+    expect(fake.saves()).toBe(1);
     expect($('#status').textContent).toBe('Saved');
   });
 
   test('nothing is saved for an untouched session', () => {
     view.hide!();
-    expect(Object.keys(data.sessions)).toEqual([]);
-    expect(saves).toBe(0);
+    expect(Object.keys(data().sessions)).toEqual([]);
+    expect(fake.saves()).toBe(0);
   });
 
   test('adding a set carries the last set’s weight over; removing takes it away', () => {
@@ -86,6 +80,17 @@ describe('Train screen', () => {
     expect($<HTMLInputElement>(`#w-0-${before}`).value).toBe('20');
     click('.card[data-e="0"] [data-a="del"]');
     expect(sets()).toBe(before);
+  });
+
+  test('follows the data: a renamed program and the first save show at once', () => {
+    fake.ctx.update(d => { d.programs['hinge-focus']!.name = 'Hinge day'; });
+    expect(all('.prog b').map(b => b.textContent)).toContain('Hinge day');
+    expect($('.prog[data-p="squat-focus"] .nx')).not.toBeNull();
+    type('#w-0-0', '20');
+    view.hide!();
+    flush();
+    expect($('.prog[data-p="squat-focus"]').textContent).toContain('Last');
+    expect(document.querySelector('.panel.notice')).toBeNull(); // the "New here?" note goes away
   });
 
   test('skip and undo', () => {
