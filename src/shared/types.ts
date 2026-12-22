@@ -1,0 +1,139 @@
+// The app's data, version 2. See docs/data-model.md for what each part means.
+
+export type Muscle =
+  | 'chest' | 'front-delts' | 'side-delts' | 'rear-delts' | 'triceps' | 'biceps' | 'forearms' | 'grip'
+  | 'lats' | 'upper-back' | 'traps' | 'lower-back' | 'abs' | 'obliques' | 'hip-flexors' | 'glutes'
+  | 'quads' | 'hamstrings' | 'adductors' | 'calves';
+
+export type Pattern =
+  | 'squat' | 'lunge' | 'hinge' | 'horizontal-push' | 'vertical-push' | 'horizontal-pull'
+  | 'vertical-pull' | 'carry' | 'trunk-flexion' | 'anti-extension' | 'anti-rotation'
+  | 'anti-lateral-flexion' | 'isolation';
+
+/** How sets are counted: reps, seconds or metres. */
+export type Measure = 'reps' | 'time' | 'distance';
+
+/** Whether a logged weight is the total or per hand (dumbbells, carries). */
+export type Load = 'total' | 'per-hand';
+
+export interface MuscleWork {
+  muscle: Muscle;
+  /** 1 (barely works it) to 5 (works it very hard). */
+  activation: number;
+}
+
+export interface Exercise {
+  /** Stable slug; never changes, even when renamed. */
+  id: string;
+  name: string;
+  measure: Measure;
+  weighted: boolean;
+  load: Load;
+  /** null until set: an exercise without a pattern has no alternatives. */
+  pattern: Pattern | null;
+  muscles: MuscleWork[];
+  notes: string;
+  /** Hidden from pickers, kept for history. */
+  archived: boolean;
+}
+
+/** A place in a program: what to do there and how much. */
+export interface Slot {
+  /** Stable within its program: s1, s2… */
+  id: string;
+  /** The planned exercise; alternatives come from the exercise bank. */
+  exercise: string;
+  sets: number;
+  /** Free text: "8", "10 per leg", "45 s", "30–40 m". */
+  reps: string;
+  /** Free text; the rest timer reads the first number ("2–3 min", "60–90 s"). */
+  rest: string;
+  hint: string;
+}
+
+/** One workout: what used to be a "day". */
+export interface Program {
+  id: string;
+  name: string;
+  /** Sort order on screen. */
+  order: number;
+  slots: Slot[];
+  archived: boolean;
+}
+
+/** One logged set. `r` is reps, seconds or metres, depending on the exercise. */
+export interface LoggedSet {
+  w: number | null;
+  r: number | null;
+}
+
+/** What was actually done in one slot (or an extra exercise) in a session. */
+export interface Entry {
+  /** null for an exercise not in the program. */
+  slot: string | null;
+  exercise: string;
+  /** The exercise's name on the day, kept for history. */
+  name: string;
+  sets: LoggedSet[];
+  note: string;
+  skipped: boolean;
+}
+
+/** One program done on one date. Id: `${date}_${program}`. */
+export interface Session {
+  id: string;
+  /** YYYY-MM-DD, local date. */
+  date: string;
+  program: string;
+  /** The program's name on the day, kept for history. */
+  programName: string;
+  entries: Entry[];
+  /** When "Finish" was tapped (ms since 1970); absent while in progress. */
+  finished?: number;
+  /** Last saved (ms since 1970). */
+  updated?: number;
+}
+
+export interface Settings {
+  /** Last backup export (ms since 1970). */
+  lastBackup?: number;
+}
+
+export interface Data {
+  schema: 2;
+  exercises: Record<string, Exercise>;
+  programs: Record<string, Program>;
+  sessions: Record<string, Session>;
+  settings: Settings;
+}
+
+/* ---------- Version 1 (only read by the upgrade) ---------- */
+
+export interface V1Exercise {
+  id: string;
+  name: string;
+  sets: number;
+  reps: string;
+  rest: string;
+  unit?: 'reps' | 's' | 'm';
+  weighted?: boolean;
+}
+
+export interface V1Entry {
+  name?: string;
+  sets?: { w?: number | null; r?: number | null }[];
+  note?: string;
+}
+
+export interface V1Session {
+  date: string;
+  day: string;
+  entries?: Record<string, V1Entry>;
+  updated?: number;
+}
+
+export interface V1Data {
+  program?: { days?: Record<string, { name?: string; exercises?: V1Exercise[] }> };
+  sessions?: Record<string, V1Session>;
+  lastBackup?: number;
+}
