@@ -4,7 +4,8 @@
 
 import './styles/base.css';
 import './styles/components.css';
-import { $, initToast, toast } from '@shared/dom';
+import { $ } from '@shared/dom';
+import { mountToast, toast } from '@shared/toast';
 import * as store from '@shared/store';
 import { createAppData } from '@shared/app-data';
 import type { AppContext, SliceView, View, ViewParams } from '@shared/context';
@@ -35,7 +36,7 @@ const ctx: AppContext = {
   flush: () => current?.hide?.(),
 };
 
-initToast();
+mountToast($('toast-root'));
 timer.mount();
 const views: Record<TabView, SliceView> = {
   train: train.mount(ctx),

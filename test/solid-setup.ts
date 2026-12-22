@@ -8,6 +8,9 @@ import { fileURLToPath } from 'node:url';
 
 GlobalRegistrator.register();
 
+// Filled in by Vite at build time (vite.config.ts); 'dev' as in the dev server.
+(globalThis as { __APP_VERSION__?: string }).__APP_VERSION__ = 'dev';
+
 plugin({
   name: 'solid-tsx',
   setup(build) {

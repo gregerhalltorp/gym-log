@@ -1,5 +1,6 @@
 // The contract between the shell (src/app.ts) and the slices. See docs/architecture.md.
 
+import type { JSX } from '@solidjs/web';
 import type { Data } from './types';
 
 /** The views the shell can show. 'program' means whichever of programs/exercises was used last. */
@@ -20,7 +21,8 @@ export interface AppContext {
   /** Replace all data (after an import, or when another tab saved) and let the slices start over. */
   replaceData(next: Data, opts?: { external?: boolean }): boolean;
   navigate(view: View, params?: ViewParams): void;
-  toast(html: string, ms?: number): HTMLElement;
+  /** Show a notice at the top of the screen (text or JSX); `ms` hides it after that long. */
+  toast(message: JSX.Element, ms?: number): void;
   /** Save anything the current view is holding (before a reload or an export). */
   flush(): void;
 }

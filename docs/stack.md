@@ -1,6 +1,6 @@
 # Stack: TypeScript, Bun and Solid
 
-Status: **phase 1 done; phase 2 under way** (Train is Solid). Decisions: Solid 2.0, `bun:test`, Vite.
+Status: **phases 1 and 2 done**: every screen is Solid, and the data is one Solid store. Decisions: Solid 2.0, `bun:test`, Vite.
 
 ## Goals
 
@@ -82,19 +82,20 @@ Screens become Solid components, one slice at a time, starting with Train, which
 | History | yes |
 | Programs | yes |
 | Exercises | yes |
-| Backup, Updates, Timer | not yet |
+| The data store | yes |
+| Backup, Updates (and the toast), Timer | yes |
 
 ### How Solid is set up
 
 - **Packages:** `solid-js` and `@solidjs/web` (the app's only runtime dependencies), `@solidjs/vite-plugin` for Vite, `@happy-dom/global-registrator` for tests.
 - **TypeScript:** `"jsx": "preserve"` and `"jsxImportSource": "@solidjs/web"`; Vite's plugin compiles the JSX.
-- **Tests:** `test/solid-setup.ts` (preloaded by `bunfig.toml`) registers happy-dom, compiles `.tsx` with Solid's compiler, and points `solid-js` and `@solidjs/web` at their browser builds in development flavour. Without that, Bun picks Solid's server build ("Client-only API called on the server side"). Component tests call `flush()` from `solid-js` after an action: Solid 2 applies updates after a microtask.
+- **Tests:** `test/solid-setup.ts` (preloaded by `bunfig.toml`) registers happy-dom, compiles `.tsx` with Solid's compiler, and points `solid-js` and `@solidjs/web` at their browser builds in development flavour. Without that, Bun picks Solid's server build ("Client-only API called on the server side"). It also defines `__APP_VERSION__` as `'dev'`, which Vite fills in for the app. Component tests call `flush()` from `solid-js` after an action: Solid 2 applies updates after a microtask.
 - **Size:** the app's script grew from about 12 kB to 37 kB gzipped. Most of that is Solid 2's runtime, which includes async and transitions we don't use yet. It's downloaded once and kept for offline use, so this is fine for now.
 - **Solid 2 differs from most examples online** (which are Solid 1). The package's own `node_modules/solid-js/CHEATSHEET.md` is the reference: setters apply after a microtask, store setters take a draft function, no writes inside component bodies or memos, `<For>` passes the item as a value and the index as an accessor, `onMount` is now `onSettled`. For a `<select>`, set `value` on the select as well as `selected` on its options: happy-dom (the test DOM) ignores `selected` on options added after the select was created.
 
 ### Stage 3, maybe: TSRX
 
-`@solidjs/vite-plugin` 3.0 (stable, not a pre-release as first thought) has experimental support for `.tsrx` files, and Solid's compiler can read them. Worth a try on one component once the slices are converted.
+`@solidjs/vite-plugin` 3.0 (stable, not a pre-release as first thought) has experimental support for `.tsrx` files, and Solid's compiler can read them. Worth a try on one component, now that the slices are converted.
 
 ## Decisions
 

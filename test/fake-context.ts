@@ -22,7 +22,7 @@ export function fakeContext(initial: Data): FakeContext {
     update: change => app.update(change),
     replaceData: next => app.replace(next),
     navigate: (v, p) => { went.push([v, p]); },
-    toast: () => document.createElement('div'),
+    toast: () => {},
     flush: () => {},
   };
   return { ctx, saves: () => saves, went };

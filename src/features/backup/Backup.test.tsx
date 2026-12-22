@@ -1,0 +1,72 @@
+// Component tests for the App page (backup), in happy-dom (see test/solid-setup.ts).
+
+import { test, describe, expect, beforeEach } from 'bun:test';
+import { flush } from 'solid-js';
+import { seedData } from '@shared/upgrade';
+import type { SliceView } from '@shared/context';
+import type { Session } from '@shared/types';
+import { mount } from './Backup';
+import { backupOf } from './backup-file';
+import { fakeContext, type FakeContext } from '../../../test/fake-context';
+
+let fake: FakeContext, view: SliceView;
+const data = () => fake.ctx.data();
+const session = (date: string, program: string): Session =>
+  ({ id: `${date}_${program}`, date, program, programName: '', entries: [] });
+
+beforeEach(() => {
+  document.body.innerHTML = '<section id="app"></section>';
+  const initial = seedData();
+  initial.sessions['2026-12-01_squat-focus'] = session('2026-12-01', 'squat-focus');
+  fake = fakeContext(initial);
+  view = mount(fake.ctx);
+  view.show();
+  flush();
+});
+
+const text = (sel: string) => document.querySelector(sel)?.textContent ?? null;
+function click(sel: string): void { document.querySelector<HTMLElement>(sel)!.click(); flush(); }
+
+/** Pick a file in the hidden file input. */
+async function pick(content: string): Promise<void> {
+  const input = document.querySelector<HTMLInputElement>('#bfile')!;
+  const file = new File([content], 'backup.json', { type: 'application/json' });
+  Object.defineProperty(input, 'files', { value: [file], configurable: true });
+  input.dispatchEvent(new Event('change', { bubbles: true }));
+  await new Promise(r => setTimeout(r, 20)); // reading the file
+  flush();
+}
+
+describe('App page', () => {
+  test('says how many sessions are on the device, and shows the version', () => {
+    expect(text('#bwhen')).toBe('1 session on this device. Not exported yet.');
+    expect(text('#ver')).toBe('Gym log · Version dev');
+  });
+
+  test('follows the data: a new session shows in the count at once', () => {
+    fake.ctx.update(d => { d.sessions['2026-12-02_hinge-focus'] = session('2026-12-02', 'hinge-focus'); });
+    expect(text('#bwhen')).toBe('2 sessions on this device. Not exported yet.');
+  });
+
+  test('import: summary first, then Import merges the file in', async () => {
+    const other = seedData();
+    other.sessions['2026-11-07_hinge-focus'] = session('2026-11-07', 'hinge-focus');
+    other.sessions['2026-12-22_squat-focus'] = session('2026-12-22', 'squat-focus');
+    await pick(JSON.stringify(backupOf(other)));
+    expect(text('#bconfirm p')).toStartWith('This file has 2 sessions (7 Nov – 22 Dec), 3 programs and');
+    click('#bdo');
+    expect(Object.keys(data().sessions).sort()).toEqual(['2026-11-07_hinge-focus', '2026-12-01_squat-focus', '2026-12-22_squat-focus']);
+    expect(text('#bstat')).toBe('Import done.');
+    expect(text('#bconfirm p')).toBeNull();
+  });
+
+  test('import: Cancel leaves the data alone; a wrong file is refused', async () => {
+    await pick(JSON.stringify(backupOf(seedData())));
+    click('#bno');
+    expect(text('#bconfirm p')).toBeNull();
+    expect(Object.keys(data().sessions).length).toBe(1);
+    await pick('{"not":"a backup"}');
+    expect(text('#bstat')).toBe('That file isn’t a Gym log backup.');
+    expect(text('#bconfirm p')).toBeNull();
+  });
+});

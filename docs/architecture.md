@@ -25,8 +25,9 @@ src/
     store.ts              saving on the device
     app-data.ts           the data as one Solid store: read reactively, write with update()
     upgrade.ts  seed.ts   version 1 → 2 upgrade; starting exercise bank and program
-    dom.ts                $(), esc(), toast(), app version
-    data.test.ts  format.test.ts  upgrade.test.ts
+    dom.ts                $(), app version
+    toast.tsx             the notice at the top of the screen (text or JSX, with a close button)
+    data.test.ts  format.test.ts  upgrade.test.ts  app-data.test.ts  toast.test.tsx
   features/
     train/                Solid. Program tiles, session cards, exercise picker, skip
       index.ts            public API
@@ -49,12 +50,19 @@ src/
       bank.ts             rules: the draft, new exercises and their ids, muscles, in use, alternatives shown
       alternatives.ts     rules: similarity and alternatives (also used by Train)
       bank.test.ts  alternatives.test.ts  Exercises.test.tsx
-    backup/               App page: export, import, version line
-      index.ts  Backup.ts  backup-file.ts  backup-file.test.ts  backup.css
-    updates/              new-version notices
-      index.ts  Updates.ts
-    timer/                rest timer
-      index.ts  Timer.ts  timer.css
+    backup/               Solid. App page: export, import, version line
+      index.ts  Backup.tsx  backup.css
+      backup-file.ts      rules: the file format, reading and merging an import
+      summary.ts          rules: the device line and the import summary
+      backup-file.test.ts  summary.test.ts  Backup.test.tsx
+    updates/              new-version notices (no screen: speaks through the toast)
+      index.ts  Updates.tsx
+      version.ts          rules: when to say "Updated to version x"
+      version.test.ts
+    timer/                Solid. Rest timer bar; start(seconds) is its public API
+      index.ts  Timer.tsx  timer.css
+      countdown.ts        rules: seconds left, +30 s
+      countdown.test.ts  Timer.test.tsx
   service-worker/sw.js    template; scripts/build-sw.ts fills in the version and offline list
 test/
   architecture.test.ts    checks the rules below
@@ -85,7 +93,7 @@ Each slice's `index.ts` exports `mount(ctx)`, which sets up its part of the page
   update(d => { … }),     // change the data and save it; returns false if it couldn't be saved
   replaceData(newData),   // after an import, or when another tab saved
   navigate(view, params), // e.g. navigate('train', { program, date })
-  toast(html, ms),        // shared notice
+  toast(message, ms),     // shared notice: text or JSX
   flush(),                // save what the current view is holding (before a reload or an export)
 }
 ```
@@ -96,11 +104,11 @@ Each slice's `index.ts` exports `mount(ctx)`, which sets up its part of the page
 - Programs and Exercises are two views under the Program tab, each with its own draft and Save. A new exercise is saved before it can be picked in a program.
 - Slices that aren't tabs (updates, timer) mount without a view and expose what others need: `timer.start(seconds)`.
 
-The markup for each view stays in `index.html` (one `<section>` per tab), so the first screen draws before any script runs. A Solid slice is the exception: its section is empty in `index.html`, and `mount` renders the component into it.
+`index.html` has the header, the tab bar and one empty `<section>` per tab (plus mount points for the toast and the timer); each slice's `mount` renders its component into its own.
 
 ### Solid slices
 
-Solid slices and plain ones live side by side; the shell can't tell them apart.
+Every slice is Solid. The shell (`app.ts`) stays plain TypeScript: it makes the data store, mounts the slices and switches tabs.
 
 - `mount(ctx)` creates the slice's state (signals and a store), renders the screen component into its section, and returns `show`, `hide` and `reset` as before. Those three only change state; Solid updates the page.
 - Screens read `ctx.data()` directly in JSX and memos, and update when the parts they read change (see "The data store" below).
