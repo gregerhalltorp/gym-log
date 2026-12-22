@@ -18,14 +18,14 @@
 
 - TypeScript (strict), built with Vite, run and tested with Bun. See `docs/stack.md`.
   - `bun install`, then `bun run dev` (dev server), `bun test`, `bun run typecheck`, `bun run build` (into `dist/`), or `bun run check` for all three.
-  - Dependencies are pinned to exact versions; `bun.lock` is committed. The only runtime dependencies are `solid-js` and `@solidjs/web`.
+  - Dependencies are pinned to exact versions; `bun.lock` is committed. The only runtime dependencies are `solid-js`, `@solidjs/web` and `@solidjs/router`.
 - **Solid 2.0** for every screen (see `docs/stack.md` for how it's set up). Solid 2 differs from most examples online; `node_modules/solid-js/CHEATSHEET.md` is the reference.
-- **Vertical slices** (see `docs/architecture.md`): each feature lives in `src/features/<slice>/`. Shared code is in `src/shared/` (data types in `types.ts`, the slice contract in `context.ts`) and `src/styles/` (`base.css` tokens, `components.css` building blocks). `src/app.ts` is the shell.
-  - Every slice has the same file roles: `index.ts` (public API), `<Slice>.tsx` (the screen, PascalCase; smaller components may sit beside it), rules files such as `session.ts` with a `.test.ts` beside them, and `<slice>.css` imported by the screen. Screens also have component tests (`<Slice>.test.tsx`); `test/fake-context.ts` gives them a context.
+- **Vertical slices** (see `docs/architecture.md`): each feature lives in `src/features/<slice>/`. Shared code is in `src/shared/` (data types in `types.ts`, the slice contract in `context.ts`) and `src/styles/` (`base.css` tokens, `components.css` building blocks). The shell is `src/main.tsx` (entry), `src/start.tsx` (wiring), `src/routes.tsx` (URLs, see `docs/routing.md`) and `src/App.tsx` (the root component).
+  - Every slice has the same file roles: `index.ts` (public API), `<Slice>.tsx` (the screen, PascalCase; smaller components may sit beside it), rules files such as `session.ts` with a `.test.ts` beside them, and `<slice>.css` imported by the screen. Screens also have component tests (`<Slice>.test.tsx`); `test/fake-context.ts` gives them a context and `test/screen.tsx` shows a screen the way the router does; `test/app.test.tsx` tests the whole app with its routes.
   - Other slices import a slice only as `@features/<slice>`; shared code as `@shared/<file>`. Inside a slice, use relative imports. `src/shared/` never imports from `src/features/`.
-  - Each slice's `mount(ctx)` returns `{ show(params), hide(), reset() }`; slices talk through `ctx` (`data`, `update`, `replaceData`, `navigate`, `toast`, `flush`).
+  - Each screen slice's `create(ctx)` runs once at start and returns `{ View, leave(), reset() }`; state lives in `create`, so it survives the router removing `View`. Slices talk through `ctx` (`data`, `update`, `replaceData`, `navigate`, `toast`, `flush`) and never import the router.
   - The data is one Solid store: read it with `ctx.data()` (reactive), change it only with `ctx.update(d => …)`, which also saves.
-  - Modules don't touch the page when imported; DOM work happens inside `mount` and the functions it sets up.
+  - Modules don't touch the page when imported; only `main.tsx` starts anything.
   - Rules are pure functions with tests; screen files hold DOM code only.
   - Slice CSS uses the tokens from `src/styles/base.css`, never its own colours. A building block a second slice needs moves to `src/styles/components.css`.
   - `test/architecture.test.ts` checks these rules.

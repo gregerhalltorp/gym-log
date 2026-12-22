@@ -3,13 +3,11 @@
 // Rules: session.ts (what to show) and form.ts (editing).
 
 import './train.css';
-import { createMemo, createSignal, createStore, flush, For, Show, snapshot } from 'solid-js';
-import { render } from '@solidjs/web';
-import { $ } from '@shared/dom';
+import { createEffect, createMemo, createSignal, createStore, flush, For, Show, snapshot } from 'solid-js';
 import { clone, orderedEntries, programList, sessionHasData, sessionId, sessionsNewestFirst } from '@shared/data';
 import { today } from '@shared/format';
 import * as store from '@shared/store';
-import type { AppContext, SliceView, ViewParams } from '@shared/context';
+import type { AppContext, Slice } from '@shared/context';
 import type { Data } from '@shared/types';
 import { alternatives } from '@features/exercises';
 import { start as startTimer } from '@features/timer';
@@ -20,7 +18,10 @@ import { EntryCard, type PickerOption } from './EntryCard';
 
 const blank = (): SessionForm => ({ id: '', date: '', program: '', programName: '', entries: [] });
 
-export function mount(ctx: AppContext): SliceView {
+/** Route params: the session to open (from History's Edit), or none for the program up next. */
+export interface TrainProps extends Record<string, unknown> { params?: { program?: string; date?: string } }
+
+export function create(ctx: AppContext): Slice<TrainProps> {
   const data = (): Data => ctx.data();
   const [programId, setProgramId] = createSignal<string | null>(null);
   const [date, setDate] = createSignal(today());
@@ -29,15 +30,26 @@ export function mount(ctx: AppContext): SliceView {
   let touched = false;
   let saveTimer: ReturnType<typeof setTimeout> | undefined;
 
-  /** Open the session for a program (or the one up next) on a date. */
+  /**
+   * Open the session for a program (or the one up next) on a date. The draft is a copy of
+   * the saved data at this moment, so it reads a plain snapshot, not the live store: what's
+   * being typed must not change when the data does.
+   */
   function open(program: string | null, day: string): void {
-    const d = ctx.data();
+    const d = snapshot(ctx.data()) as Data;
     const pid = program && d.programs[program] ? program : upNext(d);
     setProgramId(pid);
     setDate(day);
     setForm(() => (pid ? toForm(openSession(d, day, pid)) : blank()));
     setStatus(pid && d.sessions[sessionId(day, pid)] ? 'Saved' : '');
     touched = false;
+  }
+
+  /** What the URL asks Train to show; see TrainView. */
+  function openFromUrl(program: string | undefined, day: string | undefined): void {
+    if (program) {
+      if (program !== programId() || (day || today()) !== date()) { saveNow(); open(program, day || today()); }
+    } else if (!touched) open(programId(), date());
   }
 
   /* ---------- Saving ---------- */
@@ -68,7 +80,22 @@ export function mount(ctx: AppContext): SliceView {
 
   /* ---------- Screen ---------- */
 
-  function TrainView() {
+  function TrainView(props: TrainProps) {
+    // The URL asks for a session (#/train/:program/:date) or, at #/train, for the one on
+    // screen again (picking up program changes made elsewhere) unless it's being typed.
+    // A change of URL is handled like a tap: the effect only notices it, and opening (which
+    // saves, reads the data and fills the draft) runs as its own task just after.
+    createEffect(
+      () => [props.params?.program, props.params?.date] as const,
+      ([program, day]) => { queueMicrotask(() => openFromUrl(program, day)); },
+    );
+    /** Picking another program or date here: the URL no longer names what's on screen. */
+    function choose(program: string | null, day: string): void {
+      saveNow();
+      open(program, day);
+      if (props.params?.program) ctx.navigate('train', undefined, { replace: true });
+    }
+
     const tiles = createMemo<Tile[]>(() => {
       const d = data(), next = upNext(d), sessions = sessionsNewestFirst(d);
       return programList(d).map(p => ({ id: p.id, name: p.name, upNext: p.id === next, lastDate: sessions.find(s => s.program === p.id)?.date ?? null }));
@@ -87,10 +114,10 @@ export function mount(ctx: AppContext): SliceView {
 
     return (
       <>
-        <ProgramTiles tiles={tiles()} selected={programId()} onSelect={id => { saveNow(); open(id, date()); }} />
+        <ProgramTiles tiles={tiles()} selected={programId()} onSelect={id => choose(id, date())} />
         <div class="bar">
           <input type="date" id="date" aria-label="Session date" value={date()}
-            onChange={e => { saveNow(); open(programId(), e.currentTarget.value || today()); }} />
+            onChange={e => choose(programId(), e.currentTarget.value || today())} />
           <span id="status" role="status">{status()}</span>
         </div>
         <div id="cards">
@@ -127,19 +154,12 @@ export function mount(ctx: AppContext): SliceView {
     );
   }
 
-  render(() => <TrainView />, $('train'));
-
   return {
-    /** params: { program, date } to open a specific session (from History). */
-    show(params: ViewParams = {}) {
-      if (params.program) { saveNow(); open(params.program, params.date || today()); }
-      else if (!touched) open(programId(), date()); // pick up program changes made elsewhere
-    },
-    hide: saveNow,
+    View: TrainView,
+    leave() { if (saveTimer) saveNow(); },
     reset({ external = false } = {}) {
-      if (external && touched) return;
-      touched = false;
-      if (!external) setProgramId(null);
+      if (external && touched) return; // another tab saved: keep what's being typed here
+      open(external ? programId() : null, date());
     },
   };
 }

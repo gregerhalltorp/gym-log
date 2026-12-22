@@ -73,6 +73,12 @@ test('shared code never imports from a slice', () => {
   }
 });
 
+test('only the shell uses the router; slices navigate through ctx', () => {
+  for (const f of sourceFiles.filter(f => f.startsWith('src/features/') || f.startsWith('src/shared/'))) {
+    for (const { spec } of importsOf(f)) expect(spec.startsWith('@solidjs/router'), `${f} imports the router`).toBe(false);
+  }
+});
+
 test('slice styles use the shared tokens, not their own colours', () => {
   const colour = /#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/i;
   for (const f of cssFiles.filter(f => f.startsWith('src/features/'))) {
@@ -89,7 +95,10 @@ test('each slice stylesheet is imported by its own slice', () => {
 });
 
 test('every source file and stylesheet is used by the app (no leftovers)', () => {
-  const seen = new Set<string>(), queue = ['src/app.ts'];
+  // Start where the page does: the script index.html loads.
+  const entry = read('index.html').match(/<script type="module" src="\/([^"]+)"/)?.[1];
+  expect(entry, 'index.html loads no module script').toBeDefined();
+  const seen = new Set<string>(), queue = [entry!];
   while (queue.length) {
     const f = queue.pop()!;
     if (seen.has(f)) continue;

@@ -11,9 +11,12 @@ What several slices need lives in a small **shared** layer. Shared code never de
 ## Layout
 
 ```
-index.html                public/ (manifest, icons)
+index.html                <head> and an empty #root; public/ (manifest, icons)
 src/
-  app.ts                  shell: starts the app, tabs, navigation, hands each slice its context
+  main.tsx                the page's entry point: startApp(), and following other tabs
+  start.tsx               startApp(): the data store, ctx, the screens, the router and App
+  routes.tsx              which screen each URL shows (docs/routing.md); pathFor()
+  App.tsx                 the root: header, tab links, the routed screen, toast, timer bar
   styles/
     base.css              tokens (colours, type, spacing, radii), reset, page layout
     components.css        shared building blocks: buttons, inputs, cards, panels, chips, segmented control, toast
@@ -31,7 +34,7 @@ src/
   features/
     train/                Solid. Program tiles, session cards, exercise picker, skip
       index.ts            public API
-      Train.tsx           screen: state, saving, and mount()
+      Train.tsx           screen: state, saving, opening what the URL asks for
       ProgramTiles.tsx  EntryCard.tsx  SetRow.tsx   components; display only, changes go out as callbacks
       session.ts          rules: up next, last time, default pick, new/open session
       form.ts             rules: the session as edited on screen (text fields), add/remove set, last weights
@@ -67,53 +70,53 @@ src/
 test/
   architecture.test.ts    checks the rules below
   solid-setup.ts          test preload: a DOM (happy-dom) and Solid's compiler for .tsx
+  app.test.tsx            the whole app with its routes: tabs, URLs, back, drafts kept
   fake-context.ts         a slice context for component tests (real store, fake save)
+  screen.tsx              shows a slice's View in tests the way the router does
   fixtures/               made-up data
 ```
 
 ## Rules
 
 1. **A slice's public API is its `index.ts`.** Other slices import a slice only as `@features/<slice>`, never its other files; shared code as `@shared/<file>`. Inside a slice, imports are relative. Example: Train imports `alternatives` from `@features/exercises`.
-2. **Slices never import another slice's screen.** Public APIs export rules and data functions, plus the slice's own `mount`. Only `app.ts` calls `mount`.
+2. **Slices never import another slice's screen.** Public APIs export rules and data functions, plus the slice's own `create`. Only the shell (`start.tsx`) calls `create`, and only the shell uses the router: slices move between screens with `ctx.navigate`.
 3. **Shared code never imports from `features/`.**
 4. **Rules are pure and tested.** Screen files (`Train.tsx` etc.) hold DOM code only; anything worth testing goes in a rules file next to it, with a `.test.ts` beside it. Solid screens also get component tests (`<Slice>.test.tsx`) for behaviour: typing, saving, buttons.
 5. **Styles: slices use the shared layer first.** A slice's CSS only covers what's specific to it, and uses the tokens from `base.css` (colours, sizes, radii) rather than its own values. A new building block that a second slice needs moves to `components.css`.
 6. **Every file the app loads is in the service worker's offline list.** Since the TypeScript move the build generates that list, so this is no longer checked by hand.
 
-Rules 1, 3 and 6 are checked by `test/architecture.test.ts`, which reads the import lines and `sw.js`. Rule 5's "tokens only" is checked roughly: slice CSS may not contain colour values.
+Rules 1, 2 (the router part), 3 and 6 are checked by `test/architecture.test.ts`, which reads the import lines and `sw.js`. Rule 5's "tokens only" is checked roughly: slice CSS may not contain colour values.
 
 ## How a slice plugs in
 
-Each slice's `index.ts` exports `mount(ctx)`, which sets up its part of the page once and returns `{ show(params), hide(), reset() }`. The types are in `src/shared/context.ts`.
+Each screen slice's `index.ts` exports `create(ctx)`, which runs once when the app starts, holds the slice's state, and returns `{ View, leave(), reset() }`. The types are in `src/shared/context.ts`; how URLs map to screens is in `docs/routing.md`.
 
 ```ts
-// ctx, provided by app.ts
+// ctx, provided by start.tsx
 {
-  data(),                 // the current data: a read-only Solid store
-  update(d => { … }),     // change the data and save it; returns false if it couldn't be saved
-  replaceData(newData),   // after an import, or when another tab saved
-  navigate(view, params), // e.g. navigate('train', { program, date })
-  toast(message, ms),     // shared notice: text or JSX
-  flush(),                // save what the current view is holding (before a reload or an export)
+  data(),                          // the current data: a read-only Solid store
+  update(d => { … }),              // change the data and save it; returns false if it couldn't be saved
+  replaceData(newData),            // after an import, or when another tab saved
+  navigate(view, params, { replace }), // e.g. navigate('train', { program, date }); the shell turns it into a URL
+  toast(message, ms),              // shared notice: text or JSX
+  flush(),                         // save what the screens are holding (before a reload or an export)
 }
 ```
 
-- `show(params)` runs when the tab opens (or when another slice navigates to it). Solid screens follow the data by themselves; `show` only opens what was asked for (Train) or starts a fresh draft (Programs, Exercises).
-- `hide()` runs when leaving: Train uses it to save a pending change.
-- `reset()` runs when the data is replaced (an import, or another tab saving): slices drop their drafts.
-- Programs and Exercises are two views under the Program tab, each with its own draft and Save. A new exercise is saved before it can be picked in a program.
-- Slices that aren't tabs (updates, timer) mount without a view and expose what others need: `timer.start(seconds)`.
-
-`index.html` has the header, the tab bar and one empty `<section>` per tab (plus mount points for the toast and the timer); each slice's `mount` renders its component into its own.
+- `View` is the screen. The router renders it for its URL and removes it when you leave, so state lives in `create`, not in the component: a Programs draft survives a trip to Train. Route params arrive as props (Train's `params.program` and `params.date`).
+- `leave()` saves anything pending. The route calls it when its screen is removed, and `ctx.flush()` calls every slice's.
+- `reset()` runs when the data is replaced (an import, or another tab saving): slices drop their drafts, or keep what's being typed when another tab saved.
+- Programs and Exercises are two screens under the Program tab, each with its own draft and Save, switched by a toggle. A new exercise is saved before it can be picked in a program.
+- Slices without a screen expose what others need: `timer.start(seconds)` and the `TimerBar` the App root shows; `updates.mount(ctx)` for the new-version notices.
 
 ### Solid slices
 
-Every slice is Solid. The shell (`app.ts`) stays plain TypeScript: it makes the data store, mounts the slices and switches tabs.
+Every slice is Solid, and so is the shell: `App.tsx` is the root component, and the router decides which screen sits in it.
 
-- `mount(ctx)` creates the slice's state (signals and a store), renders the screen component into its section, and returns `show`, `hide` and `reset` as before. Those three only change state; Solid updates the page.
 - Screens read `ctx.data()` directly in JSX and memos, and update when the parts they read change (see "The data store" below).
 - The screen file owns the state; smaller components (`EntryCard.tsx`, `SetRow.tsx`) only display props and report changes through callbacks, so all writes happen in one place.
 - What's being typed lives in the store as text (`form.ts`), and numbers are parsed only when saving, so a field never changes under your fingers (`17,` stays `17,` while you type `17,5`).
+- Train opens what the URL asks for when its params change. The effect only notices the change; the opening itself (save what's pending, read the data, fill the draft) runs as its own task right after, like a tap would. Opening reads a plain `snapshot` of the data, because the draft is a copy that must not follow the store while you type.
 
 ### The data store
 
@@ -125,7 +128,11 @@ All data is one Solid store, made in `src/shared/app-data.ts` and handed out thr
 - **Drafts stay drafts:** Train's session and the Programs and Exercises editors keep their own stores while you edit, and write to the data on save. The data changing underneath doesn't overwrite what's being typed.
 - **Tests:** `test/fake-context.ts` gives component tests a context with the real store and a counting fake save.
 
-## Where today's code goes
+## How we got here
+
+The rest of this file is the original plan for moving from one `app.js` to slices (version 2.0.1), kept for the record. Since then: TypeScript, Bun and Vite (`docs/stack.md`), Solid for every screen, one data store, and the router (`docs/routing.md`).
+
+### Where the code went
 
 | Today | Moves to |
 | --- | --- |
@@ -142,7 +149,7 @@ All data is one Solid store, made in `src/shared/app-data.ts` and handed out thr
 
 `upgradeV1` uses the seed bank but not the session rules, so `shared/` stays free of slice imports.
 
-## Steps
+### Steps
 
 Each step keeps all tests passing and the app working, and is its own commit:
 
@@ -156,7 +163,7 @@ Then a full run in a phone-sized browser, the same as for 2.0: upgrade, logging,
 
 **Release:** no behaviour changes, so a patch release (**v2.0.1**). The notes from the gym (save toast, weight fill, Finish) follow as changes inside `features/train/`.
 
-## Not doing
+### Not doing (then)
 
 - No framework and no build step. Plain modules and `<link>` tags still cover this.
 - Modules don't touch the page when imported, so tests can import any slice's rules and Node never needs a browser.

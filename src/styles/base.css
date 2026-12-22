@@ -29,7 +29,8 @@ main.wrap{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
 .top .wrap{display:flex;align-items:center;gap:12px;padding-block:8px;flex-wrap:wrap}
 .top h1{font-size:30px;flex:1;white-space:nowrap}
 .top nav{display:flex;gap:4px}
-.top nav button{background:none;border:0;padding:10px 12px;border-radius:var(--radius);min-height:44px;font-weight:600;opacity:.7}
-.top nav button[aria-current=page]{background:var(--acc);color:var(--on);opacity:1}
+/* Tabs are links; the router marks the current one (or one above the current URL) with data-active. */
+.top nav a{display:inline-flex;align-items:center;color:inherit;text-decoration:none;padding:10px 12px;border-radius:var(--radius);min-height:44px;font-weight:600;opacity:.7}
+.top nav a[data-active]{background:var(--acc);color:var(--on);opacity:1}
 .top nav .gear{display:inline-flex;align-items:center;justify-content:center;min-width:44px}
 @media(max-width:460px){.top h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.top nav{flex:1;justify-content:space-between}}

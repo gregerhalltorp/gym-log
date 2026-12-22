@@ -1,0 +1,84 @@
+// The app's routes: which screen each URL shows, with hash URLs (…/gym-log/#/history) so
+// GitHub Pages and the offline service worker only ever serve index.html. See docs/routing.md.
+
+import { onSettled } from 'solid-js';
+import { createRouter, hashHistory, useNavigate, type RouterHistory } from '@solidjs/router';
+import { today } from '@shared/format';
+import type { Slice, View, ViewParams } from '@shared/context';
+import type { TrainProps } from '@features/train';
+
+/** The screens, created once in main.tsx. */
+export interface Screens {
+  train: Slice<TrainProps>;
+  history: Slice;
+  programs: Slice;
+  exercises: Slice;
+  app: Slice;
+}
+
+/** The URL for a view; what ctx.navigate() goes to. */
+export function pathFor(view: View, params: ViewParams = {}): string {
+  switch (view) {
+    case 'train':
+      return params.program
+        ? `/train/${encodeURIComponent(params.program)}/${encodeURIComponent(params.date || today())}`
+        : '/train';
+    case 'programs': return '/program/programs';
+    case 'exercises': return '/program/exercises';
+    default: return '/' + view;
+  }
+}
+
+/** Go somewhere else as soon as this is shown, replacing the history entry. */
+function Go(props: { to: () => string }) {
+  const navigate = useNavigate();
+  onSettled(() => { navigate(props.to(), { replace: true }); });
+  return null;
+}
+
+export function createAppRouter(screens: Screens, history: RouterHistory = hashHistory()) {
+  /** The Program tab opens whichever of Programs and Exercises was used last. */
+  let programTab: 'programs' | 'exercises' = 'programs';
+
+  /** A screen in its section; it saves what's pending when you leave it. */
+  function screen<P extends Record<string, unknown>>(id: string, slice: Slice<P>) {
+    return (props: P) => {
+      onSettled(() => () => slice.leave?.());
+      return <section id={id}><slice.View {...props} /></section>;
+    };
+  }
+
+  /** Programs or Exercises, under the toggle that switches between them. */
+  function programScreen(which: 'programs' | 'exercises') {
+    const slice = screens[which];
+    return () => {
+      programTab = which; // a plain variable, not state: read only by the next visit to #/program
+      onSettled(() => () => slice.leave?.());
+      return (
+        <section id="program">
+          <div class="seg" id="pmode">
+            {/* `replace`: the toggle swaps the history entry, so back leaves the Program tab */}
+            <a href={pathFor('programs')} replace data-m="programs">Programs</a>
+            <a href={pathFor('exercises')} replace data-m="exercises">Exercises</a>
+          </div>
+          <div id={which}><slice.View /></div>
+        </section>
+      );
+    };
+  }
+
+  return createRouter({
+    history,
+    routes: [
+      // One route for both, so Train stays on screen when its URL changes.
+      { path: ['/train', '/train/:program/:date'], component: screen('train', screens.train) },
+      { path: '/history', component: screen('history', screens.history) },
+      { path: '/program', component: () => <Go to={() => pathFor(programTab)} /> },
+      { path: '/program/programs', component: programScreen('programs') },
+      { path: '/program/exercises', component: programScreen('exercises') },
+      { path: '/app', component: screen('app', screens.app) },
+      // #/, an old or mistyped URL: Train.
+      { path: '*', component: () => <Go to={() => '/train'} /> },
+    ],
+  });
+}

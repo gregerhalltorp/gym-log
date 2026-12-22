@@ -1,27 +1,34 @@
 // Component tests for the Train screen, in happy-dom (see test/solid-setup.ts).
-// The screen is mounted with a fake shell; data is the seed program plus made-up sessions.
+// The screen is shown with a fake shell; data is the seed program plus made-up sessions.
 
 import { test, describe, expect, beforeEach } from 'bun:test';
 import { flush } from 'solid-js';
 import { seedData } from '@shared/upgrade';
 import { sessionId } from '@shared/data';
 import { today } from '@shared/format';
-import type { SliceView } from '@shared/context';
 import type { Data } from '@shared/types';
-import { mount } from './Train';
+import { createSignal } from 'solid-js';
+import type { Slice } from '@shared/context';
+import { create, type TrainProps } from './Train';
+import { screen, type Screen } from '../../../test/screen';
 import { fakeContext, type FakeContext } from '../../../test/fake-context';
 
-let fake: FakeContext, view: SliceView;
+let fake: FakeContext, view: Screen | undefined, train: Slice<TrainProps>;
+/** The route params Train is shown with (#/train/:program/:date). */
+const [params, setParams] = createSignal<TrainProps['params']>({});
 const data = () => fake.ctx.data();
 
-function setUp(prepare: (d: Data) => void = () => {}): void {
-  document.body.innerHTML = '<section id="train"></section><div id="timer"></div>';
+async function setUp(prepare: (d: Data) => void = () => {}): Promise<void> {
+  view?.hide();
+  document.body.innerHTML = '';
+  setParams({});
   const initial = seedData();
   prepare(initial);
   fake = fakeContext(initial);
-  view = mount(fake.ctx);
+  train = create(fake.ctx);
+  view = screen(train, () => ({ params: params() }));
   view.show();
-  flush();
+  await settle(); // Train opens what the URL asks for as its own task
 }
 
 const $ = <T extends Element = HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
@@ -33,6 +40,8 @@ function type(sel: string, text: string): void {
   el.dispatchEvent(new Event('input', { bubbles: true }));
   flush();
 }
+/** Let a URL change be handled (it runs as its own task, like a tap). */
+async function settle(): Promise<void> { flush(); await Promise.resolve(); flush(); }
 function click(sel: string): void { $<HTMLButtonElement>(sel).click(); flush(); }
 
 describe('Train screen', () => {
@@ -57,7 +66,7 @@ describe('Train screen', () => {
     expect($<HTMLInputElement>('#w-0-0').value).toBe('17,');
     type('#w-0-0', '17,5');
     type('#r-0-0', '8');
-    view.hide!();
+    train.leave!();
     flush();
     const s = data().sessions[sessionId(today(), 'squat-focus')]!;
     expect(s.entries[0]!.sets[0]).toEqual({ w: 17.5, r: 8 });
@@ -66,7 +75,8 @@ describe('Train screen', () => {
   });
 
   test('nothing is saved for an untouched session', () => {
-    view.hide!();
+    train.leave!();
+    flush();
     expect(Object.keys(data().sessions)).toEqual([]);
     expect(fake.saves()).toBe(0);
   });
@@ -87,7 +97,7 @@ describe('Train screen', () => {
     expect(all('.prog b').map(b => b.textContent)).toContain('Hinge day');
     expect($('.prog[data-p="squat-focus"] .nx')).not.toBeNull();
     type('#w-0-0', '20');
-    view.hide!();
+    train.leave!();
     flush();
     expect($('.prog[data-p="squat-focus"]').textContent).toContain('Last');
     expect(document.querySelector('.panel.notice')).toBeNull(); // the "New here?" note goes away
@@ -124,9 +134,9 @@ describe('Train screen with history', () => {
     expect(ws).toEqual(['30', '35', '32,5', '32,5']);
   });
 
-  test('opens a past session from History', () => {
-    view.show({ program: 'squat-focus', date: '2026-12-01' });
-    flush();
+  test('opens a past session from History', async () => {
+    setParams({ program: 'squat-focus', date: '2026-12-01' });
+    await settle();
     expect(pressed()).toEqual(['Squat focus']);
     expect($<HTMLInputElement>('#date').value).toBe('2026-12-01');
     expect($<HTMLInputElement>('#w-0-1').value).toBe('32,5');

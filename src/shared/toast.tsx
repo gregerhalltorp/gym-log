@@ -2,7 +2,7 @@
 // Content is JSX, so buttons in it have their own click handlers.
 
 import { createSignal, Show } from 'solid-js';
-import { render, type JSX } from '@solidjs/web';
+import type { JSX } from '@solidjs/web';
 
 const [content, setContent] = createSignal<JSX.Element | null>(null);
 let timer: ReturnType<typeof setTimeout> | undefined;
@@ -22,14 +22,14 @@ export function hideToast(): void {
   setContent(null);
 }
 
-/** Draw the notice into `root` (once, from the shell). */
-export function mountToast(root: HTMLElement): void {
-  render(() => (
+/** The notice itself; the App root renders it once. */
+export function Toast() {
+  return (
     <Show when={content()}>
       <div id="toast" role="status">
         {content()}
         <button class="x" aria-label="Dismiss" onClick={hideToast}>×</button>
       </div>
     </Show>
-  ), root);
+  );
 }

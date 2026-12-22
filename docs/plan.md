@@ -6,7 +6,7 @@
 2. ~~**Logic tests.**~~ `test/model.test.js`, run with `node --test`; they run in CI and before every release.
 3. **Program changes.** Partly covered by tests (renaming, replacing, new slots in a saved session, archived exercises). Try it in real use and add tests for anything that looks off.
 4. **Browser tests.** Playwright: phone-sized screen, importing a backup, logging a set, working offline. Include Android and iPhone emulation.
-5. **Android back gesture.** In the installed app, the system back gesture closes the app instead of going to the previous tab. Give each tab its own history entry (e.g. `#history`, `#program`) so back moves between tabs.
+5. ~~**Android back gesture.**~~ Done with the router (`docs/routing.md`): each tab has its own URL and history entry, so back moves between tabs.
 
 ## Restructure into vertical slices
 

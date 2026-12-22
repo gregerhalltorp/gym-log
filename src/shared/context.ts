@@ -1,5 +1,7 @@
-// The contract between the shell (src/app.ts) and the slices. See docs/architecture.md.
+// The contract between the shell (src/main.tsx, src/App.tsx, src/routes.tsx) and the slices.
+// See docs/architecture.md.
 
+import type { Component } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import type { Data } from './types';
 
@@ -20,17 +22,24 @@ export interface AppContext {
   update(change: (d: Data) => void): boolean;
   /** Replace all data (after an import, or when another tab saved) and let the slices start over. */
   replaceData(next: Data, opts?: { external?: boolean }): boolean;
-  navigate(view: View, params?: ViewParams): void;
+  /** Go to a view. `replace` swaps the current history entry instead of adding one. */
+  navigate(view: View, params?: ViewParams, opts?: { replace?: boolean }): void;
   /** Show a notice at the top of the screen (text or JSX); `ms` hides it after that long. */
   toast(message: JSX.Element, ms?: number): void;
-  /** Save anything the current view is holding (before a reload or an export). */
+  /** Save anything a screen is holding (before a reload or an export). */
   flush(): void;
 }
 
-/** What a tab slice's mount() returns. */
-export interface SliceView {
-  show(params?: ViewParams): void;
-  hide?(): void;
+/**
+ * What a screen slice's create(ctx) returns. create() runs once when the app starts and
+ * holds the slice's state; View only draws it. The router shows View for its route and
+ * removes it when you leave, so state kept in create() survives leaving the screen.
+ */
+export interface Slice<P extends Record<string, unknown> = Record<string, never>> {
+  /** The screen. Route params arrive as props (Train: the session to open). */
+  View: Component<P>;
+  /** Save anything pending. Called when the screen is left, and by ctx.flush(). */
+  leave?(): void;
   /** The data was replaced. `external`: another tab saved; keep anything being typed. */
   reset?(opts?: { external?: boolean }): void;
 }

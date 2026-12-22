@@ -3,23 +3,24 @@
 import { test, describe, expect, beforeEach } from 'bun:test';
 import { flush } from 'solid-js';
 import { seedData } from '@shared/upgrade';
-import type { SliceView } from '@shared/context';
 import type { Session } from '@shared/types';
-import { mount } from './Backup';
+import { create } from './Backup';
+import { screen, type Screen } from '../../../test/screen';
 import { backupOf } from './backup-file';
 import { fakeContext, type FakeContext } from '../../../test/fake-context';
 
-let fake: FakeContext, view: SliceView;
+let fake: FakeContext, view: Screen | undefined;
 const data = () => fake.ctx.data();
 const session = (date: string, program: string): Session =>
   ({ id: `${date}_${program}`, date, program, programName: '', entries: [] });
 
 beforeEach(() => {
-  document.body.innerHTML = '<section id="app"></section>';
+  view?.hide();
+  document.body.innerHTML = '';
   const initial = seedData();
   initial.sessions['2026-12-01_squat-focus'] = session('2026-12-01', 'squat-focus');
   fake = fakeContext(initial);
-  view = mount(fake.ctx);
+  view = screen(create(fake.ctx));
   view.show();
   flush();
 });

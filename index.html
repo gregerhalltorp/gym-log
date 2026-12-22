@@ -16,29 +16,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
-<script type="module" src="/src/app.ts"></script>
+<script type="module" src="/src/main.tsx"></script>
 </head>
 <body>
-
-<div class="top"><div class="wrap"><h1>Gym log</h1><nav id="nav"><button data-v="train" aria-current="page">Train</button><button data-v="history">History</button><button data-v="program">Program</button><button data-v="app" class="gear" aria-label="App: backup and version"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M19.92 9.89 L22.35 10.22 L22.35 13.78 L19.92 14.11 L19.09 16.11 L20.57 18.06 L18.06 20.57 L16.11 19.09 L14.11 19.92 L13.78 22.35 L10.22 22.35 L9.89 19.92 L7.89 19.09 L5.94 20.57 L3.43 18.06 L4.91 16.11 L4.08 14.11 L1.65 13.78 L1.65 10.22 L4.08 9.89 L4.91 7.89 L3.43 5.94 L5.94 3.43 L7.89 4.91 L9.89 4.08 L10.22 1.65 L13.78 1.65 L14.11 4.08 L16.11 4.91 L18.06 3.43 L20.57 5.94 L19.09 7.89 Z M15.5 12 A3.5 3.5 0 1 0 8.5 12 A3.5 3.5 0 1 0 15.5 12 Z"/></svg></button></nav></div></div>
-
-<main class="wrap">
-<section id="train"></section>
-
-<section id="history" hidden></section>
-
-<section id="program" hidden>
-<div class="seg" id="pmode"><button data-m="programs" aria-pressed="true">Programs</button><button data-m="exercises" aria-pressed="false">Exercises</button></div>
-<div id="programs" hidden></div>
-<div id="exercises" hidden></div>
-</section>
-
-<section id="app" hidden></section>
-</main>
-
-<div id="toast-root"></div>
-
-<div id="timer-root"></div>
-
+<div id="root"></div>
 </body>
 </html>
