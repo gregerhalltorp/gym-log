@@ -1,0 +1,8 @@
+/* Rest timer bar at the bottom of the screen. */
+#timer{position:fixed;left:0;right:0;bottom:0;background:var(--bar);color:var(--bar-ink);display:none;padding:10px 0 calc(10px + env(safe-area-inset-bottom));z-index:6}
+#timer.on{display:block}
+#timer .wrap{display:flex;align-items:center;gap:8px}
+#tleft{font:700 34px/1 var(--display);flex:1}
+#timer.done #tleft{color:var(--bar-acc)}
+#timer button{min-height:44px;padding:8px 14px;border-radius:var(--radius);border:1px solid currentColor;background:none;font-weight:600}
+body.timing main.wrap{padding-bottom:calc(96px + env(safe-area-inset-bottom))}

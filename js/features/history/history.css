@@ -1,0 +1,8 @@
+/* History: session cards with a results table. */
+.ses{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-lg);padding:14px;margin-bottom:10px}
+.sh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.sh h3{font-size:24px}.sh span{color:var(--mute);font-size:14px}
+.rows{width:100%;border-collapse:collapse;font-size:15px}
+.rows td{padding:5px 0;border-top:1px solid var(--line);vertical-align:top}
+.rows td+td{text-align:right;font-variant-numeric:tabular-nums;padding-left:12px}
+.rows small{display:block;color:var(--acc);font-size:13px}

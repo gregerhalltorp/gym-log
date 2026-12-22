@@ -1,0 +1,41 @@
+/* Shared layer 2: building blocks used by more than one slice. */
+
+/* Buttons and button rows */
+.btn{min-height:44px;padding:8px 14px;border-radius:var(--radius);border:1px solid var(--line);background:none;font-weight:600;font-size:15px}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.acts{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}
+
+/* Text */
+.mute{color:var(--mute)}
+.empty{color:var(--mute);padding:24px 0}
+.stat{font-size:14px;color:var(--mute)}
+
+/* Surfaces */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-lg);padding:14px;margin-bottom:12px}
+.card h3{font-size:25px}
+.pex,.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-lg);padding:14px;margin-bottom:10px;display:grid;gap:8px}
+.panel h2{font-size:24px}
+.panel p{margin:0;font-size:15px}
+.notice{margin-bottom:12px}
+
+/* Form fields */
+.lab{display:block;font-size:13px;color:var(--mute);font-weight:600}
+.lab input,.lab select{display:block;width:100%;margin-top:2px;min-height:44px;font-size:16px;font-weight:400;color:var(--ink);padding:8px 10px;border:1px solid var(--line);border-radius:var(--radius);background:var(--bg)}
+.chk{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:500}
+.chk input{width:22px;height:22px;accent-color:var(--acc)}
+.pg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(max-width:520px){.pg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.savebar{position:sticky;bottom:0;background:var(--bg);padding:10px 0 calc(16px + env(safe-area-inset-bottom));margin-top:4px}
+
+/* Choosers: filter chips and the segmented control */
+.filt{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0}
+.filt button{min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-weight:600}
+.filt button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg{display:inline-flex;margin:16px 0 4px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
+.seg button{min-height:44px;padding:8px 18px;border:0;background:none;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+
+/* Notice (toast) */
+#toast{position:fixed;z-index:7;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));top:calc(70px + env(safe-area-inset-top));max-width:520px;margin:0 auto;background:var(--bar);color:var(--bar-ink);border-radius:12px;padding:8px 8px 8px 14px;display:flex;align-items:center;gap:8px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+#toast span{flex:1;font-weight:600}
+#toast .x{min-width:44px;min-height:44px;border:0;background:none;color:var(--bar-ink);font-size:26px;line-height:1;opacity:.8}

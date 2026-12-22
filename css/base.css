@@ -1,0 +1,35 @@
+/* Shared layer 1: tokens, reset and page layout. Slices use these tokens instead of their own values. */
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#f1efea,#111111);
+  --ink:light-dark(#161616,#f1efea);
+  --panel:light-dark(#ffffff,#1c1c1c);
+  --line:light-dark(#dcd8cf,#303030);
+  --mute:light-dark(#67635b,#a6a196);
+  --acc:light-dark(#cf3d17,#ff6b3d);
+  --on:#ffffff;
+  --soft:light-dark(#fbe3da,#3a1d13);
+  /* Dark bars (header, timer, notices) look the same in both themes. */
+  --bar:#161616;--bar-ink:#f1efea;--bar-acc:#ff6b3d;--bar-line:#555555;
+  --radius:8px;--radius-lg:14px;
+  --display:"Barlow Condensed",Barlow,system-ui,sans-serif;
+}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:var(--display);line-height:1.05;margin:0}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left)) 0 max(16px,env(safe-area-inset-right))}
+main.wrap{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Header and tabs (the shell) */
+.top{background:var(--bar);color:var(--bar-ink);padding-top:env(safe-area-inset-top);position:sticky;top:0;z-index:5}
+.top .wrap{display:flex;align-items:center;gap:12px;padding-block:8px;flex-wrap:wrap}
+.top h1{font-size:30px;flex:1;white-space:nowrap}
+.top nav{display:flex;gap:4px}
+.top nav button{background:none;border:0;padding:10px 12px;border-radius:var(--radius);min-height:44px;font-weight:600;opacity:.7}
+.top nav button[aria-current=page]{background:var(--acc);color:var(--on);opacity:1}
+.top nav .gear{display:inline-flex;align-items:center;justify-content:center;min-width:44px}
+@media(max-width:460px){.top h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.top nav{flex:1;justify-content:space-between}}
