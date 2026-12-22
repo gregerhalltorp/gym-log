@@ -1,9 +1,11 @@
 import { defineConfig } from 'vite';
+import solid from '@solidjs/vite-plugin';
 import { fileURLToPath } from 'node:url';
 
 const src = (p: string) => fileURLToPath(new URL(`./src/${p}`, import.meta.url));
 
 export default defineConfig({
+  plugins: [solid()],
   // Relative paths, so the app works under the GitHub Pages sub-path (/gym-log/).
   base: './',
   resolve: {

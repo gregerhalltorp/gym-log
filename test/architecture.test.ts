@@ -16,7 +16,7 @@ function walk(dir: string, out: string[] = []): string[] {
   return out;
 }
 
-const isTest = (f: string) => /\.test\.ts$/.test(f);
+const isTest = (f: string) => /\.test\.tsx?$/.test(f);
 const sourceFiles = walk('src').filter(f => /\.tsx?$/.test(f) && !isTest(f) && !f.endsWith('.d.ts'));
 const cssFiles = walk('src').filter(f => f.endsWith('.css'));
 const slices = fs.readdirSync(path.join(ROOT, 'src/features'), { withFileTypes: true }).filter(e => e.isDirectory()).map(e => e.name);

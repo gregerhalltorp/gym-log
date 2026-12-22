@@ -11,60 +11,66 @@ What several slices need lives in a small **shared** layer. Shared code never de
 ## Layout
 
 ```
-index.html  sw.js  manifest.webmanifest
-css/
-  base.css                tokens (colours, type, spacing, radii), reset, page layout
-  components.css          shared building blocks: buttons, inputs, cards, panels, chips, segmented control, toast
-js/
-  app.js                  shell: starts the app, tabs, navigation, hands each slice its context
+index.html                public/ (manifest, icons)
+src/
+  app.ts                  shell: starts the app, tabs, navigation, hands each slice its context
+  styles/
+    base.css              tokens (colours, type, spacing, radii), reset, page layout
+    components.css        shared building blocks: buttons, inputs, cards, panels, chips, segmented control, toast
   shared/
-    data.js               schema, ids, constants (muscles, patterns, measures), lists, sessions newest first
-    format.js             numbers, dates, units, summaries, rest seconds
-    store.js              saving on the device
-    upgrade.js            version 1 → 2 upgrade
-    seed.js               starting exercise bank and program
-    dom.js                $(), esc(), toast()
-    data.test.js  format.test.js  upgrade.test.js
+    types.ts              data types
+    context.ts            the contract between the shell and the slices
+    data.ts               schema, ids, constants (muscles, patterns, measures), lists, sessions newest first
+    format.ts             numbers, dates, units, summaries, rest seconds
+    store.ts              saving on the device
+    upgrade.ts  seed.ts   version 1 → 2 upgrade; starting exercise bank and program
+    dom.ts                $(), esc(), toast()
+    data.test.ts  format.test.ts  upgrade.test.ts
   features/
-    train/                program tiles, session cards, exercise picker, skip, (later: finish, save toast, weight fill)
-      index.js            public API
-      train.js            screen
-      session.js          rules: up next, last time, default pick, new/open session, entry order
-      session.test.js
+    train/                Solid. Program tiles, session cards, exercise picker, skip
+      index.ts            public API
+      Train.tsx           screen: state, saving, and mount()
+      ProgramTiles.tsx  EntryCard.tsx  SetRow.tsx   components; display only, changes go out as callbacks
+      session.ts          rules: up next, last time, default pick, new/open session
+      form.ts             rules: the session as edited on screen (text fields), add/remove set, last weights
+      session.test.ts  form.test.ts  Train.test.tsx
       train.css
     history/              session list, edit, delete
-      index.js  history.js  history.css
+      index.ts  History.ts  history.css
     programs/             program editor
-      index.js  programs.js  programs.css
-    exercises/            exercise bank editor; alternatives and progression
-      index.js  exercises.js  alternatives.js  alternatives.test.js  exercises.css
+      index.ts  Programs.ts  programs.css
+    exercises/            exercise bank editor; alternatives
+      index.ts  Exercises.ts  alternatives.ts  alternatives.test.ts  exercises.css
     backup/               App page: export, import, version line
-      index.js  backup.js  backup-file.js  backup-file.test.js  backup.css
+      index.ts  Backup.ts  backup-file.ts  backup-file.test.ts  backup.css
     updates/              new-version notices
-      index.js  updates.js
+      index.ts  Updates.ts
     timer/                rest timer
-      index.js  timer.js  timer.css
+      index.ts  Timer.ts  timer.css
+  service-worker/sw.js    template; scripts/build-sw.ts fills in the version and offline list
 test/
-  architecture.test.js    checks the rules below
+  architecture.test.ts    checks the rules below
+  solid-setup.ts          test preload: a DOM (happy-dom) and Solid's compiler for .tsx
+  fixtures/               made-up data
 ```
 
 ## Rules
 
-1. **A slice's public API is its `index.js`.** Other slices import only from `features/<slice>/index.js`, never from its other files. Example: Train imports `alternatives` from `features/exercises/index.js`.
-2. **Slices never import another slice's screen.** Public APIs export rules and data functions, plus the slice's own `mount`. Only `app.js` calls `mount`.
+1. **A slice's public API is its `index.ts`.** Other slices import a slice only as `@features/<slice>`, never its other files; shared code as `@shared/<file>`. Inside a slice, imports are relative. Example: Train imports `alternatives` from `@features/exercises`.
+2. **Slices never import another slice's screen.** Public APIs export rules and data functions, plus the slice's own `mount`. Only `app.ts` calls `mount`.
 3. **Shared code never imports from `features/`.**
-4. **Rules are pure and tested.** Screen files (`train.js` etc.) hold DOM code only; anything worth testing goes in a rules file next to it, with a `.test.js` beside it.
+4. **Rules are pure and tested.** Screen files (`Train.tsx` etc.) hold DOM code only; anything worth testing goes in a rules file next to it, with a `.test.ts` beside it. Solid screens also get component tests (`<Slice>.test.tsx`) for behaviour: typing, saving, buttons.
 5. **Styles: slices use the shared layer first.** A slice's CSS only covers what's specific to it, and uses the tokens from `base.css` (colours, sizes, radii) rather than its own values. A new building block that a second slice needs moves to `components.css`.
 6. **Every file the app loads is in the service worker's offline list.** Since the TypeScript move the build generates that list, so this is no longer checked by hand.
 
-Rules 1, 3 and 6 are checked by `test/architecture.test.js`, which reads the import lines and `sw.js`. Rule 5's "tokens only" is checked roughly: slice CSS may not contain colour values.
+Rules 1, 3 and 6 are checked by `test/architecture.test.ts`, which reads the import lines and `sw.js`. Rule 5's "tokens only" is checked roughly: slice CSS may not contain colour values.
 
 ## How a slice plugs in
 
-Each slice's `index.js` exports `mount(ctx)`, which sets up its part of the page once and returns `{ show(params), hide() }`.
+Each slice's `index.ts` exports `mount(ctx)`, which sets up its part of the page once and returns `{ show(params), hide(), reset() }`. The types are in `src/shared/context.ts`.
 
-```js
-// ctx, provided by app.js
+```ts
+// ctx, provided by app.ts
 {
   data(),                 // the current data
   save(),                 // write data to the device; returns false if it couldn't
@@ -80,7 +86,16 @@ Each slice's `index.js` exports `mount(ctx)`, which sets up its part of the page
 - Programs and Exercises are two views under the Program tab, each with its own draft and Save. A new exercise is saved before it can be picked in a program.
 - Slices that aren't tabs (updates, timer) mount without a view and expose what others need: `timer.start(seconds)`.
 
-The markup for each view stays in `index.html` (one `<section>` per tab), so the first screen draws before any script runs.
+The markup for each view stays in `index.html` (one `<section>` per tab), so the first screen draws before any script runs. A Solid slice is the exception: its section is empty in `index.html`, and `mount` renders the component into it.
+
+### Solid slices
+
+Solid slices and plain ones live side by side; the shell can't tell them apart.
+
+- `mount(ctx)` creates the slice's state (signals and a store), renders the screen component into its section, and returns `show`, `hide` and `reset` as before. Those three only change state; Solid updates the page.
+- `ctx.data()` isn't reactive yet. The screen reads it through a `data()` helper that also reads a `rev` signal, and `show`/`reset` bump `rev` so everything derived from the data is worked out again. Once two or more slices are Solid, the data moves into a shared Solid store and `rev` goes away.
+- The screen file owns the state; smaller components (`EntryCard.tsx`, `SetRow.tsx`) only display props and report changes through callbacks, so all writes happen in one place.
+- What's being typed lives in the store as text (`form.ts`), and numbers are parsed only when saving, so a field never changes under your fingers (`17,` stays `17,` while you type `17,5`).
 
 ## Where today's code goes
 

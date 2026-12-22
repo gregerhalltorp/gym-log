@@ -1,6 +1,6 @@
 # Stack: TypeScript, Bun and Solid
 
-Status: **phase 1 done**. Decisions: Solid 2.0, `bun:test`, Vite. Phase 2 (Solid) is next.
+Status: **phase 1 done; phase 2 under way** (Train is Solid). Decisions: Solid 2.0, `bun:test`, Vite.
 
 ## Goals
 
@@ -72,14 +72,29 @@ Screens become Solid components, one slice at a time, starting with Train, which
 - **Contract stays:** each slice still exports `mount(ctx)` with `show`, `hide` and `reset`. A Solid slice's `mount` renders its component into the slice's section, so Solid and not-yet-converted slices can live side by side.
 - **Shared data:** once two or more slices are Solid, the data moves into a Solid store passed through `ctx`, and the `show()` redraws go away.
 - **Component files:** `<Slice>.tsx` for the screen, smaller components beside it when it grows (`SetRow.tsx`, `ExercisePicker.tsx`). Rules stay in plain `.ts` files with their tests.
-- **Component tests:** Solid's testing library, run by `bun test` with a DOM shim, for the parts with behaviour (picker switching, skip, set filling).
+- **Component tests:** `bun test` with happy-dom as the DOM, for the parts with behaviour (typing, saving, skip, set filling). See below.
 
-## Decisions to make
+### Progress
 
-1. **Solid 1.9 or 2.0.** Solid 2.0 came out on 17 Nov 2026 (now 2.0.6), but its build plugin (`vite-plugin-solid` 3.0) is still a pre-release, and the current stable plugin supports only Solid 1.x. Options:
-   - **Solid 1.9:** stable and well documented. Move to 2.0 later as its own step.
-   - **Solid 2.0** with the pre-release plugin: newest, but expect rough edges and fewer answers online.
+| Slice | Solid |
+|---|---|
+| Train | yes (2.1.0) |
+| History, Programs, Exercises, Backup, Updates, Timer | not yet |
 
-   Suggestion: **2.0**, since it's where Solid is going. Phase 2 starts with Train only, so if the pre-release plugin causes trouble there, falling back to 1.9 costs one slice, not the whole app.
-2. **Tests on `bun:test`**: fine to leave `node:test`?
+### How Solid is set up
+
+- **Packages:** `solid-js` and `@solidjs/web` (the app's only runtime dependencies), `@solidjs/vite-plugin` for Vite, `@happy-dom/global-registrator` for tests.
+- **TypeScript:** `"jsx": "preserve"` and `"jsxImportSource": "@solidjs/web"`; Vite's plugin compiles the JSX.
+- **Tests:** `test/solid-setup.ts` (preloaded by `bunfig.toml`) registers happy-dom, compiles `.tsx` with Solid's compiler, and points `solid-js` and `@solidjs/web` at their browser builds in development flavour. Without that, Bun picks Solid's server build ("Client-only API called on the server side"). Component tests call `flush()` from `solid-js` after an action: Solid 2 applies updates after a microtask.
+- **Size:** the app's script grew from about 12 kB to 37 kB gzipped. Most of that is Solid 2's runtime, which includes async and transitions we don't use yet. It's downloaded once and kept for offline use, so this is fine for now.
+- **Solid 2 differs from most examples online** (which are Solid 1). The package's own `node_modules/solid-js/CHEATSHEET.md` is the reference: setters apply after a microtask, store setters take a draft function, no writes inside component bodies or memos, `<For>` passes the item as a value and the index as an accessor, `onMount` is now `onSettled`.
+
+### Stage 3, maybe: TSRX
+
+`@solidjs/vite-plugin` 3.0 (stable, not a pre-release as first thought) has experimental support for `.tsrx` files, and Solid's compiler can read them. Worth a try on one component once the slices are converted.
+
+## Decisions
+
+1. **Solid 2.0**, not 1.9. (The build plugin turned out to be stable already: `@solidjs/vite-plugin` 3.0.1.)
+2. **Tests on `bun:test`**, not `node:test`.
 3. **Vite** for dev server and build: Bun's own bundler can't compile Solid's JSX without extra plugins, while Vite is what Solid's own tooling is built around.

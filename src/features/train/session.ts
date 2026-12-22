@@ -67,8 +67,8 @@ export function openSession(data: Data, date: string, programId: string): Sessio
   return s;
 }
 
-/** Switch an entry to another exercise, keeping the sets typed so far. */
-export function pickExercise(data: Data, entry: Entry, exId: string): Entry {
+/** Switch an entry to another exercise, keeping the sets typed so far. Changes `entry` in place. */
+export function pickExercise<E extends Pick<Entry, 'exercise' | 'name'>>(data: Data, entry: E, exId: string): E {
   const ex = data.exercises[exId];
   entry.exercise = exId;
   entry.name = ex ? ex.name : exId;
