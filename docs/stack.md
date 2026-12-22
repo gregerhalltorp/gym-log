@@ -80,6 +80,6 @@ Screens become Solid components, one slice at a time, starting with Train, which
    - **Solid 1.9:** stable and well documented. Move to 2.0 later as its own step.
    - **Solid 2.0** with the pre-release plugin: newest, but expect rough edges and fewer answers online.
 
-   Suggestion: **2.0**, since it's where Solid is going and phase 2 starts in a few weeks at the earliest. If the plugin still causes problems by then, fall back to 1.9 without having written any Solid code yet.
+   Suggestion: **2.0**, since it's where Solid is going. Phase 2 starts with Train only, so if the pre-release plugin causes trouble there, falling back to 1.9 costs one slice, not the whole app.
 2. **Tests on `bun:test`**: fine to leave `node:test`?
 3. **Vite** for dev server and build: Bun's own bundler can't compile Solid's JSX without extra plugins, while Vite is what Solid's own tooling is built around.
