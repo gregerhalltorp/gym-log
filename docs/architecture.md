@@ -39,8 +39,10 @@ src/
       index.ts  History.tsx  history.css
       list.ts             rules: the filter options and what each session card shows
       list.test.ts  History.test.tsx
-    programs/             program editor
-      index.ts  Programs.ts  programs.css
+    programs/             Solid. Program editor (a draft until Save)
+      index.ts  Programs.tsx  SlotEditor.tsx  programs.css
+      editor.ts           rules: the draft (sets as text), add/move/remove slots, archive or delete, exercise choices
+      editor.test.ts  Programs.test.tsx
     exercises/            exercise bank editor; alternatives
       index.ts  Exercises.ts  alternatives.ts  alternatives.test.ts  exercises.css
     backup/               App page: export, import, version line

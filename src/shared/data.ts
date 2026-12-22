@@ -40,7 +40,7 @@ export function emptyData(): Data {
   return { schema: 2, exercises: {}, programs: {}, sessions: {}, settings: {} };
 }
 
-export function programList(data: Pick<Data, 'programs'>, { includeArchived = false } = {}): Program[] {
+export function programList<P extends Pick<Program, 'order' | 'name' | 'archived'>>(data: { programs: Record<string, P> }, { includeArchived = false } = {}): P[] {
   return Object.values(data.programs)
     .filter(p => includeArchived || !p.archived)
     .sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || a.name.localeCompare(b.name));
