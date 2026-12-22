@@ -59,7 +59,7 @@ The slice folders stay as they are; files become `.ts`, and `js/` becomes `src/`
 
 ### Steps
 
-1. Add `package.json` scripts, Vite and TypeScript config, path aliases. Move tests to `bun:test`.
+1. Add `package.json` scripts, Vite and TypeScript config, path aliases. Move tests to `bun:test`. (The aliases `@shared/…` and `@features/…` are defined once, under `paths` in `tsconfig.json`; Vite reads them with `resolve.tsconfigPaths` and Bun reads them by itself.)
 2. Add `types.ts` and convert `shared/` to TypeScript.
 3. Convert the slices' rules, then their screens.
 4. Switch the build, the offline list and the version to the new setup; update the workflows.
