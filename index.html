@@ -37,9 +37,16 @@
 
 <section id="program" hidden>
 <div class="seg" id="pmode"><button data-m="programs" aria-pressed="true">Programs</button><button data-m="exercises" aria-pressed="false">Exercises</button></div>
-<div id="ppick"></div>
-<div id="pedit"></div>
-<div class="acts savebar" id="psavebar"><button class="btn pri" id="psave">Save changes</button><button class="btn" id="pundo">Discard</button><span id="pstat" role="status"></span></div>
+<div id="programs" hidden>
+<div id="prpick"></div>
+<div id="predit"></div>
+<div class="acts savebar"><button class="btn pri" id="prsave">Save changes</button><button class="btn" id="prundo">Discard</button><span class="stat" id="prstat" role="status"></span></div>
+</div>
+<div id="exercises" hidden>
+<div id="expick"></div>
+<div id="exedit"></div>
+<div class="acts savebar"><button class="btn pri" id="exsave">Save changes</button><button class="btn" id="exundo">Discard</button><span class="stat" id="exstat" role="status"></span></div>
+</div>
 </section>
 
 <section id="app" hidden>
@@ -50,7 +57,7 @@
 <div class="acts"><button class="btn pri" id="bexport">Export backup</button><label class="btn filebtn" for="bfile">Import backup</label><input type="file" id="bfile" accept="application/json,.json" hidden></div>
 <p class="mute" id="bupgrade" hidden>Your log was upgraded to the new format. The old copy is kept on this device until your next export.</p>
 <div id="bconfirm"></div>
-<span id="bstat" role="status"></span>
+<span class="stat" id="bstat" role="status"></span>
 </div>
 <p class="ver" id="ver">Gym log · Version dev</p>
 </section>

@@ -76,7 +76,7 @@ body.timing main.wrap{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 @media(max-width:520px){.pg{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .chk{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:500}
 .chk input{width:22px;height:22px;accent-color:var(--acc)}
-#pname{max-width:360px}
+#prname{max-width:360px}
 .savebar{position:sticky;bottom:0;background:var(--bg);padding:10px 0 calc(16px + env(safe-area-inset-bottom));margin-top:4px}
 .seg{display:inline-flex;margin:16px 0 4px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
 .seg button{min-height:44px;padding:8px 18px;border:0;background:none;font-weight:600}
@@ -86,7 +86,7 @@ body.timing main.wrap{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .mrow select{min-height:44px;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
 .pex h3.sub{font-size:20px;margin-top:6px}.pex h3.sub .mute{font:400 13px Barlow,system-ui,sans-serif}
 .alts{margin:0;font-size:15px}
-#pstat,#bstat{font-size:14px;color:var(--mute)}
+.stat{font-size:14px;color:var(--mute)}
 .panel h2{font-size:24px}
 .panel p{margin:0;font-size:15px}
 .mute{color:var(--mute)}

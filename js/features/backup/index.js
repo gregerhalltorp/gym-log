@@ -1,2 +1,2 @@
-// Backup slice: public API.
-export {};
+// Backup slice (the App page): public API.
+export { mount } from './backup.js';
