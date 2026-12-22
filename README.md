@@ -9,15 +9,15 @@ Everything is plain HTML, CSS and JavaScript: no build step.
 | File | What it is |
 | --- | --- |
 | `index.html` | The page's markup |
-| `css/styles.css` | All styles |
-| `js/model.js` | Data rules (pure functions, tested) |
-| `js/seed.js` | Starting exercise bank and program |
-| `js/store.js` | Saving on the device, upgrading old data |
-| `js/app.js` | The screens |
-| `test/` | Logic tests: run `node --test` |
+| `css/base.css`, `css/components.css` | Shared styles: tokens and building blocks |
+| `js/app.js` | The shell: starts the app, tabs and navigation |
+| `js/shared/` | Code several features use: data, formatting, storage, upgrade |
+| `js/features/<feature>/` | One folder per feature (train, history, programs, exercises, backup, updates, timer) with its screen, rules, tests and styles |
 | `sw.js` | Service worker that makes it work offline |
 | `manifest.webmanifest` | App name, colours and icons for installing |
 | `icons/` | App icons |
+| `test/` | Architecture checks and test fixtures; run all tests with `node --test` |
+| `docs/` | Design notes and plan |
 
 ## Put it online with GitHub Pages
 

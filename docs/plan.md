@@ -10,7 +10,7 @@
 
 ## Restructure into vertical slices
 
-Plan in `docs/architecture.md`. Released on its own as a patch, before the notes from the gym.
+Done: see `docs/architecture.md`. Released on its own as a patch (2.0.1), before the notes from the gym.
 
 ## From the gym (21 Dec): after the data model release
 

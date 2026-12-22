@@ -17,14 +17,14 @@
 ## Code
 
 - Plain HTML, CSS and JavaScript, with no build step and no dependencies.
-  - `index.html` (markup), `css/styles.css`
-  - `js/model.js`: data rules, pure functions (see `docs/data-model.md`)
-  - `js/seed.js`: the starting exercise bank and program
-  - `js/store.js`: local storage and the version 1 → 2 upgrade on load
-  - `js/app.js`: the screens
-  - `sw.js`: service worker
-- Tests: `node --test` (Node 22, built-in test runner) runs `test/*.test.js`. They run on every push to `dev` and before every release.
-- Logic goes in `model.js` with tests; `app.js` stays screen code.
+- **Vertical slices** (see `docs/architecture.md`): each feature lives in `js/features/<slice>/` with its screen, rules, tests and CSS. Shared code is in `js/shared/` and `css/` (`base.css` tokens, `components.css` building blocks). `js/app.js` is the shell.
+  - Other slices use a slice only through its `index.js`. `js/shared/` never imports from `js/features/`.
+  - Each slice's `mount(ctx)` returns `{ show(params), hide(), reset() }`; slices talk through `ctx` (`data`, `save`, `replaceData`, `navigate`, `toast`, `flush`).
+  - Modules don't touch the page when imported; DOM work happens inside `mount` and the functions it sets up.
+  - Rules are pure functions in their own file with a `.test.js` beside it; screen files hold DOM code only.
+  - Slice CSS uses the tokens from `css/base.css`, never its own colours. A building block a second slice needs moves to `css/components.css`.
+  - `test/architecture.test.js` checks these rules.
+- Tests: `node --test` (Node 22, built-in test runner) finds every `*.test.js`. They run on every push to `dev` and before every release.
 - Keep the placeholders `const VERSION = 'gym-log-dev';` in `sw.js` and `Version dev` in `index.html` as they are. The release workflow replaces them and fails if they're missing.
-- When adding a file the app needs offline, add it to `SHELL` in `sw.js`.
+- Every file the app loads must be in `SHELL` in `sw.js` (the architecture test checks it), and every slice stylesheet linked from `index.html`.
 - Don't commit real workout data (the repo is public); test fixtures are made up.

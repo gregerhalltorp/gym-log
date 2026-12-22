@@ -1,6 +1,6 @@
 # Architecture: vertical slices
 
-Status: **plan for review**. No code moves until this is agreed.
+Status: **done** in version 2.0.1.
 
 ## Idea
 
@@ -76,6 +76,8 @@ Each slice's `index.js` exports `mount(ctx)`, which sets up its part of the page
 
 - `show(params)` runs when the tab opens (or when another slice navigates to it), and renders from `ctx.data()`.
 - `hide()` runs when leaving: Train uses it to save a pending change.
+- `reset()` runs when the data is replaced (an import, or another tab saving): slices drop their drafts.
+- Programs and Exercises are two views under the Program tab, each with its own draft and Save. A new exercise is saved before it can be picked in a program.
 - Slices that aren't tabs (updates, timer) mount without a view and expose what others need: `timer.start(seconds)`.
 
 The markup for each view stays in `index.html` (one `<section>` per tab), so the first screen draws before any script runs.
@@ -84,10 +86,10 @@ The markup for each view stays in `index.html` (one `<section>` per tab), so the
 
 | Today | Moves to |
 | --- | --- |
-| `model.js`: schema, constants, ids, `programList`, `exerciseList`, `sessionsNewestFirst`, `entryHasData`, `sessionHasData` | `shared/data.js` |
+| `model.js`: schema, constants, ids, `programList`, `exerciseList`, `sessionsNewestFirst`, `entryHasData`, `sessionHasData`, `orderedEntries` | `shared/data.js` |
 | `model.js`: `fmtNum`, `parseNum`, `unitLabel`, `weightLabel`, `summarize`, `restSeconds` | `shared/format.js` |
 | `model.js`: `upgradeV1`; `seed.js` | `shared/upgrade.js`, `shared/seed.js` |
-| `model.js`: `upNext`, `lastFor`, `defaultPick`, `newSession`, `openSession`, `orderedEntries`, `pickExercise` | `features/train/session.js` |
+| `model.js`: `upNext`, `lastFor`, `defaultPick`, `newSession`, `openSession`, `pickExercise` | `features/train/session.js` |
 | `model.js`: `similarity`, `mainMuscles`, `alternatives` | `features/exercises/alternatives.js` |
 | `model.js`: `backupOf`, `readBackup`, `mergeData` | `features/backup/backup-file.js` |
 | `store.js` | `shared/store.js` |
@@ -114,4 +116,5 @@ Then a full run in a phone-sized browser, the same as for 2.0: upgrade, logging,
 ## Not doing
 
 - No framework and no build step. Plain modules and `<link>` tags still cover this.
+- Modules don't touch the page when imported, so tests can import any slice's rules and Node never needs a browser.
 - No event bus between slices. Navigation and `show()` re-rendering from the current data are enough for now.
