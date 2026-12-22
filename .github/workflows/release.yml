@@ -75,6 +75,7 @@ jobs:
           mkdir _site
           git archive HEAD | tar -x -C _site
           rm -rf _site/.github _site/README.md _site/CLAUDE.md _site/docs _site/test _site/package.json
+          find _site -name '*.test.js' -delete
           grep -q "const VERSION = 'gym-log-dev';" _site/sw.js || { echo "::error::VERSION placeholder missing from sw.js"; exit 1; }
           grep -q "Version dev" _site/index.html || { echo "::error::'Version dev' placeholder missing from index.html"; exit 1; }
           sed -i "s/const VERSION = 'gym-log-dev';/const VERSION = 'gym-log-$VERSION';/" _site/sw.js

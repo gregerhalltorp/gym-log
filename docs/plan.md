@@ -8,6 +8,10 @@
 4. **Browser tests.** Playwright: phone-sized screen, importing a backup, logging a set, working offline. Include Android and iPhone emulation.
 5. **Android back gesture.** In the installed app, the system back gesture closes the app instead of going to the previous tab. Give each tab its own history entry (e.g. `#history`, `#program`) so back moves between tabs.
 
+## Restructure into vertical slices
+
+Done: see `docs/architecture.md`. Released on its own as a patch (2.0.1), before the notes from the gym.
+
 ## From the gym (21 Dec): after the data model release
 
 - **Save indicator → toast.** The "Saved" text at the top is out of view once you've scrolled past the first exercise. Show a short toast instead.

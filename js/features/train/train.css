@@ -1,0 +1,29 @@
+/* Train: program tiles, date bar, session cards and set inputs. */
+.progs{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin:16px 0 12px}
+.prog{background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:10px 12px;text-align:left;min-height:72px}
+.prog b{display:block;font:700 21px/1.05 var(--display);margin-bottom:4px}
+.prog span{display:block;font-size:13px;line-height:1.3;color:var(--mute)}
+.prog[aria-pressed=true]{border-color:var(--acc);background:var(--soft)}
+.prog .nx{color:var(--acc);font-weight:600}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.bar input{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:8px 10px;min-height:44px;font-size:16px}
+#status{font-size:14px;color:var(--mute);margin-left:auto}
+.tgt{font-size:14px;color:var(--mute);margin:3px 0 8px}
+.hint{font-size:14px;color:var(--acc);margin:-4px 0 8px}
+.pick{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.pick span{font-size:13px;color:var(--mute);font-weight:600}
+.pick select{flex:1;min-height:44px;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:var(--radius);background:var(--bg)}
+.last{font-size:14px;background:var(--bg);border-radius:var(--radius);padding:7px 10px;margin-bottom:10px}
+.last em{color:var(--acc);font-style:normal;font-weight:600}
+.sets{display:grid;gap:6px}
+.set{display:grid;grid-template-columns:26px minmax(0,1fr) 14px minmax(0,1fr);align-items:center;gap:6px}
+.set.nw{grid-template-columns:26px minmax(0,1fr)}
+.set .n{font-weight:600;color:var(--mute);text-align:center}
+.set .x{text-align:center;color:var(--mute)}
+.f{position:relative;display:block}
+.f input{width:100%;min-height:46px;font-size:18px;font-weight:500;padding:8px 44px 8px 10px;border:1px solid var(--line);border-radius:var(--radius);background:var(--bg)}
+.f input::placeholder{color:var(--mute);opacity:.6}
+.f i{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-style:normal;font-size:13px;color:var(--mute);pointer-events:none}
+.note{width:100%;min-height:44px;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:var(--radius);background:var(--bg);margin-top:8px}
+.card.skipped{opacity:.7}
+.card.skipped h3{text-decoration:line-through;text-decoration-thickness:2px}
