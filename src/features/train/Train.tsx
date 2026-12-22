@@ -35,20 +35,20 @@ export function create(ctx: AppContext): Slice<TrainProps> {
    * the saved data at this moment, so it reads a plain snapshot, not the live store: what's
    * being typed must not change when the data does.
    */
-  function open(program: string | null, day: string): void {
+  function open(program: string | null, sessionDate: string): void {
     const d = snapshot(ctx.data()) as Data;
     const pid = program && d.programs[program] ? program : upNext(d);
     setProgramId(pid);
-    setDate(day);
-    setForm(() => (pid ? toForm(openSession(d, day, pid)) : blank()));
-    setStatus(pid && d.sessions[sessionId(day, pid)] ? 'Saved' : '');
+    setDate(sessionDate);
+    setForm(() => (pid ? toForm(openSession(d, sessionDate, pid)) : blank()));
+    setStatus(pid && d.sessions[sessionId(sessionDate, pid)] ? 'Saved' : '');
     touched = false;
   }
 
   /** What the URL asks Train to show; see TrainView. */
-  function openFromUrl(program: string | undefined, day: string | undefined): void {
+  function openFromUrl(program: string | undefined, sessionDate: string | undefined): void {
     if (program) {
-      if (program !== programId() || (day || today()) !== date()) { saveNow(); open(program, day || today()); }
+      if (program !== programId() || (sessionDate || today()) !== date()) { saveNow(); open(program, sessionDate || today()); }
     } else if (!touched) open(programId(), date());
   }
 
@@ -87,12 +87,12 @@ export function create(ctx: AppContext): Slice<TrainProps> {
     // saves, reads the data and fills the draft) runs as its own task just after.
     createEffect(
       () => [props.params?.program, props.params?.date] as const,
-      ([program, day]) => { queueMicrotask(() => openFromUrl(program, day)); },
+      ([program, sessionDate]) => { queueMicrotask(() => openFromUrl(program, sessionDate)); },
     );
     /** Picking another program or date here: the URL no longer names what's on screen. */
-    function choose(program: string | null, day: string): void {
+    function choose(program: string | null, sessionDate: string): void {
       saveNow();
-      open(program, day);
+      open(program, sessionDate);
       if (props.params?.program) ctx.navigate('train', undefined, { replace: true });
     }
 
