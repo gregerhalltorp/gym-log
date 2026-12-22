@@ -12,6 +12,10 @@
 
 Done: see `docs/architecture.md`. Released on its own as a patch (2.0.1), before the notes from the gym.
 
+## TypeScript, Bun and Solid
+
+Plan in `docs/stack.md`. Phase 1 (TypeScript and Bun) done; phase 2 (Solid, one slice at a time, starting with Train) next.
+
 ## From the gym (21 Dec): after the data model release
 
 - **Save indicator → toast.** The "Saved" text at the top is out of view once you've scrolled past the first exercise. Show a short toast instead.

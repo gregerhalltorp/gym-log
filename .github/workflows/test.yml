@@ -1,4 +1,4 @@
-# Run the logic tests on every push to dev and on pull requests.
+# Type check, test and build on every push to dev and on pull requests.
 name: Test
 
 on:
@@ -13,7 +13,10 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-node@v4
+      - uses: oven-sh/setup-bun@v2
         with:
-          node-version: 22
-      - run: node --test
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      - run: bun run typecheck
+      - run: bun test
+      - run: bun run build

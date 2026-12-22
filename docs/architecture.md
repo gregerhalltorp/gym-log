@@ -1,6 +1,6 @@
 # Architecture: vertical slices
 
-Status: **done** in version 2.0.1.
+Status: **done** in version 2.0.1. Since the move to TypeScript (`docs/stack.md`), paths are `src/…` and files `.ts`; the rules are unchanged except where noted below.
 
 ## Idea
 
@@ -55,7 +55,7 @@ test/
 3. **Shared code never imports from `features/`.**
 4. **Rules are pure and tested.** Screen files (`train.js` etc.) hold DOM code only; anything worth testing goes in a rules file next to it, with a `.test.js` beside it.
 5. **Styles: slices use the shared layer first.** A slice's CSS only covers what's specific to it, and uses the tokens from `base.css` (colours, sizes, radii) rather than its own values. A new building block that a second slice needs moves to `components.css`.
-6. **Every file the app loads is in the service worker's offline list.**
+6. **Every file the app loads is in the service worker's offline list.** Since the TypeScript move the build generates that list, so this is no longer checked by hand.
 
 Rules 1, 3 and 6 are checked by `test/architecture.test.js`, which reads the import lines and `sw.js`. Rule 5's "tokens only" is checked roughly: slice CSS may not contain colour values.
 
