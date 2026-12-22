@@ -1,0 +1,51 @@
+// One set: weight (if the exercise logs weight) × reps, seconds or metres.
+// Last time's numbers show as placeholders.
+
+import { Show } from 'solid-js';
+import { fmtNum, unitLabel, weightLabel } from '@shared/format';
+import type { Exercise, LoggedSet } from '@shared/types';
+import type { SetText } from './form';
+
+export interface SetRowProps {
+  entryIndex: number;
+  index: number;
+  set: SetText;
+  exercise: Exercise | undefined;
+  last: LoggedSet | undefined;
+  onInput: (field: 'w' | 'r', text: string) => void;
+}
+
+export function SetRow(props: SetRowProps) {
+  const unit = () => unitLabel(props.exercise);
+  const weighted = () => props.exercise?.weighted !== false;
+  return (
+    <div class={['set', { nw: !weighted() }]}>
+      <span class="n">{props.index + 1}</span>
+      <Show when={weighted()}>
+          <label class="f">
+            <input
+              inputmode="decimal"
+              id={`w-${props.entryIndex}-${props.index}`}
+              aria-label={`Set ${props.index + 1} weight`}
+              placeholder={fmtNum(props.last?.w)}
+              value={props.set.w}
+              onInput={e => props.onInput('w', e.currentTarget.value)}
+            />
+            <i>{weightLabel(props.exercise)}</i>
+          </label>
+          <span class="x">×</span>
+      </Show>
+      <label class="f">
+        <input
+          inputmode="decimal"
+          id={`r-${props.entryIndex}-${props.index}`}
+          aria-label={`Set ${props.index + 1} ${unit()}`}
+          placeholder={fmtNum(props.last?.r)}
+          value={props.set.r}
+          onInput={e => props.onInput('r', e.currentTarget.value)}
+        />
+        <i>{unit()}</i>
+      </label>
+    </div>
+  );
+}

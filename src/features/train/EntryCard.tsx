@@ -1,0 +1,112 @@
+// One exercise in the session: target, exercise picker, last time, sets, note and actions.
+// Presentational: every change goes out through a callback.
+
+import { For, Show } from 'solid-js';
+import { dateLabel, mmss, restSeconds, summarize } from '@shared/format';
+import type { Exercise, Slot } from '@shared/types';
+import type { EntryForm } from './form';
+import type { LastTime } from './session';
+import { SetRow } from './SetRow';
+
+export interface PickerOption { id: string; label: string }
+
+export interface EntryCardProps {
+  index: number;
+  entry: EntryForm;
+  slot: Slot | undefined;
+  exercise: Exercise | undefined;
+  last: LastTime | null;
+  /** Exercises to choose from in this slot; empty when there's no choice. */
+  options: PickerOption[];
+  onSet: (set: number, field: 'w' | 'r', text: string) => void;
+  onNote: (text: string) => void;
+  onPick: (exerciseId: string) => void;
+  onAddSet: () => void;
+  onRemoveSet: () => void;
+  onSkip: (skipped: boolean) => void;
+  onUseLast: () => void;
+  onRest: (seconds: number) => void;
+}
+
+export function EntryCard(props: EntryCardProps) {
+  const name = () => props.exercise?.name ?? props.entry.name;
+  const target = () => (props.slot ? `${props.slot.sets} × ${props.slot.reps}${props.slot.rest ? ' · rest ' + props.slot.rest : ''}` : 'Not in the program');
+  const rest = () => (props.slot ? restSeconds(props.slot.rest) : 0);
+
+  return (
+    <Show
+      when={!props.entry.skipped}
+      fallback={
+        <div class="card skipped" data-e={props.index}>
+          <h3>{name()}</h3>
+          <div class="tgt">{target()}</div>
+          <div class="acts">
+            <span class="mute">Skipped</span>
+            <button class="btn" data-a="unskip" onClick={() => props.onSkip(false)}>Undo</button>
+          </div>
+        </div>
+      }
+    >
+      <div class="card" data-e={props.index}>
+        <h3>{name()}</h3>
+        <div class="tgt">{target()}</div>
+        <Show when={props.slot?.hint}>{hint => <div class="hint">{hint()}</div>}</Show>
+        <Show when={props.options.length > 1}>
+          <label class="pick">
+            <span>Exercise</span>
+            <select id={`x-${props.index}`} onChange={e => props.onPick(e.currentTarget.value)}>
+              <For each={props.options}>
+                {o => <option value={o.id} selected={o.id === props.entry.exercise}>{o.label}</option>}
+              </For>
+            </select>
+          </label>
+        </Show>
+        <div class="last">
+          <Show when={props.last} fallback="No earlier sessions logged">
+            {last => (
+              <>
+                Last time, {dateLabel(last().session.date)}: <strong>{summarize(last().entry, props.exercise)}</strong>
+                <Show when={last().entry.note}> · <em>{last().entry.note}</em></Show>
+              </>
+            )}
+          </Show>
+        </div>
+        <div class="sets">
+          <For each={props.entry.sets}>
+            {(set, i) => (
+              <SetRow
+                entryIndex={props.index}
+                index={i()}
+                set={set}
+                exercise={props.exercise}
+                last={props.last?.entry.sets[i()]}
+                onInput={(field, text) => props.onSet(i(), field, text)}
+              />
+            )}
+          </For>
+        </div>
+        <input
+          class="note"
+          id={`n-${props.index}`}
+          aria-label={`Note for ${name()}`}
+          placeholder="Note"
+          value={props.entry.note}
+          onInput={e => props.onNote(e.currentTarget.value)}
+        />
+        <div class="acts">
+          <Show when={props.last && props.exercise?.weighted !== false}>
+            <button class="btn" data-a="copy" onClick={() => props.onUseLast()}>Use last weights</button>
+          </Show>
+          <button class="btn" data-a="add" onClick={() => props.onAddSet()}>+ Set</button>
+          <Show when={props.entry.sets.length > 1}>
+            <button class="btn" data-a="del" onClick={() => props.onRemoveSet()}>− Set</button>
+          </Show>
+          <Show when={rest()}>
+            <button class="btn pri" data-a="rest" onClick={() => props.onRest(rest())}>Rest {mmss(rest())}</button>
+          </Show>
+          <button class="btn" data-a="skip" onClick={() => props.onSkip(true)}>Skip</button>
+        </div>
+      </div>
+    </Show>
+  );
+}

@@ -2,7 +2,7 @@
 
 A workout log for a three-day full-body strength program. Pick the day, see each exercise's target and what you lifted last time, and type in weights and reps set by set. It saves as you type, works offline, and installs on your phone like an app.
 
-Written in TypeScript, built with Vite, and run and tested with [Bun](https://bun.sh).
+Written in TypeScript with [Solid](https://www.solidjs.com) (being adopted one screen at a time), built with Vite, and run and tested with [Bun](https://bun.sh).
 
 ## Working on it
 
