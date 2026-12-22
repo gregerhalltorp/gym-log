@@ -1,0 +1,75 @@
+// The exercise bank editor's rules: the bank as edited on screen (a draft until Save), the
+// changes the screen can make, and what it shows. Pure functions; the ones that change the
+// draft change it in place.
+
+import { clone, exerciseList, MUSCLES, PATTERNS, uniqueId } from '@shared/data';
+import type { Data, Exercise, Load, Measure, Muscle } from '@shared/types';
+import { alternatives, type Direction } from './alternatives';
+
+/** An exercise not saved yet: it gets its id from its name on Save. */
+export type ExerciseDraft = Exercise & { _new?: true };
+export type BankForm = Record<string, ExerciseDraft>;
+
+export interface Choice<T extends string = string> { id: T; label: string }
+
+/** "upper-back" → "upper back". */
+export const nice = (s: string) => s.replace(/-/g, ' ');
+
+export const PATTERN_CHOICES: Choice[] = PATTERNS.map(p => ({ id: p, label: nice(p) }));
+export const MUSCLE_CHOICES: Choice<Muscle>[] = MUSCLES.map(m => ({ id: m, label: nice(m) }));
+export const MEASURE_CHOICES: Choice<Measure>[] = [{ id: 'reps', label: 'Reps' }, { id: 'time', label: 'Seconds' }, { id: 'distance', label: 'Metres' }];
+export const LOAD_CHOICES: Choice<Load>[] = [{ id: 'total', label: 'Total' }, { id: 'per-hand', label: 'Per hand' }];
+export const ACTIVATIONS = [1, 2, 3, 4, 5] as const;
+
+/** The picker list: every exercise, archived ones marked. */
+export function exerciseChoices(form: BankForm): Choice[] {
+  return exerciseList({ exercises: form }, { includeArchived: true }).map(x => ({ id: x.id, label: x.name + (x.archived ? ' (archived)' : '') }));
+}
+
+/** Add a blank exercise with a temporary id; returns that id. */
+export function addExercise(form: BankForm, now = Date.now()): string {
+  const id = 'new-' + now.toString(36);
+  form[id] = { id, name: 'New exercise', measure: 'reps', weighted: true, load: 'total', pattern: null, muscles: [], notes: '', archived: false, _new: true };
+  return id;
+}
+
+/** Muscles not on the exercise yet. */
+export const freeMuscles = (x: Exercise): Muscle[] => MUSCLES.filter(m => !x.muscles.some(q => q.muscle === m));
+
+/** Add the first free muscle at activation 3. */
+export function addMuscle(x: Exercise): void {
+  const free = freeMuscles(x)[0];
+  if (free) x.muscles.push({ muscle: free, activation: 3 });
+}
+
+export function removeMuscle(x: Exercise, i: number): void {
+  if (i >= 0 && i < x.muscles.length) x.muscles.splice(i, 1);
+}
+
+/** Used in a program or a logged session: then it can only be archived, not deleted. */
+export function inUse(data: Pick<Data, 'sessions' | 'programs'>, id: string): boolean {
+  return Object.values(data.sessions).some(s => s.entries.some(e => e.exercise === id))
+    || Object.values(data.programs).some(p => p.slots.some(s => s.exercise === id));
+}
+
+/** Alternatives to show for an exercise in the draft, with names. */
+export function alternativeNames(form: BankForm, id: string): { name: string; direction: Direction }[] {
+  return alternatives({ exercises: form }, id).map(a => ({ name: form[a.id]?.name ?? a.id, direction: a.direction }));
+}
+
+/**
+ * The bank to save: new exercises get an id from their final name. Returns the bank and
+ * the new id of each renamed exercise, so the screen can keep showing the same one.
+ */
+export function finish(form: BankForm): { exercises: Record<string, Exercise>; renamed: Record<string, string> } {
+  const exercises: Record<string, Exercise> = {}, renamed: Record<string, string> = {};
+  for (const x of Object.values(form)) if (!x._new) exercises[x.id] = clone(x);
+  for (const x of Object.values(form)) {
+    if (!x._new) continue;
+    const { _new, ...rest } = clone(x);
+    const id = uniqueId(x.name || 'exercise', exercises);
+    exercises[id] = { ...rest, id };
+    renamed[x.id] = id;
+  }
+  return { exercises, renamed };
+}

@@ -24,7 +24,7 @@ src/
     format.ts             numbers, dates, units, summaries, rest seconds
     store.ts              saving on the device
     upgrade.ts  seed.ts   version 1 → 2 upgrade; starting exercise bank and program
-    dom.ts                $(), esc(), toast()
+    dom.ts                $(), esc(), toast(), app version
     data.test.ts  format.test.ts  upgrade.test.ts
   features/
     train/                Solid. Program tiles, session cards, exercise picker, skip
@@ -43,8 +43,11 @@ src/
       index.ts  Programs.tsx  SlotEditor.tsx  programs.css
       editor.ts           rules: the draft (sets as text), add/move/remove slots, archive or delete, exercise choices
       editor.test.ts  Programs.test.tsx
-    exercises/            exercise bank editor; alternatives
-      index.ts  Exercises.ts  alternatives.ts  alternatives.test.ts  exercises.css
+    exercises/            Solid. Exercise bank editor (a draft until Save); alternatives
+      index.ts  Exercises.tsx  ExerciseForm.tsx  exercises.css
+      bank.ts             rules: the draft, new exercises and their ids, muscles, in use, alternatives shown
+      alternatives.ts     rules: similarity and alternatives (also used by Train)
+      bank.test.ts  alternatives.test.ts  Exercises.test.tsx
     backup/               App page: export, import, version line
       index.ts  Backup.ts  backup-file.ts  backup-file.test.ts  backup.css
     updates/              new-version notices
