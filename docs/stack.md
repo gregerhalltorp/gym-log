@@ -1,6 +1,6 @@
 # Stack: TypeScript, Bun and Solid
 
-Status: **plan for review**. No code changes until this is agreed.
+Status: **phase 1 done**. Decisions: Solid 2.0, `bun:test`, Vite. Phase 2 (Solid) is next.
 
 ## Goals
 
@@ -19,7 +19,7 @@ No visible changes. The app is still plain DOM code, now in TypeScript and built
 | Tool | Used for |
 | --- | --- |
 | **Bun** | Installing packages (`bun.lock` committed), running scripts, running tests (`bun test`) |
-| **TypeScript** (strict) | Type checking with `tsc --noEmit`. TypeScript 7 is the current release. |
+| **TypeScript** (strict) | Type checking with `tsc --noEmit` (TypeScript 7). The app is checked with `noUncheckedIndexedAccess`; tests use a slightly looser config (`tsconfig.test.json`). |
 | **Vite** | Dev server with reload, and the production build into `dist/` |
 
 Dependencies are only dev tools in phase 1, with exact versions pinned. The app itself still ships no third-party code.

@@ -2,29 +2,36 @@
 
 A workout log for a three-day full-body strength program. Pick the day, see each exercise's target and what you lifted last time, and type in weights and reps set by set. It saves as you type, works offline, and installs on your phone like an app.
 
-Everything is plain HTML, CSS and JavaScript: no build step.
+Written in TypeScript, built with Vite, and run and tested with [Bun](https://bun.sh).
+
+## Working on it
+
+```sh
+bun install        # once
+bun run dev        # dev server with reload
+bun test           # tests
+bun run typecheck  # type checking
+bun run build      # production build into dist/
+```
 
 ## Files
 
 | File | What it is |
 | --- | --- |
 | `index.html` | The page's markup |
-| `css/base.css`, `css/components.css` | Shared styles: tokens and building blocks |
-| `js/app.js` | The shell: starts the app, tabs and navigation |
-| `js/shared/` | Code several features use: data, formatting, storage, upgrade |
-| `js/features/<feature>/` | One folder per feature (train, history, programs, exercises, backup, updates, timer) with its screen, rules, tests and styles |
-| `sw.js` | Service worker that makes it work offline |
-| `manifest.webmanifest` | App name, colours and icons for installing |
-| `icons/` | App icons |
-| `test/` | Architecture checks and test fixtures; run all tests with `node --test` |
-| `docs/` | Design notes and plan |
+| `src/app.ts` | The shell: starts the app, tabs and navigation |
+| `src/shared/` | Code several features use: data types, formatting, storage, upgrade |
+| `src/features/<feature>/` | One folder per feature (train, history, programs, exercises, backup, updates, timer) with its screen, rules, tests and styles |
+| `src/styles/` | Shared styles: tokens and building blocks |
+| `src/service-worker/sw.js` | Service worker template; the build fills in the files to keep offline |
+| `public/` | Copied as is: app manifest and icons |
+| `scripts/build-sw.ts` | Writes `dist/sw.js` after the build |
+| `test/` | Architecture checks and test fixtures |
+| `docs/` | Design notes and plans |
 
-## Put it online with GitHub Pages
+## Releases and GitHub Pages
 
-1. Push these files to the root of a GitHub repo, on the `main` branch.
-2. In the repo, open **Settings → Pages**.
-3. Under **Build and deployment**, set **Source** to *Deploy from a branch*, then pick `main` and `/ (root)`. Save.
-4. After a minute or two the page shows the address, like `https://<your-username>.github.io/gym-log/`.
+Work goes to `dev`; merging `dev` into `main` releases. The release workflow type checks, tests, builds with the next version number and deploys `dist/` to GitHub Pages (Settings → Pages → Source: *GitHub Actions*). See `CLAUDE.md` for how version numbers are chosen.
 
 GitHub Pages on a private repo needs a paid GitHub plan. On the free plan, make the repo public. The repo holds no workout data: that stays on your phone.
 
@@ -47,4 +54,4 @@ Use **Export backup** now and then. If the phone is lost or the app is deleted, 
 
 ## Updating the app
 
-When you change any file, also change `VERSION` at the top of `sw.js` (for example `gym-log-v2`). Otherwise phones keep showing the old version. An installed app picks up a new version the next time it's opened with a connection, and shows it the launch after that.
+Each release builds with its own version, so phones notice it by themselves: the app shows a notice while the new version downloads, and a Restart button when it's ready.

@@ -16,15 +16,17 @@
 
 ## Code
 
-- Plain HTML, CSS and JavaScript, with no build step and no dependencies.
-- **Vertical slices** (see `docs/architecture.md`): each feature lives in `js/features/<slice>/` with its screen, rules, tests and CSS. Shared code is in `js/shared/` and `css/` (`base.css` tokens, `components.css` building blocks). `js/app.js` is the shell.
-  - Other slices use a slice only through its `index.js`. `js/shared/` never imports from `js/features/`.
+- TypeScript (strict), built with Vite, run and tested with Bun. See `docs/stack.md`.
+  - `bun install`, then `bun run dev` (dev server), `bun test`, `bun run typecheck`, `bun run build` (into `dist/`), or `bun run check` for all three.
+  - Dependencies are dev tools only, pinned to exact versions; `bun.lock` is committed.
+- **Vertical slices** (see `docs/architecture.md`): each feature lives in `src/features/<slice>/`. Shared code is in `src/shared/` (data types in `types.ts`, the slice contract in `context.ts`) and `src/styles/` (`base.css` tokens, `components.css` building blocks). `src/app.ts` is the shell.
+  - Every slice has the same file roles: `index.ts` (public API), `<Slice>.ts` (the screen, PascalCase), rules files such as `session.ts` with a `.test.ts` beside them, and `<slice>.css` imported by the screen.
+  - Other slices import a slice only as `@features/<slice>`; shared code as `@shared/<file>`. Inside a slice, use relative imports. `src/shared/` never imports from `src/features/`.
   - Each slice's `mount(ctx)` returns `{ show(params), hide(), reset() }`; slices talk through `ctx` (`data`, `save`, `replaceData`, `navigate`, `toast`, `flush`).
   - Modules don't touch the page when imported; DOM work happens inside `mount` and the functions it sets up.
-  - Rules are pure functions in their own file with a `.test.js` beside it; screen files hold DOM code only.
-  - Slice CSS uses the tokens from `css/base.css`, never its own colours. A building block a second slice needs moves to `css/components.css`.
-  - `test/architecture.test.js` checks these rules.
-- Tests: `node --test` (Node 22, built-in test runner) finds every `*.test.js`. They run on every push to `dev` and before every release.
-- Keep the placeholders `const VERSION = 'gym-log-dev';` in `sw.js` and `Version dev` in `index.html` as they are. The release workflow replaces them and fails if they're missing.
-- Every file the app loads must be in `SHELL` in `sw.js` (the architecture test checks it), and every slice stylesheet linked from `index.html`.
+  - Rules are pure functions with tests; screen files hold DOM code only.
+  - Slice CSS uses the tokens from `src/styles/base.css`, never its own colours. A building block a second slice needs moves to `src/styles/components.css`.
+  - `test/architecture.test.ts` checks these rules.
+- The service worker is a template (`src/service-worker/sw.js`); `scripts/build-sw.ts` fills in the version and the list of built files after `vite build`. The version comes from `APP_VERSION` (set by the release workflow; `dev` locally).
+- CI (`test.yml`) runs type checking, tests and the build on every push to `dev`; the release does the same before deploying `dist/`.
 - Don't commit real workout data (the repo is public); test fixtures are made up.
