@@ -3,7 +3,7 @@
 // Rules: session.ts (what to show) and form.ts (editing).
 
 import './train.css';
-import { createEffect, createMemo, createSignal, createStore, flush, For, Show, snapshot } from 'solid-js';
+import { createEffect, createMemo, createSignal, createStore, flush, For, onSettled, Show, snapshot } from 'solid-js';
 import { clone, orderedEntries, programList, sessionHasData, sessionId, sessionsNewestFirst } from '@shared/data';
 import { today } from '@shared/format';
 import * as store from '@shared/store';
@@ -11,7 +11,7 @@ import type { AppContext, Slice } from '@shared/context';
 import type { Data } from '@shared/types';
 import { alternatives } from '@features/exercises';
 import { start as startTimer } from '@features/timer';
-import { upNext, lastFor, openSession, pickExercise } from './session';
+import { isNewDay, upNext, lastFor, openSession, pickExercise } from './session';
 import { toForm, fromForm, addSet, removeSet, useLastWeights, type EntryForm, type SessionForm } from './form';
 import { ProgramTiles, type Tile } from './ProgramTiles';
 import { EntryCard, type PickerOption } from './EntryCard';
@@ -28,6 +28,9 @@ export function create(ctx: AppContext): Slice<TrainProps> {
   const [status, setStatus] = createSignal('');
   const [form, setForm] = createStore<SessionForm>(blank());
   let touched = false;
+  /** What "today" was when the date on screen was chosen; see isNewDay. */
+  let followed = today();
+  let lastEdit = 0;
   let saveTimer: ReturnType<typeof setTimeout> | undefined;
 
   /**
@@ -45,10 +48,18 @@ export function create(ctx: AppContext): Slice<TrainProps> {
     touched = false;
   }
 
+  /** The app stayed open overnight: the date on screen is no longer today. */
+  const newDay = () => isNewDay({ shown: date(), followed, today: today(), lastEdit, now: Date.now() });
+
   /** What the URL asks Train to show; see TrainView. */
   function openFromUrl(program: string | undefined, sessionDate: string | undefined): void {
     if (program) {
+      followed = today();
       if (program !== programId() || (sessionDate || today()) !== date()) { saveNow(); open(program, sessionDate || today()); }
+    } else if (newDay()) {
+      saveNow();
+      followed = today();
+      open(null, today());
     } else if (!touched) open(programId(), date());
   }
 
@@ -65,6 +76,7 @@ export function create(ctx: AppContext): Slice<TrainProps> {
   }
   function changed(): void {
     touched = true;
+    lastEdit = Date.now();
     clearTimeout(saveTimer);
     saveTimer = setTimeout(saveNow, 300);
   }
@@ -92,9 +104,17 @@ export function create(ctx: AppContext): Slice<TrainProps> {
     /** Picking another program or date here: the URL no longer names what's on screen. */
     function choose(program: string | null, sessionDate: string): void {
       saveNow();
+      followed = today();
       open(program, sessionDate);
       if (props.params?.program) ctx.navigate('train', undefined, { replace: true });
     }
+
+    // Back in the app on a new day: show today, with the program up next.
+    onSettled(() => {
+      const check = () => { if (document.visibilityState === 'visible' && newDay()) choose(null, today()); };
+      document.addEventListener('visibilitychange', check);
+      return () => document.removeEventListener('visibilitychange', check);
+    });
 
     const tiles = createMemo<Tile[]>(() => {
       const d = data(), next = upNext(d), sessions = sessionsNewestFirst(d);

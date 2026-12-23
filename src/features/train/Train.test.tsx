@@ -1,7 +1,7 @@
 // Component tests for the Train screen, in happy-dom (see test/solid-setup.ts).
 // The screen is shown with a fake shell; data is the seed program plus made-up sessions.
 
-import { test, describe, expect, beforeEach } from 'bun:test';
+import { test, describe, expect, beforeEach, afterEach, setSystemTime } from 'bun:test';
 import { flush } from 'solid-js';
 import { seedData } from '@shared/upgrade';
 import { sessionId } from '@shared/data';
@@ -141,5 +141,59 @@ describe('Train screen with history', () => {
     expect($<HTMLInputElement>('#date').value).toBe('2026-12-01');
     expect($<HTMLInputElement>('#w-0-1').value).toBe('32,5');
     expect($('#status').textContent).toBe('Saved');
+  });
+});
+
+describe('Train left open overnight', () => {
+  const shownDate = () => $<HTMLInputElement>('#date').value;
+  /** Come back to the app (the phone was locked, or another app was open) at this time. */
+  async function returnAt(day: number, hour: number): Promise<void> {
+    setSystemTime(new Date(2026, 11, day, hour));
+    document.dispatchEvent(new Event('visibilitychange'));
+    await settle();
+  }
+  beforeEach(async () => { setSystemTime(new Date(2026, 11, 22, 18)); await setUp(); });
+  afterEach(() => { setSystemTime(); });
+
+  test('moves to today and the program up next; yesterday’s sets stay on yesterday', async () => {
+    type('#w-0-0', '40');
+    await returnAt(23, 9);
+    expect(shownDate()).toBe('2026-12-23');
+    expect(pressed()).toEqual(['Hinge focus']);
+    expect(Object.keys(data().sessions)).toEqual(['2026-12-22_squat-focus']);
+  });
+
+  test('also when Train is opened from another tab', async () => {
+    view!.hide();
+    await returnAt(23, 9);
+    view!.show();
+    await settle();
+    expect(shownDate()).toBe('2026-12-23');
+  });
+
+  test('a session opened from History gives way too, and leaves the URL', async () => {
+    setParams({ program: 'squat-focus', date: '2026-12-22' });
+    await settle();
+    await returnAt(23, 9);
+    expect(shownDate()).toBe('2026-12-23');
+    expect(fake.went.at(-1)).toEqual(['train', undefined]);
+  });
+
+  test('a date you picked stays', async () => {
+    const el = $<HTMLInputElement>('#date');
+    el.value = '2026-12-10';
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+    flush();
+    await returnAt(23, 9);
+    expect(shownDate()).toBe('2026-12-10');
+  });
+
+  test('a workout past midnight stays on the day it started, then moves on', async () => {
+    setSystemTime(new Date(2026, 11, 22, 23, 50));
+    type('#w-0-0', '40');
+    await returnAt(23, 0);
+    expect(shownDate()).toBe('2026-12-22');
+    await returnAt(23, 9);
+    expect(shownDate()).toBe('2026-12-23');
   });
 });

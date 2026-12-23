@@ -99,3 +99,19 @@ describe('after upgrading version 1', () => {
     assert.equal(S.defaultPick(d, 'strength-and-carries', d.programs['strength-and-carries'].slots[0]), 'goblet-squat');
   });
 });
+
+describe('new day', () => {
+  const HOUR = 3_600_000;
+  const at = { shown: '2026-12-22', followed: '2026-12-22', today: '2026-12-23', lastEdit: 0, now: 100 * HOUR };
+  test('moves on when the date on screen was today and no longer is', () => {
+    assert.equal(S.isNewDay(at), true);
+    assert.equal(S.isNewDay({ ...at, today: '2026-12-22' }), false);
+  });
+  test('stays on a date that was picked', () => {
+    assert.equal(S.isNewDay({ ...at, shown: '2026-12-10' }), false);
+  });
+  test('waits while a workout past midnight is still going', () => {
+    assert.equal(S.isNewDay({ ...at, lastEdit: at.now - HOUR }), false);
+    assert.equal(S.isNewDay({ ...at, lastEdit: at.now - 3 * HOUR }), true);
+  });
+});

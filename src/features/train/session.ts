@@ -17,6 +17,18 @@ export function upNext(data: Data): string | null {
   return best ? best.id : null;
 }
 
+/** A workout this recently edited is still going, even if midnight has passed. */
+const STILL_GOING_MS = 3 * 60 * 60 * 1000;
+
+/**
+ * Whether Train should move on to today: the app stayed open past midnight while showing
+ * what was then today (`followed`). Not if another date was picked, or while the workout
+ * is still going. `lastEdit` and `now` are milliseconds since 1970.
+ */
+export function isNewDay(at: { shown: string; followed: string; today: string; lastEdit: number; now: number }): boolean {
+  return at.today !== at.followed && at.shown === at.followed && at.now - at.lastEdit >= STILL_GOING_MS;
+}
+
 export interface LastTime { session: Session; entry: Entry }
 
 /** The newest session other than `excludeId` with logged sets for this exercise. */
