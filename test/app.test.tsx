@@ -1,0 +1,160 @@
+// The whole app with its routes, in happy-dom: tabs, URLs, back, and screens keeping their
+// state when you leave them. Uses a memory history in place of the address bar.
+
+import { test, describe, expect, beforeEach, afterEach } from 'bun:test';
+import { flush } from 'solid-js';
+import { memoryHistory, type MemoryHistoryAdapter } from '@solidjs/router';
+import { seedData } from '@shared/upgrade';
+import type { Data } from '@shared/types';
+import { startApp } from '../src/start';
+
+let history: MemoryHistoryAdapter, dispose: () => void, saved: Data[];
+
+/** Let the router and the screens catch up (navigation and Train's URL handling are async). */
+async function settle(): Promise<void> {
+  for (let i = 0; i < 5; i++) { flush(); await new Promise(r => setTimeout(r, 0)); }
+  flush();
+}
+
+async function start(url = '/', prepare: (d: Data) => void = () => {}): Promise<void> {
+  document.body.innerHTML = '<div id="root"></div>';
+  const initial = seedData();
+  prepare(initial);
+  saved = [];
+  history = memoryHistory(url);
+  ({ dispose } = startApp({ root: document.getElementById('root')!, history, initial, save: d => { saved.push(d); return true; }, updates: false }));
+  await settle();
+}
+afterEach(() => dispose());
+
+const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector<T>(sel);
+const url = () => history.get();
+const activeTab = () => [...document.querySelectorAll<HTMLElement>('#nav a[data-active]')].map(a => a.dataset.v);
+async function tap(sel: string): Promise<void> { $(sel)!.click(); await settle(); }
+async function back(): Promise<void> { history.back(); await settle(); }
+async function type(sel: string, text: string): Promise<void> {
+  const el = $<HTMLInputElement>(sel)!;
+  el.value = text;
+  el.dispatchEvent(new Event('input', { bubbles: true }));
+  await settle();
+}
+
+describe('app routes', () => {
+  beforeEach(() => start());
+
+  test('#/ goes to Train, with the Train tab marked', () => {
+    expect(url()).toBe('/train');
+    expect(activeTab()).toEqual(['train']);
+    expect($('#train .card')).not.toBeNull();
+  });
+
+  test('each tab shows its screen; back goes to the previous tab', async () => {
+    await tap('#nav a[data-v="history"]');
+    expect([url(), activeTab()]).toEqual(['/history', ['history']]);
+    expect($('#history #hfilt')).not.toBeNull();
+    await tap('#nav a[data-v="app"]');
+    expect([url(), activeTab()]).toEqual(['/app', ['app']]);
+    expect($('#bwhen')).not.toBeNull();
+    await back();
+    expect(url()).toBe('/history');
+    await back();
+    expect(url()).toBe('/train');
+  });
+
+  test('Program opens the half used last; the toggle swaps the history entry', async () => {
+    await tap('#nav a[data-v="program"]');
+    expect(url()).toBe('/program/programs');
+    expect(activeTab()).toEqual(['program']);
+    await tap('#pmode a[data-m="exercises"]');
+    expect(url()).toBe('/program/exercises');
+    expect(activeTab()).toEqual(['program']);
+    expect($('#exsel')).not.toBeNull();
+    await tap('#nav a[data-v="history"]');
+    await tap('#nav a[data-v="program"]');
+    expect(url()).toBe('/program/exercises'); // remembered
+    await back();
+    expect(url()).toBe('/history');
+    await back(); // to the first visit, which the toggle turned into Exercises…
+    expect(url()).toBe('/program/exercises');
+    await back(); // …so there's no Programs entry before Train
+    expect(url()).toBe('/train');
+  });
+
+  test('a Programs draft survives going to Train and back', async () => {
+    await tap('#nav a[data-v="program"]');
+    await type('#prname', 'Legs');
+    await tap('#nav a[data-v="train"]');
+    expect($('#prname')).toBeNull(); // the screen is gone…
+    await tap('#nav a[data-v="program"]');
+    expect($<HTMLInputElement>('#prname')!.value).toBe('Legs'); // …its draft isn't
+    expect($('#prstat')!.textContent).toBe('Unsaved changes');
+  });
+
+  test('leaving Train saves what was just typed', async () => {
+    await type('#w-0-0', '42,5');
+    await tap('#nav a[data-v="history"]');
+    expect(saved.length).toBeGreaterThan(0);
+    expect($('#history .ses')).not.toBeNull();
+  });
+});
+
+describe('app routes with history', () => {
+  const withSession = (d: Data) => {
+    d.sessions['2026-12-01_squat-focus'] = {
+      id: '2026-12-01_squat-focus', date: '2026-12-01', program: 'squat-focus', programName: 'Squat focus', updated: 1,
+      entries: [{ slot: 's1', exercise: 'hack-squat', name: 'Hack squat', note: '', skipped: false, sets: [{ w: 30, r: 8 }] }],
+    };
+  };
+  beforeEach(() => start('/', withSession));
+
+  test('History’s Edit opens that session at its own URL; back returns to History', async () => {
+    await tap('#nav a[data-v="history"]');
+    await tap('.ses [data-a="open"]');
+    expect(url()).toBe('/train/squat-focus/2026-12-01');
+    expect(activeTab()).toEqual(['train']);
+    expect($<HTMLInputElement>('#date')!.value).toBe('2026-12-01');
+    expect($<HTMLInputElement>('#w-0-0')!.value).toBe('30');
+    await back();
+    expect(url()).toBe('/history');
+  });
+
+  test('picking another program in that session drops the session from the URL', async () => {
+    await tap('#nav a[data-v="history"]');
+    await tap('.ses [data-a="open"]');
+    await tap('.prog[data-p="hinge-focus"]');
+    expect(url()).toBe('/train');
+    expect($('.card h3')!.textContent).toBe('Romanian deadlift');
+    await back();
+    expect(url()).toBe('/history'); // replaced, not added
+  });
+
+  test('a session URL opens that session straight away (reload, or a link)', async () => {
+    dispose();
+    await start('/train/squat-focus/2026-12-01', withSession);
+    expect($<HTMLInputElement>('#date')!.value).toBe('2026-12-01');
+    expect($<HTMLInputElement>('#w-0-0')!.value).toBe('30');
+  });
+
+  test('History’s Edit opens the second session of a day at its own URL', async () => {
+    dispose();
+    await start('/history', d => {
+      withSession(d);
+      const s = d.sessions['2026-12-01_squat-focus']!, id = '2026-12-01_squat-focus_2';
+      d.sessions[id] = { ...s, id, entries: [{ ...s.entries[0]!, sets: [{ w: 35, r: 8 }] }] };
+    });
+    expect($('.ses .sh span')!.textContent).toBe('Squat focus · session 2');
+    await tap('.ses[data-id="2026-12-01_squat-focus_2"] [data-a="open"]');
+    expect(url()).toBe('/train/squat-focus/2026-12-01/2');
+    expect($<HTMLInputElement>('#w-0-0')!.value).toBe('35');
+    await back();
+    await tap('.ses[data-id="2026-12-01_squat-focus"] [data-a="open"]');
+    expect(url()).toBe('/train/squat-focus/2026-12-01');
+    expect($<HTMLInputElement>('#w-0-0')!.value).toBe('30');
+  });
+
+  test('an unknown URL goes to Train', async () => {
+    dispose();
+    await start('/no/such/page');
+    expect(url()).toBe('/train');
+  });
+});

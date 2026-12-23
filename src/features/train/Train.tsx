@@ -1,58 +1,96 @@
 // Train screen: program tiles, the session for the chosen program and date, and one card
 // per exercise. State lives here; ProgramTiles and EntryCard only display and report changes.
-// Rules: session.ts (what to show) and form.ts (editing).
+// Rules: session.ts (what to show), form.ts (editing) and finish.ts (the summary).
 
 import './train.css';
-import { createMemo, createSignal, createStore, flush, For, Show, snapshot } from 'solid-js';
-import { render } from '@solidjs/web';
-import { $ } from '@shared/dom';
-import { clone, orderedEntries, programList, sessionHasData, sessionId, sessionsNewestFirst } from '@shared/data';
-import { today } from '@shared/format';
+import { createEffect, createMemo, createSignal, createStore, flush, For, onSettled, Show, snapshot } from 'solid-js';
+import { clone, orderedEntries, programList, sessionHasData, sessionId, sessionNumber, sessionsNewestFirst } from '@shared/data';
+import { dateLabel, today } from '@shared/format';
 import * as store from '@shared/store';
-import type { AppContext, SliceView, ViewParams } from '@shared/context';
+import type { AppContext, Slice } from '@shared/context';
 import type { Data } from '@shared/types';
 import { alternatives } from '@features/exercises';
 import { start as startTimer } from '@features/timer';
-import { upNext, lastFor, openSession, pickExercise } from './session';
-import { toForm, fromForm, addSet, removeSet, useLastWeights, type EntryForm, type SessionForm } from './form';
+import { inProgress, isNewDay, latestNumber, upNext, lastFor, openSession, pickExercise } from './session';
+import { toForm, fromForm, addSet, removeSet, useLastWeights, fillWeights, type EntryForm, type SessionForm } from './form';
+import { sessionSummary, summaryLine } from './finish';
+import { FinishedPanel } from './FinishedPanel';
 import { ProgramTiles, type Tile } from './ProgramTiles';
 import { EntryCard, type PickerOption } from './EntryCard';
 
 const blank = (): SessionForm => ({ id: '', date: '', program: '', programName: '', entries: [] });
 
-export function mount(ctx: AppContext): SliceView {
+/** Route params: the session to open (from History's Edit), or none for the one in progress or up next. */
+export interface TrainProps extends Record<string, unknown> { params?: { program?: string; date?: string; n?: string } }
+
+export function create(ctx: AppContext): Slice<TrainProps> {
   const data = (): Data => ctx.data();
   const [programId, setProgramId] = createSignal<string | null>(null);
   const [date, setDate] = createSignal(today());
-  const [status, setStatus] = createSignal('');
+  /** Shows the "Saved" note for a moment. */
+  const [saved, setSaved] = createSignal(false);
+  let savedTimer: ReturnType<typeof setTimeout> | undefined;
   const [form, setForm] = createStore<SessionForm>(blank());
   let touched = false;
+  /** What "today" was when the date on screen was chosen; see isNewDay. */
+  let followed = today();
+  let lastEdit = 0;
   let saveTimer: ReturnType<typeof setTimeout> | undefined;
 
-  /** Open the session for a program (or the one up next) on a date. */
-  function open(program: string | null, day: string): void {
-    const d = ctx.data();
-    const pid = program && d.programs[program] ? program : upNext(d);
+  /**
+   * Open a program's session on a date: number `n`, or the latest that day. Without a program,
+   * the workout in progress or the program up next. The draft is a copy of
+   * the saved data at this moment, so it reads a plain snapshot, not the live store: what's
+   * being typed must not change when the data does.
+   */
+  function open(program: string | null, sessionDate: string, n?: number): void {
+    const d = snapshot(ctx.data()) as Data;
+    const pid = program && d.programs[program] ? program : inProgress(d, today())?.program ?? upNext(d, today());
+    const session = pid ? openSession(d, sessionDate, pid, n ?? (latestNumber(d, sessionDate, pid) || 1)) : null;
     setProgramId(pid);
-    setDate(day);
-    setForm(() => (pid ? toForm(openSession(d, day, pid)) : blank()));
-    setStatus(pid && d.sessions[sessionId(day, pid)] ? 'Saved' : '');
+    setDate(sessionDate);
+    setForm(() => (session ? toForm(session) : blank()));
     touched = false;
+  }
+
+  /** The number of the session on screen, to open the same one again. */
+  const shownNumber = () => (form.id ? sessionNumber(form.id) : undefined);
+
+  /** The app stayed open overnight: the date on screen is no longer today. */
+  const newDay = () => isNewDay({ shown: date(), followed, today: today(), lastEdit, now: Date.now() });
+
+  /** What the URL asks Train to show; see TrainView. */
+  function openFromUrl(program: string | undefined, sessionDate: string | undefined, n: string | undefined): void {
+    if (program) {
+      const day = sessionDate || today(), number = Math.max(1, Math.floor(Number(n)) || 1);
+      followed = today();
+      if (form.id !== sessionId(day, program, number)) { saveNow(); open(program, day, number); }
+    } else if (newDay()) {
+      saveNow();
+      followed = today();
+      open(null, today());
+    } else if (!touched) open(programId(), date(), shownNumber());
   }
 
   /* ---------- Saving ---------- */
 
+  /** Save the draft if it has unsaved changes. */
   function saveNow(): void {
+    if (saveTimer === undefined) return;
     clearTimeout(saveTimer); saveTimer = undefined;
     flush(); // apply pending edits before reading the form
     const s = fromForm(snapshot(form) as SessionForm);
     if (!s.id) return;
-    if (!sessionHasData(s) && !ctx.data().sessions[s.id]) { setStatus(''); return; }
+    if (!sessionHasData(s) && !ctx.data().sessions[s.id]) return;
     const ok = ctx.update(d => { d.sessions[s.id] = clone({ ...s, updated: Date.now() }); });
-    setStatus(ok ? 'Saved' : 'Couldn’t save on this device');
+    if (!ok) { ctx.toast('Couldn’t save on this device.'); return; }
+    setSaved(true);
+    clearTimeout(savedTimer);
+    savedTimer = setTimeout(() => setSaved(false), 1500);
   }
   function changed(): void {
     touched = true;
+    lastEdit = Date.now();
     clearTimeout(saveTimer);
     saveTimer = setTimeout(saveNow, 300);
   }
@@ -63,15 +101,61 @@ export function mount(ctx: AppContext): SliceView {
     setForm(f => { change(f.entries[i]!); });
     changed();
   }
+  /** Mark the session finished and show the summary; "Up next" moves on. */
+  function finish(): void {
+    setForm(f => { f.finished = Date.now(); });
+    changed();
+    lastEdit = 0; // the workout is over: a new day may start (isNewDay)
+    saveNow();
+    window.scrollTo(0, 0);
+  }
+  function unfinish(): void {
+    setForm(f => { delete f.finished; });
+    changed();
+    saveNow();
+  }
   addEventListener('pagehide', () => { if (saveTimer) saveNow(); });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && saveTimer) saveNow(); });
 
   /* ---------- Screen ---------- */
 
-  function TrainView() {
+  function TrainView(props: TrainProps) {
+    // The URL asks for a session (#/train/:program/:date, and /2 for the second one that day) or, at #/train, for the one on
+    // screen again (picking up program changes made elsewhere) unless it's being typed.
+    // A change of URL is handled like a tap: the effect only notices it, and opening (which
+    // saves, reads the data and fills the draft) runs as its own task just after.
+    createEffect(
+      () => [props.params?.program, props.params?.date, props.params?.n] as const,
+      ([program, sessionDate, n]) => { queueMicrotask(() => openFromUrl(program, sessionDate, n)); },
+    );
+    /** Picking another program or date here: the URL no longer names what's on screen. */
+    function choose(program: string | null, sessionDate: string, n?: number): void {
+      saveNow();
+      followed = today();
+      open(program, sessionDate, n);
+      if (props.params?.program) ctx.navigate('train', undefined, { replace: true });
+    }
+
+    /** Another session of the same program on the same date. */
+    function again(): void {
+      const pid = programId();
+      if (!pid) return;
+      choose(pid, date(), latestNumber(ctx.data(), date(), pid) + 1);
+      window.scrollTo(0, 0);
+    }
+    const hasData = createMemo(() => sessionHasData(fromForm(form)));
+    const nextName = () => { const d = data(), id = upNext(d, today()); return id ? d.programs[id]?.name ?? null : null; };
+
+    // Back in the app on a new day: show today, with the program up next.
+    onSettled(() => {
+      const check = () => { if (document.visibilityState === 'visible' && newDay()) choose(null, today()); };
+      document.addEventListener('visibilitychange', check);
+      return () => document.removeEventListener('visibilitychange', check);
+    });
+
     const tiles = createMemo<Tile[]>(() => {
-      const d = data(), next = upNext(d), sessions = sessionsNewestFirst(d);
-      return programList(d).map(p => ({ id: p.id, name: p.name, upNext: p.id === next, lastDate: sessions.find(s => s.program === p.id)?.date ?? null }));
+      const d = data(), next = upNext(d, today()), going = inProgress(d, today())?.program, sessions = sessionsNewestFirst(d);
+      return programList(d).map(p => ({ id: p.id, name: p.name, inProgress: p.id === going, upNext: p.id === next, lastDate: sessions.find(s => s.program === p.id)?.date ?? null }));
     });
     const entries = createMemo(() => orderedEntries(data(), form));
     const slotOf = (e: EntryForm) => data().programs[form.program]?.slots.find(s => s.id === e.slot);
@@ -87,18 +171,28 @@ export function mount(ctx: AppContext): SliceView {
 
     return (
       <>
-        <ProgramTiles tiles={tiles()} selected={programId()} onSelect={id => { saveNow(); open(id, date()); }} />
+        <ProgramTiles tiles={tiles()} selected={programId()} onSelect={id => choose(id, date())} />
         <div class="bar">
           <input type="date" id="date" aria-label="Session date" value={date()}
-            onChange={e => { saveNow(); open(programId(), e.currentTarget.value || today()); }} />
-          <span id="status" role="status">{status()}</span>
+            onChange={e => choose(programId(), e.currentTarget.value || today())} />
         </div>
+        {/* Always there, so screen readers announce it; visible while it has text. */}
+        <div id="saved" role="status">{saved() ? 'Saved' : ''}</div>
         <div id="cards">
           <Show when={!store.available}>
             <div class="panel notice"><p>This browser won’t let the app save data. Open it from your Home Screen, or turn off private browsing.</p></div>
           </Show>
           <Show when={!Object.keys(data().sessions).length}>
             <div class="panel notice"><p>New here? If you have a backup file, import it on the App page (the gear icon) to bring in your history.</p></div>
+          </Show>
+          <Show when={form.finished}>
+            <FinishedPanel
+              summary={summaryLine(sessionSummary(data(), fromForm(form)))}
+              next={nextName()}
+              againLabel={date() === today() ? 'Start a new session' : `Add another on ${dateLabel(date())}`}
+              onAgain={again}
+              onUndo={unfinish}
+            />
           </Show>
           <Show when={programId()}>
             <For each={entries()} fallback={<p class="empty">This program has no exercises yet. Add some under Program.</p>}>
@@ -111,6 +205,7 @@ export function mount(ctx: AppContext): SliceView {
                   last={lastFor(data(), e.exercise, form.id)}
                   options={options(e)}
                   onSet={(i, field, text) => edit(e, x => { const s = x.sets[i]; if (s) s[field] = text; })}
+                  onFirstWeight={before => edit(e, x => fillWeights(x, before))}
                   onNote={text => edit(e, x => { x.note = text; })}
                   onPick={id => edit(e, x => { pickExercise(ctx.data(), x, id); })}
                   onAddSet={() => edit(e, addSet)}
@@ -121,25 +216,22 @@ export function mount(ctx: AppContext): SliceView {
                 />
               )}
             </For>
+            <Show when={entries().length && !form.finished}>
+              <button class="btn pri" id="finish" disabled={!hasData()} onClick={finish}>Finish session</button>
+            </Show>
           </Show>
         </div>
       </>
     );
   }
 
-  render(() => <TrainView />, $('train'));
-
   return {
-    /** params: { program, date } to open a specific session (from History). */
-    show(params: ViewParams = {}) {
-      if (params.program) { saveNow(); open(params.program, params.date || today()); }
-      else if (!touched) open(programId(), date()); // pick up program changes made elsewhere
-    },
-    hide: saveNow,
+    View: TrainView,
+    leave() { if (saveTimer) saveNow(); },
     reset({ external = false } = {}) {
-      if (external && touched) return;
-      touched = false;
-      if (!external) setProgramId(null);
+      if (external && touched) return; // another tab saved: keep what's being typed here
+      if (external) open(programId(), date(), shownNumber());
+      else open(null, date());
     },
   };
 }

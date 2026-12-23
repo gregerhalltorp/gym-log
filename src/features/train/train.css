@@ -7,7 +7,9 @@
 .prog .nx{color:var(--acc);font-weight:600}
 .bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
 .bar input{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:8px 10px;min-height:44px;font-size:16px}
-#status{font-size:14px;color:var(--mute);margin-left:auto}
+/* A short note under the header, in view however far you've scrolled; it never blocks a tap. */
+#saved{position:fixed;z-index:6;top:calc(70px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:var(--bar);color:var(--bar-ink);border-radius:999px;padding:6px 16px;font-size:14px;font-weight:600;pointer-events:none}
+#saved:empty{display:none}
 .tgt{font-size:14px;color:var(--mute);margin:3px 0 8px}
 .hint{font-size:14px;color:var(--acc);margin:-4px 0 8px}
 .pick{display:flex;align-items:center;gap:8px;margin-bottom:8px}
@@ -27,3 +29,5 @@
 .note{width:100%;min-height:44px;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:var(--radius);background:var(--bg);margin-top:8px}
 .card.skipped{opacity:.7}
 .card.skipped h3{text-decoration:line-through;text-decoration-thickness:2px}
+#finish{width:100%;min-height:52px;font-size:17px;margin-bottom:12px}
+.finished{border-color:var(--acc);margin-bottom:12px}

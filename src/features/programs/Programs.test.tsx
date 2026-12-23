@@ -3,22 +3,23 @@
 import { test, describe, expect, beforeEach } from 'bun:test';
 import { flush } from 'solid-js';
 import { seedData } from '@shared/upgrade';
-import type { SliceView } from '@shared/context';
-import { mount } from './Programs';
+import { create } from './Programs';
+import { screen, type Screen } from '../../../test/screen';
 import { fakeContext, type FakeContext } from '../../../test/fake-context';
 
-let fake: FakeContext, view: SliceView;
+let fake: FakeContext, view: Screen | undefined;
 const data = () => fake.ctx.data();
 
 beforeEach(() => {
-  document.body.innerHTML = '<div id="programs"></div>';
+  view?.hide();
+  document.body.innerHTML = '';
   const initial = seedData();
   initial.sessions['2026-12-01_squat-focus'] = {
     id: '2026-12-01_squat-focus', date: '2026-12-01', program: 'squat-focus', programName: 'Squat focus',
     entries: [{ slot: 's1', exercise: 'hack-squat', name: 'Hack squat', note: '', skipped: false, sets: [{ w: 30, r: 8 }] }],
   };
   fake = fakeContext(initial);
-  view = mount(fake.ctx);
+  view = screen(create(fake.ctx));
   view.show();
   flush();
 });
@@ -109,9 +110,9 @@ describe('Programs screen', () => {
 
   test('unsaved changes survive leaving and coming back; new exercises show up', () => {
     type('#prname', 'Legs');
+    view!.hide(); // to another tab…
     fake.ctx.update(d => { d.exercises['cable-crunch'] = { ...d.exercises['plank']!, id: 'cable-crunch', name: 'Cable crunch' }; });
-    view.show();
-    flush();
+    view!.show(); // …and back
     expect($<HTMLInputElement>('#prname').value).toBe('Legs');
     expect([...$<HTMLSelectElement>('#pe-s1').options].map(o => o.value)).toContain('cable-crunch');
   });

@@ -1,6 +1,15 @@
 # Routing: an App root with a router
 
-Status: **proposal, for review.** Nothing is built yet.
+Status: **built** (after review: the router; the tile choice and the History filter stay out of the URL; the Programs/Exercises toggle replaces the history entry).
+
+Differences from the proposal, found while building:
+
+- **`pathFor(view, params)` instead of the typed `paths`.** Slices navigate by view name through `ctx.navigate`, so one small function in `routes.tsx` turns a view into a URL for both `ctx.navigate` and the tab links. The typed `paths` would only have been used in that one place.
+- **Train's tab is `#/train`, and `#/` goes there.** The router marks a link "active" for its URL or one below it, except the root, which only matches exactly. With Train at `#/train`, its tab stays lit on `#/train/:program/:date` too.
+- **The Program tab links to `#/program`,** which goes on to the half used last. That keeps the tab lit on both halves.
+- **`src/start.tsx`** holds what the plan put in `main.tsx` (`startApp()`), so `test/app.test.tsx` can start the real app with a memory history and made-up data. `main.tsx` only calls it and follows other tabs.
+- **Train opens a URL's session as its own task.** An effect notices the URL change; the opening runs right after, like a tap. Doing it inside the effect made Solid warn about reads that don't track, and the warnings were right that nothing there should track.
+- **Picking another program or date on a session URL** replaces the URL with `#/train`, so the URL never names a session that isn't on screen.
 
 ## Why
 
@@ -27,8 +36,9 @@ A router gives each screen a URL, makes back and forward work, and replaces the 
 
 | URL | Screen | Notes |
 |---|---|---|
-| `#/` | Train | The program up next, or the one picked last |
+| `#/` | Train | The workout in progress or the program up next; after that, the one picked last |
 | `#/train/:program/:date` | Train, one session | Where History's Edit goes |
+| `#/train/:program/:date/2` | Train, the second session that day | Same numbering as the session id |
 | `#/history` | History | |
 | `#/program/programs` | Programs | |
 | `#/program/exercises` | Exercises | |

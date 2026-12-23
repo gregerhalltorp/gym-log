@@ -2,11 +2,12 @@
 
 import { test, describe, expect, beforeAll } from 'bun:test';
 import { flush } from 'solid-js';
-import { hideToast, mountToast, toast } from './toast';
+import { render } from '@solidjs/web';
+import { hideToast, Toast, toast } from './toast';
 
 beforeAll(() => {
   document.body.innerHTML = '<div id="toast-root"></div>';
-  mountToast(document.getElementById('toast-root')!);
+  render(() => <Toast />, document.getElementById('toast-root')!);
 });
 
 const box = () => document.querySelector<HTMLElement>('#toast');

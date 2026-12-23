@@ -1,2 +1,2 @@
 // Timer slice: public API.
-export { mount, start } from './Timer';
+export { TimerBar, start } from './Timer';

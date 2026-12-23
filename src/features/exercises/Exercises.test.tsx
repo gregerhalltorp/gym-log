@@ -4,18 +4,19 @@ import { test, describe, expect, beforeEach } from 'bun:test';
 import { flush } from 'solid-js';
 import { seedData } from '@shared/upgrade';
 import { clone } from '@shared/data';
-import type { SliceView } from '@shared/context';
-import { mount } from './Exercises';
+import { create } from './Exercises';
+import { screen, type Screen } from '../../../test/screen';
 import { fakeContext, type FakeContext } from '../../../test/fake-context';
 
-let fake: FakeContext, view: SliceView;
+let fake: FakeContext, view: Screen | undefined;
 const data = () => fake.ctx.data();
 
 beforeEach(() => {
-  document.body.innerHTML = '<div id="exercises"></div>';
+  view?.hide();
+  document.body.innerHTML = '';
   const initial = seedData();
   fake = fakeContext(initial);
-  view = mount(fake.ctx);
+  view = screen(create(fake.ctx));
   view.show();
   flush();
 });

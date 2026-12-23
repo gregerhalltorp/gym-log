@@ -32,7 +32,10 @@ export function uniqueId(name: string, taken: Record<string, unknown> | Set<stri
   for (let n = 2; ; n++) if (!has(`${base}-${n}`)) return `${base}-${n}`;
 }
 
-export const sessionId = (date: string, programId: string): string => `${date}_${programId}`;
+export const sessionId = (date: string, programId: string, n = 1): string => `${date}_${programId}${n > 1 ? '_' + n : ''}`;
+
+/** 1 for the first session of a program on a date, 2 for the second… (dates and program ids have no "_"). */
+export const sessionNumber = (id: string): number => Number(id.split('_')[2]) || 1;
 
 /* ---------- Data ---------- */
 
@@ -64,7 +67,7 @@ export const sessionHasData = (s: Session | undefined): boolean =>
 
 /** Sessions newest first (by date, then id). */
 export function sessionsNewestFirst(data: Pick<Data, 'sessions'>): Session[] {
-  return Object.values(data.sessions).sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+  return Object.values(data.sessions).sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id, 'en', { numeric: true }));
 }
 
 /** Entries in the program's slot order, then any others (removed slots, extras) in logged order. */

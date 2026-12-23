@@ -13,10 +13,13 @@ export interface SetRowProps {
   exercise: Exercise | undefined;
   last: LoggedSet | undefined;
   onInput: (field: 'w' | 'r', text: string) => void;
+  /** The weight field was left with another weight than it had (`before`). */
+  onWeightDone: (before: string) => void;
 }
 
 export function SetRow(props: SetRowProps) {
   const unit = () => unitLabel(props.exercise);
+  let before = ''; // the weight when its field got focus
   const weighted = () => props.exercise?.weighted !== false;
   return (
     <div class={['set', { nw: !weighted() }]}>
@@ -29,7 +32,9 @@ export function SetRow(props: SetRowProps) {
               aria-label={`Set ${props.index + 1} weight`}
               placeholder={fmtNum(props.last?.w)}
               value={props.set.w}
+              onFocus={e => { before = e.currentTarget.value; }}
               onInput={e => props.onInput('w', e.currentTarget.value)}
+              onBlur={e => { if (e.currentTarget.value !== before) props.onWeightDone(before); }}
             />
             <i>{weightLabel(props.exercise)}</i>
           </label>

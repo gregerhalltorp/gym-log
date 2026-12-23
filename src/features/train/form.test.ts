@@ -1,5 +1,5 @@
 import { test, describe, expect } from 'bun:test';
-import { toForm, fromForm, addSet, removeSet, useLastWeights, type EntryForm } from './form';
+import { toForm, fromForm, addSet, removeSet, useLastWeights, fillWeights, type EntryForm } from './form';
 import type { Session } from '@shared/types';
 import type { LastTime } from './session';
 
@@ -42,5 +42,20 @@ describe('form', () => {
     const e = entry([['', '']]);
     useLastWeights(e, null);
     expect(e.sets[0]!.w).toBe('');
+  });
+  test('the first weight fills the sets below that are empty and not done', () => {
+    const e = entry([['40', ''], ['', ''], ['50', ''], ['', '8']]);
+    fillWeights(e, '');
+    expect(e.sets.map(s => s.w)).toEqual(['40', '40', '50', '']);
+  });
+  test('correcting the first weight corrects the filled ones, but not sets already done', () => {
+    const e = entry([['42,5', '8'], ['40', '8'], ['40', ''], ['50', '']]);
+    fillWeights(e, '40');
+    expect(e.sets.map(s => s.w)).toEqual(['42,5', '40', '42,5', '50']);
+  });
+  test('clearing the first weight changes nothing else', () => {
+    const e = entry([['', ''], ['40', '']]);
+    fillWeights(e, '40');
+    expect(e.sets[1]!.w).toBe('40');
   });
 });

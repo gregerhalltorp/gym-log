@@ -2,11 +2,12 @@
 
 import { test, describe, expect, beforeAll, afterEach, setSystemTime } from 'bun:test';
 import { flush } from 'solid-js';
-import { mount, start } from './Timer';
+import { render } from '@solidjs/web';
+import { start, TimerBar } from './Timer';
 
 beforeAll(() => {
   document.body.innerHTML = '<div id="timer-root"></div>';
-  mount();
+  render(() => <TimerBar />, document.getElementById('timer-root')!);
 });
 afterEach(() => { document.querySelector<HTMLElement>('#tstop')!.click(); flush(); setSystemTime(); });
 

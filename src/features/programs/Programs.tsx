@@ -3,16 +3,14 @@
 // one slot and reports changes.
 
 import './programs.css';
-import { createMemo, createSignal, createStore, flush, For, Show, snapshot } from 'solid-js';
-import { render } from '@solidjs/web';
-import { $ } from '@shared/dom';
+import { createMemo, createSignal, createStore, flush, For, onSettled, Show, snapshot } from 'solid-js';
 import { clone } from '@shared/data';
-import type { AppContext, SliceView } from '@shared/context';
+import type { AppContext, Slice } from '@shared/context';
 import type { Data } from '@shared/types';
 import * as E from './editor';
 import { SlotEditor } from './SlotEditor';
 
-export function mount(ctx: AppContext): SliceView {
+export function create(ctx: AppContext): Slice {
   const data = (): Data => ctx.data();
   const [form, setForm] = createStore<{ programs: E.ProgramsForm }>({ programs: {} });
   const [current, setCurrent] = createSignal<string | null>(null);
@@ -49,6 +47,8 @@ export function mount(ctx: AppContext): SliceView {
   const hasSessions = (id: string) => Object.values(data().sessions).some(s => s.program === id);
 
   function ProgramsView() {
+    // Opening the screen starts a fresh draft from the saved data, unless one is being edited.
+    onSettled(() => { if (!dirty()) { load(); setStatus(''); } });
     const tabs = createMemo(() => E.programTabs(form.programs));
     /** The program on screen: the one picked, or the first if that one is gone. */
     const shown = createMemo(() => {
@@ -117,12 +117,8 @@ export function mount(ctx: AppContext): SliceView {
     );
   }
 
-  render(() => <ProgramsView />, $('programs'));
-
   return {
-    show() {
-      if (!dirty()) { load(); setStatus(''); } // a draft being edited is kept
-    },
+    View: ProgramsView,
     reset() { setDirty(false); },
   };
 }

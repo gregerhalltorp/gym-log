@@ -2,17 +2,16 @@
 // line. File format rules live in backup-file.ts, the wording in summary.ts.
 
 import './backup.css';
-import { createSignal, Show } from 'solid-js';
-import { render } from '@solidjs/web';
-import { $, appVersion } from '@shared/dom';
+import { createSignal, onSettled, Show } from 'solid-js';
+import { appVersion } from '@shared/dom';
 import { today } from '@shared/format';
 import * as store from '@shared/store';
-import type { AppContext, SliceView } from '@shared/context';
+import type { AppContext, Slice } from '@shared/context';
 import type { Data } from '@shared/types';
 import { backupOf, readBackup, mergeData } from './backup-file';
 import { deviceLine, importSummary } from './summary';
 
-export function mount(ctx: AppContext): SliceView {
+export function create(ctx: AppContext): Slice {
   /** A file read and waiting for "Import" or "Cancel". */
   const [pending, setPending] = createSignal<Data | null>(null);
   const [status, setStatus] = createSignal('');
@@ -65,6 +64,7 @@ export function mount(ctx: AppContext): SliceView {
   }
 
   function BackupView() {
+    onSettled(() => { setV1Copy(store.hasV1Copy()); });
     return (
       <>
         <div class="panel" id="backup">
@@ -102,9 +102,5 @@ export function mount(ctx: AppContext): SliceView {
     );
   }
 
-  render(() => <BackupView />, $('app'));
-
-  return {
-    show() { setV1Copy(store.hasV1Copy()); },
-  };
+  return { View: BackupView };
 }

@@ -3,13 +3,11 @@
 
 import './history.css';
 import { createMemo, createSignal, For, Show } from 'solid-js';
-import { render } from '@solidjs/web';
-import { $ } from '@shared/dom';
-import type { AppContext, SliceView } from '@shared/context';
+import type { AppContext, Slice } from '@shared/context';
 import type { Data } from '@shared/types';
 import { cards, filterOptions, type Card, type Filter } from './list';
 
-export function mount(ctx: AppContext): SliceView {
+export function create(ctx: AppContext): Slice {
   const data = (): Data => ctx.data();
   const [filter, setFilter] = createSignal<Filter>('all');
   /** The session whose Delete was pressed once and now asks "Delete for good?". */
@@ -37,7 +35,7 @@ export function mount(ctx: AppContext): SliceView {
           </tbody>
         </table>
         <div class="acts">
-          <button class="btn" data-a="open" onClick={() => ctx.navigate('train', { program: props.card.program, date: props.card.date })}>Edit</button>
+          <button class="btn" data-a="open" onClick={() => ctx.navigate('train', { program: props.card.program, date: props.card.date, n: props.card.n })}>Edit</button>
           <Show
             when={armed() === props.card.id}
             fallback={<button class="btn" data-a="del" onClick={() => setArmed(props.card.id)}>Delete</button>}
@@ -74,10 +72,8 @@ export function mount(ctx: AppContext): SliceView {
     );
   }
 
-  render(() => <HistoryView />, $('history'));
-
   return {
-    show() { /* the list follows the data by itself */ },
+    View: HistoryView,
     reset() { setArmed(null); },
   };
 }

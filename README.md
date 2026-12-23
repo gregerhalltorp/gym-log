@@ -18,15 +18,16 @@ bun run build      # production build into dist/
 
 | File | What it is |
 | --- | --- |
-| `index.html` | The page's markup |
-| `src/app.ts` | The shell: starts the app, tabs and navigation |
+| `index.html` | The page's `<head>`; everything else is drawn by the app |
+| `src/main.tsx`, `src/start.tsx` | Start the app: data, screens, router |
+| `src/routes.tsx`, `src/App.tsx` | Which screen each URL shows; the header and tab bar around it |
 | `src/shared/` | Code several features use: data types, formatting, storage, upgrade |
 | `src/features/<feature>/` | One folder per feature (train, history, programs, exercises, backup, updates, timer) with its screen, rules, tests and styles |
 | `src/styles/` | Shared styles: tokens and building blocks |
 | `src/service-worker/sw.js` | Service worker template; the build fills in the files to keep offline |
 | `public/` | Copied as is: app manifest and icons |
 | `scripts/build-sw.ts` | Writes `dist/sw.js` after the build |
-| `test/` | Architecture checks and test fixtures |
+| `test/` | Architecture checks, whole-app tests, test helpers and fixtures |
 | `docs/` | Design notes and plans |
 
 ## Releases and GitHub Pages

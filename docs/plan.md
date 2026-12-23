@@ -6,7 +6,7 @@
 2. ~~**Logic tests.**~~ `test/model.test.js`, run with `node --test`; they run in CI and before every release.
 3. **Program changes.** Partly covered by tests (renaming, replacing, new slots in a saved session, archived exercises). Try it in real use and add tests for anything that looks off.
 4. **Browser tests.** Playwright: phone-sized screen, importing a backup, logging a set, working offline. Include Android and iPhone emulation.
-5. **Android back gesture.** In the installed app, the system back gesture closes the app instead of going to the previous tab. Give each tab its own history entry (e.g. `#history`, `#program`) so back moves between tabs.
+5. ~~**Android back gesture.**~~ Done with the router (`docs/routing.md`): each tab has its own URL and history entry, so back moves between tabs.
 
 ## Restructure into vertical slices
 
@@ -18,9 +18,9 @@ Plan in `docs/stack.md`. Phase 1 (TypeScript and Bun) done; phase 2 (Solid, one 
 
 ## From the gym (21 Dec): after the data model release
 
-- **Save indicator → toast.** The "Saved" text at the top is out of view once you've scrolled past the first exercise. Show a short toast instead.
-- **Weights: fill the remaining sets.** Typing the first set's weight fills the same weight into the sets below that are still empty. Try it at the gym and adjust.
-- **Finish button.** Marks the session finished (`finished` time), shows a short summary and moves "Up next" on.
+- ~~**Save indicator → toast.**~~ Done. The "Saved" text at the top is out of view once you've scrolled past the first exercise. Show a short toast instead.
+- ~~**Weights: fill the remaining sets.**~~ Done. Typing the first set's weight fills the same weight into the sets below that are still empty. Try it at the gym and adjust.
+- ~~**Finish button.**~~ Done, together with several sessions of the same program on one day. Marks the session finished (`finished` time), shows a short summary and moves "Up next" on.
 
 ## Data model: ideas so far
 

@@ -1,2 +1,2 @@
 // History slice: public API.
-export { mount } from './History';
+export { create } from './History';

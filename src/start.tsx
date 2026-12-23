@@ -1,0 +1,65 @@
+// Starts the app: the data store, the context every slice gets, the screens, and the router
+// with the App root around them. main.tsx calls it for the real page; test/app.test.tsx
+// calls it with a memory history and made-up data. See docs/architecture.md and docs/routing.md.
+
+import { render } from '@solidjs/web';
+import { hashHistory, type Navigator, type RouterHistory } from '@solidjs/router';
+import { toast } from '@shared/toast';
+import * as store from '@shared/store';
+import { createAppData } from '@shared/app-data';
+import type { AppContext } from '@shared/context';
+import type { Data } from '@shared/types';
+import * as train from '@features/train';
+import * as history from '@features/history';
+import * as programs from '@features/programs';
+import * as exercises from '@features/exercises';
+import * as backup from '@features/backup';
+import * as updates from '@features/updates';
+import { App } from './App';
+import { createAppRouter, pathFor, type Screens } from './routes';
+
+export interface StartOptions {
+  root: HTMLElement;
+  /** Default: hash URLs in the address bar. */
+  history?: RouterHistory;
+  /** Default: the data saved on this device. */
+  initial?: Data;
+  /** Default: save on this device. */
+  save?: (d: Data) => boolean;
+  /** Default true: new-version notices and the service worker. */
+  updates?: boolean;
+}
+
+export function startApp(opts: StartOptions): { ctx: AppContext; dispose: () => void } {
+  const appData = createAppData(opts.initial ?? store.load(), opts.save ?? store.save);
+  /** The router's navigate(), handed over by App once the router is up. */
+  let navigate: Navigator | null = null;
+
+  const ctx: AppContext = {
+    data: () => appData.data,
+    update: change => appData.update(change),
+    replaceData(next, { external = false } = {}) {
+      const ok = appData.replace(next, { persist: !external });
+      for (const s of Object.values(screens)) s.reset?.({ external });
+      return ok;
+    },
+    navigate: (view, params, o) => navigate?.(pathFor(view, params), { replace: o?.replace }),
+    toast,
+    flush: () => { for (const s of Object.values(screens)) s.leave?.(); },
+  };
+
+  const screens: Screens = {
+    train: train.create(ctx),
+    history: history.create(ctx),
+    programs: programs.create(ctx),
+    exercises: exercises.create(ctx),
+    app: backup.create(ctx),
+  };
+  if (opts.updates !== false) updates.mount(ctx);
+
+  const Router = createAppRouter(screens, opts.history ?? hashHistory());
+  const dispose = render(() => (
+    <Router>{layout => <App onNavigator={n => { navigate = n; }}>{layout.children}</App>}</Router>
+  ), opts.root);
+  return { ctx, dispose };
+}

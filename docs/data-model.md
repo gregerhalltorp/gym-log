@@ -13,7 +13,7 @@ Version 2 is built from four things:
 | **Exercise** | A real movement in the exercise bank, with the muscles it works. | *Hack squat* |
 | **Program** | One workout: an ordered list of slots. What used to be a "day". You can have any number, and do any of them on any day. | *Squat focus* (old Day A) |
 | **Slot** | A place in a program with a prescription (sets, reps, rest) and an exercise. | 4 × 6–8 of hack squat |
-| **Session** | One program done on one date, with an **entry** per exercise actually done. | 17 Dec, Squat focus |
+| **Session** | One program done on one date (a second time that day is its own session), with an **entry** per exercise actually done. | 17 Dec, Squat focus |
 
 History and "last time" follow the **exercise**, wherever and whenever it was done.
 
@@ -88,7 +88,7 @@ A short, fixed list that's easy to pick from on a phone:
 ```
 
 - How a slot is logged (reps, time, distance, weight, per hand) comes from the exercise picked, so switching to an alternative switches the inputs too.
-- **Up next** is the active program done least recently. With three programs done in turn this gives the same rotation as today, and it keeps working with any number of programs or an irregular order.
+- **Up next** is the active program done least recently. A workout in progress (the session saved last today, not finished) doesn't count as done yet, and Train opens it when the app restarts. If Finish is forgotten, it counts as done from the next day. With three programs done in turn this gives the same rotation as today, and it keeps working with any number of programs or an irregular order.
 
 ### Alternatives and progression
 
@@ -138,6 +138,8 @@ Exercises with no alternatives get some as the bank grows. Hanging knee raises (
 }
 ```
 
+- **Id:** `date_program` for the first session of a program that day, then `date_program_2`, `_3` and so on. Neither dates nor program ids contain `_`.
+- A **finished** session can still be edited; it stays finished.
 - Entries are a **list** in the order they were done, so a session can contain an exercise twice or an extra exercise later.
 - `skipped: true` replaces today's habit of writing "Skipped" as a note.
 

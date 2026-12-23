@@ -2,16 +2,14 @@
 // draft (bank.ts) until Save. State lives here; ExerciseForm displays one exercise.
 
 import './exercises.css';
-import { createMemo, createSignal, createStore, flush, For, Show, snapshot } from 'solid-js';
-import { render } from '@solidjs/web';
-import { $ } from '@shared/dom';
+import { createMemo, createSignal, createStore, flush, For, onSettled, Show, snapshot } from 'solid-js';
 import { clone } from '@shared/data';
-import type { AppContext, SliceView } from '@shared/context';
+import type { AppContext, Slice } from '@shared/context';
 import type { Data } from '@shared/types';
 import * as B from './bank';
 import { ExerciseForm } from './ExerciseForm';
 
-export function mount(ctx: AppContext): SliceView {
+export function create(ctx: AppContext): Slice {
   const data = (): Data => ctx.data();
   const [form, setForm] = createStore<{ exercises: B.BankForm }>({ exercises: {} });
   const [current, setCurrent] = createSignal<string | null>(null);
@@ -53,6 +51,8 @@ export function mount(ctx: AppContext): SliceView {
   }
 
   function ExercisesView() {
+    // Opening the screen starts a fresh draft from the saved data, unless one is being edited.
+    onSettled(() => { if (!dirty()) { load(); setStatus(''); } });
     const choices = createMemo(() => B.exerciseChoices(form.exercises));
     /** The exercise on screen: the one picked, or the first if that one is gone. */
     const shown = createMemo(() => {
@@ -94,12 +94,8 @@ export function mount(ctx: AppContext): SliceView {
     );
   }
 
-  render(() => <ExercisesView />, $('exercises'));
-
   return {
-    show() {
-      if (!dirty()) { load(); setStatus(''); } // a draft being edited is kept
-    },
+    View: ExercisesView,
     reset() { setDirty(false); },
   };
 }

@@ -33,9 +33,19 @@ export function dateLabel(s: string, now: Date = new Date()): string {
 /** 125 → "2:05". */
 export const mmss = (s: number): string => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
 
+/**
+ * The sets worth showing: those with something logged. Sets at the end with only a weight are
+ * left out once any set has reps: their weight was filled in, but they weren't done.
+ */
+export function doneSets(sets: LoggedSet[]): LoggedSet[] {
+  const out = sets.filter(s => s.w != null || s.r != null);
+  if (out.some(s => s.r != null)) while (out[out.length - 1]!.r == null) out.pop();
+  return out;
+}
+
 /** "55 kg × 9 / 7 / 6 / 6", "24 kg/hand × 30 / 35 m", "10 / 10 / 10". */
 export function summarize(entry: { sets?: LoggedSet[] }, ex: Units): string {
-  const sets = (entry.sets || []).filter(s => s.w != null || s.r != null);
+  const sets = doneSets(entry.sets || []);
   if (!sets.length) return '';
   const ws = sets.map(s => s.w), rs = sets.map(s => s.r);
   let w = '';

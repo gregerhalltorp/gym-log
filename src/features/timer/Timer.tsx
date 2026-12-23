@@ -3,8 +3,6 @@
 
 import './timer.css';
 import { createSignal } from 'solid-js';
-import { render } from '@solidjs/web';
-import { $ } from '@shared/dom';
 import { mmss } from '@shared/format';
 import { plus30, secondsLeft } from './countdown';
 
@@ -58,8 +56,9 @@ function more(): void {
   else run(plus30(endAt, Date.now()));
 }
 
-export function mount(): void {
-  render(() => (
+/** The bar itself; the App root renders it once. */
+export function TimerBar() {
+  return (
     <div id="timer" class={{ on: state() !== 'off', done: state() === 'done' }}>
       <div class="wrap">
         <span id="tleft" role="timer">{state() === 'done' ? 'Rest done' : mmss(left())}</span>
@@ -67,5 +66,5 @@ export function mount(): void {
         <button id="tstop" onClick={stop}>Stop</button>
       </div>
     </div>
-  ), $('timer-root'));
+  );
 }

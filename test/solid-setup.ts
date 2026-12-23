@@ -6,7 +6,8 @@ import { GlobalRegistrator } from '@happy-dom/global-registrator';
 import { transform } from '@solidjs/compiler';
 import { fileURLToPath } from 'node:url';
 
-GlobalRegistrator.register();
+// A real-looking address: the router resolves link URLs against it.
+GlobalRegistrator.register({ url: 'http://localhost/' });
 
 // Filled in by Vite at build time (vite.config.ts); 'dev' as in the dev server.
 (globalThis as { __APP_VERSION__?: string }).__APP_VERSION__ = 'dev';

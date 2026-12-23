@@ -1,2 +1,2 @@
 // Programs slice: public API.
-export { mount } from './Programs';
+export { create } from './Programs';

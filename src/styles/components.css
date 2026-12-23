@@ -32,8 +32,8 @@
 .filt button{min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-weight:600}
 .filt button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .seg{display:inline-flex;margin:16px 0 4px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
-.seg button{min-height:44px;padding:8px 18px;border:0;background:none;font-weight:600}
-.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg a{display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;color:inherit;text-decoration:none;font-weight:600}
+.seg a[aria-current=page]{background:var(--ink);color:var(--bg)}
 
 /* Notice (toast) */
 #toast{position:fixed;z-index:7;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));top:calc(70px + env(safe-area-inset-top));max-width:520px;margin:0 auto;background:var(--bar);color:var(--bar-ink);border-radius:12px;padding:8px 8px 8px 14px;display:flex;align-items:center;gap:8px;box-shadow:0 6px 20px rgba(0,0,0,.25)}

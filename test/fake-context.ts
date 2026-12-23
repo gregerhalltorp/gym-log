@@ -11,19 +11,22 @@ export interface FakeContext {
   saves: () => number;
   /** Every navigate() call, in order. */
   went: [View, ViewParams | undefined][];
+  /** Every toast() message, in order. */
+  toasts: unknown[];
 }
 
-export function fakeContext(initial: Data): FakeContext {
+export function fakeContext(initial: Data, canSave = true): FakeContext {
   let saves = 0;
   const went: FakeContext['went'] = [];
-  const app = createAppData(initial, () => { saves++; return true; });
+  const toasts: unknown[] = [];
+  const app = createAppData(initial, () => { saves++; return canSave; });
   const ctx: AppContext = {
     data: () => app.data,
     update: change => app.update(change),
     replaceData: next => app.replace(next),
     navigate: (v, p) => { went.push([v, p]); },
-    toast: () => {},
+    toast: m => { toasts.push(m); },
     flush: () => {},
   };
-  return { ctx, saves: () => saves, went };
+  return { ctx, saves: () => saves, went, toasts };
 }

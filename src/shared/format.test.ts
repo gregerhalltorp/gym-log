@@ -14,6 +14,11 @@ describe('text', () => {
     assert.equal(F.summarize({ sets: [set(null, 45), set(null, 40)] }, d.exercises.plank), '45 / 40 s');
     assert.equal(F.summarize({ sets: [set(null, null)] }, d.exercises.plank), '');
   });
+  test('sets at the end with only a weight are left out, unless no set has reps', () => {
+    const d = seedData();
+    assert.equal(F.summarize({ sets: [set(40, 8), set(40, 8), set(40, null)] }, d.exercises['hack-squat']), '40 kg × 8 / 8');
+    assert.equal(F.summarize({ sets: [set(40, null), set(40, null)] }, d.exercises['hack-squat']), '40 kg');
+  });
   test('numbers', () => {
     assert.equal(F.parseNum('17,5'), 17.5); assert.equal(F.parseNum(' 20 '), 20);
     assert.equal(F.parseNum(''), null); assert.equal(F.parseNum('abc'), null);

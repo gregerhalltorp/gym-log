@@ -3,12 +3,12 @@
 import { test, describe, expect, beforeEach } from 'bun:test';
 import { flush } from 'solid-js';
 import { seedData } from '@shared/upgrade';
-import type { SliceView } from '@shared/context';
 import type { Session } from '@shared/types';
-import { mount } from './History';
+import { create } from './History';
+import { screen, type Screen } from '../../../test/screen';
 import { fakeContext, type FakeContext } from '../../../test/fake-context';
 
-let fake: FakeContext, view: SliceView;
+let fake: FakeContext, view: Screen | undefined;
 const data = () => fake.ctx.data();
 
 const session = (date: string, program: string, w: number): Session => ({
@@ -17,11 +17,12 @@ const session = (date: string, program: string, w: number): Session => ({
 });
 
 beforeEach(() => {
-  document.body.innerHTML = '<section id="history"></section>';
+  view?.hide();
+  document.body.innerHTML = '';
   const initial = seedData();
   for (const s of [session('2026-12-01', 'squat-focus', 30), session('2026-12-03', 'hinge-focus', 50)]) initial.sessions[s.id] = s;
   fake = fakeContext(initial);
-  view = mount(fake.ctx);
+  view = screen(create(fake.ctx));
   view.show();
   flush();
 });
@@ -47,7 +48,7 @@ describe('History screen', () => {
 
   test('Edit opens the session in Train', () => {
     click('.ses[data-id="2026-12-01_squat-focus"] [data-a="open"]');
-    expect(fake.went).toEqual([['train', { program: 'squat-focus', date: '2026-12-01' }]]);
+    expect(fake.went).toEqual([['train', { program: 'squat-focus', date: '2026-12-01', n: 1 }]]);
   });
 
   test('Delete asks once more; Keep cancels', () => {
