@@ -9,7 +9,12 @@ import type { Data } from './types';
 export type View = 'train' | 'history' | 'program' | 'programs' | 'exercises' | 'app';
 
 /** Params a view can be opened with. Train takes the session to open (from History). */
-export interface ViewParams { program?: string; date?: string }
+export interface ViewParams {
+  program?: string;
+  date?: string;
+  /** Which session of that program that day; 1 if left out. */
+  n?: number;
+}
 
 /** What the shell gives every slice. */
 export interface AppContext {

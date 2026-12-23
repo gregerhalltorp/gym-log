@@ -48,7 +48,7 @@ describe('History screen', () => {
 
   test('Edit opens the session in Train', () => {
     click('.ses[data-id="2026-12-01_squat-focus"] [data-a="open"]');
-    expect(fake.went).toEqual([['train', { program: 'squat-focus', date: '2026-12-01' }]]);
+    expect(fake.went).toEqual([['train', { program: 'squat-focus', date: '2026-12-01', n: 1 }]]);
   });
 
   test('Delete asks once more; Keep cancels', () => {

@@ -99,7 +99,7 @@ describe('Train screen', () => {
     type('#w-0-0', '20');
     train.leave!();
     flush();
-    expect($('.prog[data-p="squat-focus"]').textContent).toContain('Last');
+    expect($('.prog[data-p="squat-focus"]').textContent).toContain('In progress');
     expect(document.querySelector('.panel.notice')).toBeNull(); // the "New here?" note goes away
   });
 
@@ -195,5 +195,84 @@ describe('Train left open overnight', () => {
     expect(shownDate()).toBe('2026-12-22');
     await returnAt(23, 9);
     expect(shownDate()).toBe('2026-12-23');
+  });
+});
+
+describe('finishing, and a second session', () => {
+  beforeEach(() => setUp());
+  const first = () => data().sessions[sessionId(today(), 'squat-focus')];
+  const second = () => data().sessions[sessionId(today(), 'squat-focus', 2)];
+
+  test('Finish needs something logged, then shows a summary and moves "Up next" on', () => {
+    expect($<HTMLButtonElement>('#finish').disabled).toBe(true);
+    type('#w-0-0', '40');
+    type('#r-0-0', '10');
+    click('#finish');
+    expect(first()!.finished).toBeGreaterThan(0);
+    expect($('#fsummary').textContent).toBe('1 exercise · 1 set · 400 kg lifted');
+    expect($('#fnext').textContent).toBe('Up next: Hinge focus');
+    expect($('.prog[data-p="hinge-focus"] .nx').textContent).toBe('Up next');
+    expect($('#finish')).toBeNull();
+  });
+
+  test('"Not finished" takes it back', () => {
+    type('#w-0-0', '40');
+    click('#finish');
+    click('#unfinish');
+    expect(first()!.finished).toBeUndefined();
+    expect($('#finished')).toBeNull();
+    expect($('.prog[data-p="squat-focus"] .nx').textContent).toBe('In progress');
+  });
+
+  test('a new session starts empty and leaves the first one alone', () => {
+    type('#w-0-0', '40');
+    click('#finish');
+    click('#again');
+    expect($('#finished')).toBeNull();
+    expect($<HTMLInputElement>('#w-0-0').value).toBe('');
+    expect($<HTMLInputElement>('#w-0-0').placeholder).toBe('40');
+    type('#w-0-0', '45');
+    train.leave!();
+    flush();
+    expect(second()!.entries[0]!.sets[0]!.w).toBe(45);
+    expect(second()!.finished).toBeUndefined();
+    expect(first()!.entries[0]!.sets[0]!.w).toBe(40);
+  });
+
+  test('an empty new session is still there after a look at another tab', async () => {
+    type('#w-0-0', '40');
+    click('#finish');
+    click('#again');
+    view!.hide();
+    view!.show();
+    await settle();
+    expect($<HTMLInputElement>('#w-0-0').value).toBe('');
+    expect($('#finished')).toBeNull();
+  });
+
+  test('tapping the program opens the latest; a URL opens the one it names', async () => {
+    type('#w-0-0', '40');
+    click('#finish');
+    click('#again');
+    type('#w-0-0', '45');
+    click('.prog[data-p="hinge-focus"]');
+    click('.prog[data-p="squat-focus"]');
+    expect($<HTMLInputElement>('#w-0-0').value).toBe('45');
+    setParams({ program: 'squat-focus', date: today() });
+    await settle();
+    expect($<HTMLInputElement>('#w-0-0').value).toBe('40');
+    setParams({ program: 'squat-focus', date: today(), n: '2' });
+    await settle();
+    expect($<HTMLInputElement>('#w-0-0').value).toBe('45');
+  });
+
+  test('restarting the app mid-workout goes back to that workout', async () => {
+    click('.prog[data-p="hinge-focus"]');
+    type('#w-0-0', '60');
+    train.leave!();
+    const saved = JSON.parse(JSON.stringify(data())) as Data;
+    await setUp(d => Object.assign(d, saved));
+    expect(pressed()).toEqual(['Hinge focus']);
+    expect($<HTMLInputElement>('#w-0-0').value).toBe('60');
   });
 });

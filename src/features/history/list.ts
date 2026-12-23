@@ -1,6 +1,6 @@
 // What History shows: the program filter and one card per past session. Pure functions only.
 
-import { entryHasData, orderedEntries, programList, sessionsNewestFirst } from '@shared/data';
+import { entryHasData, orderedEntries, programList, sessionNumber, sessionsNewestFirst } from '@shared/data';
 import { dateLabel, summarize } from '@shared/format';
 import type { Data } from '@shared/types';
 
@@ -9,7 +9,7 @@ export type Filter = string;
 
 export interface FilterOption { id: Filter; label: string }
 export interface Row { name: string; note: string; result: string }
-export interface Card { id: string; date: string; program: string; title: string; programName: string; rows: Row[] }
+export interface Card { id: string; date: string; program: string; n: number; title: string; programName: string; rows: Row[] }
 
 /** All, then every program, archived ones included (old sessions may use them). */
 export function filterOptions(data: Data): FilterOption[] {
@@ -28,8 +28,9 @@ export function cards(data: Data, filter: Filter): Card[] {
       id: s.id,
       date: s.date,
       program: s.program,
+      n: sessionNumber(s.id),
       title: dateLabel(s.date),
-      programName: data.programs[s.program]?.name ?? s.programName ?? '',
+      programName: (data.programs[s.program]?.name ?? s.programName ?? '') + (sessionNumber(s.id) > 1 ? ` · session ${sessionNumber(s.id)}` : ''),
       rows: orderedEntries(data, s)
         .filter(e => entryHasData(e) || e.skipped || e.note)
         .map(e => ({

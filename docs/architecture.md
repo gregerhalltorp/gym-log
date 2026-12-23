@@ -35,10 +35,11 @@ src/
     train/                Solid. Program tiles, session cards, exercise picker, skip
       index.ts            public API
       Train.tsx           screen: state, saving, opening what the URL asks for
-      ProgramTiles.tsx  EntryCard.tsx  SetRow.tsx   components; display only, changes go out as callbacks
-      session.ts          rules: up next, last time, default pick, new/open session
+      ProgramTiles.tsx  EntryCard.tsx  SetRow.tsx  FinishedPanel.tsx   components; display only, changes go out as callbacks
+      session.ts          rules: in progress, up next, last time, default pick, new/open session, new day
+      finish.ts           rules: the summary of a finished session
       form.ts             rules: the session as edited on screen (text fields), add/remove set, last weights
-      session.test.ts  form.test.ts  Train.test.tsx
+      session.test.ts  form.test.ts  finish.test.ts  Train.test.tsx
       train.css
     history/              Solid. Session list, filter, edit, delete
       index.ts  History.tsx  history.css

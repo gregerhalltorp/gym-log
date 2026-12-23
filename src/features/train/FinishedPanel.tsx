@@ -1,0 +1,28 @@
+// Shown above the cards of a finished session: a short summary, what's up next, and
+// starting another session of the same program. Display only.
+
+import { Show } from 'solid-js';
+
+export interface FinishedPanelProps {
+  summary: string;
+  /** Name of the program up next, if there is one. */
+  next: string | null;
+  /** Label for starting another session, e.g. "Start a new session". */
+  againLabel: string;
+  onAgain: () => void;
+  onUndo: () => void;
+}
+
+export function FinishedPanel(props: FinishedPanelProps) {
+  return (
+    <div class="panel finished" id="finished">
+      <h2>Session finished</h2>
+      <p id="fsummary">{props.summary}</p>
+      <Show when={props.next}>{next => <p class="mute" id="fnext">Up next: {next()}</p>}</Show>
+      <div class="acts">
+        <button class="btn" id="again" onClick={() => props.onAgain()}>{props.againLabel}</button>
+        <button class="btn" id="unfinish" onClick={() => props.onUndo()}>Not finished</button>
+      </div>
+    </div>
+  );
+}

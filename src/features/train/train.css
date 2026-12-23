@@ -27,3 +27,5 @@
 .note{width:100%;min-height:44px;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:var(--radius);background:var(--bg);margin-top:8px}
 .card.skipped{opacity:.7}
 .card.skipped h3{text-decoration:line-through;text-decoration-thickness:2px}
+#finish{width:100%;min-height:52px;font-size:17px;margin-bottom:12px}
+.finished{border-color:var(--acc);margin-bottom:12px}

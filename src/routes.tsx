@@ -21,7 +21,7 @@ export function pathFor(view: View, params: ViewParams = {}): string {
   switch (view) {
     case 'train':
       return params.program
-        ? `/train/${encodeURIComponent(params.program)}/${encodeURIComponent(params.date || today())}`
+        ? `/train/${encodeURIComponent(params.program)}/${encodeURIComponent(params.date || today())}${params.n && params.n > 1 ? '/' + params.n : ''}`
         : '/train';
     case 'programs': return '/program/programs';
     case 'exercises': return '/program/exercises';
@@ -71,7 +71,7 @@ export function createAppRouter(screens: Screens, history: RouterHistory = hashH
     history,
     routes: [
       // One route for both, so Train stays on screen when its URL changes.
-      { path: ['/train', '/train/:program/:date'], component: screen('train', screens.train) },
+      { path: ['/train', '/train/:program/:date', '/train/:program/:date/:n'], component: screen('train', screens.train) },
       { path: '/history', component: screen('history', screens.history) },
       { path: '/program', component: () => <Go to={() => pathFor(programTab)} /> },
       { path: '/program/programs', component: programScreen('programs') },

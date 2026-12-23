@@ -36,8 +36,9 @@ A router gives each screen a URL, makes back and forward work, and replaces the 
 
 | URL | Screen | Notes |
 |---|---|---|
-| `#/` | Train | The program up next, or the one picked last |
+| `#/` | Train | The workout in progress or the program up next; after that, the one picked last |
 | `#/train/:program/:date` | Train, one session | Where History's Edit goes |
+| `#/train/:program/:date/2` | Train, the second session that day | Same numbering as the session id |
 | `#/history` | History | |
 | `#/program/programs` | Programs | |
 | `#/program/exercises` | Exercises | |

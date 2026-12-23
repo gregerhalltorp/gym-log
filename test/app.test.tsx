@@ -135,6 +135,23 @@ describe('app routes with history', () => {
     expect($<HTMLInputElement>('#w-0-0')!.value).toBe('30');
   });
 
+  test('History’s Edit opens the second session of a day at its own URL', async () => {
+    dispose();
+    await start('/history', d => {
+      withSession(d);
+      const s = d.sessions['2026-12-01_squat-focus']!, id = '2026-12-01_squat-focus_2';
+      d.sessions[id] = { ...s, id, entries: [{ ...s.entries[0]!, sets: [{ w: 35, r: 8 }] }] };
+    });
+    expect($('.ses .sh span')!.textContent).toBe('Squat focus · session 2');
+    await tap('.ses[data-id="2026-12-01_squat-focus_2"] [data-a="open"]');
+    expect(url()).toBe('/train/squat-focus/2026-12-01/2');
+    expect($<HTMLInputElement>('#w-0-0')!.value).toBe('35');
+    await back();
+    await tap('.ses[data-id="2026-12-01_squat-focus"] [data-a="open"]');
+    expect(url()).toBe('/train/squat-focus/2026-12-01');
+    expect($<HTMLInputElement>('#w-0-0')!.value).toBe('30');
+  });
+
   test('an unknown URL goes to Train', async () => {
     dispose();
     await start('/no/such/page');

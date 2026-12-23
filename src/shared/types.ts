@@ -79,7 +79,10 @@ export interface Entry {
   skipped: boolean;
 }
 
-/** One program done on one date. Id: `${date}_${program}`. */
+/**
+ * One program done on one date. Id: `${date}_${program}`, and `${date}_${program}_2` and so
+ * on for more sessions of the same program that day.
+ */
 export interface Session {
   id: string;
   /** YYYY-MM-DD, local date. */

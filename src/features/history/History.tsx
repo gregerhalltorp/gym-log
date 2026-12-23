@@ -35,7 +35,7 @@ export function create(ctx: AppContext): Slice {
           </tbody>
         </table>
         <div class="acts">
-          <button class="btn" data-a="open" onClick={() => ctx.navigate('train', { program: props.card.program, date: props.card.date })}>Edit</button>
+          <button class="btn" data-a="open" onClick={() => ctx.navigate('train', { program: props.card.program, date: props.card.date, n: props.card.n })}>Edit</button>
           <Show
             when={armed() === props.card.id}
             fallback={<button class="btn" data-a="del" onClick={() => setArmed(props.card.id)}>Delete</button>}
