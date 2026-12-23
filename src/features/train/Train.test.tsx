@@ -18,13 +18,13 @@ let fake: FakeContext, view: Screen | undefined, train: Slice<TrainProps>;
 const [params, setParams] = createSignal<TrainProps['params']>({});
 const data = () => fake.ctx.data();
 
-async function setUp(prepare: (d: Data) => void = () => {}): Promise<void> {
+async function setUp(prepare: (d: Data) => void = () => {}, canSave = true): Promise<void> {
   view?.hide();
   document.body.innerHTML = '';
   setParams({});
   const initial = seedData();
   prepare(initial);
-  fake = fakeContext(initial);
+  fake = fakeContext(initial, canSave);
   train = create(fake.ctx);
   view = screen(train, () => ({ params: params() }));
   view.show();
@@ -71,7 +71,7 @@ describe('Train screen', () => {
     const s = data().sessions[sessionId(today(), 'squat-focus')]!;
     expect(s.entries[0]!.sets[0]).toEqual({ w: 17.5, r: 8 });
     expect(fake.saves()).toBe(1);
-    expect($('#status').textContent).toBe('Saved');
+    expect($('#saved').textContent).toBe('Saved');
   });
 
   test('nothing is saved for an untouched session', () => {
@@ -140,7 +140,6 @@ describe('Train screen with history', () => {
     expect(pressed()).toEqual(['Squat focus']);
     expect($<HTMLInputElement>('#date').value).toBe('2026-12-01');
     expect($<HTMLInputElement>('#w-0-1').value).toBe('32,5');
-    expect($('#status').textContent).toBe('Saved');
   });
 });
 
@@ -274,5 +273,59 @@ describe('finishing, and a second session', () => {
     await setUp(d => Object.assign(d, saved));
     expect(pressed()).toEqual(['Hinge focus']);
     expect($<HTMLInputElement>('#w-0-0').value).toBe('60');
+  });
+});
+
+describe('saving and weights', () => {
+  const weights = () => all('.card[data-e="0"] .set input[id^="w-"]').map(i => (i as HTMLInputElement).value);
+  /** Type in a field the way a person does: tap it, type, leave it. */
+  function enter(sel: string, text: string): void {
+    $(sel).dispatchEvent(new Event('focus'));
+    type(sel, text);
+    $(sel).dispatchEvent(new Event('blur'));
+    flush();
+  }
+
+  test('the first weight fills the other sets when you leave the field, not while typing', async () => {
+    await setUp();
+    type('#w-0-0', '4');
+    expect(weights()).toEqual(['4', '', '', '']);
+    enter('#w-0-0', '40');
+    expect(weights()).toEqual(['40', '40', '40', '40']);
+    enter('#w-0-2', '45'); // other sets only change themselves
+    expect(weights()).toEqual(['40', '40', '45', '40']);
+    enter('#w-0-0', '42,5');
+    expect(weights()).toEqual(['42,5', '42,5', '45', '42,5']);
+  });
+
+  test('"Saved" shows for a moment', async () => {
+    await setUp();
+    expect($('#saved').textContent).toBe('');
+    type('#w-0-0', '40');
+    train.leave!();
+    flush();
+    expect($('#saved').textContent).toBe('Saved');
+    await new Promise(r => setTimeout(r, 1600));
+    flush();
+    expect($('#saved').textContent).toBe('');
+  });
+
+  test('looking at a session doesn’t save it again', async () => {
+    await setUp();
+    type('#w-0-0', '40');
+    click('.prog[data-p="hinge-focus"]');
+    expect(fake.saves()).toBe(1);
+    click('.prog[data-p="squat-focus"]');
+    click('.prog[data-p="hinge-focus"]');
+    expect(fake.saves()).toBe(1);
+  });
+
+  test('a failed save says so in a notice that stays', async () => {
+    await setUp(undefined, false);
+    type('#w-0-0', '40');
+    train.leave!();
+    flush();
+    expect(fake.toasts).toEqual(['Couldn’t save on this device.']);
+    expect($('#saved').textContent).toBe('');
   });
 });

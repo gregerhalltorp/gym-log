@@ -49,3 +49,14 @@ export function useLastWeights(e: EntryForm, last: LastTime | null): void {
     if (w != null) s.w = fmtNum(w);
   });
 }
+
+/**
+ * After the first set's weight was typed: put it in the sets below that aren't done yet (no
+ * reps) and have no weight, or still have `before`, the first set's previous weight (so
+ * correcting it corrects them too). Changes `e` in place.
+ */
+export function fillWeights(e: EntryForm, before: string): void {
+  const [first, ...rest] = e.sets;
+  if (!first || !first.w.trim()) return;
+  for (const s of rest) if (!s.r.trim() && (!s.w.trim() || s.w === before)) s.w = first.w;
+}

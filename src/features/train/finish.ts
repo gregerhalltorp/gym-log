@@ -1,5 +1,6 @@
 // What Train says about a finished session. Pure functions only.
 
+import { doneSets } from '@shared/format';
 import type { Data, Session } from '@shared/types';
 
 export interface SessionSummary { exercises: number; sets: number; skipped: number; kg: number }
@@ -12,7 +13,7 @@ export function sessionSummary(data: Pick<Data, 'exercises'>, session: Pick<Sess
   const out: SessionSummary = { exercises: 0, sets: 0, skipped: 0, kg: 0 };
   for (const e of session.entries) {
     if (e.skipped) { out.skipped++; continue; }
-    const done = e.sets.filter(s => s.w != null || s.r != null), ex = data.exercises[e.exercise];
+    const done = doneSets(e.sets), ex = data.exercises[e.exercise];
     if (!done.length) continue;
     out.exercises++;
     out.sets += done.length;

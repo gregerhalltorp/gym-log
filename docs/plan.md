@@ -18,8 +18,8 @@ Plan in `docs/stack.md`. Phase 1 (TypeScript and Bun) done; phase 2 (Solid, one 
 
 ## From the gym (21 Dec): after the data model release
 
-- **Save indicator → toast.** The "Saved" text at the top is out of view once you've scrolled past the first exercise. Show a short toast instead.
-- **Weights: fill the remaining sets.** Typing the first set's weight fills the same weight into the sets below that are still empty. Try it at the gym and adjust.
+- ~~**Save indicator → toast.**~~ Done. The "Saved" text at the top is out of view once you've scrolled past the first exercise. Show a short toast instead.
+- ~~**Weights: fill the remaining sets.**~~ Done. Typing the first set's weight fills the same weight into the sets below that are still empty. Try it at the gym and adjust.
 - ~~**Finish button.**~~ Done, together with several sessions of the same program on one day. Marks the session finished (`finished` time), shows a short summary and moves "Up next" on.
 
 ## Data model: ideas so far

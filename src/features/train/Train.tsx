@@ -12,7 +12,7 @@ import type { Data } from '@shared/types';
 import { alternatives } from '@features/exercises';
 import { start as startTimer } from '@features/timer';
 import { inProgress, isNewDay, latestNumber, upNext, lastFor, openSession, pickExercise } from './session';
-import { toForm, fromForm, addSet, removeSet, useLastWeights, type EntryForm, type SessionForm } from './form';
+import { toForm, fromForm, addSet, removeSet, useLastWeights, fillWeights, type EntryForm, type SessionForm } from './form';
 import { sessionSummary, summaryLine } from './finish';
 import { FinishedPanel } from './FinishedPanel';
 import { ProgramTiles, type Tile } from './ProgramTiles';
@@ -27,7 +27,9 @@ export function create(ctx: AppContext): Slice<TrainProps> {
   const data = (): Data => ctx.data();
   const [programId, setProgramId] = createSignal<string | null>(null);
   const [date, setDate] = createSignal(today());
-  const [status, setStatus] = createSignal('');
+  /** Shows the "Saved" note for a moment. */
+  const [saved, setSaved] = createSignal(false);
+  let savedTimer: ReturnType<typeof setTimeout> | undefined;
   const [form, setForm] = createStore<SessionForm>(blank());
   let touched = false;
   /** What "today" was when the date on screen was chosen; see isNewDay. */
@@ -48,7 +50,6 @@ export function create(ctx: AppContext): Slice<TrainProps> {
     setProgramId(pid);
     setDate(sessionDate);
     setForm(() => (session ? toForm(session) : blank()));
-    setStatus(session && d.sessions[session.id] ? 'Saved' : '');
     touched = false;
   }
 
@@ -73,14 +74,19 @@ export function create(ctx: AppContext): Slice<TrainProps> {
 
   /* ---------- Saving ---------- */
 
+  /** Save the draft if it has unsaved changes. */
   function saveNow(): void {
+    if (saveTimer === undefined) return;
     clearTimeout(saveTimer); saveTimer = undefined;
     flush(); // apply pending edits before reading the form
     const s = fromForm(snapshot(form) as SessionForm);
     if (!s.id) return;
-    if (!sessionHasData(s) && !ctx.data().sessions[s.id]) { setStatus(''); return; }
+    if (!sessionHasData(s) && !ctx.data().sessions[s.id]) return;
     const ok = ctx.update(d => { d.sessions[s.id] = clone({ ...s, updated: Date.now() }); });
-    setStatus(ok ? 'Saved' : 'Couldn’t save on this device');
+    if (!ok) { ctx.toast('Couldn’t save on this device.'); return; }
+    setSaved(true);
+    clearTimeout(savedTimer);
+    savedTimer = setTimeout(() => setSaved(false), 1500);
   }
   function changed(): void {
     touched = true;
@@ -98,13 +104,14 @@ export function create(ctx: AppContext): Slice<TrainProps> {
   /** Mark the session finished and show the summary; "Up next" moves on. */
   function finish(): void {
     setForm(f => { f.finished = Date.now(); });
+    changed();
     lastEdit = 0; // the workout is over: a new day may start (isNewDay)
     saveNow();
     window.scrollTo(0, 0);
   }
   function unfinish(): void {
     setForm(f => { delete f.finished; });
-    lastEdit = Date.now();
+    changed();
     saveNow();
   }
   addEventListener('pagehide', () => { if (saveTimer) saveNow(); });
@@ -168,8 +175,9 @@ export function create(ctx: AppContext): Slice<TrainProps> {
         <div class="bar">
           <input type="date" id="date" aria-label="Session date" value={date()}
             onChange={e => choose(programId(), e.currentTarget.value || today())} />
-          <span id="status" role="status">{status()}</span>
         </div>
+        {/* Always there, so screen readers announce it; visible while it has text. */}
+        <div id="saved" role="status">{saved() ? 'Saved' : ''}</div>
         <div id="cards">
           <Show when={!store.available}>
             <div class="panel notice"><p>This browser won’t let the app save data. Open it from your Home Screen, or turn off private browsing.</p></div>
@@ -197,6 +205,7 @@ export function create(ctx: AppContext): Slice<TrainProps> {
                   last={lastFor(data(), e.exercise, form.id)}
                   options={options(e)}
                   onSet={(i, field, text) => edit(e, x => { const s = x.sets[i]; if (s) s[field] = text; })}
+                  onFirstWeight={before => edit(e, x => fillWeights(x, before))}
                   onNote={text => edit(e, x => { x.note = text; })}
                   onPick={id => edit(e, x => { pickExercise(ctx.data(), x, id); })}
                   onAddSet={() => edit(e, addSet)}
