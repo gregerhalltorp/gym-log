@@ -1,6 +1,6 @@
 # A bigger exercise bank
 
-Status: **proposal, for review.** Nothing is built yet.
+Status: **agreed.** Scoring done and up for review in `docs/exercise-review.md`; nothing is in the app yet.
 
 ## Goals
 
@@ -57,7 +57,7 @@ From the dataset (public domain): the names, mostly simplified, and a first gues
 
 1. I write scoring rules: what each number means, with your current exercises as examples.
 2. Two agents score all 107 new exercises separately, without seeing each other's answers. They also score some of the exercises already in the bank, without being told, so we see how well they match scores you already use.
-3. Same pattern and scores at most 1 apart: settled by a fixed rule (the lower score). Anything else goes on a list for you, with both answers and the dataset's.
+3. Same pattern and scores at most 1 apart: settled by a fixed rule (the lower score for muscles, the higher for joints). Anything else goes on a list for you, with both answers and the dataset's.
 4. You look through that list and spot-check a few that agreed.
 
 Two agents that agree can still both be wrong, since they think alike. That's what steps 2 and 4 are for. The scores remain estimates that you can change in the app.
