@@ -1,10 +1,13 @@
-// Shown above the cards of a finished session: a short summary, what's up next, and
-// starting another session of the same program. Display only.
+// Shown above the cards of a finished session: a short summary, the muscles worked,
+// what's up next, and starting another session of the same program. Display only.
 
 import { Show } from 'solid-js';
+import { MuscleMap, type Loads } from '@features/muscles';
 
 export interface FinishedPanelProps {
   summary: string;
+  /** What was actually done, for the muscle map. */
+  loads: Loads;
   /** Name of the program up next, if there is one. */
   next: string | null;
   /** Label for starting another session, e.g. "Start a new session". */
@@ -18,6 +21,7 @@ export function FinishedPanel(props: FinishedPanelProps) {
     <div class="panel finished" id="finished">
       <h2>Session finished</h2>
       <p id="fsummary">{props.summary}</p>
+      <MuscleMap loads={props.loads} />
       <Show when={props.next}>{next => <p class="mute" id="fnext">Up next: {next()}</p>}</Show>
       <div class="acts">
         <button class="btn" id="again" onClick={() => props.onAgain()}>{props.againLabel}</button>

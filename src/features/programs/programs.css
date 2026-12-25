@@ -1,2 +1,4 @@
 /* Programs editor. */
 #prname{max-width:360px}
+#prmuscles{margin-top:8px}
+#predit>.acts:has([data-a=muscles]){margin-bottom:10px}

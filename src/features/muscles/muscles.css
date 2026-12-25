@@ -1,0 +1,19 @@
+/* Muscle map. The colour steps --m0 to --m5 are tokens in base.css. */
+.musclemap{display:grid;gap:8px}
+.musclemap .figures{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:460px;width:100%;margin:0 auto}
+.musclemap figure{margin:0;text-align:center;font-size:13px;color:var(--mute)}
+.musclemap svg{display:block;width:100%;height:auto}
+.musclemap .body{fill:var(--bg);stroke:var(--mute);stroke-width:1}
+.musclemap .mid{stroke:var(--bg);stroke-width:1.5}
+.musclemap .m{fill:var(--m0);cursor:pointer;transition:fill .2s}
+.musclemap .m1{fill:var(--m1)}.musclemap .m2{fill:var(--m2)}.musclemap .m3{fill:var(--m3)}.musclemap .m4{fill:var(--m4)}.musclemap .m5{fill:var(--m5)}
+.musclemap .m.on{stroke:var(--ink);stroke-width:2}
+.mainly{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.mainly button{min-height:44px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:none;font-size:15px;font-weight:600}
+.mainly button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.musclemap .detail{margin:0;min-height:3em;font-size:14px}
+.musclemap .unknown{margin:0;font-size:14px}
+.scale{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--mute)}
+.scale span{display:inline-flex;align-items:center;gap:5px}
+.scale i{width:14px;height:14px;border-radius:4px}
+.scale .m1{background:var(--m1)}.scale .m2{background:var(--m2)}.scale .m3{background:var(--m3)}.scale .m4{background:var(--m4)}.scale .m5{background:var(--m5)}

@@ -108,6 +108,18 @@ describe('Programs screen', () => {
     expect(pressed()).toEqual(['squat-focus']);
   });
 
+  test('Show muscles follows the draft; tapping a muscle shows what works it', () => {
+    click('#predit [data-a="muscles"]');
+    const quads = () => $('#prmuscles .detail').textContent;
+    click('#prmuscles .mainly [data-m="quads"]');
+    expect(quads()).toBe('Quads: 6,4 hard sets · Hack squat 4, Walking lunges 2,4');
+    type('#ps-s1', '1');
+    expect(quads()).toBe('Quads: 3,4 hard sets · Walking lunges 2,4, Hack squat 1');
+    expect(document.querySelector('#prmuscles [data-muscle="quads"]')!.classList.contains('m3')).toBe(true);
+    click('#predit [data-a="muscles"]');
+    expect($('#prmuscles')).toBeNull();
+  });
+
   test('unsaved changes survive leaving and coming back; new exercises show up', () => {
     type('#prname', 'Legs');
     view!.hide(); // to another tab…

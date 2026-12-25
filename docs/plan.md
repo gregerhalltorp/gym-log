@@ -8,6 +8,28 @@
 4. **Browser tests.** Playwright: phone-sized screen, importing a backup, logging a set, working offline. Include Android and iPhone emulation.
 5. ~~**Android back gesture.**~~ Done with the router (`docs/routing.md`): each tab has its own URL and history entry, so back moves between tabs.
 
+## Next chapter (25 Dec): order agreed
+
+The app is for Greger only for now. Keep choices easy to scale if it finds a market later, but don't build for that yet.
+
+1. ~~**Muscle map.**~~ Done, see `docs/muscle-map.md`. Body, front and back, coloured by how much each muscle was worked. Opens from a program (what it targets) and shows in the finish summary (what was actually done, after swaps and skips).
+2. **Bigger exercise bank.** Plan for review in `docs/exercise-bank.md`. More exercises, plus fields for picking them: equipment, one side at a time, joints loaded, difficulty. (`pattern` is already our movement pattern.) No descriptions or videos yet.
+   - ACE: don't scrape; its terms prohibit copying.
+   - ExerciseBank: storing metadata is allowed, but not a public product on the free sandbox, nor use in a product after cancelling, and this repo is public. Look, don't copy: its concepts (loaded joints and so on) are inspiration for our own fields.
+   - free-exercise-db: public domain, about 900 exercises. Usable as raw material; it has no movement patterns or activation scores. This is the source for now; Greger may find more data later.
+3. **Program generation with an LLM.** Send the filtered bank in the prompt, get a program back as JSON with exercise ids, check it with our own rules. No RAG to begin with. Start as a local script with test cases.
+4. **Start page** for someone with nothing set up: describe what you want, get a program, adjust it by asking. Needs step 3 and a small server that keeps the API key.
+   - **Privacy notice:** injuries and similar go to the LLM, so show a notice before anything is sent, and store that it was accepted (which version, and when). A placeholder text is enough while Greger is the only user; it must be done properly before anyone else uses the app.
+
+### Notes for later (25 Dec)
+
+- **Ask about equipment** when creating a program with the LLM. Greger's regular gym is a normal full gym.
+- **Scheduling.** Plan programs on dates or weekdays, several weeks ahead.
+- **Swap a day to other equipment.** When travelling there may be only a small gym, or none. For a scheduled day it must be easy to swap in another program, or make one on the spot, that targets the same muscles as closely as possible with the equipment at hand.
+  - Only that day changes; the rest of the schedule stays. (Another app forced a new 8-week plan for this.)
+  - Could be a primary program with ready-made secondary versions, or a swap when needed. Decide when we get there.
+  - Building blocks: equipment per exercise (the exercise bank) and hard sets per muscle (`muscles/load.ts`) to compare how close two programs are.
+
 ## Restructure into vertical slices
 
 Done: see `docs/architecture.md`. Released on its own as a patch (2.0.1), before the notes from the gym.

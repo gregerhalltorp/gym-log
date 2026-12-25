@@ -11,6 +11,9 @@
   --soft:light-dark(#fbe3da,#3a1d13);
   /* Dark bars (header, timer, notices) look the same in both themes. */
   --bar:#161616;--bar-ink:#f1efea;--bar-acc:#ff6b3d;--bar-line:#555555;
+  /* Muscle map, from not worked to worked hardest. */
+  --m0:light-dark(#e6e2d9,#33302c);--m1:light-dark(#f8d9cc,#532c1f);--m2:light-dark(#f2ae95,#85402a);
+  --m3:light-dark(#e87f5b,#bd5533);--m4:light-dark(#cf3d17,#ff7a50);--m5:light-dark(#8f2408,#ffc2ab);
   --radius:8px;--radius-lg:14px;
   --display:"Barlow Condensed",Barlow,system-ui,sans-serif;
 }

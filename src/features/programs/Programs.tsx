@@ -7,6 +7,7 @@ import { createMemo, createSignal, createStore, flush, For, onSettled, Show, sna
 import { clone } from '@shared/data';
 import type { AppContext, Slice } from '@shared/context';
 import type { Data } from '@shared/types';
+import { MuscleMap, muscleLoads, plannedWork } from '@features/muscles';
 import * as E from './editor';
 import { SlotEditor } from './SlotEditor';
 
@@ -16,6 +17,7 @@ export function create(ctx: AppContext): Slice {
   const [current, setCurrent] = createSignal<string | null>(null);
   const [dirty, setDirty] = createSignal(false);
   const [status, setStatus] = createSignal('');
+  const [showMuscles, setShowMuscles] = createSignal(false);
 
   /** Start the draft again from the saved programs. */
   function load(): void {
@@ -78,6 +80,17 @@ export function create(ctx: AppContext): Slice {
                 <label class="lab">Program name
                   <input id="prname" value={p().name} onInput={e => { const v = e.currentTarget.value; changeProgram(p().id, x => { x.name = v; }); }} />
                 </label>
+                <div class="acts">
+                  <button class="btn" data-a="muscles" aria-expanded={showMuscles() ? 'true' : 'false'} onClick={() => setShowMuscles(s => !s)}>
+                    {showMuscles() ? 'Hide muscles' : 'Show muscles'}
+                  </button>
+                </div>
+                {/* Follows the draft, so a change shows before it's saved. */}
+                <Show when={showMuscles()}>
+                  <div class="panel" id="prmuscles">
+                    <MuscleMap loads={muscleLoads(data(), plannedWork(data(), p().slots.map(s => ({ exercise: s.exercise, sets: E.parseSets(s.sets) }))))} />
+                  </div>
+                </Show>
                 <For each={p().slots}>
                   {(slot, i) => (
                     <SlotEditor
