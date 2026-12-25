@@ -63,6 +63,11 @@ src/
       index.ts  Updates.tsx
       version.ts          rules: when to say "Updated to version x"
       version.test.ts
+    muscles/              Solid. The muscle map, shown by Programs and Train's finish summary
+      index.ts  MuscleMap.tsx  muscles.css
+      load.ts             rules: hard sets per muscle for a program or a session, colour steps
+      body.ts             the drawing: one shape per muscle, front and back
+      load.test.ts
     timer/                Solid. Rest timer bar; start(seconds) is its public API
       index.ts  Timer.tsx  timer.css
       countdown.ts        rules: seconds left, +30 s

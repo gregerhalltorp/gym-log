@@ -12,7 +12,7 @@
 
 The app is for Greger only for now. Keep choices easy to scale if it finds a market later, but don't build for that yet.
 
-1. **Muscle map.** Plan for review in `docs/muscle-map.md`. Body, front and back, coloured by how much each muscle was worked. Opens from a program (what it targets) and shows in the finish summary (what was actually done, after swaps and skips).
+1. ~~**Muscle map.**~~ Done, see `docs/muscle-map.md`. Body, front and back, coloured by how much each muscle was worked. Opens from a program (what it targets) and shows in the finish summary (what was actually done, after swaps and skips).
 2. **Bigger exercise bank.** More exercises, plus fields for picking them: equipment, one side at a time, joints loaded, difficulty. (`pattern` is already our movement pattern.) No descriptions or videos yet.
    - ACE: don't scrape; its terms prohibit copying.
    - ExerciseBank: storing metadata is allowed, but not a public product on the free sandbox, nor use in a product after cancelling, and this repo is public. Look, don't copy: its concepts (loaded joints and so on) are inspiration for our own fields.

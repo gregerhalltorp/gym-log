@@ -1,6 +1,6 @@
 # Muscle map
 
-Status: **proposal, for review.** Nothing is built yet. Sketch: `docs/muscle-map-sketch.svg`, drawn from the starting programs with the scoring below.
+Status: **built** as reviewed; the button is on the Program tab only. First sketch: `docs/muscle-map-sketch.svg`, drawn from the starting programs with the scoring below.
 
 ## What it is
 
@@ -24,7 +24,7 @@ Example, quads in Squat focus: hack squat 4 × 5/5 + walking lunges 3 × 4/5 = *
 Six steps on a **fixed scale**: none, under 2, 2–3, 3–4, 4–5, 5 or more. A short workout looks lighter than a full one, and programs can be compared. The steps are set from the three starting programs, whose top muscles score 5.4 to 6.4.
 
 - The colours become tokens in `base.css`, with their own dark versions.
-- Colour isn't the only way to read it: "Mainly: Quads, Glutes, Abs, Chest" is shown as text (muscles at 3 or more, five at most), and tapping a muscle shows its name, its score and the exercises behind it.
+- Colour isn't the only way to read it: "Mainly: Quads, Glutes, Abs, Chest" is shown as text (muscles at 3 or more, five at most), and tapping a muscle, or its name, shows its name, its score and the exercises behind it.
 
 ## The drawing
 
@@ -49,8 +49,3 @@ The scoring is also what program generation needs later, to check that a suggest
 
 - **Program tab → Programs:** a "Show muscles" button under the program's name folds the map out. It follows the draft, so it changes as you add, remove or swap exercises, before you save.
 - **Finish summary:** shown straight away under the summary line.
-
-## Questions
-
-1. Does the body look right to you? It's easy to adjust now.
-2. Should Train also have a "Show muscles" button for the chosen program, or is the Program tab enough? Suggestion: Program tab only, to keep Train uncluttered.

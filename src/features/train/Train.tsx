@@ -10,6 +10,7 @@ import * as store from '@shared/store';
 import type { AppContext, Slice } from '@shared/context';
 import type { Data } from '@shared/types';
 import { alternatives } from '@features/exercises';
+import { doneWork, muscleLoads } from '@features/muscles';
 import { start as startTimer } from '@features/timer';
 import { inProgress, isNewDay, latestNumber, upNext, lastFor, openSession, pickExercise } from './session';
 import { toForm, fromForm, addSet, removeSet, useLastWeights, fillWeights, type EntryForm, type SessionForm } from './form';
@@ -188,6 +189,7 @@ export function create(ctx: AppContext): Slice<TrainProps> {
           <Show when={form.finished}>
             <FinishedPanel
               summary={summaryLine(sessionSummary(data(), fromForm(form)))}
+              loads={muscleLoads(data(), doneWork(fromForm(form).entries))}
               next={nextName()}
               againLabel={date() === today() ? 'Start a new session' : `Add another on ${dateLabel(date())}`}
               onAgain={again}

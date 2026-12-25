@@ -214,6 +214,15 @@ describe('finishing, and a second session', () => {
     expect($('#finish')).toBeNull();
   });
 
+  test('the summary shows the muscles of what was done, not of the whole program', () => {
+    type('#w-0-0', '40');
+    type('#r-0-0', '10');
+    click('#finish');
+    const step = (m: string) => $(`#finished [data-muscle="${m}"]`).getAttribute('class');
+    expect(step('quads')).toContain('m1'); // one set of hack squats
+    expect(step('chest')).toContain('m0'); // no bench press
+  });
+
   test('"Not finished" takes it back', () => {
     type('#w-0-0', '40');
     click('#finish');
