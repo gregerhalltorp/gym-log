@@ -8,6 +8,16 @@
 4. **Browser tests.** Playwright: phone-sized screen, importing a backup, logging a set, working offline. Include Android and iPhone emulation.
 5. ~~**Android back gesture.**~~ Done with the router (`docs/routing.md`): each tab has its own URL and history entry, so back moves between tabs.
 
+## Next chapter (25 Dec): not started, order suggested
+
+1. **Muscle map.** Body, front and back, coloured by how much each muscle was worked. Opens from a program (what it targets) and shows in the finish summary (what was actually done, after swaps and skips).
+2. **Bigger exercise bank.** More exercises, plus fields for picking them: equipment, one side at a time, joints loaded, difficulty. (`pattern` is already our movement pattern.) No descriptions or videos yet.
+   - ACE: don't scrape; its terms prohibit copying.
+   - ExerciseBank: storing metadata is allowed, but not a public product on the free sandbox, nor use in a product after cancelling, and this repo is public. Look, don't copy.
+   - free-exercise-db: public domain, about 900 exercises. Usable as raw material; it has no movement patterns or activation scores.
+3. **Program generation with an LLM.** Send the filtered bank in the prompt, get a program back as JSON with exercise ids, check it with our own rules. No RAG to begin with. Start as a local script with test cases.
+4. **Start page** for someone with nothing set up: describe what you want, get a program, adjust it by asking. Needs step 3 and a small server that keeps the API key.
+
 ## Restructure into vertical slices
 
 Done: see `docs/architecture.md`. Released on its own as a patch (2.0.1), before the notes from the gym.
