@@ -23,6 +23,7 @@ The app is for Greger only for now. Keep choices easy to scale if it finds a mar
 
 ### Notes for later (25 Dec)
 
+- **Weights: a change on any set should carry on to the sets after it.** Today only the first set's weight does (`fillWeights` in `train/form.ts`); changing set 2 or 3 leaves the later sets as they were. Sets already done (with reps) should presumably stay as they are, as now.
 - **Ask about equipment** when creating a program with the LLM. Greger's regular gym is a normal full gym.
 - **Scheduling.** Plan programs on dates or weekdays, several weeks ahead.
 - **Swap a day to other equipment.** When travelling there may be only a small gym, or none. For a scheduled day it must be easy to swap in another program, or make one on the spot, that targets the same muscles as closely as possible with the equipment at hand.
