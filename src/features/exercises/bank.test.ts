@@ -9,12 +9,12 @@ describe('exercise bank editor', () => {
   test('new exercises get an id from their final name on save', () => {
     const f = form();
     const a = B.addExercise(f, 1), b = B.addExercise(f, 2);
-    f[a]!.name = 'Cable crunch';
+    f[a]!.name = 'Belt squat';
     f[b]!.name = 'Hack squat'; // the name is taken
     const { exercises, renamed } = B.finish(f);
-    expect(renamed).toEqual({ [a]: 'cable-crunch', [b]: 'hack-squat-2' });
-    expect(exercises['cable-crunch']).toMatchObject({ id: 'cable-crunch', name: 'Cable crunch', pattern: null });
-    expect('_new' in exercises['cable-crunch']!).toBe(false);
+    expect(renamed).toEqual({ [a]: 'belt-squat', [b]: 'hack-squat-2' });
+    expect(exercises['belt-squat']).toMatchObject({ id: 'belt-squat', name: 'Belt squat', pattern: null });
+    expect('_new' in exercises['belt-squat']!).toBe(false);
     expect(exercises[a]).toBeUndefined();
     expect(exercises['hack-squat']!.name).toBe('Hack squat');
   });
@@ -52,10 +52,12 @@ describe('exercise bank editor', () => {
     expect(B.alternativeNames(f, 'hack-squat').map(a => a.name)).not.toContain('Leg press');
   });
 
-  test('picker lists every exercise, archived ones marked', () => {
-    const f = form();
-    f['plank']!.archived = true;
-    expect(B.exerciseChoices(f).find(c => c.id === 'plank')!.label).toBe('Plank (archived)');
-    expect(B.exerciseChoices(f).length).toBe(Object.keys(f).length);
+  test('equipment and positions switch on and off; a joint can be taken off', () => {
+    expect(B.toggled(undefined, 'bench')).toEqual(['bench']);
+    expect(B.toggled(['bench', 'rack'], 'bench')).toEqual(['rack']);
+    const x = form()['bench-press']!;
+    B.setStrain(x, 'shoulder', 3);
+    B.setStrain(x, 'wrist', null);
+    expect([x.joints!.shoulder, 'wrist' in x.joints!]).toEqual([3, false]);
   });
 });

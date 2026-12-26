@@ -8,7 +8,23 @@ export type Muscle =
 export type Pattern =
   | 'squat' | 'lunge' | 'hinge' | 'horizontal-push' | 'vertical-push' | 'horizontal-pull'
   | 'vertical-pull' | 'carry' | 'trunk-flexion' | 'anti-extension' | 'anti-rotation'
-  | 'anti-lateral-flexion' | 'isolation';
+  | 'anti-lateral-flexion' | 'rotation' | 'isolation';
+
+export type Equipment =
+  | 'barbell' | 'rack' | 'bench' | 'dumbbells' | 'kettlebell' | 'cable' | 'machine' | 'trap-bar' | 'pull-up-bar'
+  | 'dip-bars' | 'landmine' | 'bands' | 'suspension' | 'ball' | 'ab-wheel';
+
+export type Joint = 'shoulder' | 'elbow' | 'wrist' | 'lower-back' | 'hip' | 'knee' | 'ankle';
+/** How much an exercise asks of a joint: 1 a little, 2 real load, 3 heavy or at the end of the range. */
+export type Strain = 1 | 2 | 3;
+
+/** Positions and movements that can bother someone whatever the load. Meanings: docs/exercise-scoring.md. */
+export type Position =
+  | 'hanging' | 'arms-overhead' | 'arms-back' | 'wrists-bent-back' | 'bent-forward' | 'back-rounding' | 'twisting'
+  | 'deep-knee-bend' | 'kneeling' | 'held-still';
+
+/** 1 beginner, 2 some experience, 3 advanced. */
+export type Level = 1 | 2 | 3;
 
 /** How sets are counted: reps, seconds or metres. */
 export type Measure = 'reps' | 'time' | 'distance';
@@ -32,6 +48,16 @@ export interface Exercise {
   /** null until set: an exercise without a pattern has no alternatives. */
   pattern: Pattern | null;
   muscles: MuscleWork[];
+  /* The fields below are missing when nobody has filled them in, which isn't the same as "none". */
+  /** Everything that's needed; empty when nothing is. */
+  equipment?: Equipment[];
+  joints?: Partial<Record<Joint, Strain>>;
+  positions?: Position[];
+  /** One arm or leg at a time. */
+  unilateral?: boolean;
+  level?: Level;
+  /** How it feels to the person using the app. Counts for more than joints and positions. */
+  feels?: 'works' | 'hurts';
   notes: string;
   /** Hidden from pickers, kept for history. */
   archived: boolean;
@@ -104,6 +130,8 @@ export interface Settings {
 
 export interface Data {
   schema: 2;
+  /** The catalogue version the exercises are up to date with; see catalogue.ts. */
+  catalogue?: number;
   exercises: Record<string, Exercise>;
   programs: Record<string, Program>;
   sessions: Record<string, Session>;

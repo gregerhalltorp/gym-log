@@ -1,7 +1,7 @@
 // One exercise in the session: target, exercise picker, last time, sets, note and actions.
 // Presentational: every change goes out through a callback.
 
-import { For, Show } from 'solid-js';
+import { createSignal, For, Show } from 'solid-js';
 import { dateLabel, mmss, restSeconds, summarize } from '@shared/format';
 import type { Exercise, Slot } from '@shared/types';
 import type { EntryForm } from './form';
@@ -30,7 +30,19 @@ export interface EntryCardProps {
   onRest: (seconds: number) => void;
 }
 
+/** Alternatives shown before "Show all", besides the planned exercise. */
+const CLOSEST = 8;
+
 export function EntryCard(props: EntryCardProps) {
+  const [all, setAll] = createSignal(false);
+  const long = () => !all() && props.options.length > CLOSEST + 1;
+  /** The planned exercise and its closest alternatives, always with the one chosen. */
+  const shownOptions = () => (long() ? props.options.filter((o, i) => i <= CLOSEST || o.id === props.entry.exercise) : props.options);
+  function pick(select: HTMLSelectElement): void {
+    if (select.value !== 'all') { props.onPick(select.value); return; }
+    setAll(true);
+    select.value = props.entry.exercise;
+  }
   const name = () => props.exercise?.name ?? props.entry.name;
   const target = () => (props.slot ? `${props.slot.sets} × ${props.slot.reps}${props.slot.rest ? ' · rest ' + props.slot.rest : ''}` : 'Not in the program');
   const rest = () => (props.slot ? restSeconds(props.slot.rest) : 0);
@@ -56,10 +68,11 @@ export function EntryCard(props: EntryCardProps) {
         <Show when={props.options.length > 1}>
           <label class="pick">
             <span>Exercise</span>
-            <select id={`x-${props.index}`} onChange={e => props.onPick(e.currentTarget.value)}>
-              <For each={props.options}>
+            <select id={`x-${props.index}`} onChange={e => pick(e.currentTarget)}>
+              <For each={shownOptions()}>
                 {o => <option value={o.id} selected={o.id === props.entry.exercise}>{o.label}</option>}
               </For>
+              <Show when={long()}><option value="all">Show all {props.options.length}…</option></Show>
             </select>
           </label>
         </Show>

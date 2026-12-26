@@ -1,33 +1,36 @@
 // One slot of a program: exercise, sets, reps, rest, hint, and move/remove buttons.
 // Display only; every change goes out through a callback.
 
-import { For } from 'solid-js';
-import type { Choice, SlotForm } from './editor';
+import type { JSX } from '@solidjs/web';
+import type { SlotForm } from './editor';
 
-export type SlotField = 'exercise' | 'sets' | 'reps' | 'rest' | 'hint';
+export type SlotField = 'sets' | 'reps' | 'rest' | 'hint';
 
 export interface SlotEditorProps {
   slot: SlotForm;
   first: boolean;
   last: boolean;
-  choices: Choice[];
+  /** The exercise's name. */
+  name: string;
+  /** The list to pick another exercise from, while it's open. */
+  picker: JSX.Element | null;
+  /** Open or close that list. */
+  onPicking: () => void;
   onField: (field: SlotField, value: string) => void;
   onMove: (step: -1 | 1) => void;
   onRemove: () => void;
 }
 
 export function SlotEditor(props: SlotEditorProps) {
-  const field = (name: Exclude<SlotField, 'exercise'>) => (e: InputEvent & { currentTarget: HTMLInputElement }) =>
+  const field = (name: SlotField) => (e: InputEvent & { currentTarget: HTMLInputElement }) =>
     props.onField(name, e.currentTarget.value);
   return (
     <div class="pex">
-      <label class="lab">Exercise
-        <select id={`pe-${props.slot.id}`} value={props.slot.exercise} onChange={e => props.onField('exercise', e.currentTarget.value)}>
-          <For each={props.choices}>
-            {c => <option value={c.id} selected={c.id === props.slot.exercise}>{c.label}</option>}
-          </For>
-        </select>
-      </label>
+      <div class="slotex">
+        <b id={`pn-${props.slot.id}`}>{props.name}</b>
+        <button class="btn" data-a="pick" aria-expanded={props.picker ? 'true' : 'false'} onClick={() => props.onPicking()}>{props.picker ? 'Cancel' : 'Change'}</button>
+      </div>
+      {props.picker}
       <div class="pg">
         <label class="lab">Sets<input id={`ps-${props.slot.id}`} inputmode="numeric" value={props.slot.sets} onInput={field('sets')} /></label>
         <label class="lab">Reps or time<input id={`pr-${props.slot.id}`} value={props.slot.reps} onInput={field('reps')} /></label>

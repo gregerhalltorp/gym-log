@@ -28,7 +28,13 @@ const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySe
 const all = (sel: string) => [...document.querySelectorAll<HTMLElement>(sel)];
 const tabs = () => all('#prpick [data-p]').map(b => b.textContent);
 const pressed = () => all('#prpick [aria-pressed="true"]').map(b => b.dataset.p);
-const exercises = () => all('#predit .pex select').map(s => (s as HTMLSelectElement).value);
+const exercises = () => all('#predit .pex .slotex b').map(b => b.textContent);
+/** Change a slot's exercise through the list. */
+function pick(slot: string, exercise: string): void {
+  all('#predit .pex').find(p => p.querySelector(`#pn-${slot}`))!.querySelector<HTMLElement>('[data-a="pick"]')!.click();
+  flush();
+  click(`.flist [data-x="${exercise}"]`);
+}
 const status = () => $('#prstat').textContent;
 function click(sel: string): void { $(sel).click(); flush(); }
 function type(sel: string, text: string): void {
@@ -37,19 +43,12 @@ function type(sel: string, text: string): void {
   el.dispatchEvent(new Event('input', { bubbles: true }));
   flush();
 }
-function choose(sel: string, value: string): void {
-  const el = $<HTMLSelectElement>(sel);
-  el.value = value;
-  el.dispatchEvent(new Event('change', { bubbles: true }));
-  flush();
-}
-
 describe('Programs screen', () => {
   test('shows the first program and its slots', () => {
     expect(tabs()).toEqual(['Squat focus', 'Hinge focus', 'Strength and carries']);
     expect(pressed()).toEqual(['squat-focus']);
     expect($<HTMLInputElement>('#prname').value).toBe('Squat focus');
-    expect(exercises()[0]).toBe('hack-squat');
+    expect(exercises()[0]).toBe('Hack squat');
     expect($<HTMLButtonElement>('#predit .pex [data-a="up"]').disabled).toBe(true);
   });
 
@@ -58,12 +57,12 @@ describe('Programs screen', () => {
     type('#ps-s1', '');
     expect($<HTMLInputElement>('#ps-s1').value).toBe(''); // no snapping back to 1 while typing
     type('#ps-s1', '5');
-    choose('#pe-s2', 'goblet-squat');
+    pick('s1', 'goblet-squat');
     expect(status()).toBe('Unsaved changes');
     expect(data().programs['squat-focus']!.name).toBe('Squat focus');
     click('#prsave');
     const p = data().programs['squat-focus']!;
-    expect([p.name, p.slots[0]!.sets, p.slots[1]!.exercise]).toEqual(['Legs', 5, 'goblet-squat']);
+    expect([p.name, p.slots[0]!.sets, p.slots[0]!.exercise]).toEqual(['Legs', 5, 'goblet-squat']);
     expect(fake.saves()).toBe(1);
     expect(status()).toBe('Saved');
     expect(tabs()[0]).toBe('Legs');
@@ -84,6 +83,8 @@ describe('Programs screen', () => {
     expect(exercises().length).toBe(start.length - 1);
     click('#predit [data-a="newslot"]');
     expect(exercises().length).toBe(start.length);
+    click('.flist [data-x="push-ups"]'); // the list opens by itself for a new slot
+    expect(exercises().at(-1)).toBe('Push-ups');
     click('#prsave');
     expect(data().programs['squat-focus']!.slots.map(s => s.id)).toEqual(['s1', 's3', 's4', 's5', 's6', 's2']);
   });
@@ -123,9 +124,10 @@ describe('Programs screen', () => {
   test('unsaved changes survive leaving and coming back; new exercises show up', () => {
     type('#prname', 'Legs');
     view!.hide(); // to another tab…
-    fake.ctx.update(d => { d.exercises['cable-crunch'] = { ...d.exercises['plank']!, id: 'cable-crunch', name: 'Cable crunch' }; });
+    fake.ctx.update(d => { d.exercises['belt-squat'] = { ...d.exercises['plank']!, id: 'belt-squat', name: 'Belt squat' }; });
     view!.show(); // …and back
     expect($<HTMLInputElement>('#prname').value).toBe('Legs');
-    expect([...$<HTMLSelectElement>('#pe-s1').options].map(o => o.value)).toContain('cable-crunch');
+    click('#predit [data-a="newslot"]');
+    expect($('.flist [data-x="belt-squat"]')).not.toBeNull();
   });
 });

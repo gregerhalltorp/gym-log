@@ -44,7 +44,7 @@ const intensityOn = (ex: HasMuscles, muscles: Muscle[]): number => {
 /**
  * Alternatives to an exercise: same movement pattern and a similar enough muscle profile,
  * each marked softer, harder or similar relative to `exId`, most similar first.
- * Archived exercises are left out.
+ * Archived exercises, and ones marked as hurting, are left out.
  */
 export function alternatives(data: Pick<Data, 'exercises'>, exId: string, threshold = SIMILARITY_THRESHOLD): Alternative[] {
   const base = data.exercises[exId];
@@ -52,7 +52,7 @@ export function alternatives(data: Pick<Data, 'exercises'>, exId: string, thresh
   const main = mainMuscles(base), baseLoad = intensityOn(base, main);
   const out: Alternative[] = [];
   for (const ex of Object.values(data.exercises)) {
-    if (ex.id === exId || ex.archived || ex.pattern !== base.pattern) continue;
+    if (ex.id === exId || ex.archived || ex.feels === 'hurts' || ex.pattern !== base.pattern) continue;
     const sim = similarity(base, ex);
     if (sim < threshold) continue;
     const load = intensityOn(ex, main);

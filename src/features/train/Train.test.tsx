@@ -338,3 +338,19 @@ describe('saving and weights', () => {
     expect($('#saved').textContent).toBe('');
   });
 });
+
+describe('long lists of alternatives', () => {
+  test('show the closest eight first, and the rest on request', async () => {
+    await setUp();
+    const card = all('.card').find(c => c.querySelector('h3')!.textContent === 'Bench press')!, select = card.querySelector('select')!;
+    const values = () => [...select.options].map(o => o.value);
+    expect(values().length).toBe(10); // planned, eight closest, "Show all"
+    expect(values().at(-1)).toBe('all');
+    select.value = 'all';
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+    flush();
+    expect(values()).toContain('push-ups');
+    expect(values()).not.toContain('all');
+    expect(card.querySelector('h3')!.textContent).toBe('Bench press'); // nothing was picked
+  });
+});

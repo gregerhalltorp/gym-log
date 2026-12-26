@@ -2,12 +2,13 @@ import { test, describe } from 'bun:test';
 import assert from 'node:assert/strict';
 import * as D from './data';
 import { seedData } from './upgrade';
-import { SEED_EXERCISES, V1_NAMES } from './seed';
+import { V1_NAMES } from './seed';
+import { catalogue } from './catalogue';
 
 describe('seed data', () => {
   test('every exercise is valid', () => {
     const ids = new Set();
-    for (const e of SEED_EXERCISES) {
+    for (const e of catalogue()) {
       assert.ok(!ids.has(e.id), `duplicate id ${e.id}`); ids.add(e.id);
       assert.equal(e.id, D.slugify(e.name), `${e.id} matches its name`);
       assert.ok(e.pattern !== null && D.PATTERNS.includes(e.pattern), `${e.id} pattern`);
@@ -20,7 +21,7 @@ describe('seed data', () => {
     }
   });
   test('version 1 names point at bank exercises', () => {
-    const ids = new Set(SEED_EXERCISES.map(e => e.id));
+    const ids = new Set(catalogue().map(e => e.id));
     for (const [name, m] of Object.entries(V1_NAMES)) {
       assert.ok(ids.has(m.slot), `${name} slot`); assert.ok(ids.has(m.log), `${name} log`);
     }
@@ -28,7 +29,7 @@ describe('seed data', () => {
   test('a new install has the three programs in order and the whole bank', () => {
     const d = seedData();
     assert.deepEqual(D.programList(d).map(p => p.id), ['squat-focus', 'hinge-focus', 'strength-and-carries']);
-    assert.equal(Object.keys(d.exercises).length, SEED_EXERCISES.length);
+    assert.equal(Object.keys(d.exercises).length, catalogue().length);
     assert.deepEqual(d.programs['squat-focus'].slots.map(s => s.exercise),
       ['hack-squat', 'bench-press', 'barbell-row', 'walking-lunges', 'captains-chair-knee-raises', 'plank']);
   });

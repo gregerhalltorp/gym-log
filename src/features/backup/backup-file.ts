@@ -2,6 +2,7 @@
 // Pure functions only.
 
 import { SCHEMA, clone } from '@shared/data';
+import { fillFields } from '@shared/catalogue';
 import { upgradeV1 } from '@shared/upgrade';
 import type { Data, V1Data } from '@shared/types';
 
@@ -32,6 +33,7 @@ export function readBackup(obj: unknown): Data {
 export function mergeData(current: Data, incoming: Data): Data {
   const out = clone(current);
   Object.assign(out.exercises, clone(incoming.exercises || {}));
+  fillFields(out.exercises); // an older backup lacks the newer fields
   Object.assign(out.programs, clone(incoming.programs || {}));
   Object.assign(out.sessions, clone(incoming.sessions || {}));
   return out;

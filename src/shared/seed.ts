@@ -1,55 +1,7 @@
-// Starting data: the exercise bank with estimated muscles and activation (1–5),
-// and the original three-day program in version 1 form (upgraded on first run).
-// Estimates are rough and meant to be adjusted in the app.
+// How version 1 names map to exercises, and the original three-day program in version 1
+// form (upgraded on first run). The exercises themselves are in catalogue.json.
 
-import type { Exercise, Load, Measure, Muscle, Pattern, V1Data, V1Exercise } from './types';
-
-interface Opts { measure?: Measure; weighted?: boolean; load?: Load; archived?: boolean }
-
-const ex = (id: string, name: string, pattern: Pattern, muscles: Partial<Record<Muscle, number>>, opts: Opts = {}): Exercise => ({
-  id,
-  name,
-  measure: opts.measure || 'reps',
-  weighted: opts.weighted !== false,
-  load: opts.load || 'total',
-  pattern,
-  muscles: (Object.entries(muscles) as [Muscle, number][]).map(([muscle, activation]) => ({ muscle, activation })),
-  notes: '',
-  archived: !!opts.archived,
-});
-
-const perHand: Opts = { load: 'per-hand' };
-const bodyweight: Opts = { weighted: false };
-
-export const SEED_EXERCISES: Exercise[] = [
-  ex('hack-squat', 'Hack squat', 'squat', { quads: 5, glutes: 3, adductors: 2 }),
-  ex('leg-press', 'Leg press', 'squat', { quads: 5, glutes: 3, adductors: 2 }),
-  ex('goblet-squat', 'Goblet squat', 'squat', { quads: 4, glutes: 3, adductors: 2, abs: 2 }),
-  ex('walking-lunges', 'Walking lunges', 'lunge', { quads: 4, glutes: 4, adductors: 2, hamstrings: 2 }, perHand),
-  ex('bulgarian-split-squat', 'Bulgarian split squat', 'lunge', { quads: 4, glutes: 4, adductors: 2 }, perHand),
-  ex('bench-press', 'Bench press', 'horizontal-push', { chest: 5, triceps: 3, 'front-delts': 3 }),
-  ex('incline-dumbbell-press', 'Incline dumbbell press', 'horizontal-push', { chest: 4, 'front-delts': 4, triceps: 3 }, perHand),
-  ex('overhead-press', 'Overhead press', 'vertical-push', { 'front-delts': 5, 'side-delts': 3, triceps: 3, traps: 2 }),
-  ex('barbell-row', 'Barbell row', 'horizontal-pull', { 'upper-back': 4, lats: 4, 'rear-delts': 3, biceps: 3, 'lower-back': 2 }),
-  ex('dumbbell-row', 'Dumbbell row', 'horizontal-pull', { lats: 4, 'upper-back': 4, 'rear-delts': 3, biceps: 3 }, perHand),
-  ex('seated-cable-row', 'Seated cable row', 'horizontal-pull', { 'upper-back': 4, lats: 4, 'rear-delts': 3, biceps: 3 }),
-  ex('pull-ups', 'Pull-ups', 'vertical-pull', { lats: 5, biceps: 3, 'upper-back': 3, grip: 2 }),
-  ex('lat-pulldown', 'Lat pulldown', 'vertical-pull', { lats: 4, biceps: 3, 'upper-back': 3 }),
-  ex('romanian-deadlift', 'Romanian deadlift', 'hinge', { hamstrings: 5, glutes: 4, 'lower-back': 3, grip: 2 }),
-  ex('deadlift', 'Deadlift', 'hinge', { glutes: 4, hamstrings: 4, 'lower-back': 4, grip: 4, quads: 3, 'upper-back': 3, traps: 3 }),
-  ex('trap-bar-deadlift', 'Trap bar deadlift', 'hinge', { quads: 4, glutes: 4, grip: 4, hamstrings: 3, 'lower-back': 3, traps: 3 }),
-  ex('calf-raises', 'Calf raises', 'isolation', { calves: 5 }, perHand),
-  ex('captains-chair-knee-raises', "Captain's chair knee raises", 'trunk-flexion', { abs: 4, 'hip-flexors': 4 }, bodyweight),
-  ex('reverse-crunch', 'Reverse crunch', 'trunk-flexion', { abs: 3, 'hip-flexors': 2 }, bodyweight),
-  ex('lying-leg-raises', 'Lying leg raises', 'trunk-flexion', { 'hip-flexors': 5, abs: 4 }, bodyweight),
-  ex('hanging-knee-raises', 'Hanging knee raises', 'trunk-flexion', { abs: 4, 'hip-flexors': 4, grip: 3, forearms: 2 }, { weighted: false, archived: true }),
-  ex('plank', 'Plank', 'anti-extension', { abs: 3, obliques: 2 }, { weighted: false, measure: 'time' }),
-  ex('side-plank', 'Side plank', 'anti-lateral-flexion', { obliques: 4, abs: 2 }, { weighted: false, measure: 'time' }),
-  ex('dead-bug', 'Dead bug', 'anti-extension', { abs: 3, 'hip-flexors': 2 }, bodyweight),
-  ex('pallof-press', 'Pallof press', 'anti-rotation', { obliques: 4, abs: 3 }),
-  ex('ab-wheel', 'Ab wheel', 'anti-extension', { abs: 5, lats: 2, 'hip-flexors': 2 }, bodyweight),
-  ex('farmers-carry', "Farmer's carry", 'carry', { grip: 5, traps: 4, forearms: 4, obliques: 3, abs: 2 }, { load: 'per-hand', measure: 'distance' }),
-];
+import type { V1Data, V1Exercise } from './types';
 
 // How version 1 names map to bank exercises. `slot` is what a program slot gets,
 // `log` is what past logged entries under that name were. Keys are lower case.

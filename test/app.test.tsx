@@ -68,7 +68,7 @@ describe('app routes', () => {
     await tap('#pmode a[data-m="exercises"]');
     expect(url()).toBe('/program/exercises');
     expect(activeTab()).toEqual(['program']);
-    expect($('#exsel')).not.toBeNull();
+    expect($('#exedit .finder')).not.toBeNull();
     await tap('#nav a[data-v="history"]');
     await tap('#nav a[data-v="program"]');
     expect(url()).toBe('/program/exercises'); // remembered

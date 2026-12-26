@@ -28,10 +28,10 @@ describe('upgrading version 1', () => {
   });
   test('names only found in history become archived exercises', () => {
     const e = d.sessions['2026-12-07_squat-focus'].entries[0];
-    assert.equal(e.exercise, 'front-squat');
+    assert.equal(e.exercise, 'belt-squat');
     assert.equal(e.slot, 's1');
-    assert.equal(d.exercises['front-squat'].archived, true);
-    assert.equal(d.exercises['front-squat'].pattern, null);
+    assert.equal(d.exercises['belt-squat'].archived, true);
+    assert.equal(d.exercises['belt-squat'].pattern, null);
   });
   test('"Skipped" notes become skipped entries', () => {
     const e = d.sessions['2026-12-07_squat-focus'].entries[1];
