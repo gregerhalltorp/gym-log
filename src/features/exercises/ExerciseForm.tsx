@@ -5,11 +5,13 @@ import { For, Show } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { JOINTS } from '@shared/data';
 import { nice } from '@shared/format';
+import { ProgressChart, type Progress } from '@features/progress';
 import type { Exercise, Level, Load, Measure, Muscle, Pattern, Strain } from '@shared/types';
 import * as B from './bank';
 
 export interface ExerciseFormProps {
   exercise: B.ExerciseDraft;
+  progress: Progress;
   alternatives: { name: string; direction: string }[];
   canDelete: boolean;
   edit: (change: (x: B.ExerciseDraft) => void) => void;
@@ -48,6 +50,7 @@ export function ExerciseForm(props: ExerciseFormProps) {
       <label class="lab">Name
         <input id="ex-name" value={x().name} onInput={e => { const v = e.currentTarget.value; props.edit(d => { d.name = v; }); }} />
       </label>
+      <Show when={props.progress.points.length}><ProgressChart progress={props.progress} /></Show>
       <label class="lab">How it feels for you
         <Select id="ex-feels" value={x().feels ?? ''} choices={B.FEELS_CHOICES} none="— not said —"
           onChange={v => props.onFeels((v || undefined) as Exercise['feels'])} />

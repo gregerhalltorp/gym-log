@@ -32,4 +32,4 @@
 #finish{width:100%;min-height:52px;font-size:17px;margin-bottom:12px}
 .finished{border-color:var(--acc);margin-bottom:12px}
 .card .warn{margin-bottom:8px}
-.undo{min-height:44px;padding:0 8px;border:0;background:none;text-decoration:underline;font-weight:600}
+.undo{min-height:44px;padding:0 4px;border:0;background:none;text-decoration:underline;font-weight:600}

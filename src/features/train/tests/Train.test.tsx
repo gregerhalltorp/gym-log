@@ -373,3 +373,23 @@ describe('limits in Train', () => {
     expect(document.querySelector('#x-0')).toBeNull(); // every alternative strains the knee
   });
 });
+
+describe('progress', () => {
+  test('opens from the card; tapping a session shows what was done', async () => {
+    await setUp(d => {
+      for (const [date, w] of [['2026-12-01', 40], ['2026-12-08', 42.5], ['2026-12-15', 45]] as const) {
+        const id = `${date}_squat-focus`;
+        d.sessions[id] = { id, date, program: 'squat-focus', programName: 'Squat focus', entries: [{ slot: 's1', exercise: 'hack-squat', name: 'Hack squat', note: '', skipped: false, sets: [{ w, r: 8 }] }] };
+      }
+    });
+    click('.prog[data-p="squat-focus"]');
+    const card = '.card[data-e="0"]';
+    expect(document.querySelector('.card[data-e="1"] [data-a="progress"]')).toBeNull(); // nothing logged for it
+    click(`${card} [data-a="progress"]`);
+    expect($(`${card} .phead`).textContent).toContain('Best 45 · +5 kg since 1 Dec');
+    expect($(`${card} .pdetail`).textContent).toBe('15 Dec 45 kg × 8');
+    $(`${card} [data-s="2026-12-08_squat-focus"]`).dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    flush();
+    expect($(`${card} .pdetail`).textContent).toBe('8 Dec 42,5 kg × 8');
+  });
+});

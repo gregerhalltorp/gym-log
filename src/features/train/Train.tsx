@@ -12,6 +12,7 @@ import type { Data, Exercise } from '@shared/types';
 import { verdict, verdictText } from '@shared/limits';
 import { alternatives } from '@features/exercises';
 import { doneWork, muscleLoads } from '@features/muscles';
+import { progress } from '@features/progress';
 import { start as startTimer } from '@features/timer';
 import { inProgress, isNewDay, latestNumber, upNext, lastFor, openSession, pickExercise } from './session';
 import { toForm, fromForm, addSet, removeSet, useLastWeights, carryWeight, type EntryForm, type SessionForm } from './form';
@@ -219,6 +220,7 @@ export function create(ctx: AppContext): Slice<TrainProps> {
                   slot={slotOf(e)}
                   exercise={data().exercises[e.exercise]}
                   last={lastFor(data(), e.exercise, form.id)}
+                  progress={() => progress(data(), e.exercise)}
                   options={options(e)}
                   onSet={(i, field, text) => edit(e, x => { const s = x.sets[i]; if (s) s[field] = text; })}
                   onWeightDone={i => edit(e, x => carryWeight(x, i))}

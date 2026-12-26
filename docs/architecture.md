@@ -63,6 +63,9 @@ src/
       version.ts          rules: when to say "Updated to version x"
     limits/               Solid. Limits and the exercises marked as hurting or working
       index.ts  Limits.tsx  limits.css
+    progress/             Solid. An exercise over time, shown by Train's cards and the exercise form
+      index.ts  ProgressChart.tsx  progress.css
+      progress.ts         rules: a point per session, the axis, where points go
     muscles/              Solid. The muscle map, shown by Programs and Train's finish summary
       index.ts  MuscleMap.tsx  muscles.css
       load.ts             rules: hard sets per muscle for a program or a session, colour steps
