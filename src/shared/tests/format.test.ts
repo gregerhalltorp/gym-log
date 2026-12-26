@@ -1,12 +1,12 @@
 import { test, describe } from 'bun:test';
 import assert from 'node:assert/strict';
 import * as F from '../format';
-import { seedData } from '../upgrade';
+import { exampleData } from '../../../test/fixtures/programs';
 
 const set = (w: number | null, r: number | null) => ({ w, r });
 
 describe('text', () => {
-  const d = seedData();
+  const d = exampleData();
   test('summaries', () => {
     assert.equal(F.summarize({ sets: [set(55, 9), set(55, 7)] }, d.exercises['romanian-deadlift']), '55 kg × 9 / 7');
     assert.equal(F.summarize({ sets: [set(17.5, 8), set(20, 8)] }, d.exercises['overhead-press']), '17,5 / 20 kg × 8 / 8');
@@ -15,7 +15,7 @@ describe('text', () => {
     assert.equal(F.summarize({ sets: [set(null, null)] }, d.exercises.plank), '');
   });
   test('sets at the end with only a weight are left out, unless no set has reps', () => {
-    const d = seedData();
+    const d = exampleData();
     assert.equal(F.summarize({ sets: [set(40, 8), set(40, 8), set(40, null)] }, d.exercises['hack-squat']), '40 kg × 8 / 8');
     assert.equal(F.summarize({ sets: [set(40, null), set(40, null)] }, d.exercises['hack-squat']), '40 kg');
   });

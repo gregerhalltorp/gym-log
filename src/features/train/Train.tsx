@@ -187,19 +187,27 @@ export function create(ctx: AppContext): Slice<TrainProps> {
 
     return (
       <>
-        <ProgramTiles tiles={tiles()} selected={programId()} onSelect={id => choose(id, date())} />
-        <div class="bar">
-          <input type="date" id="date" aria-label="Session date" value={date()}
-            onChange={e => choose(programId(), e.currentTarget.value || today())} />
-        </div>
+        <Show when={tiles().length}>
+          <ProgramTiles tiles={tiles()} selected={programId()} onSelect={id => choose(id, date())} />
+          <div class="bar">
+            <input type="date" id="date" aria-label="Session date" value={date()}
+              onChange={e => choose(programId(), e.currentTarget.value || today())} />
+          </div>
+        </Show>
         {/* Always there, so screen readers announce it; visible while it has text. */}
         <div id="saved" role="status">{saved() ? 'Saved' : ''}</div>
         <div id="cards">
           <Show when={!store.available}>
             <div class="panel notice"><p>This browser won’t let the app save data. Open it from your Home Screen, or turn off private browsing.</p></div>
           </Show>
-          <Show when={!Object.keys(data().sessions).length}>
-            <div class="panel notice"><p>New here? If you have a backup file, import it on the App page (the gear icon) to bring in your history.</p></div>
+          <Show when={!tiles().length}>
+            <div class="panel notice" id="start">
+              <p>No programs to train yet. Make your first one, or import a backup if you have one.</p>
+              <div class="acts">
+                <button class="btn pri" data-a="programs" onClick={() => ctx.navigate('programs')}>Make a program</button>
+                <button class="btn" data-a="import" onClick={() => ctx.navigate('app')}>Import a backup</button>
+              </div>
+            </div>
           </Show>
           <Show when={form.finished}>
             <FinishedPanel

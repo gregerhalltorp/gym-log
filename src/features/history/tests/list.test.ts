@@ -1,6 +1,6 @@
 import { test, describe, expect } from 'bun:test';
 import { cards, filterOptions } from '../list';
-import { seedData } from '@shared/upgrade';
+import { exampleData } from '../../../../test/fixtures/programs';
 import type { Data, Entry, Session } from '@shared/types';
 
 const entry = (slot: string, exercise: string, name: string, more: Partial<Entry> = {}): Entry =>
@@ -9,7 +9,7 @@ const session = (date: string, program: string, entries: Entry[]): Session =>
   ({ id: `${date}_${program}`, date, program, programName: 'Old name', entries });
 
 function data(): Data {
-  const d = seedData();
+  const d = exampleData();
   for (const s of [
     session('2026-12-01', 'squat-focus', [
       entry('s1', 'hack-squat', 'Hack squat', { sets: [{ w: 30, r: 8 }, { w: 30, r: 8 }] }),

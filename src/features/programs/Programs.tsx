@@ -100,7 +100,7 @@ export function create(ctx: AppContext): Slice {
           </div>
         </div>
         <div id="predit">
-          <Show when={shown()} fallback={<p class="empty">No programs yet.</p>}>
+          <Show when={shown()} fallback={<p class="empty">No programs yet. Tap “+ New program” to make one.</p>}>
             {p => (
               <>
                 <label class="lab">Program name

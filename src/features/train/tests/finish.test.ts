@@ -1,6 +1,6 @@
 import { test, describe, expect } from 'bun:test';
 import { sessionSummary, summaryLine } from '../finish';
-import { seedData } from '@shared/upgrade';
+import { exampleData } from '../../../../test/fixtures/programs';
 import type { Entry } from '@shared/types';
 
 const entry = (exercise: string, sets: [number | null, number | null][], skipped = false): Entry =>
@@ -8,7 +8,7 @@ const entry = (exercise: string, sets: [number | null, number | null][], skipped
 
 describe('session summary', () => {
   test('counts what was logged; per-hand weights count twice; time adds no weight', () => {
-    const d = seedData();
+    const d = exampleData();
     expect(sessionSummary(d, { entries: [
       entry('hack-squat', [[40, 10], [40, 10], [null, null]]), // 800 kg
       entry('walking-lunges', [[10, 20]]), // per hand: 400 kg

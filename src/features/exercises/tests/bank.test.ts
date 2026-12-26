@@ -1,9 +1,9 @@
 import { test, describe, expect } from 'bun:test';
 import * as B from '../bank';
 import { clone } from '@shared/data';
-import { seedData } from '@shared/upgrade';
+import { exampleData } from '../../../../test/fixtures/programs';
 
-const form = (): B.BankForm => clone(seedData().exercises);
+const form = (): B.BankForm => clone(exampleData().exercises);
 
 describe('exercise bank editor', () => {
   test('new exercises get an id from their final name on save', () => {
@@ -37,7 +37,7 @@ describe('exercise bank editor', () => {
   });
 
   test('in use: in a program or a logged session', () => {
-    const d = seedData();
+    const d = exampleData();
     expect(B.inUse(d, 'hack-squat')).toBe(true); // in a program
     expect(B.inUse(d, 'goblet-squat')).toBe(false);
     d.sessions['2026-12-01_x'] = { id: '2026-12-01_x', date: '2026-12-01', program: 'x', programName: '', entries: [

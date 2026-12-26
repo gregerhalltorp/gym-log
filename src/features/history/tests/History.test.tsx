@@ -2,7 +2,7 @@
 
 import { test, describe, expect, beforeEach } from 'bun:test';
 import { flush } from 'solid-js';
-import { seedData } from '@shared/upgrade';
+import { exampleData } from '../../../../test/fixtures/programs';
 import type { Session } from '@shared/types';
 import { create } from '../History';
 import { screen, type Screen } from '../../../../test/screen';
@@ -19,7 +19,7 @@ const session = (date: string, program: string, w: number): Session => ({
 beforeEach(() => {
   view?.hide();
   document.body.innerHTML = '';
-  const initial = seedData();
+  const initial = exampleData();
   for (const s of [session('2026-12-01', 'squat-focus', 30), session('2026-12-03', 'hinge-focus', 50)]) initial.sessions[s.id] = s;
   fake = fakeContext(initial);
   view = screen(create(fake.ctx));

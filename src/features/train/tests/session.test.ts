@@ -2,10 +2,11 @@ import { test, describe } from 'bun:test';
 import assert from 'node:assert/strict';
 import * as S from '../session';
 import { sessionHasData } from '@shared/data';
-import { seedData, upgradeV1 } from '@shared/upgrade';
+import { upgradeV1 } from '@shared/upgrade';
+import { exampleData } from '../../../../test/fixtures/programs';
 import { v1Fixture } from '../../../../test/fixtures/v1';
 
-const seed = () => seedData();
+const seed = () => exampleData();
 import type { Data, LoggedSet } from '@shared/types';
 
 const set = (w: number | null, r: number | null): LoggedSet => ({ w, r });

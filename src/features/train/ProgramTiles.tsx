@@ -14,7 +14,7 @@ export interface ProgramTilesProps {
 export function ProgramTiles(props: ProgramTilesProps) {
   return (
     <div class="progs" id="progs">
-      <For each={props.tiles} fallback={<p class="empty">No programs yet. Add one under Program.</p>}>
+      <For each={props.tiles}>
         {t => (
           <button class="prog" data-p={t.id} aria-pressed={t.id === props.selected ? "true" : "false"} onClick={() => props.onSelect(t.id)}>
             <b>{t.name}</b>

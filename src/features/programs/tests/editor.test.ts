@@ -1,8 +1,8 @@
 import { test, describe, expect } from 'bun:test';
 import * as E from '../editor';
-import { seedData } from '@shared/upgrade';
+import { exampleData } from '../../../../test/fixtures/programs';
 
-const form = () => E.toForm(seedData().programs);
+const form = () => E.toForm(exampleData().programs);
 const slotIds = (p: E.ProgramForm) => p.slots.map(s => s.id);
 
 describe('programs editor', () => {
@@ -50,7 +50,7 @@ describe('programs editor', () => {
   });
 
   test('a slot names its exercise even when it is archived or gone', () => {
-    const d = seedData();
+    const d = exampleData();
     d.exercises['plank']!.archived = true;
     expect(['hack-squat', 'plank', 'gone'].map(id => E.exerciseLabel(d, id))).toEqual(['Hack squat', 'Plank (archived)', 'gone (archived)']);
   });

@@ -1,10 +1,10 @@
 import { test, describe, expect } from 'bun:test';
 import { JOINT_POSITIONS, limitLabel, removeLimit, setLimit, suggestion, verdict, verdictText } from '../limits';
 import { JOINTS, POSITIONS } from '../data';
-import { seedData } from '../upgrade';
+import { exampleData } from '../../../test/fixtures/programs';
 import type { Limit, LimitLevel, Position } from '../types';
 
-const bank = () => seedData().exercises;
+const bank = () => exampleData().exercises;
 const position = (p: Position, level: LimitLevel, note = ''): Limit => ({ on: { position: p }, level, note });
 
 describe('verdict', () => {
@@ -40,7 +40,7 @@ describe('verdict', () => {
 
 describe('limits', () => {
   test('one per thing; changing the level keeps the note', () => {
-    const d = seedData();
+    const d = exampleData();
     setLimit(d, { position: 'twisting' }, 'careful');
     d.limits![0]!.note = 'fine when slow';
     setLimit(d, { position: 'twisting' }, 'avoid');
@@ -54,7 +54,7 @@ describe('limits', () => {
     expect(POSITIONS.filter(p => !JOINTS.some(j => JOINT_POSITIONS[j].includes(p)))).toEqual([]);
   });
   test('suggests what hurting exercises share, until answered', () => {
-    const d = seedData();
+    const d = exampleData();
     d.exercises['nordic-curl']!.feels = 'hurts';
     expect(suggestion(d)).toBeNull(); // one isn't a pattern
     d.exercises['bird-dog']!.feels = 'hurts';
@@ -66,7 +66,7 @@ describe('limits', () => {
     expect(suggestion(d)).toBeNull();
   });
   test('no suggestion when as many work as hurt', () => {
-    const d = seedData();
+    const d = exampleData();
     for (const id of ['nordic-curl', 'bird-dog']) d.exercises[id]!.feels = 'hurts';
     for (const id of ['cable-crunch', 'ab-wheel']) d.exercises[id]!.feels = 'works';
     expect(suggestion(d)).toBeNull();

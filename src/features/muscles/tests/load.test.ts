@@ -2,10 +2,10 @@ import { test, describe, expect } from 'bun:test';
 import { doneWork, mainly, muscleLoads, plannedWork, step } from '../load';
 import { BACK, FRONT } from '../body';
 import { MUSCLES } from '@shared/data';
-import { seedData } from '@shared/upgrade';
+import { exampleData } from '../../../../test/fixtures/programs';
 import type { Entry, LoggedSet } from '@shared/types';
 
-const d = seedData();
+const d = exampleData();
 const squat = d.programs['squat-focus']!;
 const score = (loads: ReturnType<typeof muscleLoads>, m: string) => loads.muscles.find(x => x.muscle === m)?.score ?? 0;
 const entry = (exercise: string, done: number, more: Partial<Entry> = {}): Entry => ({

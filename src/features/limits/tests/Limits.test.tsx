@@ -3,7 +3,7 @@
 import { test, describe, expect, beforeEach } from 'bun:test';
 import { flush } from 'solid-js';
 import { clone } from '@shared/data';
-import { seedData } from '@shared/upgrade';
+import { exampleData } from '../../../../test/fixtures/programs';
 import type { Data } from '@shared/types';
 import { create } from '../Limits';
 import { screen, type Screen } from '../../../../test/screen';
@@ -14,7 +14,7 @@ const data = () => clone(fake.ctx.data()) as Data;
 function setUp(prepare: (d: Data) => void = () => {}): void {
   view?.hide();
   document.body.innerHTML = '';
-  const initial = seedData();
+  const initial = exampleData();
   prepare(initial);
   fake = fakeContext(initial);
   view = screen(create(fake.ctx));

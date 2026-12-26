@@ -1,11 +1,11 @@
 import { test, describe } from 'bun:test';
 import assert from 'node:assert/strict';
 import * as A from '../alternatives';
-import { seedData } from '@shared/upgrade';
+import { exampleData } from '../../../../test/fixtures/programs';
 
 /** The first 27 exercises: the ones the table in docs/data-model.md covers. */
 function seed() {
-  const d = seedData();
+  const d = exampleData();
   d.exercises = Object.fromEntries(Object.entries(d.exercises).slice(0, 27));
   return d;
 }
@@ -26,7 +26,7 @@ describe('alternatives', () => {
       assert.deepEqual(alt(id), [], id);
   });
   test('are mutual, in the whole catalogue', () => {
-    const d = seedData();
+    const d = exampleData();
     for (const [id, e] of Object.entries(d.exercises)) if (e.archived) delete d.exercises[id];
     for (const e of Object.values(d.exercises)) for (const a of A.alternatives(d, e.id))
       assert.ok(A.alternatives(d, a.id).some(b => b.id === e.id), `${e.id} <-> ${a.id}`);

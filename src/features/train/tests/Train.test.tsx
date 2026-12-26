@@ -1,9 +1,9 @@
 // Component tests for the Train screen, in happy-dom (see test/solid-setup.ts).
-// The screen is shown with a fake shell; data is the seed program plus made-up sessions.
+// The screen is shown with a fake shell; data is the example programs plus made-up sessions.
 
 import { test, describe, expect, beforeEach, afterEach, setSystemTime } from 'bun:test';
 import { flush } from 'solid-js';
-import { seedData } from '@shared/upgrade';
+import { exampleData } from '../../../../test/fixtures/programs';
 import { sessionId } from '@shared/data';
 import { today } from '@shared/format';
 import type { Data } from '@shared/types';
@@ -22,7 +22,7 @@ async function setUp(prepare: (d: Data) => void = () => {}, canSave = true): Pro
   view?.hide();
   document.body.innerHTML = '';
   setParams({});
-  const initial = seedData();
+  const initial = exampleData();
   prepare(initial);
   fake = fakeContext(initial, canSave);
   train = create(fake.ctx);
@@ -100,7 +100,6 @@ describe('Train screen', () => {
     train.leave!();
     flush();
     expect($('.prog[data-p="squat-focus"]').textContent).toContain('In progress');
-    expect(document.querySelector('.panel.notice')).toBeNull(); // the "New here?" note goes away
   });
 
   test('skip and undo', () => {

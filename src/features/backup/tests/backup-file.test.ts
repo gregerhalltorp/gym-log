@@ -1,10 +1,10 @@
 import { test, describe } from 'bun:test';
 import assert from 'node:assert/strict';
 import * as B from '../backup-file';
-import { seedData } from '@shared/upgrade';
+import { exampleData } from '../../../../test/fixtures/programs';
 import { v1Fixture } from '../../../../test/fixtures/v1';
 
-const seed = () => seedData();
+const seed = () => exampleData();
 
 describe('backups', () => {
   test('version 2 round trip', () => {

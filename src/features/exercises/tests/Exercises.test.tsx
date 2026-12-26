@@ -2,7 +2,7 @@
 
 import { test, describe, expect, beforeEach } from 'bun:test';
 import { flush } from 'solid-js';
-import { seedData } from '@shared/upgrade';
+import { exampleData } from '../../../../test/fixtures/programs';
 import { clone } from '@shared/data';
 import { create } from '../Exercises';
 import { screen, type Screen } from '../../../../test/screen';
@@ -14,7 +14,7 @@ const data = () => fake.ctx.data();
 beforeEach(() => {
   view?.hide();
   document.body.innerHTML = '';
-  const initial = seedData();
+  const initial = exampleData();
   fake = fakeContext(initial);
   view = screen(create(fake.ctx));
   view.show();

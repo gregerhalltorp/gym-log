@@ -4,7 +4,8 @@
 import { test, describe, expect, beforeEach, afterEach } from 'bun:test';
 import { flush } from 'solid-js';
 import { memoryHistory, type MemoryHistoryAdapter } from '@solidjs/router';
-import { seedData } from '@shared/upgrade';
+import { newData } from '@shared/upgrade';
+import { exampleData } from './fixtures/programs';
 import type { Data } from '@shared/types';
 import { startApp } from '../src/start';
 
@@ -16,9 +17,8 @@ async function settle(): Promise<void> {
   flush();
 }
 
-async function start(url = '/', prepare: (d: Data) => void = () => {}): Promise<void> {
+async function start(url = '/', prepare: (d: Data) => void = () => {}, initial = exampleData()): Promise<void> {
   document.body.innerHTML = '<div id="root"></div>';
-  const initial = seedData();
   prepare(initial);
   saved = [];
   history = memoryHistory(url);
@@ -163,5 +163,24 @@ describe('app routes with history', () => {
     dispose();
     await start('/no/such/page');
     expect(url()).toBe('/train');
+  });
+});
+
+describe('a new install', () => {
+  test('Train points to making a program or importing; a new program can be trained', async () => {
+    await start('/', () => {}, newData());
+    expect($('#train .card')).toBeNull();
+    await tap('#start [data-a="import"]');
+    expect(url()).toBe('/app');
+    await back();
+    await tap('#start [data-a="programs"]');
+    expect(url()).toBe('/program/programs');
+    await tap('[data-a="newprog"]');
+    await tap('[data-a="newslot"]');
+    await tap('#prsave');
+    await tap('#nav a[data-v="train"]');
+    expect($('#start')).toBeNull();
+    expect(document.querySelectorAll('#train .prog').length).toBe(1);
+    expect(document.querySelectorAll('#train .card').length).toBe(1);
   });
 });

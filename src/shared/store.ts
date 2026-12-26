@@ -2,7 +2,7 @@
 // version 1 → 2 upgrade on first load.
 
 import { SCHEMA } from './data';
-import { upgradeV1, seedData } from './upgrade';
+import { upgradeV1, newData } from './upgrade';
 import { applyCatalogue } from './catalogue';
 import type { Data, V1Data } from './types';
 
@@ -18,7 +18,7 @@ export function parse(raw: string): Data | null {
   return d && d.schema === SCHEMA ? applyCatalogue(d) : null;
 }
 
-/** The stored data, upgraded if needed. A new install gets the seed data. */
+/** The stored data, upgraded if needed. A new install starts with the exercises only. */
 export function load(): Data {
   try {
     const raw = localStorage.getItem(KEY);
@@ -38,7 +38,7 @@ export function load(): Data {
   } catch {
     available = false;
   }
-  return seedData();
+  return newData();
 }
 
 /** Write the data; false if this browser won't store it. */

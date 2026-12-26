@@ -1,6 +1,6 @@
 import { test, describe, expect } from 'bun:test';
 import { layout, progress, ticks, type Point } from '../progress';
-import { seedData } from '@shared/upgrade';
+import { exampleData } from '../../../../test/fixtures/programs';
 import type { Data, LoggedSet } from '@shared/types';
 
 function add(d: Data, date: string, exercise: string, sets: [number | null, number | null][], more: { n?: number; skipped?: boolean } = {}): void {
@@ -11,7 +11,7 @@ const point = (date: string, value: number): Point => ({ sessionId: date, date, 
 
 describe('progress', () => {
   test('the heaviest set of each session, oldest first', () => {
-    const d = seedData();
+    const d = exampleData();
     add(d, '2026-12-08', 'bench-press', [[45, 8], [47.5, 6]]);
     add(d, '2026-12-01', 'bench-press', [[45, 8], [45, 7], [50, null]]); // the last set wasn't done
     add(d, '2026-12-10', 'bench-press', [[60, 8]], { skipped: true });
@@ -21,7 +21,7 @@ describe('progress', () => {
     expect(p.points.map(x => [x.date, x.value, x.sets])).toEqual([['2026-12-01', 45, '45 kg × 8 / 7'], ['2026-12-08', 47.5, '45 / 47,5 kg × 8 / 6']]);
   });
   test('time and reps for exercises without weight', () => {
-    const d = seedData();
+    const d = exampleData();
     add(d, '2026-12-01', 'plank', [[null, 40], [null, 45]]);
     expect(progress(d, 'plank')).toMatchObject({ title: 'Longest set', unit: 's', points: [{ value: 45 }] });
     expect(progress(d, 'push-ups')).toEqual({ title: 'Most reps', unit: 'reps', points: [] });

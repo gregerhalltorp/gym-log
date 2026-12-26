@@ -1,12 +1,12 @@
 import { test, describe, expect } from 'bun:test';
 import { applyCatalogue, catalogue, CATALOGUE_VERSION, fillFields } from '../catalogue';
 import { clone, EQUIPMENT, JOINTS, MEASURES, MUSCLES, PATTERNS, POSITIONS, slugify } from '../data';
-import { seedData } from '../upgrade';
+import { exampleData } from '../../../test/fixtures/programs';
 import type { Data } from '../types';
 
 /** Data from before there was a catalogue: the first exercises only, without the newer fields. */
 function before(): Data {
-  const d = seedData(), first = Object.keys(d.exercises).slice(0, 27);
+  const d = exampleData(), first = Object.keys(d.exercises).slice(0, 27);
   delete d.catalogue;
   d.exercises = Object.fromEntries(first.map(id => {
     const { joints, positions, equipment, unilateral, level, ...old } = d.exercises[id]!;
@@ -50,7 +50,7 @@ describe('catalogue', () => {
   });
 
   test('up-to-date data is returned as it is, so exercises deleted later stay deleted', () => {
-    const d = seedData();
+    const d = exampleData();
     delete d.exercises['push-ups'];
     expect(applyCatalogue(d)).toBe(d);
   });

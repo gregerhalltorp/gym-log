@@ -27,7 +27,7 @@ src/
     format.ts             numbers, dates, units, summaries, rest seconds
     store.ts              saving on the device
     app-data.ts           the data as one Solid store: read reactively, write with update()
-    upgrade.ts  seed.ts   version 1 → 2 upgrade; starting program
+    upgrade.ts  v1-names.ts  starting data (exercises, no programs); version 1 → 2 upgrade
     catalogue.ts          the exercises that come with the app, and bringing older data up to date with them
     limits.ts             what to be careful with or avoid: verdict(), used by every slice (docs/limits.md)
     catalogue.json        one exercise per line (scored by docs/exercise-scoring.md)

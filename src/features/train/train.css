@@ -33,3 +33,4 @@
 .finished{border-color:var(--acc);margin-bottom:12px}
 .card .warn{margin-bottom:8px}
 .undo{min-height:44px;padding:0 4px;border:0;background:none;text-decoration:underline;font-weight:600}
+#start{margin-top:16px}

@@ -2,7 +2,7 @@
 
 import { test, describe, expect, beforeEach } from 'bun:test';
 import { flush } from 'solid-js';
-import { seedData } from '@shared/upgrade';
+import { exampleData } from '../../../../test/fixtures/programs';
 import type { Session } from '@shared/types';
 import { create } from '../Backup';
 import { screen, type Screen } from '../../../../test/screen';
@@ -17,7 +17,7 @@ const session = (date: string, program: string): Session =>
 beforeEach(() => {
   view?.hide();
   document.body.innerHTML = '';
-  const initial = seedData();
+  const initial = exampleData();
   initial.sessions['2026-12-01_squat-focus'] = session('2026-12-01', 'squat-focus');
   fake = fakeContext(initial);
   view = screen(create(fake.ctx));
@@ -50,7 +50,7 @@ describe('App page', () => {
   });
 
   test('import: summary first, then Import merges the file in', async () => {
-    const other = seedData();
+    const other = exampleData();
     other.sessions['2026-11-07_hinge-focus'] = session('2026-11-07', 'hinge-focus');
     other.sessions['2026-12-22_squat-focus'] = session('2026-12-22', 'squat-focus');
     await pick(JSON.stringify(backupOf(other)));
@@ -62,7 +62,7 @@ describe('App page', () => {
   });
 
   test('import: Cancel leaves the data alone; a wrong file is refused', async () => {
-    await pick(JSON.stringify(backupOf(seedData())));
+    await pick(JSON.stringify(backupOf(exampleData())));
     click('#bno');
     expect(text('#bconfirm p')).toBeNull();
     expect(Object.keys(data().sessions).length).toBe(1);

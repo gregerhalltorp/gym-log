@@ -1,14 +1,14 @@
 import { test, describe, expect } from 'bun:test';
 import { createMemo, createRoot, flush } from 'solid-js';
 import { createAppData } from '../app-data';
-import { seedData } from '../upgrade';
+import { exampleData } from '../../../test/fixtures/programs';
 import type { Data, Session } from '../types';
 
 const session = (id: string): Session => ({ id, date: id.slice(0, 10), program: 'squat-focus', programName: 'Squat focus', entries: [] });
 
 function setUp() {
   const saved: Data[] = [];
-  const app = createAppData(seedData(), d => { saved.push(d); return true; });
+  const app = createAppData(exampleData(), d => { saved.push(d); return true; });
   return { app, saved };
 }
 
@@ -31,7 +31,7 @@ describe('app data store', () => {
     expect(count()).toBe(1);
     app.update(d => { delete d.sessions['2026-12-01_a']; });
     expect(count()).toBe(0);
-    const next = seedData();
+    const next = exampleData();
     next.sessions['2026-12-02_b'] = session('2026-12-02_b');
     next.sessions['2026-12-03_c'] = session('2026-12-03_c');
     app.replace(next);
@@ -40,7 +40,7 @@ describe('app data store', () => {
 
   test('replace keeps no link to the object passed in, and can skip saving', () => {
     const { app, saved } = setUp();
-    const next = seedData();
+    const next = exampleData();
     expect(app.replace(next, { persist: false })).toBe(true);
     expect(saved.length).toBe(0);
     next.programs['squat-focus']!.name = 'Changed outside';
@@ -48,7 +48,7 @@ describe('app data store', () => {
   });
 
   test('a failed save is reported', () => {
-    const app = createAppData(seedData(), () => false);
+    const app = createAppData(exampleData(), () => false);
     expect(app.update(d => { d.settings.lastBackup = 1; })).toBe(false);
     expect(app.data.settings.lastBackup).toBe(1); // still changed in memory
   });

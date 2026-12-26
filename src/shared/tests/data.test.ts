@@ -1,11 +1,12 @@
 import { test, describe } from 'bun:test';
 import assert from 'node:assert/strict';
 import * as D from '../data';
-import { seedData } from '../upgrade';
-import { V1_NAMES } from '../seed';
+import { newData } from '../upgrade';
+import { exampleData } from '../../../test/fixtures/programs';
+import { V1_NAMES } from '../v1-names';
 import { catalogue } from '../catalogue';
 
-describe('seed data', () => {
+describe('the exercises that come with the app', () => {
   test('every exercise is valid', () => {
     const ids = new Set();
     for (const e of catalogue()) {
@@ -26,13 +27,18 @@ describe('seed data', () => {
       assert.ok(ids.has(m.slot), `${name} slot`); assert.ok(ids.has(m.log), `${name} log`);
     }
   });
-  test('a new install has the three programs in order and the whole bank', () => {
-    const d = seedData();
+  test('programs are listed in order', () => {
+    const d = exampleData();
     assert.deepEqual(D.programList(d).map(p => p.id), ['squat-focus', 'hinge-focus', 'strength-and-carries']);
-    assert.equal(Object.keys(d.exercises).length, catalogue().length);
     assert.deepEqual(d.programs['squat-focus'].slots.map(s => s.exercise),
       ['hack-squat', 'bench-press', 'barbell-row', 'walking-lunges', 'captains-chair-knee-raises', 'plank']);
   });
+});
+
+test('a new install has all the exercises and no programs or sessions', () => {
+  const d = newData();
+  assert.equal(Object.keys(d.exercises).length, catalogue().length);
+  assert.deepEqual([d.programs, d.sessions], [{}, {}]);
 });
 
 describe('ids', () => {
@@ -51,7 +57,7 @@ describe('ids', () => {
 
 describe('entries', () => {
   test('are shown in slot order, then extras', () => {
-    const d = seedData();
+    const d = exampleData();
     const s: { program: string; entries: { slot: string | null }[] } = { program: 'squat-focus', entries: d.programs['squat-focus'].slots.map(sl => ({ slot: sl.id })).reverse() };
     s.entries.push({ slot: null });
     assert.deepEqual(D.orderedEntries(d, s).map(e => e.slot), ['s1', 's2', 's3', 's4', 's5', 's6', null]);

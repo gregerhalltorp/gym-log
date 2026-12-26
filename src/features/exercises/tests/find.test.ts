@@ -1,9 +1,9 @@
 import { test, describe, expect } from 'bun:test';
 import { emptyQuery, find, possibleAt } from '../find';
-import { seedData } from '@shared/upgrade';
+import { exampleData } from '../../../../test/fixtures/programs';
 import type { Pattern } from '@shared/types';
 
-const bank = seedData().exercises;
+const bank = exampleData().exercises;
 const ids = (q: Partial<ReturnType<typeof emptyQuery>>) => find(bank, { ...emptyQuery(), ...q }).map(x => x.id);
 
 describe('finding exercises', () => {
