@@ -1,6 +1,6 @@
 # Gym log
 
-A workout log for a three-day full-body strength program. Pick the day, see each exercise's target and what you lifted last time, and type in weights and reps set by set. It saves as you type, works offline, and installs on your phone like an app.
+A workout log for your own strength programs. Pick a program, see each exercise's target and what you lifted last time, and type in weights and reps set by set. It saves as you type, works offline, and installs on your phone like an app.
 
 Written in TypeScript with [Solid](https://www.solidjs.com), built with Vite, and run and tested with [Bun](https://bun.sh).
 
@@ -22,7 +22,7 @@ bun run build      # production build into dist/
 | `src/main.tsx`, `src/start.tsx` | Start the app: data, screens, router |
 | `src/routes.tsx`, `src/App.tsx` | Which screen each URL shows; the header and tab bar around it |
 | `src/shared/` | Code several features use: data types, formatting, storage, upgrade |
-| `src/features/<feature>/` | One folder per feature (train, history, programs, exercises, limits, muscles, backup, updates, timer) with its screen, rules, tests and styles |
+| `src/features/<feature>/` | One folder per feature (train, history, programs, exercises, limits, muscles, progress, backup, updates, timer) with its screen, rules, tests and styles |
 | `src/styles/` | Shared styles: tokens and building blocks |
 | `src/service-worker/sw.js` | Service worker template; the build fills in the files to keep offline |
 | `public/` | Copied as is: app manifest and icons |
@@ -45,7 +45,7 @@ Open it once with a connection so it can save itself for offline use.
 
 ## Bring in your history
 
-Your log is stored on the device, so a new install starts empty. To bring in a backup:
+Your log is stored on the device, so a new install starts with the exercises but no programs or history. To bring in a backup:
 
 1. Save the backup file (`gym-log-backup-….json`) somewhere on the phone, such as Files or Downloads.
 2. In the app, go to **Program → Backup → Import backup** and pick the file.

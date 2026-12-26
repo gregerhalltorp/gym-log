@@ -27,13 +27,12 @@ src/
     format.ts             numbers, dates, units, summaries, rest seconds
     store.ts              saving on the device
     app-data.ts           the data as one Solid store: read reactively, write with update()
-    upgrade.ts  seed.ts   version 1 → 2 upgrade; starting program
+    upgrade.ts  v1-names.ts  starting data (exercises, no programs); version 1 → 2 upgrade
     catalogue.ts          the exercises that come with the app, and bringing older data up to date with them
     limits.ts             what to be careful with or avoid: verdict(), used by every slice (docs/limits.md)
     catalogue.json        one exercise per line (scored by docs/exercise-scoring.md)
     dom.ts                $(), app version
     toast.tsx             the notice at the top of the screen (text or JSX, with a close button)
-    data.test.ts  format.test.ts  upgrade.test.ts  app-data.test.ts  catalogue.test.ts  limits.test.ts  toast.test.tsx
   features/
     train/                Solid. Program tiles, session cards, exercise picker, skip
       index.ts            public API
@@ -42,59 +41,56 @@ src/
       session.ts          rules: in progress, up next, last time, default pick, new/open session, new day
       finish.ts           rules: the summary of a finished session
       form.ts             rules: the session as edited on screen (text fields), add/remove set, last weights
-      session.test.ts  form.test.ts  finish.test.ts  Train.test.tsx
       train.css
     history/              Solid. Session list, filter, edit, delete
       index.ts  History.tsx  history.css
       list.ts             rules: the filter options and what each session card shows
-      list.test.ts  History.test.tsx
     programs/             Solid. Program editor (a draft until Save)
       index.ts  Programs.tsx  SlotEditor.tsx  programs.css
       editor.ts           rules: the draft (sets as text), add/move/remove slots, archive or delete, exercise choices
-      editor.test.ts  Programs.test.tsx
     exercises/            Solid. Exercise bank editor (a draft until Save); alternatives
       index.ts  Exercises.tsx  ExerciseForm.tsx  exercises.css
       ExerciseFinder.tsx  the searchable list, also used by Programs to pick an exercise
       find.ts             rules: search, movement and equipment filters
       bank.ts             rules: the draft, new exercises and their ids, muscles, in use, alternatives shown
       alternatives.ts     rules: similarity and alternatives (also used by Train)
-      bank.test.ts  alternatives.test.ts  Exercises.test.tsx
     backup/               Solid. App page: export, import, version line
       index.ts  Backup.tsx  backup.css
       backup-file.ts      rules: the file format, reading and merging an import
       summary.ts          rules: the device line and the import summary
-      backup-file.test.ts  summary.test.ts  Backup.test.tsx
     updates/              new-version notices (no screen: speaks through the toast)
       index.ts  Updates.tsx
       version.ts          rules: when to say "Updated to version x"
-      version.test.ts
     limits/               Solid. Limits and the exercises marked as hurting or working
-      index.ts  Limits.tsx  limits.css  Limits.test.tsx
+      index.ts  Limits.tsx  limits.css
+    progress/             Solid. An exercise over time, shown by Train's cards and the exercise form
+      index.ts  ProgressChart.tsx  progress.css
+      progress.ts         rules: a point per session, the axis, where points go
     muscles/              Solid. The muscle map, shown by Programs and Train's finish summary
       index.ts  MuscleMap.tsx  muscles.css
       load.ts             rules: hard sets per muscle for a program or a session, colour steps
       body.ts             the drawing: one shape per muscle, front and back
-      load.test.ts
     timer/                Solid. Rest timer bar; start(seconds) is its public API
       index.ts  Timer.tsx  timer.css
       countdown.ts        rules: seconds left, +30 s
-      countdown.test.ts  Timer.test.tsx
   service-worker/sw.js    template; scripts/build-sw.ts fills in the version and offline list
 test/
-  architecture.test.ts    checks the rules below
+    checks the rules below
   solid-setup.ts          test preload: a DOM (happy-dom) and Solid's compiler for .tsx
-  app.test.tsx            the whole app with its routes: tabs, URLs, back, drafts kept
+            the whole app with its routes: tabs, URLs, back, drafts kept
   fake-context.ts         a slice context for component tests (real store, fake save)
   screen.tsx              shows a slice's View in tests the way the router does
   fixtures/               made-up data
 ```
+
+Tests aren't listed: each folder has its own `tests/` with them (`src/features/train/tests/form.test.ts` tests `src/features/train/form.ts`). `test/` at the top holds the whole-app tests and what tests share.
 
 ## Rules
 
 1. **A slice's public API is its `index.ts`.** Other slices import a slice only as `@features/<slice>`, never its other files; shared code as `@shared/<file>`. Inside a slice, imports are relative. Example: Train imports `alternatives` from `@features/exercises`.
 2. **Slices never import another slice's screen.** Public APIs export rules and data functions, plus the slice's own `create`. Only the shell (`start.tsx`) calls `create`, and only the shell uses the router: slices move between screens with `ctx.navigate`.
 3. **Shared code never imports from `features/`.**
-4. **Rules are pure and tested.** Screen files (`Train.tsx` etc.) hold DOM code only; anything worth testing goes in a rules file next to it, with a `.test.ts` beside it. Solid screens also get component tests (`<Slice>.test.tsx`) for behaviour: typing, saving, buttons.
+4. **Rules are pure and tested.** Screen files (`Train.tsx` etc.) hold DOM code only; anything worth testing goes in a rules file next to it, with a test in the slice's `tests/` folder. Solid screens also get component tests (`<Slice>.test.tsx`) for behaviour: typing, saving, buttons.
 5. **Styles: slices use the shared layer first.** A slice's CSS only covers what's specific to it, and uses the tokens from `base.css` (colours, sizes, radii) rather than its own values. A new building block that a second slice needs moves to `components.css`.
 6. **Every file the app loads is in the service worker's offline list.** Since the TypeScript move the build generates that list, so this is no longer checked by hand.
 

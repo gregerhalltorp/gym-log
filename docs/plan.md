@@ -18,13 +18,17 @@ The app is for Greger only for now. Keep choices easy to scale if it finds a mar
    - ExerciseBank: storing metadata is allowed, but not a public product on the free sandbox, nor use in a product after cancelling, and this repo is public. Look, don't copy: its concepts (loaded joints and so on) are inspiration for our own fields.
    - free-exercise-db: public domain, about 900 exercises. Usable as raw material; it has no movement patterns or activation scores. This is the source for now; Greger may find more data later.
 3. ~~**Injuries and limits**~~, for anyone, not one kind of injury. Done, see `docs/limits.md`. Program generation needs it.
-4. **Program generation with an LLM.** Send the filtered bank in the prompt, get a program back as JSON with exercise ids, check it with our own rules. No RAG to begin with. Start as a local script with test cases.
+4. **Program generation with an LLM.** Proposal in `docs/program-generation.md`, waiting for review. Send the filtered bank in the prompt, get a program back as JSON with exercise ids, check it with our own rules. No RAG to begin with. Start as a local script with test cases.
 5. **Start page** for someone with nothing set up: describe what you want, get a program, adjust it by asking. Needs step 4 and a small server that keeps the API key.
    - **Privacy notice:** injuries and similar go to the LLM, so show a notice before anything is sent, and store that it was accepted (which version, and when). A placeholder text is enough while Greger is the only user; it must be done properly before anyone else uses the app.
 
 ### Notes for later (25 Dec)
 
-- **Weights: a change on any set should carry on to the sets after it.** Today only the first set's weight does (`fillWeights` in `train/form.ts`); changing set 2 or 3 leaves the later sets as they were. Sets already done (with reps) should presumably stay as they are, as now.
+- **Dates and time zones.** Look over `today()` in `shared/format.ts` and everything that uses it, for someone who logs in one time zone and opens the app in another.
+  - Session dates are stored as plain dates (`2026-12-22`) and read back without a time zone, so a logged date doesn't change when shown elsewhere.
+  - What can go wrong is "today": it follows the phone, so after flying west it can be *earlier* than a session already logged. That affects "In progress", "Up next", moving to a new day, and a limit's date.
+  - `updated`, `finished` and `lastBackup` are moments in time; "last export" is shown as a date in the phone's current zone.
+- **Exercises the bank lacks.** Pulling without equipment (inverted rows under a table, towel rows), and a vertical pull with dumbbells. Found while planning program generation.
 - **Ask about equipment** when creating a program with the LLM. Greger's regular gym is a normal full gym.
 - **Scheduling.** Plan programs on dates or weekdays, several weeks ahead.
 - **Swap a day to other equipment.** When travelling there may be only a small gym, or none. For a scheduled day it must be easy to swap in another program, or make one on the spot, that targets the same muscles as closely as possible with the equipment at hand.

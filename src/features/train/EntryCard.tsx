@@ -2,6 +2,7 @@
 // Presentational: every change goes out through a callback.
 
 import { createSignal, For, Show } from 'solid-js';
+import { ProgressChart, type Progress } from '@features/progress';
 import { dateLabel, mmss, restSeconds, summarize } from '@shared/format';
 import type { Exercise, Slot } from '@shared/types';
 import type { EntryForm } from './form';
@@ -16,6 +17,8 @@ export interface EntryCardProps {
   slot: Slot | undefined;
   exercise: Exercise | undefined;
   last: LastTime | null;
+  /** The exercise over time; worked out only when it's opened. */
+  progress: () => Progress;
   /** Exercises to choose from in this slot; empty when there's no choice. */
   options: PickerOption[];
   /** "Careful: hanging"; empty when there's nothing to watch out for. */
@@ -23,8 +26,8 @@ export interface EntryCardProps {
   /** Mark the exercise as hurting, or take that back. */
   onHurt: (hurts: boolean) => void;
   onSet: (set: number, field: 'w' | 'r', text: string) => void;
-  /** The first set's weight was typed; it was `before`. */
-  onFirstWeight: (before: string) => void;
+  /** A set's weight was changed (called when its field is left, not while typing). */
+  onWeightDone: (set: number) => void;
   onNote: (text: string) => void;
   onPick: (exerciseId: string) => void;
   onAddSet: () => void;
@@ -38,6 +41,7 @@ export interface EntryCardProps {
 const CLOSEST = 8;
 
 export function EntryCard(props: EntryCardProps) {
+  const [showProgress, setShowProgress] = createSignal(false);
   const [all, setAll] = createSignal(false);
   const long = () => !all() && props.options.length > CLOSEST + 1;
   /** The planned exercise and its closest alternatives, always with the one chosen. */
@@ -96,6 +100,10 @@ export function EntryCard(props: EntryCardProps) {
             )}
           </Show>
         </div>
+        <Show when={props.last}>
+          <button class="undo" data-a="progress" aria-expanded={showProgress() ? 'true' : 'false'} onClick={() => setShowProgress(s => !s)}>{showProgress() ? 'Hide progress' : 'Show progress'}</button>
+          <Show when={showProgress()}><ProgressChart progress={props.progress()} /></Show>
+        </Show>
         <div class="sets">
           <For each={props.entry.sets}>
             {(set, i) => (
@@ -106,7 +114,7 @@ export function EntryCard(props: EntryCardProps) {
                 exercise={props.exercise}
                 last={props.last?.entry.sets[i()]}
                 onInput={(field, text) => props.onSet(i(), field, text)}
-                onWeightDone={before => { if (i() === 0) props.onFirstWeight(before); }}
+                onWeightDone={() => props.onWeightDone(i())}
               />
             )}
           </For>

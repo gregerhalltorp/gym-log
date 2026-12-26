@@ -1,0 +1,394 @@
+// Component tests for the Train screen, in happy-dom (see test/solid-setup.ts).
+// The screen is shown with a fake shell; data is the example programs plus made-up sessions.
+
+import { test, describe, expect, beforeEach, afterEach, setSystemTime } from 'bun:test';
+import { flush } from 'solid-js';
+import { exampleData } from '../../../../test/fixtures/programs';
+import { sessionId } from '@shared/data';
+import { today } from '@shared/format';
+import type { Data } from '@shared/types';
+import { createSignal } from 'solid-js';
+import type { Slice } from '@shared/context';
+import { create, type TrainProps } from '../Train';
+import { screen, type Screen } from '../../../../test/screen';
+import { fakeContext, type FakeContext } from '../../../../test/fake-context';
+
+let fake: FakeContext, view: Screen | undefined, train: Slice<TrainProps>;
+/** The route params Train is shown with (#/train/:program/:date). */
+const [params, setParams] = createSignal<TrainProps['params']>({});
+const data = () => fake.ctx.data();
+
+async function setUp(prepare: (d: Data) => void = () => {}, canSave = true): Promise<void> {
+  view?.hide();
+  document.body.innerHTML = '';
+  setParams({});
+  const initial = exampleData();
+  prepare(initial);
+  fake = fakeContext(initial, canSave);
+  train = create(fake.ctx);
+  view = screen(train, () => ({ params: params() }));
+  view.show();
+  await settle(); // Train opens what the URL asks for as its own task
+}
+
+const $ = <T extends Element = HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
+const all = (sel: string) => [...document.querySelectorAll<HTMLElement>(sel)];
+const pressed = () => all('.prog').filter(b => b.getAttribute('aria-pressed') === 'true').map(b => b.querySelector('b')!.textContent);
+function type(sel: string, text: string): void {
+  const el = $<HTMLInputElement>(sel);
+  el.value = text;
+  el.dispatchEvent(new Event('input', { bubbles: true }));
+  flush();
+}
+/** Let a URL change be handled (it runs as its own task, like a tap). */
+async function settle(): Promise<void> { flush(); await Promise.resolve(); flush(); }
+function click(sel: string): void { $<HTMLButtonElement>(sel).click(); flush(); }
+
+describe('Train screen', () => {
+  beforeEach(() => setUp());
+
+  test('opens the program up next, marked, with a card per exercise', () => {
+    expect(all('.prog').map(b => b.querySelector('b')!.textContent)).toEqual(['Squat focus', 'Hinge focus', 'Strength and carries']);
+    expect(pressed()).toEqual(['Squat focus']);
+    expect($('.prog .nx').textContent).toBe('Up next');
+    expect(all('.card h3').map(h => h.textContent)).toContain('Hack squat');
+    expect($<HTMLInputElement>('#date').value).toBe(today());
+  });
+
+  test('switching program shows its exercises', () => {
+    click('.prog[data-p="hinge-focus"]');
+    expect(pressed()).toEqual(['Hinge focus']);
+    expect($('.card h3').textContent).toBe('Romanian deadlift');
+  });
+
+  test('typed text is kept as typed, and saved as numbers', () => {
+    type('#w-0-0', '17,');
+    expect($<HTMLInputElement>('#w-0-0').value).toBe('17,');
+    type('#w-0-0', '17,5');
+    type('#r-0-0', '8');
+    train.leave!();
+    flush();
+    const s = data().sessions[sessionId(today(), 'squat-focus')]!;
+    expect(s.entries[0]!.sets[0]).toEqual({ w: 17.5, r: 8 });
+    expect(fake.saves()).toBe(1);
+    expect($('#saved').textContent).toBe('Saved');
+  });
+
+  test('nothing is saved for an untouched session', () => {
+    train.leave!();
+    flush();
+    expect(Object.keys(data().sessions)).toEqual([]);
+    expect(fake.saves()).toBe(0);
+  });
+
+  test('adding a set carries the last set’s weight over; removing takes it away', () => {
+    const sets = () => all('.card[data-e="0"] .set').length;
+    const before = sets();
+    type(`#w-0-${before - 1}`, '20');
+    click('.card[data-e="0"] [data-a="add"]');
+    expect(sets()).toBe(before + 1);
+    expect($<HTMLInputElement>(`#w-0-${before}`).value).toBe('20');
+    click('.card[data-e="0"] [data-a="del"]');
+    expect(sets()).toBe(before);
+  });
+
+  test('follows the data: a renamed program and the first save show at once', () => {
+    fake.ctx.update(d => { d.programs['hinge-focus']!.name = 'Hinge day'; });
+    expect(all('.prog b').map(b => b.textContent)).toContain('Hinge day');
+    expect($('.prog[data-p="squat-focus"] .nx')).not.toBeNull();
+    type('#w-0-0', '20');
+    train.leave!();
+    flush();
+    expect($('.prog[data-p="squat-focus"]').textContent).toContain('In progress');
+  });
+
+  test('skip and undo', () => {
+    click('.card[data-e="1"] [data-a="skip"]');
+    expect(all('.card.skipped').length).toBe(1);
+    click('.card[data-e="1"] [data-a="unskip"]');
+    expect(all('.card.skipped').length).toBe(0);
+  });
+});
+
+describe('Train screen with history', () => {
+  beforeEach(() => setUp(d => {
+    d.sessions['2026-12-01_squat-focus'] = {
+      id: '2026-12-01_squat-focus', date: '2026-12-01', program: 'squat-focus', programName: 'Squat focus', updated: 1,
+      entries: [{ slot: 's1', exercise: 'hack-squat', name: 'Hack squat', note: 'Djupare', skipped: false,
+        sets: [{ w: 30, r: 8 }, { w: 32.5, r: 8 }] }],
+    };
+  }));
+
+  test('the program done least recently is up next', () => {
+    expect(pressed()).toEqual(['Hinge focus']);
+  });
+
+  test('shows last time and fills empty weights from it', () => {
+    click('.prog[data-p="squat-focus"]');
+    expect($('.card[data-e="0"] .last').textContent).toContain('Djupare');
+    expect($<HTMLInputElement>('#w-0-0').placeholder).toBe('30');
+    type('#w-0-1', '35');
+    click('.card[data-e="0"] [data-a="copy"]');
+    const ws = all('.card[data-e="0"] .set input[id^="w-"]').map(i => (i as HTMLInputElement).value);
+    expect(ws).toEqual(['30', '35', '32,5', '32,5']);
+  });
+
+  test('opens a past session from History', async () => {
+    setParams({ program: 'squat-focus', date: '2026-12-01' });
+    await settle();
+    expect(pressed()).toEqual(['Squat focus']);
+    expect($<HTMLInputElement>('#date').value).toBe('2026-12-01');
+    expect($<HTMLInputElement>('#w-0-1').value).toBe('32,5');
+  });
+});
+
+describe('Train left open overnight', () => {
+  const shownDate = () => $<HTMLInputElement>('#date').value;
+  /** Come back to the app (the phone was locked, or another app was open) at this time. */
+  async function returnAt(day: number, hour: number): Promise<void> {
+    setSystemTime(new Date(2026, 11, day, hour));
+    document.dispatchEvent(new Event('visibilitychange'));
+    await settle();
+  }
+  beforeEach(async () => { setSystemTime(new Date(2026, 11, 22, 18)); await setUp(); });
+  afterEach(() => { setSystemTime(); });
+
+  test('moves to today and the program up next; yesterday’s sets stay on yesterday', async () => {
+    type('#w-0-0', '40');
+    await returnAt(23, 9);
+    expect(shownDate()).toBe('2026-12-23');
+    expect(pressed()).toEqual(['Hinge focus']);
+    expect(Object.keys(data().sessions)).toEqual(['2026-12-22_squat-focus']);
+  });
+
+  test('also when Train is opened from another tab', async () => {
+    view!.hide();
+    await returnAt(23, 9);
+    view!.show();
+    await settle();
+    expect(shownDate()).toBe('2026-12-23');
+  });
+
+  test('a session opened from History gives way too, and leaves the URL', async () => {
+    setParams({ program: 'squat-focus', date: '2026-12-22' });
+    await settle();
+    await returnAt(23, 9);
+    expect(shownDate()).toBe('2026-12-23');
+    expect(fake.went.at(-1)).toEqual(['train', undefined]);
+  });
+
+  test('a date you picked stays', async () => {
+    const el = $<HTMLInputElement>('#date');
+    el.value = '2026-12-10';
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+    flush();
+    await returnAt(23, 9);
+    expect(shownDate()).toBe('2026-12-10');
+  });
+
+  test('a workout past midnight stays on the day it started, then moves on', async () => {
+    setSystemTime(new Date(2026, 11, 22, 23, 50));
+    type('#w-0-0', '40');
+    await returnAt(23, 0);
+    expect(shownDate()).toBe('2026-12-22');
+    await returnAt(23, 9);
+    expect(shownDate()).toBe('2026-12-23');
+  });
+});
+
+describe('finishing, and a second session', () => {
+  beforeEach(() => setUp());
+  const first = () => data().sessions[sessionId(today(), 'squat-focus')];
+  const second = () => data().sessions[sessionId(today(), 'squat-focus', 2)];
+
+  test('Finish needs something logged, then shows a summary and moves "Up next" on', () => {
+    expect($<HTMLButtonElement>('#finish').disabled).toBe(true);
+    type('#w-0-0', '40');
+    type('#r-0-0', '10');
+    click('#finish');
+    expect(first()!.finished).toBeGreaterThan(0);
+    expect($('#fsummary').textContent).toBe('1 exercise · 1 set · 400 kg lifted');
+    expect($('#fnext').textContent).toBe('Up next: Hinge focus');
+    expect($('.prog[data-p="hinge-focus"] .nx').textContent).toBe('Up next');
+    expect($('#finish')).toBeNull();
+  });
+
+  test('the summary shows the muscles of what was done, not of the whole program', () => {
+    type('#w-0-0', '40');
+    type('#r-0-0', '10');
+    click('#finish');
+    const step = (m: string) => $(`#finished [data-muscle="${m}"]`).getAttribute('class');
+    expect(step('quads')).toContain('m1'); // one set of hack squats
+    expect(step('chest')).toContain('m0'); // no bench press
+  });
+
+  test('"Not finished" takes it back', () => {
+    type('#w-0-0', '40');
+    click('#finish');
+    click('#unfinish');
+    expect(first()!.finished).toBeUndefined();
+    expect($('#finished')).toBeNull();
+    expect($('.prog[data-p="squat-focus"] .nx').textContent).toBe('In progress');
+  });
+
+  test('a new session starts empty and leaves the first one alone', () => {
+    type('#w-0-0', '40');
+    click('#finish');
+    click('#again');
+    expect($('#finished')).toBeNull();
+    expect($<HTMLInputElement>('#w-0-0').value).toBe('');
+    expect($<HTMLInputElement>('#w-0-0').placeholder).toBe('40');
+    type('#w-0-0', '45');
+    train.leave!();
+    flush();
+    expect(second()!.entries[0]!.sets[0]!.w).toBe(45);
+    expect(second()!.finished).toBeUndefined();
+    expect(first()!.entries[0]!.sets[0]!.w).toBe(40);
+  });
+
+  test('an empty new session is still there after a look at another tab', async () => {
+    type('#w-0-0', '40');
+    click('#finish');
+    click('#again');
+    view!.hide();
+    view!.show();
+    await settle();
+    expect($<HTMLInputElement>('#w-0-0').value).toBe('');
+    expect($('#finished')).toBeNull();
+  });
+
+  test('tapping the program opens the latest; a URL opens the one it names', async () => {
+    type('#w-0-0', '40');
+    click('#finish');
+    click('#again');
+    type('#w-0-0', '45');
+    click('.prog[data-p="hinge-focus"]');
+    click('.prog[data-p="squat-focus"]');
+    expect($<HTMLInputElement>('#w-0-0').value).toBe('45');
+    setParams({ program: 'squat-focus', date: today() });
+    await settle();
+    expect($<HTMLInputElement>('#w-0-0').value).toBe('40');
+    setParams({ program: 'squat-focus', date: today(), n: '2' });
+    await settle();
+    expect($<HTMLInputElement>('#w-0-0').value).toBe('45');
+  });
+
+  test('restarting the app mid-workout goes back to that workout', async () => {
+    click('.prog[data-p="hinge-focus"]');
+    type('#w-0-0', '60');
+    train.leave!();
+    const saved = JSON.parse(JSON.stringify(data())) as Data;
+    await setUp(d => Object.assign(d, saved));
+    expect(pressed()).toEqual(['Hinge focus']);
+    expect($<HTMLInputElement>('#w-0-0').value).toBe('60');
+  });
+});
+
+describe('saving and weights', () => {
+  const weights = () => all('.card[data-e="0"] .set input[id^="w-"]').map(i => (i as HTMLInputElement).value);
+  /** Type in a field the way a person does: tap it, type, leave it. */
+  function enter(sel: string, text: string): void {
+    $(sel).dispatchEvent(new Event('focus'));
+    type(sel, text);
+    $(sel).dispatchEvent(new Event('blur'));
+    flush();
+  }
+
+  test('a weight carries on to the sets after it when you leave the field, not while typing', async () => {
+    await setUp();
+    type('#w-0-0', '4');
+    expect(weights()).toEqual(['4', '', '', '']);
+    enter('#w-0-0', '40');
+    expect(weights()).toEqual(['40', '40', '40', '40']);
+    enter('#w-0-2', '45');
+    expect(weights()).toEqual(['40', '40', '45', '45']);
+    enter('#w-0-0', '42,5');
+    expect(weights()).toEqual(['42,5', '42,5', '42,5', '42,5']);
+  });
+
+  test('"Saved" shows for a moment', async () => {
+    await setUp();
+    expect($('#saved').textContent).toBe('');
+    type('#w-0-0', '40');
+    train.leave!();
+    flush();
+    expect($('#saved').textContent).toBe('Saved');
+    await new Promise(r => setTimeout(r, 1600));
+    flush();
+    expect($('#saved').textContent).toBe('');
+  });
+
+  test('looking at a session doesn’t save it again', async () => {
+    await setUp();
+    type('#w-0-0', '40');
+    click('.prog[data-p="hinge-focus"]');
+    expect(fake.saves()).toBe(1);
+    click('.prog[data-p="squat-focus"]');
+    click('.prog[data-p="hinge-focus"]');
+    expect(fake.saves()).toBe(1);
+  });
+
+  test('a failed save says so in a notice that stays', async () => {
+    await setUp(undefined, false);
+    type('#w-0-0', '40');
+    train.leave!();
+    flush();
+    expect(fake.toasts).toEqual(['Couldn’t save on this device.']);
+    expect($('#saved').textContent).toBe('');
+  });
+});
+
+describe('long lists of alternatives', () => {
+  test('show the closest eight first, and the rest on request', async () => {
+    await setUp();
+    const card = all('.card').find(c => c.querySelector('h3')!.textContent === 'Bench press')!, select = card.querySelector('select')!;
+    const values = () => [...select.options].map(o => o.value);
+    expect(values().length).toBe(10); // planned, eight closest, "Show all"
+    expect(values().at(-1)).toBe('all');
+    select.value = 'all';
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+    flush();
+    expect(values()).toContain('push-ups');
+    expect(values()).not.toContain('all');
+    expect(card.querySelector('h3')!.textContent).toBe('Bench press'); // nothing was picked
+  });
+});
+
+describe('limits in Train', () => {
+  test('"This hurt" marks the exercise at once; Undo puts back what it was', async () => {
+    await setUp(d => { d.exercises['hack-squat']!.feels = 'works'; });
+    click('.card[data-e="0"] [data-a="hurt"]');
+    expect(data().exercises['hack-squat']!.feels).toBe('hurts');
+    expect($('.card[data-e="0"] .warn').textContent).toContain('Avoid: you’ve marked it as hurting');
+    click('.card[data-e="0"] [data-a="unhurt"]');
+    expect(data().exercises['hack-squat']!.feels).toBe('works');
+    expect(document.querySelector('.card[data-e="0"] .warn')).toBeNull();
+  });
+  test('limits mark the card and leave exercises to avoid out of the alternatives', async () => {
+    await setUp(d => { d.limits = [{ on: { joint: 'knee' }, level: 'careful', note: 'after warming up' }]; });
+    expect($('.card[data-e="0"] .warn').textContent).toBe('Careful: strain on the knee (after warming up)');
+    expect($('#x-0').textContent).toContain('Smith machine squat · careful');
+    fake.ctx.update(d => { d.limits![0]!.level = 'avoid'; });
+    expect(document.querySelector('#x-0')).toBeNull(); // every alternative strains the knee
+  });
+});
+
+describe('progress', () => {
+  test('opens from the card; tapping a session shows what was done', async () => {
+    await setUp(d => {
+      for (const [date, w] of [['2026-12-01', 40], ['2026-12-08', 42.5], ['2026-12-15', 45]] as const) {
+        const id = `${date}_squat-focus`;
+        d.sessions[id] = { id, date, program: 'squat-focus', programName: 'Squat focus', entries: [{ slot: 's1', exercise: 'hack-squat', name: 'Hack squat', note: '', skipped: false, sets: [{ w, r: 8 }] }] };
+      }
+    });
+    click('.prog[data-p="squat-focus"]');
+    const card = '.card[data-e="0"]';
+    expect(document.querySelector('.card[data-e="1"] [data-a="progress"]')).toBeNull(); // nothing logged for it
+    click(`${card} [data-a="progress"]`);
+    expect($(`${card} .phead`).textContent).toContain('Best 45 · +5 kg since 1 Dec');
+    expect($(`${card} .pdetail`).textContent).toBe('15 Dec 45 kg × 8');
+    $(`${card} [data-s="2026-12-08_squat-focus"]`).dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    flush();
+    expect($(`${card} .pdetail`).textContent).toBe('8 Dec 42,5 kg × 8');
+  });
+});

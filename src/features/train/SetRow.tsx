@@ -13,8 +13,8 @@ export interface SetRowProps {
   exercise: Exercise | undefined;
   last: LoggedSet | undefined;
   onInput: (field: 'w' | 'r', text: string) => void;
-  /** The weight field was left with another weight than it had (`before`). */
-  onWeightDone: (before: string) => void;
+  /** The weight field was left with another weight than it had. */
+  onWeightDone: () => void;
 }
 
 export function SetRow(props: SetRowProps) {
@@ -34,7 +34,7 @@ export function SetRow(props: SetRowProps) {
               value={props.set.w}
               onFocus={e => { before = e.currentTarget.value; }}
               onInput={e => props.onInput('w', e.currentTarget.value)}
-              onBlur={e => { if (e.currentTarget.value !== before) props.onWeightDone(before); }}
+              onBlur={e => { if (e.currentTarget.value !== before) props.onWeightDone(); }}
             />
             <i>{weightLabel(props.exercise)}</i>
           </label>

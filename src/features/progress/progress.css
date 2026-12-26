@@ -1,0 +1,12 @@
+/* Progress graph: one line in the accent colour, everything else quiet. */
+.progress{display:grid;gap:6px;margin:8px 0}
+.phead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;font-size:15px}
+.phead .mute{font-size:14px}
+.progress svg{display:block;width:100%;max-width:520px;height:auto;touch-action:pan-y}
+.progress text{fill:var(--mute);font-size:12px}
+.progress .grid{stroke:var(--line);stroke-width:1}
+.progress .pline{fill:none;stroke:var(--acc);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.progress .dot{fill:var(--acc);stroke:var(--panel);stroke-width:2}
+.progress .area{fill:transparent;cursor:pointer}
+.pdetail{margin:0;font-size:15px}
+.progress summary{min-height:44px;padding:10px 0;font-size:14px;font-weight:600;cursor:pointer}

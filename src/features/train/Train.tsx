@@ -12,9 +12,10 @@ import type { Data, Exercise } from '@shared/types';
 import { verdict, verdictText } from '@shared/limits';
 import { alternatives } from '@features/exercises';
 import { doneWork, muscleLoads } from '@features/muscles';
+import { progress } from '@features/progress';
 import { start as startTimer } from '@features/timer';
 import { inProgress, isNewDay, latestNumber, upNext, lastFor, openSession, pickExercise } from './session';
-import { toForm, fromForm, addSet, removeSet, useLastWeights, fillWeights, type EntryForm, type SessionForm } from './form';
+import { toForm, fromForm, addSet, removeSet, useLastWeights, carryWeight, type EntryForm, type SessionForm } from './form';
 import { sessionSummary, summaryLine } from './finish';
 import { FinishedPanel } from './FinishedPanel';
 import { ProgramTiles, type Tile } from './ProgramTiles';
@@ -186,19 +187,27 @@ export function create(ctx: AppContext): Slice<TrainProps> {
 
     return (
       <>
-        <ProgramTiles tiles={tiles()} selected={programId()} onSelect={id => choose(id, date())} />
-        <div class="bar">
-          <input type="date" id="date" aria-label="Session date" value={date()}
-            onChange={e => choose(programId(), e.currentTarget.value || today())} />
-        </div>
+        <Show when={tiles().length}>
+          <ProgramTiles tiles={tiles()} selected={programId()} onSelect={id => choose(id, date())} />
+          <div class="bar">
+            <input type="date" id="date" aria-label="Session date" value={date()}
+              onChange={e => choose(programId(), e.currentTarget.value || today())} />
+          </div>
+        </Show>
         {/* Always there, so screen readers announce it; visible while it has text. */}
         <div id="saved" role="status">{saved() ? 'Saved' : ''}</div>
         <div id="cards">
           <Show when={!store.available}>
             <div class="panel notice"><p>This browser won’t let the app save data. Open it from your Home Screen, or turn off private browsing.</p></div>
           </Show>
-          <Show when={!Object.keys(data().sessions).length}>
-            <div class="panel notice"><p>New here? If you have a backup file, import it on the App page (the gear icon) to bring in your history.</p></div>
+          <Show when={!tiles().length}>
+            <div class="panel notice" id="start">
+              <p>No programs to train yet. Make your first one, or import a backup if you have one.</p>
+              <div class="acts">
+                <button class="btn pri" data-a="programs" onClick={() => ctx.navigate('programs')}>Make a program</button>
+                <button class="btn" data-a="import" onClick={() => ctx.navigate('app')}>Import a backup</button>
+              </div>
+            </div>
           </Show>
           <Show when={form.finished}>
             <FinishedPanel
@@ -219,9 +228,10 @@ export function create(ctx: AppContext): Slice<TrainProps> {
                   slot={slotOf(e)}
                   exercise={data().exercises[e.exercise]}
                   last={lastFor(data(), e.exercise, form.id)}
+                  progress={() => progress(data(), e.exercise)}
                   options={options(e)}
                   onSet={(i, field, text) => edit(e, x => { const s = x.sets[i]; if (s) s[field] = text; })}
-                  onFirstWeight={before => edit(e, x => fillWeights(x, before))}
+                  onWeightDone={i => edit(e, x => carryWeight(x, i))}
                   warning={warning(e.exercise)}
                   onHurt={hurts => markHurt(e.exercise, hurts)}
                   onNote={text => edit(e, x => { x.note = text; })}

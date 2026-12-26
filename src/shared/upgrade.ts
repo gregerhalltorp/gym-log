@@ -1,17 +1,20 @@
 // Upgrading version 1 data to version 2, and the starting data for a new install.
 // Pure functions only. See docs/data-model.md, "Upgrading version 1 data".
 
-import { V1_NAMES, V1_DEFAULT_PROGRAM } from './seed';
+import { V1_NAMES } from './v1-names';
 import { catalogue, CATALOGUE_VERSION } from './catalogue';
-import { clone, emptyData, uniqueId, sessionId } from './data';
+import { emptyData, uniqueId, sessionId } from './data';
 import type { Data, Entry, Measure, Slot, V1Data, V1Exercise } from './types';
 
 const V1_DAY_ORDER = ['A', 'B', 'C'];
 const v1Measure = (u: V1Exercise['unit']): Measure => (u === 's' ? 'time' : u === 'm' ? 'distance' : 'reps');
 
-/** Starting data for a new install: the exercises that come with the app and the original program. */
-export function seedData(): Data {
-  return upgradeV1({ program: clone(V1_DEFAULT_PROGRAM), sessions: {} });
+/** Starting data for a new install: the exercises that come with the app, and no programs. */
+export function newData(): Data {
+  const data = emptyData();
+  for (const e of catalogue()) data.exercises[e.id] = e;
+  data.catalogue = CATALOGUE_VERSION;
+  return data;
 }
 
 interface Mapping { slot: string; log: string }
@@ -22,9 +25,7 @@ interface Mapping { slot: string; log: string }
  * with no pattern or muscles yet. Past entries whose exercise isn't in any program are archived.
  */
 export function upgradeV1(v1: V1Data): Data {
-  const data = emptyData();
-  for (const e of catalogue()) data.exercises[e.id] = e;
-  data.catalogue = CATALOGUE_VERSION;
+  const data = newData();
   const days = v1.program?.days ?? {};
 
   const findOrCreate = (name: string, from: V1Exercise | undefined, archived: boolean): Mapping => {

@@ -1,0 +1,77 @@
+// The progress graph for one exercise: a point per session, joined by a line. Tapping (or
+// pointing at) a session shows what was done; a table has the same numbers. The numbers
+// and positions come from progress.ts.
+
+import './progress.css';
+import { createMemo, createSignal, For, Show } from 'solid-js';
+import { dateLabel, fmtNum } from '@shared/format';
+import { layout, type Progress } from './progress';
+
+/** The drawing's size, and the plot's edges within it. */
+const W = 340, H = 190, LEFT = 40, RIGHT = 326, TOP = 14, BOTTOM = 160;
+
+export function ProgressChart(props: { progress: Progress }) {
+  const points = () => props.progress.points;
+  const [picked, setPicked] = createSignal<string | null>(null);
+  /** The session shown under the graph: the one tapped, or the latest. */
+  const shown = createMemo(() => points().find(p => p.sessionId === picked()) ?? points()[points().length - 1] ?? null);
+  const drawn = createMemo(() => {
+    const l = layout(points()), y = (v: number) => BOTTOM - v * (BOTTOM - TOP);
+    const at = l.at.map(p => ({ x: LEFT + 6 + p.x * (RIGHT - LEFT - 12), y: y(p.y) }));
+    return {
+      at,
+      line: at.map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(''),
+      ticks: l.ticks.map((value, i) => ({ value, y: y(i / (l.ticks.length - 1)) })),
+      // Each session answers to taps halfway to its neighbours, over the graph's full height.
+      areas: at.map((p, i) => {
+        const from = i ? (at[i - 1]!.x + p.x) / 2 : 0, to = i < at.length - 1 ? (p.x + at[i + 1]!.x) / 2 : W;
+        return { from, width: to - from };
+      }),
+    };
+  });
+  const change = () => {
+    const p = points(), by = p[p.length - 1]!.value - p[0]!.value;
+    const amount = by ? `${by > 0 ? '+' : '−'}${fmtNum(Math.round(Math.abs(by) * 100) / 100)} ${props.progress.unit}` : 'same as';
+    return `${amount} ${by ? 'since' : 'on'} ${dateLabel(p[0]!.date)}`;
+  };
+  const best = () => Math.max(...points().map(p => p.value));
+
+  return (
+    <div class="progress">
+      <Show when={points().length} fallback={<p class="mute">Nothing logged yet. The graph starts with your first session.</p>}>
+        <div class="phead">
+          <b>{props.progress.title}, {props.progress.unit}</b>
+          <span class="mute">Best {fmtNum(best())}<Show when={points().length > 1}> · {change()}</Show></span>
+        </div>
+        <Show when={points().length > 1}>
+          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${props.progress.title} per session: ${change()}. The table below has the numbers.`}>
+            <For each={drawn().ticks}>
+              {t => <><line class="grid" x1={LEFT} x2={RIGHT} y1={t.y} y2={t.y} /><text x={LEFT - 8} y={t.y + 4} text-anchor="end">{fmtNum(t.value)}</text></>}
+            </For>
+            <text x={LEFT} y={H - 8}>{dateLabel(points()[0]!.date)}</text>
+            <text x={RIGHT} y={H - 8} text-anchor="end">{dateLabel(points()[points().length - 1]!.date)}</text>
+            <path class="pline" d={drawn().line} />
+            <For each={points()} keyed={p => p.sessionId}>
+              {(p, i) => <circle class={['dot', { on: shown()?.sessionId === p().sessionId }]} cx={drawn().at[i()]!.x} cy={drawn().at[i()]!.y} r={shown()?.sessionId === p().sessionId ? 7 : 4.5} />}
+            </For>
+            <For each={points()} keyed={p => p.sessionId}>
+              {(p, i) => <rect class="area" data-s={p().sessionId} x={drawn().areas[i()]!.from} width={drawn().areas[i()]!.width} y="0" height={H}
+                onPointerEnter={() => setPicked(p().sessionId)} onClick={() => setPicked(p().sessionId)} />}
+            </For>
+          </svg>
+        </Show>
+        <Show when={shown()}>{p => <p class="pdetail" role="status"><b>{dateLabel(p().date)}</b> {p().sets}</p>}</Show>
+        <Show when={points().length > 1}>
+          <details>
+            <summary>All sessions</summary>
+            <table class="rows">
+              <tbody>
+                <For each={[...points()].reverse()}>{p => <tr><td>{dateLabel(p.date)}</td><td>{p.sets}</td></tr>}</For>
+              </tbody>
+            </table>
+          </details>
+        </Show>
+      </Show>
+    </div>
+  );
+}
