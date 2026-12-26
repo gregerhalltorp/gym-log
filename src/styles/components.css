@@ -39,3 +39,5 @@
 #toast{position:fixed;z-index:7;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));top:calc(70px + env(safe-area-inset-top));max-width:520px;margin:0 auto;background:var(--bar);color:var(--bar-ink);border-radius:12px;padding:8px 8px 8px 14px;display:flex;align-items:center;gap:8px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 #toast span{flex:1;font-weight:600}
 #toast .x{min-width:44px;min-height:44px;border:0;background:none;color:var(--bar-ink);font-size:26px;line-height:1;opacity:.8}
+/* Something to be careful with or avoid (shared/limits.ts). */
+.warn{color:var(--acc);font-weight:600;font-size:14px}

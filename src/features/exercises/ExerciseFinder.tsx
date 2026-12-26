@@ -3,9 +3,11 @@
 
 import './exercises.css';
 import { createMemo, For, Show } from 'solid-js';
-import type { Exercise, Pattern } from '@shared/types';
+import { nice } from '@shared/format';
+import { verdict, verdictText } from '@shared/limits';
+import type { Exercise, Limit, Pattern } from '@shared/types';
 import { mainMuscles } from './alternatives';
-import { nice, PATTERN_CHOICES } from './bank';
+import { PATTERN_CHOICES } from './bank';
 import { find, PLACES, type Place, type Query } from './find';
 
 export interface ExerciseFinderProps {
@@ -13,6 +15,8 @@ export interface ExerciseFinderProps {
   query: Query;
   onQuery: (q: Query) => void;
   onPick: (id: string) => void;
+  /** What the person watches out for; exercises it applies to are marked. */
+  limits: readonly Limit[] | undefined;
   /** Marked in the list. */
   current?: string;
   includeArchived?: boolean;
@@ -49,9 +53,9 @@ export function ExerciseFinder(props: ExerciseFinderProps) {
             <li>
               <button data-x={x().id} aria-current={x().id === props.current ? 'true' : undefined} onClick={() => props.onPick(x().id)}>
                 <b>{x().name}</b>
-                <Show when={x().feels === 'hurts'}><span class="hurts">Hurts</span></Show>
                 <Show when={x().archived}><span class="mute">Archived</span></Show>
                 <span class="mute fabout">{about(x())}</span>
+                <Show when={verdictText(verdict(x(), props.limits))}>{t => <span class="warn">{t()}</span>}</Show>
               </button>
             </li>
           )}

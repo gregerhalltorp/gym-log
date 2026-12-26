@@ -4,6 +4,7 @@
 import { For, Show } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { JOINTS } from '@shared/data';
+import { nice } from '@shared/format';
 import type { Exercise, Level, Load, Measure, Muscle, Pattern, Strain } from '@shared/types';
 import * as B from './bank';
 
@@ -12,6 +13,7 @@ export interface ExerciseFormProps {
   alternatives: { name: string; direction: string }[];
   canDelete: boolean;
   edit: (change: (x: B.ExerciseDraft) => void) => void;
+  onFeels: (feels: Exercise['feels']) => void;
   onDelete: () => void;
 }
 
@@ -48,7 +50,7 @@ export function ExerciseForm(props: ExerciseFormProps) {
       </label>
       <label class="lab">How it feels for you
         <Select id="ex-feels" value={x().feels ?? ''} choices={B.FEELS_CHOICES} none="— not said —"
-          onChange={v => props.edit(d => { if (v) d.feels = v as Exercise['feels']; else delete d.feels; })} />
+          onChange={v => props.onFeels((v || undefined) as Exercise['feels'])} />
       </label>
       <Show when={x().feels === 'hurts'}><p class="mute">Won’t be suggested as an alternative.</p></Show>
       <div class="pg">
@@ -76,7 +78,7 @@ export function ExerciseForm(props: ExerciseFormProps) {
               onChange={v => props.edit(d => { const q = d.muscles[i()]; if (q) q.muscle = v as Muscle; })} />
             <Select id={`exa-${i()}`} label="Activation" value={String(m.activation)} choices={ACTIVATION_CHOICES}
               onChange={v => props.edit(d => { const q = d.muscles[i()]; if (q) q.activation = Number(v); })} />
-            <button class="btn" data-a="rmmuscle" aria-label={`Remove ${B.nice(m.muscle)}`} onClick={() => props.edit(d => B.removeMuscle(d, i()))}>Remove</button>
+            <button class="btn" data-a="rmmuscle" aria-label={`Remove ${nice(m.muscle)}`} onClick={() => props.edit(d => B.removeMuscle(d, i()))}>Remove</button>
           </div>
         )}
       </For>
@@ -103,7 +105,7 @@ export function ExerciseForm(props: ExerciseFormProps) {
         <div class="pg">
           <For each={JOINTS}>
             {j => (
-              <label class="lab">{B.nice(j)}
+              <label class="lab">{nice(j)}
                 <Select id={`exj-${j}`} value={String(x().joints?.[j] ?? '')} choices={B.STRAIN_CHOICES} none="–"
                   onChange={v => props.edit(d => B.setStrain(d, j, v ? (Number(v) as Strain) : null))} />
               </label>

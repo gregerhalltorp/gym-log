@@ -1,6 +1,7 @@
 // Alternatives and progression: exercises with the same movement pattern and a similar
 // enough muscle profile. Pure functions only. See docs/data-model.md.
 
+import { verdict } from '@shared/limits';
 import type { Data, Exercise, Muscle } from '@shared/types';
 
 export const SIMILARITY_THRESHOLD = 0.85;
@@ -44,15 +45,15 @@ const intensityOn = (ex: HasMuscles, muscles: Muscle[]): number => {
 /**
  * Alternatives to an exercise: same movement pattern and a similar enough muscle profile,
  * each marked softer, harder or similar relative to `exId`, most similar first.
- * Archived exercises, and ones marked as hurting, are left out.
+ * Archived exercises, and ones to avoid (marked as hurting, or by the person's limits), are left out.
  */
-export function alternatives(data: Pick<Data, 'exercises'>, exId: string, threshold = SIMILARITY_THRESHOLD): Alternative[] {
+export function alternatives(data: Pick<Data, 'exercises' | 'limits'>, exId: string, threshold = SIMILARITY_THRESHOLD): Alternative[] {
   const base = data.exercises[exId];
   if (!base || !base.pattern) return [];
   const main = mainMuscles(base), baseLoad = intensityOn(base, main);
   const out: Alternative[] = [];
   for (const ex of Object.values(data.exercises)) {
-    if (ex.id === exId || ex.archived || ex.feels === 'hurts' || ex.pattern !== base.pattern) continue;
+    if (ex.id === exId || ex.archived || ex.pattern !== base.pattern || verdict(ex, data.limits).level === 'avoid') continue;
     const sim = similarity(base, ex);
     if (sim < threshold) continue;
     const load = intensityOn(ex, main);

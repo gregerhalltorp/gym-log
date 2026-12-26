@@ -79,6 +79,16 @@ describe('Exercises screen', () => {
     expect(alts()).not.toContain('Bench press (');
   });
 
+  test('a verdict given elsewhere isn’t lost when an open draft is saved', () => {
+    open('plank');
+    type('#ex-notes', 'Squeeze glutes');
+    view!.hide(); // to Train…
+    fake.ctx.update(d => { d.exercises['bench-press']!.feels = 'hurts'; });
+    view!.show(); // …and back
+    click('#exsave');
+    expect([data().exercises['plank']!.notes, data().exercises['bench-press']!.feels]).toEqual(['Squeeze glutes', 'hurts']);
+  });
+
   test('alternatives follow the draft as you edit', () => {
     open('reverse-crunch');
     const before = alts();

@@ -18,6 +18,10 @@ export interface EntryCardProps {
   last: LastTime | null;
   /** Exercises to choose from in this slot; empty when there's no choice. */
   options: PickerOption[];
+  /** "Careful: hanging"; empty when there's nothing to watch out for. */
+  warning: string;
+  /** Mark the exercise as hurting, or take that back. */
+  onHurt: (hurts: boolean) => void;
   onSet: (set: number, field: 'w' | 'r', text: string) => void;
   /** The first set's weight was typed; it was `before`. */
   onFirstWeight: (before: string) => void;
@@ -65,6 +69,12 @@ export function EntryCard(props: EntryCardProps) {
         <h3>{name()}</h3>
         <div class="tgt">{target()}</div>
         <Show when={props.slot?.hint}>{hint => <div class="hint">{hint()}</div>}</Show>
+        <Show when={props.warning}>
+          <div class="warn">
+            {props.warning}
+            <Show when={props.exercise?.feels === 'hurts'}> <button class="undo" data-a="unhurt" onClick={() => props.onHurt(false)}>Undo</button></Show>
+          </div>
+        </Show>
         <Show when={props.options.length > 1}>
           <label class="pick">
             <span>Exercise</span>
@@ -121,6 +131,9 @@ export function EntryCard(props: EntryCardProps) {
             <button class="btn pri" data-a="rest" onClick={() => props.onRest(rest())}>Rest {mmss(rest())}</button>
           </Show>
           <button class="btn" data-a="skip" onClick={() => props.onSkip(true)}>Skip</button>
+          <Show when={props.exercise && props.exercise.feels !== 'hurts'}>
+            <button class="btn" data-a="hurt" onClick={() => props.onHurt(true)}>This hurt</button>
+          </Show>
         </div>
       </div>
     </Show>

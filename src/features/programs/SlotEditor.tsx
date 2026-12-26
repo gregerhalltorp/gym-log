@@ -1,6 +1,7 @@
 // One slot of a program: exercise, sets, reps, rest, hint, and move/remove buttons.
 // Display only; every change goes out through a callback.
 
+import { Show } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import type { SlotForm } from './editor';
 
@@ -12,6 +13,11 @@ export interface SlotEditorProps {
   last: boolean;
   /** The exercise's name. */
   name: string;
+  /** "Avoid: hanging"; empty when there's nothing to watch out for. */
+  warning: string;
+  /** A better exercise, when this one should be avoided. */
+  swap: { id: string; name: string } | null;
+  onSwap: (id: string) => void;
   /** The list to pick another exercise from, while it's open. */
   picker: JSX.Element | null;
   /** Open or close that list. */
@@ -30,6 +36,10 @@ export function SlotEditor(props: SlotEditorProps) {
         <b id={`pn-${props.slot.id}`}>{props.name}</b>
         <button class="btn" data-a="pick" aria-expanded={props.picker ? 'true' : 'false'} onClick={() => props.onPicking()}>{props.picker ? 'Cancel' : 'Change'}</button>
       </div>
+      <Show when={props.warning}>
+        <div class="warn">{props.warning}</div>
+        <Show when={props.swap}>{s => <div><button class="btn" data-a="swap" onClick={() => props.onSwap(s().id)}>Swap to {s().name}</button></div>}</Show>
+      </Show>
       {props.picker}
       <div class="pg">
         <label class="lab">Sets<input id={`ps-${props.slot.id}`} inputmode="numeric" value={props.slot.sets} onInput={field('sets')} /></label>

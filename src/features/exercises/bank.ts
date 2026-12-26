@@ -3,6 +3,8 @@
 // draft change it in place.
 
 import { clone, EQUIPMENT, MUSCLES, PATTERNS, POSITIONS, uniqueId } from '@shared/data';
+import { nice } from '@shared/format';
+import { positionLabel } from '@shared/limits';
 import type { Data, Equipment, Exercise, Joint, Load, Measure, Muscle, Position, Strain } from '@shared/types';
 import { alternatives, type Direction } from './alternatives';
 
@@ -11,9 +13,6 @@ export type ExerciseDraft = Exercise & { _new?: true };
 export type BankForm = Record<string, ExerciseDraft>;
 
 export interface Choice<T extends string = string> { id: T; label: string }
-
-/** "upper-back" → "upper back". */
-export const nice = (s: string) => s.replace(/-/g, ' ');
 
 export const PATTERN_CHOICES: Choice[] = PATTERNS.map(p => ({ id: p, label: nice(p) }));
 export const MUSCLE_CHOICES: Choice<Muscle>[] = MUSCLES.map(m => ({ id: m, label: nice(m) }));
@@ -25,7 +24,7 @@ export const LEVEL_CHOICES: Choice[] = [{ id: '1', label: 'Beginner' }, { id: '2
 export const STRAIN_CHOICES: Choice[] = [{ id: '1', label: '1 a little' }, { id: '2', label: '2 real load' }, { id: '3', label: '3 heavy' }];
 export const FEELS_CHOICES: Choice[] = [{ id: 'works', label: 'Works for me' }, { id: 'hurts', label: 'Hurts' }];
 export const EQUIPMENT_CHOICES: Choice<Equipment>[] = EQUIPMENT.map(e => ({ id: e, label: nice(e) }));
-export const POSITION_CHOICES: Choice<Position>[] = POSITIONS.map(p => ({ id: p, label: p === 'arms-back' ? 'arms turned or pulled back' : nice(p) }));
+export const POSITION_CHOICES: Choice<Position>[] = POSITIONS.map(p => ({ id: p, label: positionLabel(p) }));
 
 /** `list` with `item` added, or taken out if it was there. */
 export function toggled<T>(list: readonly T[] | undefined, item: T): T[] {
@@ -65,8 +64,8 @@ export function inUse(data: Pick<Data, 'sessions' | 'programs'>, id: string): bo
 }
 
 /** Alternatives to show for an exercise in the draft, with names. */
-export function alternativeNames(form: BankForm, id: string): { name: string; direction: Direction }[] {
-  return alternatives({ exercises: form }, id).map(a => ({ name: form[a.id]?.name ?? a.id, direction: a.direction }));
+export function alternativeNames(form: BankForm, id: string, limits: Data['limits'] = []): { name: string; direction: Direction }[] {
+  return alternatives({ exercises: form, limits }, id).map(a => ({ name: form[a.id]?.name ?? a.id, direction: a.direction }));
 }
 
 /**

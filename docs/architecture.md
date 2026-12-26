@@ -29,10 +29,11 @@ src/
     app-data.ts           the data as one Solid store: read reactively, write with update()
     upgrade.ts  seed.ts   version 1 → 2 upgrade; starting program
     catalogue.ts          the exercises that come with the app, and bringing older data up to date with them
+    limits.ts             what to be careful with or avoid: verdict(), used by every slice (docs/limits.md)
     catalogue.json        one exercise per line (scored by docs/exercise-scoring.md)
     dom.ts                $(), app version
     toast.tsx             the notice at the top of the screen (text or JSX, with a close button)
-    data.test.ts  format.test.ts  upgrade.test.ts  app-data.test.ts  catalogue.test.ts  toast.test.tsx
+    data.test.ts  format.test.ts  upgrade.test.ts  app-data.test.ts  catalogue.test.ts  limits.test.ts  toast.test.tsx
   features/
     train/                Solid. Program tiles, session cards, exercise picker, skip
       index.ts            public API
@@ -67,6 +68,8 @@ src/
       index.ts  Updates.tsx
       version.ts          rules: when to say "Updated to version x"
       version.test.ts
+    limits/               Solid. Limits and the exercises marked as hurting or working
+      index.ts  Limits.tsx  limits.css  Limits.test.tsx
     muscles/              Solid. The muscle map, shown by Programs and Train's finish summary
       index.ts  MuscleMap.tsx  muscles.css
       load.ts             rules: hard sets per muscle for a program or a session, colour steps

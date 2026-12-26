@@ -80,6 +80,13 @@ describe('app routes', () => {
     expect(url()).toBe('/train');
   });
 
+  test('Limits has its own URL under the Program tab', async () => {
+    await tap('#nav a[data-v="program"]');
+    await tap('#pmode a[data-m="limits"]');
+    expect([url(), activeTab()]).toEqual(['/program/limits', ['program']]);
+    expect($('#joints')).not.toBeNull();
+  });
+
   test('a Programs draft survives going to Train and back', async () => {
     await tap('#nav a[data-v="program"]');
     await type('#prname', 'Legs');

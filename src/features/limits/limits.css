@@ -1,0 +1,14 @@
+/* Limits: limit cards, the questions per joint, marked exercises. */
+#limits h2{margin:20px 0 8px}
+.lhead{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:18px}
+.llevel{font-size:14px;font-weight:600;color:var(--mute)}
+.llevel.avoid{color:var(--acc)}
+.over{border-left:3px solid var(--acc);padding-left:12px}
+.over p{margin:0;font-weight:600}
+.lchoice{display:grid;gap:6px;padding:10px 0;border-top:1px solid var(--line)}
+.lchoice .mute{display:block;font-size:14px}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.levels button{min-height:44px;border:0;background:var(--bg);font-weight:600}
+.levels button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.marked{list-style:none;margin:0;padding:0}
+.marked li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}

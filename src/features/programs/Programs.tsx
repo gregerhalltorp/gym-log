@@ -7,8 +7,9 @@ import { createMemo, createSignal, createStore, flush, For, onSettled, Show, sna
 import { clone } from '@shared/data';
 import type { AppContext, Slice } from '@shared/context';
 import type { Data } from '@shared/types';
-import { emptyQuery, ExerciseFinder, type Query } from '@features/exercises';
+import { alternatives, emptyQuery, ExerciseFinder, type Query } from '@features/exercises';
 import { MuscleMap, muscleLoads, plannedWork } from '@features/muscles';
+import { verdict, verdictText } from '@shared/limits';
 import * as E from './editor';
 import { SlotEditor } from './SlotEditor';
 
@@ -62,6 +63,14 @@ export function create(ctx: AppContext): Slice {
       const c = current();
       return (c && form.programs[c]) || tabs()[0] || null;
     });
+    const warning = (id: string) => { const x = data().exercises[id]; return x ? verdictText(verdict(x, data().limits)) : ''; };
+    /** For an exercise to avoid: the closest alternative with nothing to watch out for, or else any. */
+    function swapFor(id: string): { id: string; name: string } | null {
+      const d = data(), x = d.exercises[id];
+      if (!x || verdict(x, d.limits).level !== 'avoid') return null;
+      const alts = alternatives(d, id), best = alts.find(a => verdict(d.exercises[a.id]!, d.limits).level === 'ok') ?? alts[0];
+      return best ? { id: best.id, name: d.exercises[best.id]!.name } : null;
+    }
     /** Open the list for a slot, on the same kind of movement; or close it. */
     function pick(slot: E.SlotForm): void {
       if (picking() === slot.id) { setPicking(null); return; }
@@ -115,9 +124,12 @@ export function create(ctx: AppContext): Slice {
                       first={i() === 0}
                       last={i() === p().slots.length - 1}
                       name={E.exerciseLabel(data(), slot.exercise)}
+                      warning={warning(slot.exercise)}
+                      swap={swapFor(slot.exercise)}
+                      onSwap={id => changeProgram(p().id, x => { const s = x.slots[i()]; if (s) s.exercise = id; })}
                       onPicking={() => pick(slot)}
                       picker={picking() === slot.id ? (
-                        <ExerciseFinder exercises={data().exercises} current={slot.exercise} query={query()} onQuery={setQuery}
+                        <ExerciseFinder exercises={data().exercises} limits={data().limits} current={slot.exercise} query={query()} onQuery={setQuery}
                           onPick={id => { changeProgram(p().id, x => { const s = x.slots[i()]; if (s) s.exercise = id; }); setPicking(null); }} />
                       ) : null}
                       onField={(field, value) => changeProgram(p().id, x => { const s = x.slots[i()]; if (s) s[field] = value; })}

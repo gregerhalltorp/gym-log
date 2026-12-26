@@ -23,6 +23,19 @@ export type Position =
   | 'hanging' | 'arms-overhead' | 'arms-back' | 'wrists-bent-back' | 'bent-forward' | 'back-rounding' | 'twisting'
   | 'deep-knee-bend' | 'kneeling' | 'held-still';
 
+export type LimitLevel = 'careful' | 'avoid';
+
+/** Something a person watches out for. See docs/limits.md. */
+export interface Limit {
+  on: { position: Position } | { joint: Joint };
+  /** careful: allowed, but marked. avoid: not suggested. */
+  level: LimitLevel;
+  /** Free text: "fine once warm". */
+  note: string;
+  /** YYYY-MM-DD: after this day the app asks whether it still applies. */
+  until?: string;
+}
+
 /** 1 beginner, 2 some experience, 3 advanced. */
 export type Level = 1 | 2 | 3;
 
@@ -126,6 +139,8 @@ export interface Session {
 export interface Settings {
   /** Last backup export (ms since 1970). */
   lastBackup?: number;
+  /** Positions the app has asked about and that aren't a problem. */
+  notLimits?: Position[];
 }
 
 export interface Data {
@@ -135,6 +150,8 @@ export interface Data {
   exercises: Record<string, Exercise>;
   programs: Record<string, Program>;
   sessions: Record<string, Session>;
+  /** What to be careful with or avoid; at most one per position or joint. */
+  limits?: Limit[];
   settings: Settings;
 }
 

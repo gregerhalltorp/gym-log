@@ -8,7 +8,8 @@ import { clone, orderedEntries, programList, sessionHasData, sessionId, sessionN
 import { dateLabel, today } from '@shared/format';
 import * as store from '@shared/store';
 import type { AppContext, Slice } from '@shared/context';
-import type { Data } from '@shared/types';
+import type { Data, Exercise } from '@shared/types';
+import { verdict, verdictText } from '@shared/limits';
 import { alternatives } from '@features/exercises';
 import { doneWork, muscleLoads } from '@features/muscles';
 import { start as startTimer } from '@features/timer';
@@ -115,6 +116,17 @@ export function create(ctx: AppContext): Slice<TrainProps> {
     changed();
     saveNow();
   }
+  /** What exercises were marked as before "This hurt", for Undo. */
+  const before: Record<string, Exercise['feels']> = {};
+  function markHurt(id: string, hurts: boolean): void {
+    ctx.update(d => {
+      const x = d.exercises[id];
+      if (!x) return;
+      if (hurts) { before[id] = x.feels; x.feels = 'hurts'; }
+      else if (before[id]) x.feels = before[id];
+      else delete x.feels;
+    });
+  }
   addEventListener('pagehide', () => { if (saveTimer) saveNow(); });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && saveTimer) saveNow(); });
 
@@ -160,13 +172,15 @@ export function create(ctx: AppContext): Slice<TrainProps> {
     });
     const entries = createMemo(() => orderedEntries(data(), form));
     const slotOf = (e: EntryForm) => data().programs[form.program]?.slots.find(s => s.id === e.slot);
+    const warning = (id: string) => { const x = data().exercises[id]; return x ? verdictText(verdict(x, data().limits)) : ''; };
+    const careful = (id: string) => { const x = data().exercises[id]; return !!x && verdict(x, data().limits).level === 'careful'; };
     const options = (e: EntryForm): PickerOption[] => {
       const d = data(), planned = slotOf(e)?.exercise ?? e.exercise, alts = alternatives(d, planned);
       const ids = [planned, ...alts.map(a => a.id)];
       if (!ids.includes(e.exercise)) ids.push(e.exercise);
       return ids.map(id => {
         const a = alts.find(x => x.id === id);
-        return { id, label: (d.exercises[id]?.name ?? id) + (id === planned ? ' (planned)' : a && a.direction !== 'similar' ? ` · ${a.direction}` : '') };
+        return { id, label: (d.exercises[id]?.name ?? id) + (id === planned ? ' (planned)' : a && a.direction !== 'similar' ? ` · ${a.direction}` : '') + (careful(id) ? ' · careful' : '') };
       });
     };
 
@@ -208,6 +222,8 @@ export function create(ctx: AppContext): Slice<TrainProps> {
                   options={options(e)}
                   onSet={(i, field, text) => edit(e, x => { const s = x.sets[i]; if (s) s[field] = text; })}
                   onFirstWeight={before => edit(e, x => fillWeights(x, before))}
+                  warning={warning(e.exercise)}
+                  onHurt={hurts => markHurt(e.exercise, hurts)}
                   onNote={text => edit(e, x => { x.note = text; })}
                   onPick={id => edit(e, x => { pickExercise(ctx.data(), x, id); })}
                   onAddSet={() => edit(e, addSet)}

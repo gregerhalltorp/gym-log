@@ -12,6 +12,13 @@ describe('backups', () => {
     assert.equal(b.schema, 2); assert.equal(b.exported, '2026-12-21T10:00:00.000Z');
     assert.deepEqual(B.readBackup(b), d);
   });
+  test('importing merges limits, one per thing', () => {
+    const mine = seed(), theirs = seed();
+    mine.limits = [{ on: { joint: 'knee' }, level: 'careful', note: 'mine' }, { on: { joint: 'hip' }, level: 'avoid', note: '' }];
+    theirs.limits = [{ on: { joint: 'knee' }, level: 'avoid', note: 'theirs' }];
+    assert.deepEqual(B.mergeData(mine, theirs).limits, [mine.limits[1], theirs.limits[0]]);
+    assert.deepEqual(B.mergeData(mine, seed()).limits, mine.limits);
+  });
   test('version 1 files are upgraded', () => {
     const d = B.readBackup(v1Fixture());
     assert.equal(d.schema, 2);

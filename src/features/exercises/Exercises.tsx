@@ -5,7 +5,7 @@ import './exercises.css';
 import { createMemo, createSignal, createStore, flush, onSettled, Show, snapshot } from 'solid-js';
 import { clone } from '@shared/data';
 import type { AppContext, Slice } from '@shared/context';
-import type { Data } from '@shared/types';
+import type { Data, Exercise } from '@shared/types';
 import * as B from './bank';
 import { emptyQuery, type Query } from './find';
 import { ExerciseFinder } from './ExerciseFinder';
@@ -29,6 +29,24 @@ export function create(ctx: AppContext): Slice {
     setForm(f => { fn(f.exercises); });
     setDirty(true);
     setStatus('Unsaved changes');
+  }
+
+  /** How an exercise feels is saved at once, not with the draft: it's also set in Train and Limits. */
+  function setFeels(id: string, feels: Exercise['feels']): void {
+    const set = (x: Exercise | undefined) => { if (!x) return; if (feels) x.feels = feels; else delete x.feels; };
+    setForm(f => { set(f.exercises[id]); });
+    if (ctx.data().exercises[id]) ctx.update(d => { set(d.exercises[id]); });
+    else setDirty(true); // a new exercise that isn't saved yet
+  }
+  /** Take over verdicts given elsewhere while a draft was left open. */
+  function syncFeels(): void {
+    setForm(f => {
+      for (const [id, x] of Object.entries(ctx.data().exercises)) {
+        const mine = f.exercises[id];
+        if (!mine) continue;
+        if (x.feels) mine.feels = x.feels; else delete mine.feels;
+      }
+    });
   }
 
   function save(): void {
@@ -55,7 +73,7 @@ export function create(ctx: AppContext): Slice {
 
   function ExercisesView() {
     // Opening the screen starts a fresh draft from the saved data, unless one is being edited.
-    onSettled(() => { if (!dirty()) { load(); setStatus(''); } });
+    onSettled(() => { if (dirty()) syncFeels(); else { load(); setStatus(''); } });
     /** The exercise being edited; null shows the list. */
     const shown = createMemo(() => { const c = current(); return (c && form.exercises[c]) || null; });
 
@@ -68,14 +86,15 @@ export function create(ctx: AppContext): Slice {
         <div id="exedit">
           <Show
             when={shown()}
-            fallback={<ExerciseFinder exercises={form.exercises} includeArchived query={query()} onQuery={setQuery} onPick={id => { setCurrent(id); window.scrollTo(0, 0); }} />}
+            fallback={<ExerciseFinder exercises={form.exercises} includeArchived limits={data().limits} query={query()} onQuery={setQuery} onPick={id => { setCurrent(id); window.scrollTo(0, 0); }} />}
           >
             {x => (
               <ExerciseForm
                 exercise={x()}
-                alternatives={B.alternativeNames(form.exercises, x().id)}
+                alternatives={B.alternativeNames(form.exercises, x().id, data().limits)}
                 canDelete={!B.inUse(data(), x().id)}
                 edit={fn => change(exs => { const d = exs[x().id]; if (d) fn(d); })}
+                onFeels={feels => setFeels(x().id, feels)}
                 onDelete={() => { const id = x().id; change(exs => { delete exs[id]; }); setCurrent(null); }}
               />
             )}

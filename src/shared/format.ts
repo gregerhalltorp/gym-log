@@ -61,3 +61,6 @@ export function restSeconds(text: string | undefined): number {
   if (!m) return 0;
   return /min/.test(String(text)) ? +m[1]! * 60 : +m[1]!;
 }
+
+/** "upper-back" → "upper back". */
+export const nice = (s: string): string => s.replace(/-/g, ' ');

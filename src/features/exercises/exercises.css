@@ -12,7 +12,7 @@
 .flist button{display:flex;flex-wrap:wrap;gap:0 10px;align-items:baseline;width:100%;min-height:52px;padding:8px 14px;border:0;background:none;text-align:left}
 .flist button[aria-current]{background:var(--soft)}
 .flist .fabout{flex-basis:100%;font-size:13px}
-.flist .hurts{color:var(--acc);font-size:13px;font-weight:600}
+.flist .warn{flex-basis:100%;font-size:13px}
 .more summary{min-height:44px;padding:10px 0;font-weight:600;cursor:pointer}
 .more[open]{display:grid;gap:8px}
 .toggles{display:flex;flex-wrap:wrap;gap:6px}

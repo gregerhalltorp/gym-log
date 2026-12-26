@@ -121,6 +121,17 @@ describe('Programs screen', () => {
     expect($('#prmuscles')).toBeNull();
   });
 
+  test('a planned exercise to avoid is marked, with a swap that fits', () => {
+    fake.ctx.update(d => { d.exercises['hack-squat']!.feels = 'hurts'; });
+    const slot = () => all('#predit .pex')[0]!;
+    expect(slot().querySelector('.warn')!.textContent).toBe('Avoid: you’ve marked it as hurting');
+    expect(slot().querySelector('[data-a="swap"]')!.textContent).toBe('Swap to Leg press');
+    click('#predit [data-a="swap"]');
+    expect(exercises()[0]).toBe('Leg press');
+    expect(slot().querySelector('.warn')).toBeNull();
+    expect(data().programs['squat-focus']!.slots[0]!.exercise).toBe('hack-squat'); // a draft until Save
+  });
+
   test('unsaved changes survive leaving and coming back; new exercises show up', () => {
     type('#prname', 'Legs');
     view!.hide(); // to another tab…
