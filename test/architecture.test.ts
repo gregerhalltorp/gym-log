@@ -44,6 +44,10 @@ function importsOf(file: string): { spec: string; target: string }[] {
 }
 const sliceOf = (f: string) => f.match(/^src\/features\/([^/]+)\//)?.[1];
 
+test('tests are in a tests/ folder next to what they test', () => {
+  for (const f of [...walk('src'), ...walk('scripts')].filter(isTest)) expect(f).toMatch(/\/tests\/[^/]+$/);
+});
+
 test('every slice has a public index.ts', () => {
   for (const s of slices) expect(exists(`src/features/${s}/index.ts`), s).toBe(true);
 });
