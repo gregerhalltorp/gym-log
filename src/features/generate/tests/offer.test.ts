@@ -1,0 +1,48 @@
+import { test, describe, expect } from 'bun:test';
+import { offer } from '../offer';
+import { newData } from '@shared/upgrade';
+import type { Data, Equipment } from '@shared/types';
+
+const ids = (d: Data, equipment: 'gym' | Equipment[] = 'gym', level: 1 | 2 | 3 = 3) => offer(d, { equipment, level }).exercises.map(o => o.exercise.id);
+
+describe('offer', () => {
+  test('a full gym and no limits: everything that comes with the app', () => {
+    const d = newData(), o = offer(d, { equipment: 'gym', level: 3 });
+    expect(o.exercises.length).toBe(Object.values(d.exercises).filter(x => !x.archived).length);
+    expect(o.gaps).toEqual([]);
+  });
+  test('only what the equipment allows', () => {
+    const some = ids(newData(), ['dumbbells', 'bench']);
+    expect(some).toContain('incline-dumbbell-press');
+    expect(some).toContain('push-ups'); // needs nothing
+    expect(some).not.toContain('bench-press'); // needs a barbell too
+  });
+  test('says which movements are missing without equipment', () => {
+    const { gaps } = offer(newData(), { equipment: [], level: 3 });
+    expect(gaps.filter(g => g.left === 0).map(g => g.movement)).toEqual(['horizontal pulls (rows)', 'vertical pulls (pull-ups, pulldowns)']);
+  });
+  test('advanced exercises aren’t for beginners, except what the person says works', () => {
+    const d = newData(), hard = Object.values(d.exercises).find(x => x.level === 3)!.id;
+    expect(ids(d, 'gym', 1)).not.toContain(hard);
+    expect(ids(d, 'gym', 2)).toContain(hard); // one step above is allowed
+    d.exercises[hard]!.feels = 'works';
+    expect(ids(d, 'gym', 1)).toContain(hard);
+  });
+  test('limits: avoid is left out, careful is marked with the reason', () => {
+    const d = newData();
+    d.limits = [{ on: { position: 'hanging' }, level: 'avoid', note: '' }, { on: { position: 'bent-forward' }, level: 'careful', note: '' }];
+    d.exercises['bench-press']!.feels = 'hurts';
+    const o = offer(d, { equipment: 'gym', level: 3 }), of = (id: string) => o.exercises.find(x => x.exercise.id === id);
+    expect(of('pull-ups')).toBeUndefined();
+    expect(of('bench-press')).toBeUndefined();
+    expect(of('barbell-row')!.careful).toBe('bent forward');
+    expect(of('hack-squat')!.careful).toBe('');
+  });
+  test('archived exercises and ones without muscles aren’t offered', () => {
+    const d = newData();
+    d.exercises['plank']!.archived = true;
+    d.exercises['dead-bug']!.muscles = [];
+    expect(ids(d)).not.toContain('plank');
+    expect(ids(d)).not.toContain('dead-bug');
+  });
+});
