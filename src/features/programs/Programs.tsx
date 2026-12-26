@@ -7,7 +7,9 @@ import { createMemo, createSignal, createStore, flush, For, onSettled, Show, sna
 import { clone } from '@shared/data';
 import type { AppContext, Slice } from '@shared/context';
 import type { Data } from '@shared/types';
+import { alternatives, emptyQuery, ExerciseFinder, type Query } from '@features/exercises';
 import { MuscleMap, muscleLoads, plannedWork } from '@features/muscles';
+import { verdict, verdictText } from '@shared/limits';
 import * as E from './editor';
 import { SlotEditor } from './SlotEditor';
 
@@ -17,10 +19,14 @@ export function create(ctx: AppContext): Slice {
   const [current, setCurrent] = createSignal<string | null>(null);
   const [dirty, setDirty] = createSignal(false);
   const [status, setStatus] = createSignal('');
+  /** The slot whose exercise is being changed. */
+  const [picking, setPicking] = createSignal<string | null>(null);
+  const [query, setQuery] = createSignal<Query>(emptyQuery());
   const [showMuscles, setShowMuscles] = createSignal(false);
 
   /** Start the draft again from the saved programs. */
   function load(): void {
+    setPicking(null);
     setForm(f => { f.programs = E.toForm(clone(ctx.data().programs)); });
     setDirty(false);
   }
@@ -57,7 +63,27 @@ export function create(ctx: AppContext): Slice {
       const c = current();
       return (c && form.programs[c]) || tabs()[0] || null;
     });
-    const firstExercise = () => E.exerciseChoices(data(), '')[0]?.id ?? '';
+    const warning = (id: string) => { const x = data().exercises[id]; return x ? verdictText(verdict(x, data().limits)) : ''; };
+    /** For an exercise to avoid: the closest alternative with nothing to watch out for, or else any. */
+    function swapFor(id: string): { id: string; name: string } | null {
+      const d = data(), x = d.exercises[id];
+      if (!x || verdict(x, d.limits).level !== 'avoid') return null;
+      const alts = alternatives(d, id), best = alts.find(a => verdict(d.exercises[a.id]!, d.limits).level === 'ok') ?? alts[0];
+      return best ? { id: best.id, name: d.exercises[best.id]!.name } : null;
+    }
+    /** Open the list for a slot, on the same kind of movement; or close it. */
+    function pick(slot: E.SlotForm): void {
+      if (picking() === slot.id) { setPicking(null); return; }
+      setQuery(emptyQuery(data().exercises[slot.exercise]?.pattern ?? ''));
+      setPicking(slot.id);
+    }
+    /** Add a slot and open the whole list for it. */
+    function addSlot(programId: string): void {
+      let id: string | null = null;
+      changeProgram(programId, x => { E.addSlot(x, E.firstExercise(data())); id = x.slots[x.slots.length - 1]!.id; });
+      setQuery(emptyQuery());
+      setPicking(id);
+    }
 
     return (
       <>
@@ -65,7 +91,7 @@ export function create(ctx: AppContext): Slice {
           <div class="filt">
             <For each={tabs()}>
               {p => (
-                <button data-p={p.id} aria-pressed={p.id === shown()?.id ? 'true' : 'false'} onClick={() => setCurrent(p.id)}>
+                <button data-p={p.id} aria-pressed={p.id === shown()?.id ? 'true' : 'false'} onClick={() => { setCurrent(p.id); setPicking(null); }}>
                   {p.name}{p.archived ? ' (archived)' : ''}
                 </button>
               )}
@@ -97,7 +123,15 @@ export function create(ctx: AppContext): Slice {
                       slot={slot}
                       first={i() === 0}
                       last={i() === p().slots.length - 1}
-                      choices={E.exerciseChoices(data(), slot.exercise)}
+                      name={E.exerciseLabel(data(), slot.exercise)}
+                      warning={warning(slot.exercise)}
+                      swap={swapFor(slot.exercise)}
+                      onSwap={id => changeProgram(p().id, x => { const s = x.slots[i()]; if (s) s.exercise = id; })}
+                      onPicking={() => pick(slot)}
+                      picker={picking() === slot.id ? (
+                        <ExerciseFinder exercises={data().exercises} limits={data().limits} current={slot.exercise} query={query()} onQuery={setQuery}
+                          onPick={id => { changeProgram(p().id, x => { const s = x.slots[i()]; if (s) s.exercise = id; }); setPicking(null); }} />
+                      ) : null}
                       onField={(field, value) => changeProgram(p().id, x => { const s = x.slots[i()]; if (s) s[field] = value; })}
                       onMove={step => changeProgram(p().id, x => E.moveSlot(x, i(), step))}
                       onRemove={() => changeProgram(p().id, x => E.removeSlot(x, i()))}
@@ -105,7 +139,7 @@ export function create(ctx: AppContext): Slice {
                   )}
                 </For>
                 <div class="acts">
-                  <button class="btn" data-a="newslot" onClick={() => changeProgram(p().id, x => E.addSlot(x, firstExercise()))}>+ Add exercise</button>
+                  <button class="btn" data-a="newslot" onClick={() => addSlot(p().id)}>+ Add exercise</button>
                   <Show
                     when={p().archived}
                     fallback={

@@ -1,6 +1,20 @@
-/* Exercise bank editor: exercise picker, muscle rows, alternatives line. */
-.pickrow{align-items:flex-end;margin:12px 0}.pickrow .grow{flex:1}
+/* Exercise bank: the searchable list (also used by Programs), muscle rows, alternatives line. */
+#expick{margin:12px 0}
 .mrow{display:grid;grid-template-columns:minmax(0,1fr) 72px auto;gap:6px;align-items:center}
 .mrow select{min-height:44px;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:var(--radius);background:var(--bg)}
 .pex h3.sub{font-size:20px;margin-top:6px}.pex h3.sub .mute{font:400 13px Barlow,system-ui,sans-serif}
 .alts{margin:0;font-size:15px}
+.finder{display:grid;gap:8px}
+.ffilters{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fcount{margin:0;font-size:14px}
+.flist{list-style:none;margin:0 0 12px;padding:0;border:1px solid var(--line);border-radius:var(--radius-lg);overflow:hidden;background:var(--panel)}
+.flist li+li{border-top:1px solid var(--line)}
+.flist button{display:flex;flex-wrap:wrap;gap:0 10px;align-items:baseline;width:100%;min-height:52px;padding:8px 14px;border:0;background:none;text-align:left}
+.flist button[aria-current]{background:var(--soft)}
+.flist .fabout{flex-basis:100%;font-size:13px}
+.flist .warn{flex-basis:100%;font-size:13px}
+.more summary{min-height:44px;padding:10px 0;font-weight:600;cursor:pointer}
+.more[open]{display:grid;gap:8px}
+.toggles{display:flex;flex-wrap:wrap;gap:6px}
+.toggles button{min-height:44px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:var(--bg);font-size:15px}
+.toggles button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}

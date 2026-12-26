@@ -3,7 +3,12 @@ import assert from 'node:assert/strict';
 import * as A from './alternatives';
 import { seedData } from '@shared/upgrade';
 
-const seed = () => seedData();
+/** The first 27 exercises: the ones the table in docs/data-model.md covers. */
+function seed() {
+  const d = seedData();
+  d.exercises = Object.fromEntries(Object.entries(d.exercises).slice(0, 27));
+  return d;
+}
 
 describe('alternatives', () => {
   test('match the table in docs/data-model.md', () => {
@@ -20,8 +25,9 @@ describe('alternatives', () => {
     for (const id of ['overhead-press', 'romanian-deadlift', 'calf-raises', 'plank', 'side-plank', 'pallof-press', 'farmers-carry'])
       assert.deepEqual(alt(id), [], id);
   });
-  test('are mutual', () => {
-    const d = seed();
+  test('are mutual, in the whole catalogue', () => {
+    const d = seedData();
+    for (const [id, e] of Object.entries(d.exercises)) if (e.archived) delete d.exercises[id];
     for (const e of Object.values(d.exercises)) for (const a of A.alternatives(d, e.id))
       assert.ok(A.alternatives(d, a.id).some(b => b.id === e.id), `${e.id} <-> ${a.id}`);
   });
@@ -42,6 +48,11 @@ describe('alternatives', () => {
     d.exercises['lying-leg-raises'].pattern = null;
     assert.ok(!A.alternatives(d, 'captains-chair-knee-raises').some(a => a.id === 'lying-leg-raises'));
     assert.deepEqual(A.alternatives(d, 'lying-leg-raises'), []);
+  });
+  test('leave out exercises that hurt', () => {
+    const d = seed();
+    d.exercises['leg-press'].feels = 'hurts';
+    assert.deepEqual(A.alternatives(d, 'hack-squat').map(a => a.id), ['goblet-squat']);
   });
   test('similarity is symmetric and 1 for identical profiles', () => {
     const d = seed(), a = d.exercises['bench-press'], b = d.exercises['overhead-press'];

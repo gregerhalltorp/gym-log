@@ -42,6 +42,7 @@ A router gives each screen a URL, makes back and forward work, and replaces the 
 | `#/history` | History | |
 | `#/program/programs` | Programs | |
 | `#/program/exercises` | Exercises | |
+| `#/program/limits` | Limits | |
 | `#/program` | goes to whichever of the two was used last | Same as today's Program tab |
 | `#/app` | App page (backup, version) | |
 | anything else | goes to `#/` | |

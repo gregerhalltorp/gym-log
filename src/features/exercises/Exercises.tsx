@@ -1,18 +1,21 @@
-// Exercise bank screen (Program → Exercises): pick an exercise and edit it. Changes are a
+// Exercise bank screen (Program → Exercises): find an exercise and edit it. Changes are a
 // draft (bank.ts) until Save. State lives here; ExerciseForm displays one exercise.
 
 import './exercises.css';
-import { createMemo, createSignal, createStore, flush, For, onSettled, Show, snapshot } from 'solid-js';
+import { createMemo, createSignal, createStore, flush, onSettled, Show, snapshot } from 'solid-js';
 import { clone } from '@shared/data';
 import type { AppContext, Slice } from '@shared/context';
-import type { Data } from '@shared/types';
+import type { Data, Exercise } from '@shared/types';
 import * as B from './bank';
+import { emptyQuery, type Query } from './find';
+import { ExerciseFinder } from './ExerciseFinder';
 import { ExerciseForm } from './ExerciseForm';
 
 export function create(ctx: AppContext): Slice {
   const data = (): Data => ctx.data();
   const [form, setForm] = createStore<{ exercises: B.BankForm }>({ exercises: {} });
   const [current, setCurrent] = createSignal<string | null>(null);
+  const [query, setQuery] = createSignal<Query>(emptyQuery());
   const [dirty, setDirty] = createSignal(false);
   const [status, setStatus] = createSignal('');
 
@@ -26,6 +29,24 @@ export function create(ctx: AppContext): Slice {
     setForm(f => { fn(f.exercises); });
     setDirty(true);
     setStatus('Unsaved changes');
+  }
+
+  /** How an exercise feels is saved at once, not with the draft: it's also set in Train and Limits. */
+  function setFeels(id: string, feels: Exercise['feels']): void {
+    const set = (x: Exercise | undefined) => { if (!x) return; if (feels) x.feels = feels; else delete x.feels; };
+    setForm(f => { set(f.exercises[id]); });
+    if (ctx.data().exercises[id]) ctx.update(d => { set(d.exercises[id]); });
+    else setDirty(true); // a new exercise that isn't saved yet
+  }
+  /** Take over verdicts given elsewhere while a draft was left open. */
+  function syncFeels(): void {
+    setForm(f => {
+      for (const [id, x] of Object.entries(ctx.data().exercises)) {
+        const mine = f.exercises[id];
+        if (!mine) continue;
+        if (x.feels) mine.feels = x.feels; else delete mine.feels;
+      }
+    });
   }
 
   function save(): void {
@@ -52,35 +73,29 @@ export function create(ctx: AppContext): Slice {
 
   function ExercisesView() {
     // Opening the screen starts a fresh draft from the saved data, unless one is being edited.
-    onSettled(() => { if (!dirty()) { load(); setStatus(''); } });
-    const choices = createMemo(() => B.exerciseChoices(form.exercises));
-    /** The exercise on screen: the one picked, or the first if that one is gone. */
-    const shown = createMemo(() => {
-      const c = current();
-      return (c && form.exercises[c]) || form.exercises[choices()[0]?.id ?? ''] || null;
-    });
+    onSettled(() => { if (dirty()) syncFeels(); else { load(); setStatus(''); } });
+    /** The exercise being edited; null shows the list. */
+    const shown = createMemo(() => { const c = current(); return (c && form.exercises[c]) || null; });
 
     return (
       <>
-        <div id="expick">
-          <div class="acts pickrow">
-            <label class="lab grow">Exercise
-              <select id="exsel" value={shown()?.id ?? ''} onChange={e => setCurrent(e.currentTarget.value)}>
-                <For each={choices()}>{c => <option value={c.id} selected={c.id === shown()?.id}>{c.label}</option>}</For>
-              </select>
-            </label>
-            <button class="btn" data-a="newex" onClick={addNew}>+ New</button>
-          </div>
+        <div id="expick" class="acts">
+          <Show when={shown()}><button class="btn" data-a="list" onClick={() => setCurrent(null)}>‹ All exercises</button></Show>
+          <button class="btn" data-a="newex" onClick={addNew}>+ New exercise</button>
         </div>
         <div id="exedit">
-          <Show when={shown()} fallback={<p class="empty">No exercises yet.</p>}>
+          <Show
+            when={shown()}
+            fallback={<ExerciseFinder exercises={form.exercises} includeArchived limits={data().limits} query={query()} onQuery={setQuery} onPick={id => { setCurrent(id); window.scrollTo(0, 0); }} />}
+          >
             {x => (
               <ExerciseForm
                 exercise={x()}
-                alternatives={B.alternativeNames(form.exercises, x().id)}
+                alternatives={B.alternativeNames(form.exercises, x().id, data().limits)}
                 canDelete={!B.inUse(data(), x().id)}
                 edit={fn => change(exs => { const d = exs[x().id]; if (d) fn(d); })}
-                onDelete={() => change(exs => { delete exs[x().id]; })}
+                onFeels={feels => setFeels(x().id, feels)}
+                onDelete={() => { const id = x().id; change(exs => { delete exs[id]; }); setCurrent(null); }}
               />
             )}
           </Show>

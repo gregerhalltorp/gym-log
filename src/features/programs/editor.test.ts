@@ -49,12 +49,9 @@ describe('programs editor', () => {
     expect(f['hinge-focus']).toBeUndefined();
   });
 
-  test('exercise choices include the current one even when archived', () => {
+  test('a slot names its exercise even when it is archived or gone', () => {
     const d = seedData();
     d.exercises['plank']!.archived = true;
-    const choices = E.exerciseChoices(d, 'plank');
-    expect(choices.at(-1)).toEqual({ id: 'plank', label: 'Plank (archived)' });
-    expect(E.exerciseChoices(d, 'hack-squat').some(c => c.id === 'plank')).toBe(false);
-    expect(E.exerciseChoices(d, 'gone').at(-1)).toEqual({ id: 'gone', label: 'gone (archived)' });
+    expect(['hack-squat', 'plank', 'gone'].map(id => E.exerciseLabel(d, id))).toEqual(['Hack squat', 'Plank (archived)', 'gone (archived)']);
   });
 });

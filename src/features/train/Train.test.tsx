@@ -338,3 +338,38 @@ describe('saving and weights', () => {
     expect($('#saved').textContent).toBe('');
   });
 });
+
+describe('long lists of alternatives', () => {
+  test('show the closest eight first, and the rest on request', async () => {
+    await setUp();
+    const card = all('.card').find(c => c.querySelector('h3')!.textContent === 'Bench press')!, select = card.querySelector('select')!;
+    const values = () => [...select.options].map(o => o.value);
+    expect(values().length).toBe(10); // planned, eight closest, "Show all"
+    expect(values().at(-1)).toBe('all');
+    select.value = 'all';
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+    flush();
+    expect(values()).toContain('push-ups');
+    expect(values()).not.toContain('all');
+    expect(card.querySelector('h3')!.textContent).toBe('Bench press'); // nothing was picked
+  });
+});
+
+describe('limits in Train', () => {
+  test('"This hurt" marks the exercise at once; Undo puts back what it was', async () => {
+    await setUp(d => { d.exercises['hack-squat']!.feels = 'works'; });
+    click('.card[data-e="0"] [data-a="hurt"]');
+    expect(data().exercises['hack-squat']!.feels).toBe('hurts');
+    expect($('.card[data-e="0"] .warn').textContent).toContain('Avoid: you’ve marked it as hurting');
+    click('.card[data-e="0"] [data-a="unhurt"]');
+    expect(data().exercises['hack-squat']!.feels).toBe('works');
+    expect(document.querySelector('.card[data-e="0"] .warn')).toBeNull();
+  });
+  test('limits mark the card and leave exercises to avoid out of the alternatives', async () => {
+    await setUp(d => { d.limits = [{ on: { joint: 'knee' }, level: 'careful', note: 'after warming up' }]; });
+    expect($('.card[data-e="0"] .warn').textContent).toBe('Careful: strain on the knee (after warming up)');
+    expect($('#x-0').textContent).toContain('Smith machine squat · careful');
+    fake.ctx.update(d => { d.limits![0]!.level = 'avoid'; });
+    expect(document.querySelector('#x-0')).toBeNull(); // every alternative strains the knee
+  });
+});

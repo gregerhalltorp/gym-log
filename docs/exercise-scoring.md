@@ -1,6 +1,6 @@
 # Scoring exercises
 
-The rules behind the numbers in the exercise bank, so exercises added later are scored the same way. Scores describe the exercise done with good form, at a weight that makes the last reps hard. They're estimates and can be changed in the app.
+The rules behind the numbers in the exercise bank, so exercises added later are scored the same way. Scores describe the exercise done with good form, at a weight that makes the last reps hard. They're estimates and can be changed in the app. They describe the exercise for anyone: what bothers one particular person goes in that person's own data, never here.
 
 ## Muscles: activation 1–5
 
@@ -28,8 +28,25 @@ How much the exercise asks of a joint, for someone with a sore one. Leave a join
 | 3 | Heavy load, or load at the end of the range, where a sore joint complains first |
 
 - Joints: `shoulder`, `elbow`, `wrist`, `lower-back`, `hip`, `knee`, `ankle`.
-- For shoulders, arms overhead under load or hanging from a bar is 3, and so is holding a bar in a position that twists the shoulder. Pressing or rowing in front of the body is normally 2. So back squats, front squats and good mornings are 3, and bench press is 2.
+- For shoulders, pushing overhead or hanging from a bar is 3, and so is holding a bar on the back or pulling the arms far back. Pressing or rowing in front of the body, and pulling down to the chest, are normally 2.
 - When unsure between two joint scores, pick the higher.
+
+## Positions
+
+Strain says *how much*, positions say *how*. A sore joint often tolerates a heavy load but not a certain position, so these are listed whatever the load:
+
+| Position | Meaning |
+|---|---|
+| `hanging` | Body weight hanging from straight arms |
+| `arms-overhead` | Arms above the head |
+| `arms-back` | Arms turned back (a bar on the back) or pulled behind the body (dips, flies) |
+| `wrists-bent-back` | Weight on bent wrists |
+| `bent-forward` | Upper body leaning forward with a load |
+| `back-rounding` | The lower back bends again and again |
+| `twisting` | The trunk turns against resistance |
+| `deep-knee-bend` | Knees bent to about 90° or more under load |
+| `kneeling` | Weight on the knees |
+| `held-still` | Held in one position instead of moving |
 
 ## Movement pattern
 

@@ -1,14 +1,15 @@
 // Upgrading version 1 data to version 2, and the starting data for a new install.
 // Pure functions only. See docs/data-model.md, "Upgrading version 1 data".
 
-import { SEED_EXERCISES, V1_NAMES, V1_DEFAULT_PROGRAM } from './seed';
+import { V1_NAMES, V1_DEFAULT_PROGRAM } from './seed';
+import { catalogue, CATALOGUE_VERSION } from './catalogue';
 import { clone, emptyData, uniqueId, sessionId } from './data';
 import type { Data, Entry, Measure, Slot, V1Data, V1Exercise } from './types';
 
 const V1_DAY_ORDER = ['A', 'B', 'C'];
 const v1Measure = (u: V1Exercise['unit']): Measure => (u === 's' ? 'time' : u === 'm' ? 'distance' : 'reps');
 
-/** Starting data for a new install: the seed exercise bank and the original program. */
+/** Starting data for a new install: the exercises that come with the app and the original program. */
 export function seedData(): Data {
   return upgradeV1({ program: clone(V1_DEFAULT_PROGRAM), sessions: {} });
 }
@@ -22,7 +23,8 @@ interface Mapping { slot: string; log: string }
  */
 export function upgradeV1(v1: V1Data): Data {
   const data = emptyData();
-  for (const e of SEED_EXERCISES) data.exercises[e.id] = clone(e);
+  for (const e of catalogue()) data.exercises[e.id] = e;
+  data.catalogue = CATALOGUE_VERSION;
   const days = v1.program?.days ?? {};
 
   const findOrCreate = (name: string, from: V1Exercise | undefined, archived: boolean): Mapping => {

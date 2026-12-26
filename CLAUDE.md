@@ -31,4 +31,6 @@
   - `test/architecture.test.ts` checks these rules.
 - The service worker is a template (`src/service-worker/sw.js`); `scripts/build-sw.ts` fills in the version and the list of built files after `vite build`. The version comes from `APP_VERSION` (set by the release workflow; `dev` locally).
 - CI (`test.yml`) runs type checking, tests and the build on every push to `dev`; the release does the same before deploying `dist/`.
-- Don't commit real workout data (the repo is public); test fixtures are made up.
+- Don't commit real workout data (the repo is public); test fixtures are made up. The same goes for anyone's injuries or other health information, also in docs.
+- Build for anyone who might use the app, not just Greger: general rules in the catalogue and the code, personal things in the user's own data.
+- Exercises that come with the app are in `src/shared/catalogue.json`, scored by `docs/exercise-scoring.md`.

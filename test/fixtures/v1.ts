@@ -25,7 +25,7 @@ export function v1Fixture(): V1Data & { app: 'gym-log'; version: 1 } {
     } },
     sessions: {
       '2026-12-07_A': { date: '2026-12-07', day: 'A', updated: 1797100000000, entries: {
-        a1: { name: 'Front squat', sets: [set(40, 8), set(40, 8)], note: '' },
+        a1: { name: 'Belt squat', sets: [set(40, 8), set(40, 8)], note: '' },
         a5: { name: 'Hanging knee raises', sets: [], note: 'Skipped' },
       } },
       '2026-12-10_B': { date: '2026-12-10', day: 'B', entries: {

@@ -1,6 +1,12 @@
 # A bigger exercise bank
 
-Status: **agreed.** Scoring done and up for review in `docs/exercise-review.md`; nothing is in the app yet.
+Status: **built.** The exercises are in `src/shared/catalogue.json`. What changed along the way:
+
+- **Positions** were added next to joint strain, since the position often matters more than the load (`docs/exercise-scoring.md`).
+- **"How it feels for you"** (works / hurts) on each exercise. One that hurts isn't suggested as an alternative.
+- **The two agents** agreed almost completely: of 866 scores, 712 were the same and none differed by more than one. That says little about whether they're right, since they think alike; both underrated shoulder strain with a bar on the back. The main muscle also matched free-exercise-db for 89 of 90 exercises that could be compared.
+- **Joints use the higher score** when the agents differed, muscles the lower.
+- **Exercises known only by name from old history** get their pattern and muscles from the catalogue if they're in it.
 
 ## Goals
 
@@ -18,7 +24,7 @@ Status: **agreed.** Scoring done and up for review in `docs/exercise-review.md`;
 | `unilateral` | yes/no | One side at a time; affects time and balance |
 | `level` | 1–3: beginner, some experience, advanced | Fitting the program to the person |
 
-**Why joints get a number.** ExerciseBank, the inspiration for this, only lists which joints are loaded. That isn't enough here: bench press and hanging knee raises both load the shoulder, but only one of them was a problem for you. With 1–3 you can say "nothing above 2 for shoulders". The scores can be edited like the muscle scores, since your own shoulder decides.
+**Why joints get a number.** ExerciseBank, the inspiration for this, only lists which joints are loaded. That isn't enough: many exercises load a joint, but far fewer strain it.
 
 **One new pattern:** `rotation`, for woodchops and Russian twists. They don't fit any of the 13 we have.
 

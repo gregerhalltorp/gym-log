@@ -53,6 +53,9 @@ Everything lives under one key in local storage (`gymlog`), with a schema number
 
 - **Ids** are readable slugs made from the name when the exercise is created (`trap-bar-deadlift`), with `-2`, `-3` added on a clash. They're easier to read in backups and for an LLM than random ids.
 - **Muscles** and **pattern** come from fixed lists in the app (see below), so exercises can be compared.
+- **More fields**, missing when nobody has filled them in: `equipment`, `joints` (strain 1–3), `positions`, `unilateral`, `level` (all explained in `docs/exercise-scoring.md`) and `feels` (`works` or `hurts`, the person's own verdict).
+- **Limits:** `data.limits` is what the person watches out for (`docs/limits.md`). It's personal, like sessions, and never part of the catalogue.
+- **The catalogue:** the exercises that come with the app are in `src/shared/catalogue.json`. `data.catalogue` says which version the data has; a newer one adds its new exercises and fills in missing fields, and changes nothing else.
 - **Activation** is a score from 1 (barely works it) to 5 (works it very hard) per muscle. It drives both alternatives and progression; see *Alternatives and progression* below.
 
 #### Movement patterns
@@ -100,6 +103,8 @@ Alternatives belong to the exercises, not the slots: two exercises are alternati
 - **Later, with an LLM:** the same scores give it something concrete to reason with when suggesting changes.
 
 With the starting estimates below, these come out as alternatives:
+
+Among the first 27 exercises (the catalogue has since grown):
 
 | Exercise | Alternatives (similarity) |
 | --- | --- |

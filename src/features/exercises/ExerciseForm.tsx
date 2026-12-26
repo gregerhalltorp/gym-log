@@ -2,7 +2,10 @@
 // Display only; every change goes out through `edit`.
 
 import { For, Show } from 'solid-js';
-import type { Muscle, Pattern, Load, Measure } from '@shared/types';
+import type { JSX } from '@solidjs/web';
+import { JOINTS } from '@shared/data';
+import { nice } from '@shared/format';
+import type { Exercise, Level, Load, Measure, Muscle, Pattern, Strain } from '@shared/types';
 import * as B from './bank';
 
 export interface ExerciseFormProps {
@@ -10,6 +13,7 @@ export interface ExerciseFormProps {
   alternatives: { name: string; direction: string }[];
   canDelete: boolean;
   edit: (change: (x: B.ExerciseDraft) => void) => void;
+  onFeels: (feels: Exercise['feels']) => void;
   onDelete: () => void;
 }
 
@@ -23,6 +27,18 @@ function Select(props: { id: string; value: string; choices: B.Choice[]; none?: 
   );
 }
 
+/** Buttons that each switch one thing on or off. */
+function Toggles(props: { id: string; choices: B.Choice[]; on: readonly string[] | undefined; onToggle: (id: string) => void; children?: JSX.Element }) {
+  return (
+    <div class="toggles" id={props.id}>
+      {props.children}
+      <For each={props.choices}>
+        {c => <button type="button" data-t={c.id} aria-pressed={props.on?.includes(c.id) ? 'true' : 'false'} onClick={() => props.onToggle(c.id)}>{c.label}</button>}
+      </For>
+    </div>
+  );
+}
+
 const ACTIVATION_CHOICES: B.Choice[] = B.ACTIVATIONS.map(v => ({ id: String(v), label: String(v) }));
 
 export function ExerciseForm(props: ExerciseFormProps) {
@@ -32,6 +48,11 @@ export function ExerciseForm(props: ExerciseFormProps) {
       <label class="lab">Name
         <input id="ex-name" value={x().name} onInput={e => { const v = e.currentTarget.value; props.edit(d => { d.name = v; }); }} />
       </label>
+      <label class="lab">How it feels for you
+        <Select id="ex-feels" value={x().feels ?? ''} choices={B.FEELS_CHOICES} none="— not said —"
+          onChange={v => props.onFeels((v || undefined) as Exercise['feels'])} />
+      </label>
+      <Show when={x().feels === 'hurts'}><p class="mute">Won’t be suggested as an alternative.</p></Show>
       <div class="pg">
         <label class="lab">Movement pattern
           <Select id="ex-pattern" value={x().pattern ?? ''} choices={B.PATTERN_CHOICES} none="— not set —"
@@ -57,7 +78,7 @@ export function ExerciseForm(props: ExerciseFormProps) {
               onChange={v => props.edit(d => { const q = d.muscles[i()]; if (q) q.muscle = v as Muscle; })} />
             <Select id={`exa-${i()}`} label="Activation" value={String(m.activation)} choices={ACTIVATION_CHOICES}
               onChange={v => props.edit(d => { const q = d.muscles[i()]; if (q) q.activation = Number(v); })} />
-            <button class="btn" data-a="rmmuscle" aria-label={`Remove ${B.nice(m.muscle)}`} onClick={() => props.edit(d => B.removeMuscle(d, i()))}>Remove</button>
+            <button class="btn" data-a="rmmuscle" aria-label={`Remove ${nice(m.muscle)}`} onClick={() => props.edit(d => B.removeMuscle(d, i()))}>Remove</button>
           </div>
         )}
       </For>
@@ -71,6 +92,35 @@ export function ExerciseForm(props: ExerciseFormProps) {
           {(a, i) => <>{i() ? ', ' : ''}{a.name} <span class="mute">({a.direction})</span></>}
         </For>
       </p>
+
+      <details class="more" id="ex-more">
+        <summary>Equipment, joints and level</summary>
+        <h3 class="sub">Equipment <span class="mute">everything that’s needed</span></h3>
+        <Toggles id="ex-equipment" choices={B.EQUIPMENT_CHOICES} on={x().equipment} onToggle={v => props.edit(d => { d.equipment = B.toggled<string>(d.equipment, v) as Exercise['equipment']; })}>
+          <button type="button" data-t="none" aria-pressed={x().equipment?.length === 0 ? 'true' : 'false'} onClick={() => props.edit(d => { d.equipment = []; })}>nothing</button>
+        </Toggles>
+        <h3 class="sub">Positions <span class="mute">that can hurt whatever the load</span></h3>
+        <Toggles id="ex-positions" choices={B.POSITION_CHOICES} on={x().positions} onToggle={v => props.edit(d => { d.positions = B.toggled<string>(d.positions, v) as Exercise['positions']; })} />
+        <h3 class="sub">Strain on joints</h3>
+        <div class="pg">
+          <For each={JOINTS}>
+            {j => (
+              <label class="lab">{nice(j)}
+                <Select id={`exj-${j}`} value={String(x().joints?.[j] ?? '')} choices={B.STRAIN_CHOICES} none="–"
+                  onChange={v => props.edit(d => B.setStrain(d, j, v ? (Number(v) as Strain) : null))} />
+              </label>
+            )}
+          </For>
+        </div>
+        <label class="lab">Level
+          <Select id="ex-level" value={String(x().level ?? '')} choices={B.LEVEL_CHOICES} none="— not set —"
+            onChange={v => props.edit(d => { if (v) d.level = Number(v) as Level; else delete d.level; })} />
+        </label>
+        <label class="chk">
+          <input type="checkbox" id="ex-unilateral" checked={!!x().unilateral}
+            onChange={e => { const v = e.currentTarget.checked; props.edit(d => { d.unilateral = v; }); }} />One arm or leg at a time
+        </label>
+      </details>
 
       <label class="lab">Notes
         <input id="ex-notes" value={x().notes || ''} placeholder="Optional: setup, cues"

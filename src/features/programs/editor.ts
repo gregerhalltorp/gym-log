@@ -70,14 +70,11 @@ export function archiveOrDelete(form: ProgramsForm, id: string, hasSessions: boo
   return 'deleted';
 }
 
-export interface Choice { id: string; label: string }
-
-/**
- * Exercises a slot can use: the active bank, plus the slot's current exercise if it has
- * since been archived (or is unknown), so a select never silently shows another one.
- */
-export function exerciseChoices(data: Pick<Data, 'exercises'>, current: string): Choice[] {
-  const active = exerciseList(data);
-  const list = active.some(x => x.id === current) ? active : [...active, data.exercises[current] ?? { id: current, name: current, archived: true }];
-  return list.map(x => ({ id: x.id, label: x.name + (x.archived ? ' (archived)' : '') }));
+/** An exercise's name for a slot, also when it has been archived or is unknown. */
+export function exerciseLabel(data: Pick<Data, 'exercises'>, id: string): string {
+  const x = data.exercises[id];
+  return (x?.name ?? id) + (!x || x.archived ? ' (archived)' : '');
 }
+
+/** What a new slot starts with, until one is picked. */
+export const firstExercise = (data: Pick<Data, 'exercises'>): string => exerciseList(data)[0]?.id ?? '';

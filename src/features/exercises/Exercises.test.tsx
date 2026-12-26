@@ -45,20 +45,52 @@ function tick(sel: string, on: boolean): void {
   flush();
 }
 
+/** Open an exercise from the list. */
+function open(id: string): void {
+  document.querySelector<HTMLElement>('#expick [data-a="list"]')?.click();
+  flush();
+  click(`.flist [data-x="${id}"]`);
+}
+
 describe('Exercises screen', () => {
-  test('shows the first exercise by name, with its muscles and alternatives', () => {
-    const first = Object.values(data().exercises).sort((a, b) => a.name.localeCompare(b.name))[0]!;
-    expect(value('#exsel')).toBe(first.id);
-    expect(value('#ex-name')).toBe(first.name);
-    expect(value('#ex-pattern')).toBe(first.pattern ?? '');
-    expect(document.querySelectorAll('.mrow').length).toBe(first.muscles.length);
-    choose('#exsel', 'barbell-row');
+  test('search and filter, then open an exercise and go back to the same list', () => {
+    const list = () => [...document.querySelectorAll<HTMLElement>('.flist button')].map(b => b.dataset.x);
+    expect(list().length).toBe(Object.keys(data().exercises).length);
+    choose('.fpattern', 'horizontal-pull');
+    type('.ftext', 'cable');
+    expect(list()).toEqual(['seated-cable-row', 'single-arm-cable-row']);
+    click('[data-x="seated-cable-row"]');
+    expect(value('#ex-name')).toBe('Seated cable row');
     expect(value('#ex-pattern')).toBe('horizontal-pull');
-    expect(alts()).toContain('Seated cable row');
+    expect(alts()).toContain('Barbell row');
+    click('#expick [data-a="list"]');
+    expect(list()).toEqual(['seated-cable-row', 'single-arm-cable-row']);
+  });
+
+  test('equipment, positions, joints and how it feels', () => {
+    open('bench-press');
+    click('#ex-equipment [data-t="rack"]');
+    click('#ex-positions [data-t="arms-back"]');
+    choose('#exj-shoulder', '3');
+    choose('#ex-feels', 'hurts');
+    click('#exsave');
+    expect(clone(data().exercises['bench-press'])).toMatchObject({ equipment: ['barbell', 'bench'], positions: ['arms-back'], joints: { shoulder: 3 }, feels: 'hurts' });
+    open('incline-dumbbell-press');
+    expect(alts()).not.toContain('Bench press (');
+  });
+
+  test('a verdict given elsewhere isn’t lost when an open draft is saved', () => {
+    open('plank');
+    type('#ex-notes', 'Squeeze glutes');
+    view!.hide(); // to Train…
+    fake.ctx.update(d => { d.exercises['bench-press']!.feels = 'hurts'; });
+    view!.show(); // …and back
+    click('#exsave');
+    expect([data().exercises['plank']!.notes, data().exercises['bench-press']!.feels]).toEqual(['Squeeze glutes', 'hurts']);
   });
 
   test('alternatives follow the draft as you edit', () => {
-    choose('#exsel', 'reverse-crunch');
+    open('reverse-crunch');
     const before = alts();
     choose('#ex-pattern', '');
     expect(alts()).toBe('Alternatives: none with this pattern and muscle profile');
@@ -67,7 +99,7 @@ describe('Exercises screen', () => {
   });
 
   test('edits are a draft until Save', () => {
-    choose('#exsel', 'plank');
+    open('plank');
     type('#ex-notes', 'Squeeze glutes');
     choose('#ex-measure', 'time');
     tick('#ex-weighted', false);
@@ -84,18 +116,18 @@ describe('Exercises screen', () => {
   test('a new exercise is named, given muscles, and saved under an id from its name', () => {
     click('#expick [data-a="newex"]');
     expect(value('#ex-name')).toBe('New exercise');
-    type('#ex-name', 'Cable crunch');
+    type('#ex-name', 'Belt squat');
     choose('#ex-pattern', 'trunk-flexion');
     click('#exedit [data-a="addmuscle"]');
     choose('#exm-0', 'abs');
     choose('#exa-0', '4');
     click('#exsave');
-    expect(clone(data().exercises['cable-crunch'])).toMatchObject({ name: 'Cable crunch', pattern: 'trunk-flexion', muscles: [{ muscle: 'abs', activation: 4 }] });
-    expect(value('#exsel')).toBe('cable-crunch'); // still showing it under its new id
+    expect(clone(data().exercises['belt-squat'])).toMatchObject({ name: 'Belt squat', pattern: 'trunk-flexion', muscles: [{ muscle: 'abs', activation: 4 }] });
+    expect(value('#ex-name')).toBe('Belt squat'); // still showing it under its new id
   });
 
   test('remove a muscle; Discard brings it back', () => {
-    choose('#exsel', 'plank');
+    open('plank');
     const n = document.querySelectorAll('.mrow').length;
     click('.mrow [data-a="rmmuscle"]');
     expect(document.querySelectorAll('.mrow').length).toBe(n - 1);
@@ -105,10 +137,11 @@ describe('Exercises screen', () => {
   });
 
   test('only exercises not in use can be deleted', () => {
-    choose('#exsel', 'hack-squat');
+    open('hack-squat');
     expect(document.querySelector('[data-a="delex"]')).toBeNull();
-    choose('#exsel', 'goblet-squat');
+    open('goblet-squat');
     click('[data-a="delex"]');
+    expect(document.querySelector('.flist')).not.toBeNull();
     click('#exsave');
     expect(data().exercises['goblet-squat']).toBeUndefined();
   });

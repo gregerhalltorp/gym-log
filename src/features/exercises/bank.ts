@@ -2,8 +2,10 @@
 // changes the screen can make, and what it shows. Pure functions; the ones that change the
 // draft change it in place.
 
-import { clone, exerciseList, MUSCLES, PATTERNS, uniqueId } from '@shared/data';
-import type { Data, Exercise, Load, Measure, Muscle } from '@shared/types';
+import { clone, EQUIPMENT, MUSCLES, PATTERNS, POSITIONS, uniqueId } from '@shared/data';
+import { nice } from '@shared/format';
+import { positionLabel } from '@shared/limits';
+import type { Data, Equipment, Exercise, Joint, Load, Measure, Muscle, Position, Strain } from '@shared/types';
 import { alternatives, type Direction } from './alternatives';
 
 /** An exercise not saved yet: it gets its id from its name on Save. */
@@ -12,18 +14,27 @@ export type BankForm = Record<string, ExerciseDraft>;
 
 export interface Choice<T extends string = string> { id: T; label: string }
 
-/** "upper-back" → "upper back". */
-export const nice = (s: string) => s.replace(/-/g, ' ');
-
 export const PATTERN_CHOICES: Choice[] = PATTERNS.map(p => ({ id: p, label: nice(p) }));
 export const MUSCLE_CHOICES: Choice<Muscle>[] = MUSCLES.map(m => ({ id: m, label: nice(m) }));
 export const MEASURE_CHOICES: Choice<Measure>[] = [{ id: 'reps', label: 'Reps' }, { id: 'time', label: 'Seconds' }, { id: 'distance', label: 'Metres' }];
 export const LOAD_CHOICES: Choice<Load>[] = [{ id: 'total', label: 'Total' }, { id: 'per-hand', label: 'Per hand' }];
 export const ACTIVATIONS = [1, 2, 3, 4, 5] as const;
 
-/** The picker list: every exercise, archived ones marked. */
-export function exerciseChoices(form: BankForm): Choice[] {
-  return exerciseList({ exercises: form }, { includeArchived: true }).map(x => ({ id: x.id, label: x.name + (x.archived ? ' (archived)' : '') }));
+export const LEVEL_CHOICES: Choice[] = [{ id: '1', label: 'Beginner' }, { id: '2', label: 'Some experience' }, { id: '3', label: 'Advanced' }];
+export const STRAIN_CHOICES: Choice[] = [{ id: '1', label: '1 a little' }, { id: '2', label: '2 real load' }, { id: '3', label: '3 heavy' }];
+export const FEELS_CHOICES: Choice[] = [{ id: 'works', label: 'Works for me' }, { id: 'hurts', label: 'Hurts' }];
+export const EQUIPMENT_CHOICES: Choice<Equipment>[] = EQUIPMENT.map(e => ({ id: e, label: nice(e) }));
+export const POSITION_CHOICES: Choice<Position>[] = POSITIONS.map(p => ({ id: p, label: positionLabel(p) }));
+
+/** `list` with `item` added, or taken out if it was there. */
+export function toggled<T>(list: readonly T[] | undefined, item: T): T[] {
+  return list?.includes(item) ? list.filter(x => x !== item) : [...(list ?? []), item];
+}
+
+/** Set a joint's strain; null takes the joint off. */
+export function setStrain(x: Exercise, joint: Joint, strain: Strain | null): void {
+  const { [joint]: _, ...rest } = x.joints ?? {};
+  x.joints = strain ? { ...rest, [joint]: strain } : rest;
 }
 
 /** Add a blank exercise with a temporary id; returns that id. */
@@ -53,8 +64,8 @@ export function inUse(data: Pick<Data, 'sessions' | 'programs'>, id: string): bo
 }
 
 /** Alternatives to show for an exercise in the draft, with names. */
-export function alternativeNames(form: BankForm, id: string): { name: string; direction: Direction }[] {
-  return alternatives({ exercises: form }, id).map(a => ({ name: form[a.id]?.name ?? a.id, direction: a.direction }));
+export function alternativeNames(form: BankForm, id: string, limits: Data['limits'] = []): { name: string; direction: Direction }[] {
+  return alternatives({ exercises: form, limits }, id).map(a => ({ name: form[a.id]?.name ?? a.id, direction: a.direction }));
 }
 
 /**

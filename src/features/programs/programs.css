@@ -2,3 +2,5 @@
 #prname{max-width:360px}
 #prmuscles{margin-top:8px}
 #predit>.acts:has([data-a=muscles]){margin-bottom:10px}
+.slotex{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:18px}
+.pex .flist{max-height:50vh;overflow:auto}

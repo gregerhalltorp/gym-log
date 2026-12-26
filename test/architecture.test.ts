@@ -79,6 +79,11 @@ test('only the shell uses the router; slices navigate through ctx', () => {
   }
 });
 
+test('every token used in the styles exists', () => {
+  const defined = new Set([...read('src/styles/base.css').matchAll(/(--[a-z0-9-]+):/g)].map(m => m[1]));
+  for (const f of cssFiles) for (const m of read(f).matchAll(/var\((--[a-z0-9-]+)/g)) expect(defined.has(m[1]), `${f}: ${m[1]} isn't defined in base.css`).toBe(true);
+});
+
 test('slice styles use the shared tokens, not their own colours', () => {
   const colour = /#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/i;
   for (const f of cssFiles.filter(f => f.startsWith('src/features/'))) {

@@ -13,6 +13,7 @@ export interface Screens {
   history: Slice;
   programs: Slice;
   exercises: Slice;
+  limits: Slice;
   app: Slice;
 }
 
@@ -25,6 +26,7 @@ export function pathFor(view: View, params: ViewParams = {}): string {
         : '/train';
     case 'programs': return '/program/programs';
     case 'exercises': return '/program/exercises';
+    case 'limits': return '/program/limits';
     default: return '/' + view;
   }
 }
@@ -37,8 +39,9 @@ function Go(props: { to: () => string }) {
 }
 
 export function createAppRouter(screens: Screens, history: RouterHistory = hashHistory()) {
-  /** The Program tab opens whichever of Programs and Exercises was used last. */
-  let programTab: 'programs' | 'exercises' = 'programs';
+  type Part = 'programs' | 'exercises' | 'limits';
+  /** The Program tab opens whichever of its parts was used last. */
+  let programTab: Part = 'programs';
 
   /** A screen in its section; it saves what's pending when you leave it. */
   function screen<P extends Record<string, unknown>>(id: string, slice: Slice<P>) {
@@ -48,8 +51,8 @@ export function createAppRouter(screens: Screens, history: RouterHistory = hashH
     };
   }
 
-  /** Programs or Exercises, under the toggle that switches between them. */
-  function programScreen(which: 'programs' | 'exercises') {
+  /** Programs, Exercises or Limits, under the toggle that switches between them. */
+  function programScreen(which: Part) {
     const slice = screens[which];
     return () => {
       programTab = which; // a plain variable, not state: read only by the next visit to #/program
@@ -60,6 +63,7 @@ export function createAppRouter(screens: Screens, history: RouterHistory = hashH
             {/* `replace`: the toggle swaps the history entry, so back leaves the Program tab */}
             <a href={pathFor('programs')} replace data-m="programs">Programs</a>
             <a href={pathFor('exercises')} replace data-m="exercises">Exercises</a>
+            <a href={pathFor('limits')} replace data-m="limits">Limits</a>
           </div>
           <div id={which}><slice.View /></div>
         </section>
@@ -76,6 +80,7 @@ export function createAppRouter(screens: Screens, history: RouterHistory = hashH
       { path: '/program', component: () => <Go to={() => pathFor(programTab)} /> },
       { path: '/program/programs', component: programScreen('programs') },
       { path: '/program/exercises', component: programScreen('exercises') },
+      { path: '/program/limits', component: programScreen('limits') },
       { path: '/app', component: screen('app', screens.app) },
       // #/, an old or mistyped URL: Train.
       { path: '*', component: () => <Go to={() => '/train'} /> },
