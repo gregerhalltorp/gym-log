@@ -23,8 +23,8 @@ export interface EntryCardProps {
   /** Mark the exercise as hurting, or take that back. */
   onHurt: (hurts: boolean) => void;
   onSet: (set: number, field: 'w' | 'r', text: string) => void;
-  /** The first set's weight was typed; it was `before`. */
-  onFirstWeight: (before: string) => void;
+  /** A set's weight was changed (called when its field is left, not while typing). */
+  onWeightDone: (set: number) => void;
   onNote: (text: string) => void;
   onPick: (exerciseId: string) => void;
   onAddSet: () => void;
@@ -106,7 +106,7 @@ export function EntryCard(props: EntryCardProps) {
                 exercise={props.exercise}
                 last={props.last?.entry.sets[i()]}
                 onInput={(field, text) => props.onSet(i(), field, text)}
-                onWeightDone={before => { if (i() === 0) props.onFirstWeight(before); }}
+                onWeightDone={() => props.onWeightDone(i())}
               />
             )}
           </For>

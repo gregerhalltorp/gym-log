@@ -14,7 +14,7 @@ import { alternatives } from '@features/exercises';
 import { doneWork, muscleLoads } from '@features/muscles';
 import { start as startTimer } from '@features/timer';
 import { inProgress, isNewDay, latestNumber, upNext, lastFor, openSession, pickExercise } from './session';
-import { toForm, fromForm, addSet, removeSet, useLastWeights, fillWeights, type EntryForm, type SessionForm } from './form';
+import { toForm, fromForm, addSet, removeSet, useLastWeights, carryWeight, type EntryForm, type SessionForm } from './form';
 import { sessionSummary, summaryLine } from './finish';
 import { FinishedPanel } from './FinishedPanel';
 import { ProgramTiles, type Tile } from './ProgramTiles';
@@ -221,7 +221,7 @@ export function create(ctx: AppContext): Slice<TrainProps> {
                   last={lastFor(data(), e.exercise, form.id)}
                   options={options(e)}
                   onSet={(i, field, text) => edit(e, x => { const s = x.sets[i]; if (s) s[field] = text; })}
-                  onFirstWeight={before => edit(e, x => fillWeights(x, before))}
+                  onWeightDone={i => edit(e, x => carryWeight(x, i))}
                   warning={warning(e.exercise)}
                   onHurt={hurts => markHurt(e.exercise, hurts)}
                   onNote={text => edit(e, x => { x.note = text; })}

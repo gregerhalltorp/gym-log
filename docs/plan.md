@@ -24,7 +24,10 @@ The app is for Greger only for now. Keep choices easy to scale if it finds a mar
 
 ### Notes for later (25 Dec)
 
-- **Weights: a change on any set should carry on to the sets after it.** Today only the first set's weight does (`fillWeights` in `train/form.ts`); changing set 2 or 3 leaves the later sets as they were. Sets already done (with reps) should presumably stay as they are, as now.
+- **Dates and time zones.** Look over `today()` in `shared/format.ts` and everything that uses it, for someone who logs in one time zone and opens the app in another.
+  - Session dates are stored as plain dates (`2026-12-22`) and read back without a time zone, so a logged date doesn't change when shown elsewhere.
+  - What can go wrong is "today": it follows the phone, so after flying west it can be *earlier* than a session already logged. That affects "In progress", "Up next", moving to a new day, and a limit's date.
+  - `updated`, `finished` and `lastBackup` are moments in time; "last export" is shown as a date in the phone's current zone.
 - **Ask about equipment** when creating a program with the LLM. Greger's regular gym is a normal full gym.
 - **Scheduling.** Plan programs on dates or weekdays, several weeks ahead.
 - **Swap a day to other equipment.** When travelling there may be only a small gym, or none. For a scheduled day it must be easy to swap in another program, or make one on the spot, that targets the same muscles as closely as possible with the equipment at hand.

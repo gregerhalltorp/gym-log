@@ -295,16 +295,16 @@ describe('saving and weights', () => {
     flush();
   }
 
-  test('the first weight fills the other sets when you leave the field, not while typing', async () => {
+  test('a weight carries on to the sets after it when you leave the field, not while typing', async () => {
     await setUp();
     type('#w-0-0', '4');
     expect(weights()).toEqual(['4', '', '', '']);
     enter('#w-0-0', '40');
     expect(weights()).toEqual(['40', '40', '40', '40']);
-    enter('#w-0-2', '45'); // other sets only change themselves
-    expect(weights()).toEqual(['40', '40', '45', '40']);
+    enter('#w-0-2', '45');
+    expect(weights()).toEqual(['40', '40', '45', '45']);
     enter('#w-0-0', '42,5');
-    expect(weights()).toEqual(['42,5', '42,5', '45', '42,5']);
+    expect(weights()).toEqual(['42,5', '42,5', '42,5', '42,5']);
   });
 
   test('"Saved" shows for a moment', async () => {
