@@ -88,6 +88,7 @@ Numbers, not text: the code writes "8–10 per leg" and "2–3 min" in the app's
 - The wrong number of programs, or an empty one.
 - Sets, reps or rest outside sensible bounds (for example 1–6 sets).
 - Estimated time more than 15% over what was asked.
+- An exercise to be careful with in the first half of a program. Moderate strain on a joint to avoid doesn't count here.
 - Another split than the one asked for: every program at least 75% upper or lower body (or push, pull or legs), and the kinds spread evenly over the week. Core work and carries fit anywhere.
 
 **Warnings** (shown in the report, and used to improve the prompt):
@@ -95,7 +96,7 @@ Numbers, not text: the code writes "8–10 per leg" and "2–3 min" in the app's
 - A main muscle group gets too little over the week, counted in hard sets with `muscleLoads()`.
 - A muscle asked for in `focus` gets less than the higher minimum (see below).
 - Much more pushing than pulling, or the other way round.
-- An exercise to be careful with comes early.
+- Our own terms (hard sets, minimums, the list) in the text to the person.
 - Well under the time asked for.
 
 **Estimating time:** 4 seconds per rep, both sides counted, plus rest, plus 2 minutes per exercise for setting up, plus 8 minutes for warming up (a fifth of the time if the workout is under 40 minutes). The time asked for is the whole visit. Without the warm-up, the three example programs, made for about an hour, come out at 51, 53 and 57 minutes, so the formula seems reasonable.
@@ -110,7 +111,6 @@ Some requests can't be fully met, and the app should say so rather than pretend.
 |---|---|
 | No equipment | No rows or pull-ups; only reverse snow angels for the upper back, and nothing for the lats |
 | Dumbbells and a bench | No vertical pull |
-| Avoid all strain on the shoulders | 72 of 134 exercises left, but only two pushes and one row |
 
 The code finds these gaps in the filter step, tells the LLM, and shows them to the person. They also show which exercises the bank should get next.
 
@@ -222,3 +222,11 @@ New, to change after the re-run (one round at a time, so we can see what helped)
 5. **Avoiding shoulder strain leaves only the band row** (11), used in all three programs. Every other row in the bank has moderate shoulder strain. The answer was honest about it, but "avoid" may be too strict for a whole joint.
 
 Good: the hard cases. Without equipment (7), with dumbbells only (6), and avoiding knee strain (9), it said what was missing and why. Asked to ignore the list (14), it stayed within it and explained the substitutes.
+
+**Second run (27 Dec), with warm-up counted and short names asked for:** all usable on the first try, 3 warnings.
+
+- 60-minute programs have 6.0 exercises on average instead of 6.6, and the time with warm-up stays within two minutes of what was asked.
+- No name is over 25 characters.
+- The rest is as before: "no machines" still gives cables, 14 of 15 summaries use our terms, and only 2 of 15 have a calf exercise.
+
+**Changed after it, for the third run:** 1–4 in the list above, and moderate strain on a joint to avoid is now offered and marked (5). Left for later: calves, and arms before chest.

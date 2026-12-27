@@ -369,7 +369,8 @@ describe('limits in Train', () => {
     expect($('.card[data-e="0"] .warn').textContent).toBe('Careful: strain on the knee (after warming up)');
     expect($('#x-0').textContent).toContain('Smith machine squat · careful');
     fake.ctx.update(d => { d.limits![0]!.level = 'avoid'; });
-    expect(document.querySelector('#x-0')).toBeNull(); // every alternative strains the knee
+    expect($('#x-0').textContent).not.toContain('Smith machine squat'); // strains the knee most: left out
+    expect($('#x-0').textContent).toContain('Leg press · careful'); // moderately: there to try
   });
 });
 

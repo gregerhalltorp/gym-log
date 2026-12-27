@@ -36,7 +36,7 @@ A person has at most one limit per position or joint, so that's also what identi
 One rule, `verdict(exercise, limits)`, answers `ok`, `careful` or `avoid` with the reason in words:
 
 1. Marked "Hurts": `avoid`. Marked "Works for me": `ok`.
-2. Otherwise the strictest limit that matches. A position matches if the exercise has it. A joint matches from strain 2 for `avoid`, and from 3 for `careful`.
+2. Otherwise the strictest limit that matches. A position matches if the exercise has it. For a joint, heavy strain (3) counts in full. Moderate strain (2) on a joint to avoid is only `careful`, with "some strain on the shoulder" as the reason: what works differs from person to person, so it's still offered, to try and then mark as "Works for me" or "Hurts". (Until 27 Dec, moderate strain was left out too; for the shoulders that ruled out nearly every row.)
 3. Once there are limits, an exercise without the information filled in is `careful`, with that as the reason. The app never claims that something is safe.
 
 ## Adding a limit

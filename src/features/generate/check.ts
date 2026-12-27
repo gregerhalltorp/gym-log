@@ -22,7 +22,7 @@ export const MAIN: readonly Muscle[] = ['chest', 'front-delts', 'triceps', 'lats
 /** Hard sets a week (see shared/muscle-load.ts). Starting values, to be adjusted from real results. */
 const ENOUGH = 4, PLENTY = 8;
 /** With less training time a week than this, less is expected of each muscle. */
-const FULL_WEEK_MINUTES = 150;
+export const FULL_WEEK_MINUTES = 150;
 
 /** The least a muscle should get in the week asked for, in hard sets. */
 export function least({ days, minutes, goal, focus }: Pick<ProgramRequest, 'days' | 'minutes' | 'goal' | 'focus'>, m: Muscle): number {
@@ -33,6 +33,9 @@ export function least({ days, minutes, goal, focus }: Pick<ProgramRequest, 'days
 const MOSTLY = 0.75;
 /** One side may get this many times the sets of the other. */
 const UNEVEN = 1.5;
+
+/** Our own terms, which shouldn't be in the texts for the person. */
+const OUR_WORDS = /hard[ -]sets?|minimum|weekly (set )?targets?|(your|the|muscle|exercise) list\b|you listed/i;
 
 type Bank = Pick<Data, 'exercises'>;
 const total = (ns: readonly number[]) => ns.reduce((a, b) => a + b, 0);
@@ -108,11 +111,14 @@ export function check(data: Bank, request: ProgramRequest, offered: Offer, answe
     const minutes = programMinutes(data.exercises, p.slots) + warmupMinutes(request.minutes);
     if (minutes > request.minutes * TOO_LONG) errors.push(`${p.name}: about ${minutes} minutes with warm-up; asked for ${request.minutes}.`);
     else if (minutes < request.minutes * TOO_SHORT) warnings.push(`${p.name}: only about ${minutes} minutes of ${request.minutes}, with warm-up.`);
+    const half = Math.floor(p.slots.length / 2);
     p.slots.forEach((s, i) => {
-      const { careful } = ids.get(s.exercise)!;
-      if (careful && i < Math.floor(p.slots.length / 2)) warnings.push(`${p.name}: ${data.exercises[s.exercise]!.name} comes early, but needs care (${careful}).`);
+      const { careful, late } = ids.get(s.exercise)!;
+      if (late && i < half) errors.push(`${p.name}: ${data.exercises[s.exercise]!.name} needs care (${careful}) and is number ${i + 1}; put it after the first ${half}, or use something else.`);
     });
   }
+
+  if ([answer.summary, ...answer.missing].some(t => OUR_WORDS.test(t))) warnings.push('The text to the person mentions hard sets, minimums or the list, which they know nothing about.');
 
   const loads = muscleLoads(data, plannedWork(data, programs.flatMap(p => p.slots)));
   const score = (m: Muscle) => loads.muscles.find(l => l.muscle === m)?.score ?? 0;

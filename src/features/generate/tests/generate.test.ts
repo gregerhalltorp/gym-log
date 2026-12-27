@@ -37,13 +37,17 @@ describe('generate', () => {
 describe('the prompt', () => {
   test('one line per exercise', () => {
     const d = newData(), exercise = d.exercises['hack-squat']!;
-    expect(exerciseLine({ exercise, careful: '' })).toBe('hack-squat | squat | 1 | reps | quads 5 glutes 3 adductors 2');
-    expect(exerciseLine({ exercise, careful: 'deep knee bend' })).toEndWith(' | careful: deep knee bend');
+    expect(exerciseLine({ exercise, careful: '', late: false })).toBe('hack-squat | squat | 1 | reps | quads 5 glutes 3 adductors 2 | machine');
+    expect(exerciseLine({ exercise, careful: 'deep knee bend', late: true })).toEndWith(' | late: deep knee bend');
+    expect(exerciseLine({ exercise, careful: 'some strain on the knee', late: false })).toEndWith(' | some strain on the knee');
+    expect(exerciseLine({ exercise: d.exercises['push-ups']!, careful: '', late: false })).toEndWith(' | nothing');
   });
   test('has the request, the wishes, what’s missing, and only what’s offered', () => {
     const r = request({ equipment: [], focus: ['calves'], wishes: 'I hate lunges' }), o = offer(newData(), r), m = message(r, o);
     expect(m).toContain('exercises in each program: 52 (60 in all, 8 of them for warming up)');
     expect(m).toContain('Equipment: none');
+    expect(m).not.toContain('little training time');
+    expect(message(request({ days: 1, minutes: 20 }), o)).toContain('little training time');
     expect(m).toContain('calves 8.0');
     expect(m).toContain('<own_words>\nI hate lunges\n</own_words>');
     expect(m).toContain('nothing for vertical pulls');

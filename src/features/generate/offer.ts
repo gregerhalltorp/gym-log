@@ -10,6 +10,8 @@ export interface Offered {
   exercise: Exercise;
   /** Why to be careful with it; empty when there's no reason to. */
   careful: string;
+  /** Should come late in a workout; not needed when it's only moderate strain to try out. */
+  late: boolean;
 }
 /** A kind of movement with next to nothing to choose from. */
 export interface Gap { movement: string; left: 0 | 1 }
@@ -39,7 +41,7 @@ export function offer(data: Pick<Data, 'exercises' | 'limits'>, request: Asked):
   const exercises: Offered[] = [];
   for (const exercise of exerciseList(data)) {
     const v = verdict(exercise, data.limits);
-    if (v.level !== 'avoid' && fits(exercise, request)) exercises.push({ exercise, careful: v.reason });
+    if (v.level !== 'avoid' && fits(exercise, request)) exercises.push({ exercise, careful: v.reason, late: v.level === 'careful' && !v.moderate });
   }
   const gaps: Gap[] = [];
   for (const { movement, patterns } of MOVEMENTS) {

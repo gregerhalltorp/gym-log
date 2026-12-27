@@ -60,6 +60,18 @@ describe('errors', () => {
   });
 });
 
+describe('something to be careful with', () => {
+  const withLimit = (limit: NonNullable<Data['limits']>[number]) => run(upperLower(), { days: 4 }, { ...newData(), limits: [limit] });
+  test('has to come late', () => {
+    expect(withLimit({ on: { position: 'deep-knee-bend' }, level: 'careful', note: 'fine once warm' }).errors)
+      .toContain('Lower 1: Hack squat needs care (deep knee bend (fine once warm)) and is number 1; put it after the first 2, or use something else.');
+  });
+  test('but moderate strain can come anywhere', () => {
+    expect(newData().exercises['bench-press']!.joints!.shoulder).toBe(2);
+    expect(withLimit({ on: { joint: 'shoulder' }, level: 'avoid', note: '' }).errors.filter(e => e.includes('Bench press') || e.includes('bench-press'))).toEqual([]);
+  });
+});
+
 describe('the split', () => {
   const week = (...order: number[]): Generated => { const w = upperLower(); return { ...w, programs: order.map(i => w.programs[i]!) }; };
   test('a program that mixes upper and lower', () => {
@@ -92,10 +104,10 @@ describe('warnings', () => {
     expect(warnings).toEqual(['calves (focus): 3.0 hard sets a week; aim for at least 8.0.']);
     expect(run(asAnswer(exampleData()), { goal: 'muscle' }).warnings).toContain('chest: 5.4 hard sets a week; aim for at least 8.0.');
   });
-  test('something to be careful with comes early', () => {
-    const d = newData();
-    d.limits = [{ on: { position: 'deep-knee-bend' }, level: 'careful', note: 'fine once warm' }];
-    expect(run(upperLower(), { days: 4 }, d).warnings).toContain('Lower 1: Hack squat comes early, but needs care (deep knee bend (fine once warm)).');
+  test('our own terms in the text to the person', () => {
+    const warned = (summary: string) => run({ ...upperLower(), summary }, { days: 4 }).warnings.length > 0;
+    expect(['Every muscle gets 4 hard sets.', 'All your weekly targets are met.', 'Every muscle you listed is covered.'].map(warned)).toEqual([true, true, true]);
+    expect(warned('Two upper and two lower days, in any order.')).toBe(false);
   });
   test('far more pushing than pulling, and well under the time', () => {
     const { warnings } = run(answer(['A', [slot('bench-press', 4), slot('overhead-press', 4)]]), { days: 1 });

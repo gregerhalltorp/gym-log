@@ -36,7 +36,15 @@ describe('offer', () => {
     expect(of('pull-ups')).toBeUndefined();
     expect(of('bench-press')).toBeUndefined();
     expect(of('barbell-row')!.careful).toBe('bent forward');
-    expect(of('hack-squat')!.careful).toBe('');
+    expect(of('barbell-row')!.late).toBe(true);
+    expect(of('hack-squat')).toMatchObject({ careful: '', late: false });
+  });
+  test('avoiding a joint keeps moderate strain, marked, without having to come late', () => {
+    const d = newData();
+    d.limits = [{ on: { joint: 'shoulder' }, level: 'avoid', note: '' }];
+    const o = offer(d, { equipment: 'gym', level: 3 });
+    expect(o.exercises.find(x => x.exercise.id === 'seated-cable-row')).toMatchObject({ careful: 'some strain on the shoulder', late: false });
+    expect(o.exercises.some(x => x.exercise.joints!.shoulder === 3)).toBe(false);
   });
   test('archived exercises and ones without muscles aren’t offered', () => {
     const d = newData();
