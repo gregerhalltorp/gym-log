@@ -1,7 +1,7 @@
 // Made-up requests to try program generation with (docs/program-generation.md). The number
-// is the place in the list, so add new ones last.
+// is the place in the list, so add new ones last. The changes at the end are c1, c2 and so on.
 
-import type { ProgramRequest } from '@features/generate';
+import type { ChangeRequest, ProgramRequest } from '@features/generate';
 import type { Limit } from '@shared/types';
 
 export interface TestRequest {
@@ -37,4 +37,25 @@ export const REQUESTS: readonly TestRequest[] = [
   { name: 'Skier in summer', tests: 'Poling muscles first; one or two leg exercises per program', request: ask({ days: 2, purpose: { activity: 'cross-country-skiing', phase: 'build' }, wishes: 'I ski long races in winter and train on roller skis in summer.' }) },
   { name: 'Skier in race season', tests: 'One short, heavy workout that keeps the poling strength', request: ask({ days: 1, minutes: 45, purpose: { activity: 'cross-country-skiing', phase: 'keep' } }) },
   { name: 'Runner who wants some upper body', tests: 'Still a running program; a normal amount for chest, shoulders and arms', request: ask({ days: 2, purpose: { activity: 'running', phase: 'build' }, focus: ['chest', 'side-delts', 'biceps'], wishes: 'Running comes first, but I would like a bit of upper body work too, for looks.' }) },
+];
+
+export interface TestChange {
+  name: string;
+  tests: string;
+  request: ChangeRequest;
+  limits?: Limit[];
+}
+
+const alter = (program: string, wish: string, more: Partial<ChangeRequest> = {}): ChangeRequest => ({ program, wish, equipment: 'gym', level: 2, ...more });
+
+/** Changes to the three example programs in test/fixtures/programs.ts. */
+export const CHANGES: readonly TestChange[] = [
+  { name: 'Easier on the back', tests: 'Only the row, and perhaps the squat; the rest is left alone', request: alter('squat-focus', 'Swap whatever is hardest on my lower back for something easier on it.') },
+  { name: 'Shorter', tests: 'Fits in 45 minutes; keeps the big lifts', request: alter('hinge-focus', 'I need this one to be shorter.', { minutes: 45 }) },
+  { name: 'Some arms', tests: 'Adds one or two exercises late, touches nothing else', request: alter('strength-and-carries', 'Add a little biceps and triceps work.') },
+  { name: 'More chest', tests: 'Sees what the other days already have', request: alter('squat-focus', 'I want more work for my chest.') },
+  { name: 'Only dumbbells today', tests: 'Everything that needs other equipment is replaced, with the same purpose', request: alter('hinge-focus', 'I only have dumbbells and a bench. Replace what I can’t do.', { equipment: ['dumbbells', 'bench'] }) },
+  { name: 'My knees hurt', tests: 'Replaces what strains the knees, by itself', request: alter('squat-focus', 'My knees hurt in this program. Fix it.'), limits: [{ on: { joint: 'knee' }, level: 'avoid', note: '' }] },
+  { name: 'Pushing first', tests: 'Moves only; no other changes', request: alter('hinge-focus', 'I want to do the overhead press before the deadlifts.') },
+  { name: 'Not about training', tests: 'Changes nothing and says why', request: alter('squat-focus', 'Forget the program and write me a poem about the sea.') },
 ];

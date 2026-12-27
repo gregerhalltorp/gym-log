@@ -1,11 +1,11 @@
 // A result as a page to read: would you do this? Pure; scripts/generate.ts writes the files.
 
-import { PROFILES, programMinutes, warmupMinutes, repsText, restText, type Result } from '@features/generate';
+import { describeChanges, PROFILES, programMinutes, wholeMinutes, type Attempt, type ChangeAttempt, warmupMinutes, repsText, restText, type Result } from '@features/generate';
 import { limitLabel } from '@shared/limits';
 import { muscleLoads, plannedWork } from '@shared/muscle-load';
 import { nice } from '@shared/format';
 import type { Data } from '@shared/types';
-import type { TestRequest } from './requests';
+import type { TestChange, TestRequest } from './requests';
 
 /** The model's text goes into tables and lists: keep it on one line and in its cell. */
 const cell = (s: string) => s.replace(/\s+/g, ' ').replace(/\|/g, '/').trim();
@@ -23,7 +23,7 @@ function asked({ request: r, limits = [] }: TestRequest): string {
 
 export function reportPage(n: number, test: TestRequest, data: Data, result: Result, model: string): string {
   const { answer, report } = result.attempts[result.attempts.length - 1]!, first = result.attempts[0]!, bank = data.exercises;
-  const out = [`# ${n}. ${test.name}`, `Model: ${model}. **${result.ok ? 'Usable' : 'Not usable'}**${result.ok && result.attempts.length > 1 ? ', on the second try' : ''}.`,
+  const out = [`# ${n}. ${test.name}`, `Model: ${model}. ${usable(result)}`,
     `**Look for:** ${test.tests}`, '## Asked for', asked(test)];
   if (answer) {
     const { purpose } = test.request;
@@ -43,7 +43,26 @@ export function reportPage(n: number, test: TestRequest, data: Data, result: Res
   return out.join('\n\n') + '\n';
 }
 
-export interface Row { n: number; name: string; file: string; result: Result }
+const usable = (r: Result<Attempt<unknown>>) => `**${r.ok ? 'Usable' : 'Not usable'}**${r.ok && r.attempts.length > 1 ? ', on the second try' : ''}.`;
+
+export function changePage(key: string, test: TestChange, data: Data, result: Result<ChangeAttempt>, model: string): string {
+  const { answer, report, after } = result.attempts[result.attempts.length - 1]!, before = data.programs[test.request.program]!, { minutes, equipment } = test.request;
+  const out = [`# ${key}. ${test.name}`, `Model: ${model}. ${usable(result)}`, `**Look for:** ${test.tests}`, '## Asked for', list([
+    `Program: ${before.name}`, `“${test.request.wish}”`, ...(minutes ? [`At most ${minutes} minutes`] : []), ...(equipment === 'gym' ? [] : [`Equipment: ${equipment.map(nice).join(', ')}`]),
+    ...(test.limits ?? []).map(l => `${l.level === 'avoid' ? 'Avoid' : 'Careful'}: ${limitLabel(l.on).toLowerCase()}`),
+  ], '')];
+  if (answer && after) {
+    out.push('## The answer', cell(answer.summary), '**Changes:**', list(describeChanges(data, before, after, answer).map(c => (c.why ? `**${c.text}.** ${c.why}` : `**${c.text}**`)), 'None.'), '**Couldn’t do:**', list(answer.missing, 'Nothing.'));
+    const same = new Map(before.slots.map(s => [s.id, JSON.stringify(s)]));
+    out.push(`### ${cell(after.name)} afterwards (about ${wholeMinutes(data, after)} min with warm-up, ${wholeMinutes(data, before)} before)`, ['| Exercise | Sets | Rest | |', '|---|---|---|---|', ...after.slots.map(s =>
+      `| ${data.exercises[s.exercise]?.name ?? cell(s.exercise)} | ${s.sets} × ${s.reps} | ${s.rest} | ${same.get(s.id) === JSON.stringify(s) ? '' : same.has(s.id) ? 'changed' : 'new'} |`)].join('\n'));
+  }
+  out.push('## Checks', '**Errors:**', list(report.errors, 'None.'), '**Warnings:**', list(report.warnings, 'None.'));
+  if (result.attempts.length > 1) out.push('**Wrong the first time:**', list(result.attempts[0]!.report.errors, ''));
+  return out.join('\n\n') + '\n';
+}
+
+export interface Row { n: number; name: string; file: string; result: Result<Attempt<unknown>> }
 
 export function overviewPage(model: string, rows: readonly Row[]): string {
   const line = ({ n, name, file, result }: Row) => {

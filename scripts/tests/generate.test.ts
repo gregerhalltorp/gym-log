@@ -1,17 +1,21 @@
 import { test, describe, expect } from 'bun:test';
-import { offer, type Result } from '@features/generate';
+import { changeProgram, offer, type Result } from '@features/generate';
+import { exampleData } from '../../test/fixtures/programs';
+import { change, slot } from '../../src/features/generate/tests/answers';
 import { newData } from '@shared/catalogue';
 import { upperLower } from '../../src/features/generate/tests/answers';
 import { readOutput } from '../claude-code';
 import { readOptions } from '../generate';
-import { overviewPage, reportPage } from '../report';
-import { REQUESTS } from '../requests';
+import { changePage, overviewPage, reportPage } from '../report';
+import { CHANGES, REQUESTS } from '../requests';
 
 test('options: numbers, a model, all of them by default', () => {
   expect(readOptions([])).toMatchObject({ model: 'sonnet', show: false });
   expect(readOptions([]).numbers.length).toBe(REQUESTS.length);
-  expect(readOptions(['9', '15', '--model', 'opus'])).toEqual({ numbers: [9, 15], model: 'opus', show: false });
-  for (const bad of [['99'], ['0'], ['--model'], ['--model', '../x'], ['hello']]) expect(() => readOptions(bad)).toThrow();
+  expect(readOptions(['9', '15', '--model', 'opus'])).toEqual({ numbers: [9, 15], changes: [], model: 'opus', show: false });
+  expect(readOptions(['changes'])).toMatchObject({ numbers: [], changes: CHANGES.map((_, i) => i + 1) });
+  expect(readOptions(['c2', '3'])).toMatchObject({ numbers: [3], changes: [2] });
+  for (const bad of [['99'], ['0'], ['c0'], ['c99'], ['--model'], ['--model', '../x'], ['hello']]) expect(() => readOptions(bad)).toThrow();
 });
 
 test('every request offers exercises for every main part of the body it can', () => {
@@ -37,4 +41,13 @@ test('the report shows programs, numbers and what was wrong', () => {
   expect(page).toContain('- Muscle-ups');
   expect(page).toContain('**Wrong the first time:**\n\n- Upper 1');
   expect(overviewPage('sonnet', [{ n: 15, name: t.name, file: 'x.md', result }])).toContain('| [15. Two upper, two lower](x.md) | yes | 2 | 0 | 1 |');
+});
+
+test('the report of a change shows what changed, and what the program becomes', async () => {
+  const data = exampleData(), t = CHANGES[0]!, answer = { changes: [{ ...change({ do: 'replace', slot: 's3', ...slot('chest-supported-dumbbell-row', 3, 8, 10, 75) }), why: 'Your chest is supported.' }], name: '', summary: 'One swap.', missing: [] };
+  const page = changePage('c1', t, data, await changeProgram(data, t.request, async () => answer), 'sonnet');
+  expect(page).toContain('- **Barbell row → Chest-supported dumbbell row, 3 × 8–10.** Your chest is supported.');
+  expect(page).toContain('| Chest-supported dumbbell row | 3 × 8–10 | 75 s | changed |');
+  expect(page).toContain('| Hack squat | 4 × 6–8 | 2–3 min |  |');
+  for (const c of CHANGES) expect(data.programs[c.request.program], c.name).toBeDefined();
 });

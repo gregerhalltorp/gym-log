@@ -8,8 +8,10 @@ const PACE: Record<Measure, number> = { reps: 4, time: 1, distance: 1.2 }, JUMP 
 /** Getting to the equipment and setting it up, per exercise. */
 const SETUP = 120;
 
-/** Minutes set aside for warming up, out of the minutes asked for: 8, or a fifth of a short workout. */
-export const warmupMinutes = (minutes: number): number => Math.min(8, Math.round(minutes / 5));
+/** Minutes for warming up before an ordinary workout. */
+export const WARMUP = 8;
+/** Minutes set aside for warming up, out of the minutes asked for; a fifth of a short workout. */
+export const warmupMinutes = (minutes: number): number => Math.min(WARMUP, Math.round(minutes / 5));
 
 type Timed = Pick<GeneratedSlot, 'sets' | 'to' | 'rest'>;
 

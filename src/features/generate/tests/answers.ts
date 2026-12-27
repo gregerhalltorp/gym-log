@@ -1,6 +1,7 @@
 // Requests and made-up answers for the tests in this folder.
 
-import type { Data, Program } from '@shared/types';
+import type { Data } from '@shared/types';
+import { readProgram, type Change } from '../change-apply';
 import type { Generated, GeneratedSlot, ProgramRequest } from '../request';
 
 export const request = (more: Partial<ProgramRequest> = {}): ProgramRequest =>
@@ -12,14 +13,7 @@ export const answer = (...programs: [name: string, slots: GeneratedSlot[]][]): G
   ({ programs: programs.map(([name, slots]) => ({ name, slots })), summary: '', missing: [] });
 
 /** A program made by hand, as if an LLM had answered with it. */
-export function asAnswer(data: Data): Generated {
-  const numbers = (s: string) => { const [a = 0, b = a] = (s.match(/\d+/g) ?? []).map(Number); return [a, b] as const; };
-  const one = (p: Program): [string, GeneratedSlot[]] => [p.name, p.slots.map(s => {
-    const [from, to] = numbers(s.reps), [r1, r2] = numbers(s.rest);
-    return slot(s.exercise, s.sets, from, to, ((r1 + r2) / 2) * (/min/.test(s.rest) ? 60 : 1));
-  })];
-  return answer(...Object.values(data.programs).map(one));
-}
+export const asAnswer = (data: Data): Generated => ({ programs: Object.values(data.programs).map(readProgram), summary: '', missing: [] });
 
 /** Four days, two for the upper body and two for the lower. */
 export const upperLower = (): Generated => answer(
@@ -34,3 +28,6 @@ export const runner = (): Generated => answer(
   ['Hinge and spring', [slot('pogo-jumps', 3, 15, 15, 60), slot('trap-bar-deadlift', 3, 5, 5, 150), slot('bulgarian-split-squat', 3, 6, 6, 120), slot('seated-calf-raise', 3, 8, 10, 60)]],
   ['Press and one leg', [slot('single-leg-hops', 2, 8, 8, 60), slot('leg-press', 3, 6, 6, 150), slot('single-leg-romanian-deadlift', 3, 8, 8, 90), slot('single-leg-calf-raise', 2, 10, 10, 60), slot('seated-cable-row', 2, 8, 8, 90)]],
 );
+
+/** A change with only what matters filled in. */
+export const change = (c: Pick<Change, 'do'> & Partial<Change>): Change => ({ slot: '', after: '', exercise: '', sets: 0, from: 0, to: 0, rest: 0, why: '', ...c });

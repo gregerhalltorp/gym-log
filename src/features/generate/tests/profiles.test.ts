@@ -19,6 +19,10 @@ describe('profiles', () => {
       expect(p.phases.keep.legSets[1]).toBeLessThan(p.phases.build.legSets[1]);
     }
   });
+  test('close-grip push-ups count as triceps work for a skier, bench press doesn’t', () => {
+    const b = newData().exercises, need = PROFILES['cross-country-skiing'].needs.find(n => n.what.includes('triceps'))!;
+    expect([need.fits(b['close-grip-push-ups']!), need.fits(b['triceps-pushdown']!), need.fits(b['bench-press']!)]).toEqual([true, true, false]);
+  });
   test('landings: both feet once, one-sided twice, metres by the leap', () => {
     const b = newData().exercises;
     expect([landings(b['pogo-jumps']!, 3, 15), landings(b['single-leg-hops']!, 2, 8), landings(b['bounding']!, 3, 20), landings(b['hack-squat']!, 3, 8)]).toEqual([45, 32, 30, 0]);

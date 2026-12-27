@@ -70,7 +70,7 @@ export const PROFILES: Record<Activity, Profile> = {
     needs: [
       { what: 'a pulldown or pull-up', fits: x => x.pattern === 'vertical-pull' && !mainMuscles(x).includes('triceps') && (x.muscles.some(m => m.muscle === 'biceps')) },
       { what: 'a straight-arm pulldown, the closest there is to poling', fits: x => x.id === 'straight-arm-pulldown' },
-      { what: 'a triceps exercise', fits: smallFor('triceps') },
+      { what: 'a triceps exercise', fits: x => mainMuscles(x)[0] === 'triceps' },
       { what: 'a row', fits: x => x.pattern === 'horizontal-pull' },
       { what: 'a leg exercise', fits: legs },
       { what: 'trunk work', fits: x => area(x) === 'core' },

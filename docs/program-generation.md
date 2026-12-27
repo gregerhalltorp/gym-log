@@ -151,6 +151,7 @@ claude auth login                    once; choose your Claude subscription (chec
 bun install                          once, and after dependencies change
 bun run generate                     all test requests
 bun run generate 9 15                some of them
+bun run generate changes             all test changes; c1, c2 and so on for some of them
 bun run generate --model opus        with another model (default: sonnet)
 bun run generate 9 --show            only print the question
 ```
@@ -173,7 +174,10 @@ src/features/generate/
   check.ts        3. errors and warnings
   time.ts         estimated length of a workout
   to-programs.ts  the answer as ordinary programs
-  generate.ts     the whole flow; gets `ask` as a parameter
+  generate.ts     the two flows, making and changing; get `ask` as a parameter
+  change-apply.ts   changing a program: carrying out the changes, and describing them
+  change-check.ts   changing a program: errors and warnings
+  change-prompt.ts  changing a program: the instructions and the form
   tests/
 scripts/
   generate.ts     the command: options, running the requests, writing the reports
@@ -212,32 +216,36 @@ Our own rules got in the way: the goal asks for 6–12 reps, and the minimums as
 - **Activities without a profile:** the LLM drafts one in the same form and shows it in plain words, to be corrected before the programs are made. Later.
 - **Next profiles:** downhill skiing, climbing and cycling.
 
-## Changing a program (proposal)
+## Changing a program
 
 "Swap the squats for something easier on my back", "make Tuesday's shorter", "add some arms". It should work on any program: generated, or made by hand.
 
-**The LLM answers with changes, not with a new program:**
+Built 27 Dec as rules and in the script; no screen yet.
 
-```ts
-type Change =
-  | { do: 'replace'; slot: string; with: GeneratedSlot }          // another exercise, or other sets and reps
-  | { do: 'add'; program: string; after: string | null; slot: GeneratedSlot }
-  | { do: 'remove'; slot: string }
-  | { do: 'move'; slot: string; program: string; after: string | null };   // also to another program
-```
+**The LLM answers with changes, not with a new program:** replace, add, remove or move, each with a short reason.
 
-- **What isn't mentioned can't change.** The code applies the list, so the rest of the program stays exactly as it was, with your own texts and hints. If the LLM rewrote the whole program, small things could change without anyone noticing.
-- **You see the changes before they're saved:** "Hack squat → Leg press, 3 × 8–10. Easier on the back." Accept or discard.
-- **The same checks** run on the result, but only what the change made worse counts. A program that already was 70 minutes long isn't sent back for that.
-- **The same filter:** only exercises that fit your equipment and limits are offered.
-- **Moving an exercise between programs** is then a function that the ordinary editor can use too, without any LLM.
-- **History is safe:** sessions keep their own copy of what was done, and weights follow the exercise.
+- **What isn't mentioned can't change.** The code carries out the list, so the rest stays exactly as it was, with your own texts and notes.
+- **One program changes at a time,** but the LLM sees every program in use, so it can keep the week balanced.
+- **You see the changes before they're saved:** "Hack squat → Leg press, 3 × 8–10. Easier on the back." You accept or discard all of them together.
+- **The program itself changes, with undo.** The old one isn't touched while making the suggestion, so undo is putting it back.
+- **Only what the change brings is checked.** A program that already was long isn't sent back for that, unless a time was asked for. Less than the minimum for a muscle in the week, when it had enough before, gives a warning.
+- **Injuries and equipment count as usual.** Exercises that don't suit the person are marked in the program, so "my knees hurt" is enough to go on.
+- **Pairs stay sensible.** "Straight into plank" follows a new partner, and becomes an ordinary rest if the partner is gone.
 
-Questions:
+Not included yet: moving an exercise to another program (that takes two programs; better done in the editor), and remembering that a program was made for running, so that changes keep to that profile.
 
-1. **Change the program, or make a copy?** *Suggestion: change it, with undo. A copy each time soon gives a long list of nearly identical programs.*
-2. **Accept all changes together, or one by one?** *Suggestion: all together at first. If one is wrong, say so and get a new suggestion.*
-3. **One program at a time, or the whole week?** *Suggestion: you choose which programs it may touch; it sees all of them, so it can keep the balance.*
+**Test changes,** on the three example programs (`bun run generate changes`):
+
+| # | Program | Wish | What it tests |
+|---|---|---|---|
+| c1 | Squat focus | Swap what's hardest on the lower back | Changes little else |
+| c2 | Hinge focus | Shorter, 45 minutes | Keeps the big lifts |
+| c3 | Strength and carries | A little biceps and triceps | Adds late, touches nothing else |
+| c4 | Squat focus | More chest | Sees what the other days have |
+| c5 | Hinge focus | Only dumbbells and a bench | Replacements with the same purpose |
+| c6 | Squat focus | "My knees hurt", with a limit on knees | Finds what strains them by itself |
+| c7 | Hinge focus | Overhead press before deadlifts | Moves only |
+| c8 | Squat focus | A poem about the sea | Changes nothing, says why |
 
 ## One LLM, or a team of agents?
 
@@ -303,3 +311,12 @@ Good: the hard cases. Without equipment (7), with dumbbells only (6), and avoidi
 - Our own terms: 6 of 18, down from 14 of 15. It also mentions the time without warm-up ("16-minute session"); the prompt now asks for the full time.
 - One program came out at 68 minutes of 60, inside the 15% we allowed. Now 10%.
 - The runner's winter program isn't good enough; see "Programs with a purpose".
+
+**Fifth run (27 Dec), the profiles (16, 17 and 19–21):** all usable on the first try.
+
+- *Runner in winter:* heavy leg press and Romanian deadlift with 5 reps, step-ups, a calf raise in both programs and jumps first. 15 leg sets. A clear difference from the same request without the profile.
+- *Runner in race season:* 6 leg sets, few reps, calves and a few low jumps.
+- *Skiers:* pulling, straight-arm pulldown, triceps and trunk first; one or two leg exercises per program.
+- *Runner who wants some upper body:* still a running program, with twice the chest work and lateral raises. It says that trunk work got too little.
+- One false warning: close-grip push-ups weren't counted as triceps work. Fixed.
+- One text mentions "the weekly leg set limit", which the person knows nothing about.

@@ -1,62 +1,86 @@
 // Try program generation on the made-up requests and write a report for each.
 //
-//   bun run generate                  all requests
+//   bun run generate                  all requests for new programs
 //   bun run generate 9 15             some of them
+//   bun run generate changes          all changes to existing programs
+//   bun run generate c1 c5            some of those
 //   bun run generate 1 --model opus   with another model (default: sonnet)
 //   bun run generate 9 --show         only print the question, ask nobody
 //
 // Needs Claude Code, logged in. Reports: scripts/reports/<model>/.
 
 import fs from 'node:fs';
-import { generate, type Question } from '@features/generate';
+import { changeProgram, generate, type Ask, type Attempt, type Result } from '@features/generate';
 import { newData } from '@shared/catalogue';
+import { exampleData } from '../test/fixtures/programs';
 import { claudeCode } from './claude-code';
-import { overviewPage, reportPage, type Row } from './report';
-import { REQUESTS } from './requests';
+import { changePage, overviewPage, reportPage, type Row } from './report';
+import { CHANGES, REQUESTS } from './requests';
 
 /** How many to ask at the same time. */
 const AT_ONCE = 3;
 
-export interface Options { numbers: number[]; model: string; show: boolean }
+export interface Options { numbers: number[]; changes: number[]; model: string; show: boolean }
 
 export function readOptions(args: readonly string[]): Options {
-  const out: Options = { numbers: [], model: 'sonnet', show: false };
+  const out: Options = { numbers: [], changes: [], model: 'sonnet', show: false };
   for (let i = 0; i < args.length; i++) {
-    const a = args[i]!, n = Number(a);
+    const a = args[i]!, n = Number(a), c = Number(/^c(\d+)$/.exec(a)?.[1]);
     if (a === '--show') out.show = true;
     else if (a === '--model' && /^[\w.-]+$/.test(args[i + 1] ?? '')) out.model = args[++i]!;
+    else if (a === 'changes') out.changes = CHANGES.map((_, k) => k + 1);
+    else if (CHANGES[c - 1]) out.changes.push(c);
     else if (Number.isInteger(n) && REQUESTS[n - 1]) out.numbers.push(n);
-    else throw new Error(`Don't understand "${a}". Use numbers 1–${REQUESTS.length}, --model <name> or --show.`);
+    else throw new Error(`Don't understand "${a}". Use numbers 1–${REQUESTS.length}, changes, c1–c${CHANGES.length}, --model <name> or --show.`);
   }
-  if (!out.numbers.length) out.numbers = REQUESTS.map((_, i) => i + 1);
+  if (!out.numbers.length && !out.changes.length) out.numbers = REQUESTS.map((_, i) => i + 1);
   return out;
 }
 
-async function run({ numbers, model, show }: Options): Promise<void> {
-  const dir = `${import.meta.dir}/reports/${model}`, rows: Row[] = [], failed: string[] = [], queue = [...numbers];
-  const ask = show ? async (q: Question) => { throw new Error(`${q.system}\n\n${'='.repeat(80)}\n\n${q.message}`); } : claudeCode(model);
+interface Task { key: string; name: string; run: (ask: Ask, model: string) => Promise<{ page: string; result: Result<Attempt<unknown>> }> }
+
+const newPrograms = (n: number): Task => {
+  const test = REQUESTS[n - 1]!, data = { ...newData(), limits: test.limits ?? [] };
+  return { key: String(n), name: test.name, run: async (ask, model) => {
+    const result = await generate(data, test.request, ask);
+    return { result, page: reportPage(n, test, data, result, model) };
+  } };
+};
+const aChange = (n: number): Task => {
+  const test = CHANGES[n - 1]!, data = { ...exampleData(), limits: test.limits ?? [] }, key = `c${n}`;
+  return { key, name: test.name, run: async (ask, model) => {
+    const result = await changeProgram(data, test.request, ask);
+    return { result, page: changePage(key, test, data, result, model) };
+  } };
+};
+
+async function run({ numbers, changes, model, show }: Options): Promise<void> {
+  const dir = `${import.meta.dir}/reports/${model}`, rows: Row[] = [], queue = [...numbers.map(newPrograms), ...changes.map(aChange)];
+  const ask: Ask = show ? async q => { throw new Error(`${q.system}\n\n${'='.repeat(80)}\n\n${q.message}`); } : claudeCode(model);
+  let written = 0, failed = false;
   const work = async () => {
-    for (let n = queue.shift(); n; n = queue.shift()) {
-      const test = REQUESTS[n - 1]!, data = { ...newData(), limits: test.limits ?? [] }, started = Date.now();
+    for (let task = queue.shift(); task; task = queue.shift()) {
+      const { key, name } = task, started = Date.now();
       try {
-        const result = await generate(data, test.request, ask);
-        const file = `${String(n).padStart(2, '0')}-${test.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.md`;
+        const { page, result } = await task.run(ask, model), file = `${key.padStart(2, '0')}-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.md`;
         fs.mkdirSync(dir, { recursive: true });
-        fs.writeFileSync(`${dir}/${file}`, reportPage(n, test, data, result, model));
-        rows.push({ n, name: test.name, file, result });
+        fs.writeFileSync(`${dir}/${file}`, page);
+        written++;
+        if (!key.startsWith('c')) rows.push({ n: Number(key), name, file, result });
         const { errors, warnings } = result.attempts[result.attempts.length - 1]!.report;
-        console.log(`${n}. ${test.name}: ${result.ok ? 'usable' : 'NOT usable'}, ${result.attempts.length} ${result.attempts.length > 1 ? 'tries' : 'try'}, ${errors.length} errors, ${warnings.length} warnings (${Math.round((Date.now() - started) / 1000)} s)`);
+        console.log(`${key}. ${name}: ${result.ok ? 'usable' : 'NOT usable'}, ${result.attempts.length} ${result.attempts.length > 1 ? 'tries' : 'try'}, ${errors.length} errors, ${warnings.length} warnings (${Math.round((Date.now() - started) / 1000)} s)`);
       } catch (e) {
         if (show) { console.log((e as Error).message); continue; }
-        failed.push(`${n}. ${test.name}: ${(e as Error).message}`);
-        console.error(failed[failed.length - 1]);
+        failed = true;
+        console.error(`${key}. ${name}: ${(e as Error).message}`);
       }
     }
   };
   await Promise.all(Array.from({ length: show ? 1 : AT_ONCE }, work));
-  if (numbers.length === REQUESTS.length && rows.length === REQUESTS.length) fs.writeFileSync(`${dir}/README.md`, overviewPage(model, rows.sort((a, b) => a.n - b.n)));
-  if (rows.length) console.log(`Reports: scripts/reports/${model}/`);
-  if (failed.length) process.exitCode = 1;
+  // The overview is for a full run of the new programs.
+  if (rows.length === REQUESTS.length) fs.writeFileSync(`${dir}/README.md`, overviewPage(model, rows.sort((a, b) => a.n - b.n)));
+  if (written) console.log(`Reports: scripts/reports/${model}/`);
+  if (failed) process.exitCode = 1;
 }
 
 if (import.meta.main) {

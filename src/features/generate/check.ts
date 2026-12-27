@@ -16,12 +16,14 @@ export interface Report { errors: string[]; warnings: string[] }
 const AMOUNT: Record<Measure, readonly [number, number]> = { reps: [1, 30], time: [5, 180], distance: [5, 200] };
 const SETS = [1, 6] as const, REST = [0, 300] as const;
 export const LIMITS = { amount: AMOUNT, sets: SETS, rest: REST };
-const TOO_LONG = 1.1, TOO_SHORT = 0.75;
+export const TOO_LONG = 1.1;
+const TOO_SHORT = 0.75;
 
 /** The muscles every week should cover. */
-const MAIN: readonly Muscle[] = ['chest', 'front-delts', 'triceps', 'lats', 'upper-back', 'biceps', 'quads', 'hamstrings', 'glutes', 'abs'];
+export const MAIN: readonly Muscle[] = ['chest', 'front-delts', 'triceps', 'lats', 'upper-back', 'biceps', 'quads', 'hamstrings', 'glutes', 'abs'];
 /** Hard sets a week (see shared/muscle-load.ts). Starting values, to be adjusted from real results. */
-const LITTLE = 2, ENOUGH = 4, PLENTY = 8;
+export const ENOUGH = 4;
+const LITTLE = 2, PLENTY = 8;
 /** With less training time a week than this, less is expected of each muscle. */
 export const FULL_WEEK_MINUTES = 150;
 
@@ -48,7 +50,7 @@ const MOSTLY = 0.75;
 const UNEVEN = 1.5;
 
 /** Our own terms, which shouldn't be in the texts for the person. */
-const OUR_WORDS = /hard[ -]sets?|minimum|weekly (set )?targets?|(your|the|muscle|exercise) list\b|you listed/i;
+export const OUR_WORDS = /hard[ -]sets?|minimum|leg[ -]set limit|weekly (set )?targets?|(your|the|muscle|exercise) list\b|you listed/i;
 
 type Bank = Pick<Data, 'exercises'>;
 const total = (ns: readonly number[]) => ns.reduce((a, b) => a + b, 0);
@@ -63,7 +65,8 @@ function setsByArea(data: Bank, programs: readonly GeneratedProgram[]): Record<E
   return out;
 }
 
-function slotErrors(where: string, s: GeneratedSlot, data: Bank): string[] {
+/** Sets, reps or rest that make no sense. The exercise has to be in the bank. */
+export function slotErrors(where: string, s: GeneratedSlot, data: Bank): string[] {
   const x = data.exercises[s.exercise]!, [lo, hi] = AMOUNT[x.measure], out: string[] = [];
   const whole = (n: number, [min, max]: readonly [number, number]) => Number.isInteger(n) && n >= min && n <= max;
   if (!whole(s.sets, SETS)) out.push(`${where}, ${x.name}: ${s.sets} sets; use ${SETS[0]}–${SETS[1]}.`);

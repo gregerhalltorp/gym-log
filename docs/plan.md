@@ -31,7 +31,7 @@ The app is for Greger only for now. Keep choices easy to scale if it finds a mar
 - **Exercises the bank lacks.** Pulling without equipment (inverted rows under a table, towel rows), and a vertical pull with dumbbells. Found while planning program generation.
 - **Ask about equipment** when creating a program with the LLM. Greger's regular gym is a normal full gym.
 - **Programs with a purpose,** such as a winter program for a runner. Running and cross-country skiing are built (`docs/profiles.md`), without a screen; following the season over the year belongs with scheduling.
-- **Changing a program with the LLM.** Proposal in `docs/program-generation.md`.
+- **Changing a program with the LLM.** The rules are built (`docs/program-generation.md`); the screen comes with the start page. Moving an exercise to another program belongs in the ordinary editor.
 - **Session time.** (27 Dec) Start a session, and see how long it has been going. When it's finished, the length could be kept with the session and shown in History.
   - Sessions store when they were finished, but not when they started, so a start time has to be added. Older sessions simply won't have one.
   - To decide: a Start button, or start by itself at the first set; and what happens when a session is left open.
