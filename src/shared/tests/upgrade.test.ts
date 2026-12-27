@@ -38,7 +38,6 @@ describe('upgrading version 1', () => {
     assert.equal(e.exercise, 'hanging-knee-raises');
     assert.equal(e.skipped, true);
     assert.equal(e.note, '');
-    assert.equal(d.exercises['hanging-knee-raises'].archived, true);
   });
   test('unknown program exercises are added to the bank, not archived', () => {
     const x = d.exercises['sled-push'];

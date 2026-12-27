@@ -44,6 +44,7 @@ describe('alternatives', () => {
   });
   test('leave out archived exercises and exercises with no pattern', () => {
     const d = seed();
+    d.exercises['hanging-knee-raises'].archived = true;
     assert.ok(!A.alternatives(d, 'captains-chair-knee-raises', 0.5).some(a => a.id === 'hanging-knee-raises'));
     d.exercises['lying-leg-raises'].pattern = null;
     assert.ok(!A.alternatives(d, 'captains-chair-knee-raises').some(a => a.id === 'lying-leg-raises'));

@@ -12,8 +12,6 @@ interface Line {
   id: string; name: string; pattern: Pattern; muscles: Partial<Record<Muscle, number>>;
   measure: Measure; weighted: boolean; load: Load;
   joints: Partial<Record<Joint, Strain>>; positions: Position[]; equipment: Equipment[]; unilateral: boolean; level: Level;
-  /** Starts archived (kept for history only). */
-  archived?: boolean;
   /** The catalogue version it came with; none for the exercises from before there was a catalogue. */
   since?: number;
 }
@@ -23,7 +21,7 @@ const toExercise = (l: Line): Exercise => ({
   id: l.id, name: l.name, measure: l.measure, weighted: l.weighted, load: l.load, pattern: l.pattern,
   muscles: (Object.entries(l.muscles) as [Muscle, number][]).map(([muscle, activation]) => ({ muscle, activation })),
   joints: l.joints, positions: l.positions, equipment: l.equipment, unilateral: l.unilateral, level: l.level,
-  notes: '', archived: !!l.archived,
+  notes: '', archived: false,
 });
 
 /** Every exercise that comes with the app; a fresh copy each time. */
@@ -40,7 +38,7 @@ export function fillFields(exercises: Record<string, Exercise>): void {
   for (const c of catalogue()) {
     const mine = exercises[c.id];
     if (!mine) continue;
-    if (!mine.pattern && !mine.muscles.length) Object.assign(mine, { pattern: c.pattern, muscles: c.muscles, archived: c.archived });
+    if (!mine.pattern && !mine.muscles.length) Object.assign(mine, { pattern: c.pattern, muscles: c.muscles, archived: false });
     for (const f of FIELDS) if (mine[f] === undefined) Object.assign(mine, { [f]: c[f] });
   }
 }

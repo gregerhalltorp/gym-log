@@ -28,7 +28,6 @@ The app is for Greger only for now. Keep choices easy to scale if it finds a mar
   - Session dates are stored as plain dates (`2026-12-22`) and read back without a time zone, so a logged date doesn't change when shown elsewhere.
   - What can go wrong is "today": it follows the phone, so after flying west it can be *earlier* than a session already logged. That affects "In progress", "Up next", moving to a new day, and a limit's date.
   - `updated`, `finished` and `lastBackup` are moments in time; "last export" is shown as a date in the phone's current zone.
-- **Hanging knee raises are archived for everyone.** That was a personal choice that ended up in `catalogue.json`. New installs should have it like any other exercise.
 - **Exercises the bank lacks.** Pulling without equipment (inverted rows under a table, towel rows), and a vertical pull with dumbbells. Found while planning program generation.
 - **Ask about equipment** when creating a program with the LLM. Greger's regular gym is a normal full gym.
 - **Scheduling.** Plan programs on dates or weekdays, several weeks ahead.

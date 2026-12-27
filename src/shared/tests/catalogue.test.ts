@@ -33,16 +33,22 @@ describe('catalogue', () => {
     }
   });
 
+  test('nothing is preset for a person: hidden, marked or noted', () => {
+    for (const e of catalogue()) expect([e.id, e.archived, e.feels, e.notes]).toEqual([e.id, false, undefined, '']);
+  });
+
   test('older data gets the new exercises and fields; what you had is left alone', () => {
     const old = before();
     old.exercises['bench-press']!.name = 'My bench';
     old.exercises['bench-press']!.muscles = [{ muscle: 'chest', activation: 1 }];
     old.exercises['dips'] = { ...clone(old.exercises['plank']!), id: 'dips', name: 'Dips my way' }; // same id as a new one
     delete old.exercises['leg-press'];
+    old.exercises['hanging-knee-raises']!.archived = true;
     const copy = clone(old), now = applyCatalogue(old);
     expect(old).toEqual(copy); // not changed in place
     expect(now.catalogue).toBe(CATALOGUE_VERSION);
     expect(now.exercises['push-ups']!.equipment).toEqual([]);
+    expect(now.exercises['hanging-knee-raises']!.archived).toBe(true); // hidden by the person: stays hidden
     expect(now.exercises['bench-press']).toMatchObject({ name: 'My bench', muscles: [{ muscle: 'chest', activation: 1 }], equipment: ['barbell', 'rack', 'bench'] });
     expect(now.exercises['dips']!.name).toBe('Dips my way');
     expect(now.exercises['leg-press']).toBeUndefined(); // deleted stays deleted

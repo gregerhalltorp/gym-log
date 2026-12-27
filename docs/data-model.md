@@ -172,7 +172,7 @@ Runs automatically on load, and when importing a version 1 backup. The old data 
    | Deadlift or trap bar deadlift | Deadlift | Trap bar deadlift | hinge | Deadlift |
    | Captain's chair knee raises or reverse crunch | Captain's chair knee raises | Reverse crunch | trunk-flexion | (none logged) |
 
-   Every other exercise maps one to one. Past entries whose name differs from today's (e.g. "Hanging knee raises") get their own, archived exercise.
+   Every other exercise maps one to one. Past entries whose name differs from today's (e.g. "Hanging knee raises") get their own exercise, archived if it isn't one that comes with the app.
 3. **Per hand:** incline dumbbell press, calf raises, farmer's carry, dumbbell row, walking lunges and Bulgarian split squat are logged per hand. Goblet squat uses one dumbbell held in both hands, so its weight is the total.
 4. **Muscles and patterns:** each exercise gets the starting estimates below, to adjust as you go.
 5. **Sessions:** get the program id instead of the day letter. Entries with no sets and the note "Skipped" become `skipped: true`.
@@ -204,7 +204,7 @@ Activation 1–5 per muscle. Rough estimates from how the exercises are usually 
 | Captain's chair knee raises | abs 4, hip-flexors 4 |
 | Reverse crunch | abs 3, hip-flexors 2 |
 | Lying leg raises | trunk-flexion | hip-flexors 5, abs 4 |
-| Hanging knee raises (archived) | trunk-flexion | abs 4, hip-flexors 4, grip 3, forearms 2 |
+| Hanging knee raises | trunk-flexion | abs 4, hip-flexors 4, grip 3, forearms 2 |
 | Plank | anti-extension | abs 3, obliques 2 |
 | Side plank | anti-lateral-flexion | obliques 4, abs 2 |
 | Dead bug | abs 3, hip-flexors 2 |

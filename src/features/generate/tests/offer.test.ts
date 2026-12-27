@@ -8,7 +8,7 @@ const ids = (d: Data, equipment: 'gym' | Equipment[] = 'gym', level: 1 | 2 | 3 =
 describe('offer', () => {
   test('a full gym and no limits: everything that comes with the app', () => {
     const d = newData(), o = offer(d, { equipment: 'gym', level: 3 });
-    expect(o.exercises.length).toBe(Object.values(d.exercises).filter(x => !x.archived).length);
+    expect(o.exercises.length).toBe(Object.keys(d.exercises).length);
     expect(o.gaps).toEqual([]);
   });
   test('only what the equipment allows', () => {
