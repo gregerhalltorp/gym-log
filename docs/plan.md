@@ -18,9 +18,15 @@ The app is for Greger only for now. Keep choices easy to scale if it finds a mar
    - ExerciseBank: storing metadata is allowed, but not a public product on the free sandbox, nor use in a product after cancelling, and this repo is public. Look, don't copy: its concepts (loaded joints and so on) are inspiration for our own fields.
    - free-exercise-db: public domain, about 900 exercises. Usable as raw material; it has no movement patterns or activation scores. This is the source for now; Greger may find more data later.
 3. ~~**Injuries and limits**~~, for anyone, not one kind of injury. Done, see `docs/limits.md`. Program generation needs it.
-4. **Program generation with an LLM.** See `docs/program-generation.md`; the rules, prompt and script are built; next is running it and reading the reports. Send the filtered bank in the prompt, get a program back as JSON with exercise ids, check it with our own rules. No RAG to begin with. Start as a local script with test cases.
-5. **Start page** for someone with nothing set up: describe what you want, get a program, adjust it by asking. Needs step 4 and a small server that keeps the API key.
+4. **Program generation with an LLM.** See `docs/program-generation.md`; the rules, prompt and script are built and tried on made-up requests, for new programs, activities and changes. Send the filtered bank in the prompt, get a program back as JSON with exercise ids, check it with our own rules. No RAG to begin with. Start as a local script with test cases.
+5. **Start page** for someone with nothing set up: describe what you want, get a program, adjust it by asking. Needs step 4 and a small server that keeps the API key. Proposal in `docs/cloud.md`, waiting for review.
    - **Privacy notice:** injuries and similar go to the LLM, so show a notice before anything is sent, and store that it was accepted (which version, and when). A placeholder text is enough while Greger is the only user; it must be done properly before anyone else uses the app.
+
+6. **After that,** Greger's ideas from 27 Dec, in the order they depend on each other (`docs/cloud.md`). More will come.
+   - Everything stored with an account and synced, with login and other account information
+   - Native apps with the same functions, in sync with each other
+   - Running, with its own sessions and programs
+   - Data from Garmin and similar
 
 ### Notes for later (25 Dec)
 

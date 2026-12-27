@@ -1,0 +1,110 @@
+# Cloud: start page, accounts and what comes after
+
+Status: **proposal, not built.** Questions for Greger are at the end.
+
+Google Cloud is chosen (27 Dec). The load will be small for a long time, but it's built as if it could grow: that's part of the point.
+
+## The stages, in the order they depend on each other
+
+| Stage | What you get | Needs |
+|---|---|---|
+| **1. Server and start page** | Programs made and changed by asking, in the app | Login, a server that keeps the API key |
+| **2. Account and sync** | Programs, sessions and settings stored with your account; the same on every phone | Stage 1's login |
+| **3. Native apps** | Android and iPhone apps with the same functions | Stage 2, or each app has its own data |
+| **4. Running** | Running sessions and programs next to strength | New kinds of sessions in the data model |
+| **5. Garmin** | Runs come in by themselves | Stages 2 and 4 |
+
+Each stage is useful by itself, and gets its own plan before it's built. This document plans stage 1 and says enough about the others to avoid painting ourselves into a corner.
+
+**One rule for all of it:** the app keeps working without an account and without a connection, as today. Logging a set in a gym basement can't depend on a server.
+
+## Stage 1: server and start page
+
+### What it looks like
+
+**Make programs.** From Train when there are no programs, and from Program → Programs.
+
+1. **A short form:** days, minutes, what for (general, muscle, strength, or an activity and whether you're building up or competing), experience, equipment, muscles to focus on, and your own words. Equipment and experience are remembered for next time.
+2. **The privacy notice,** the first time: what is sent, to whom, and why. Nothing is sent before you've said yes. Your answer is saved with the notice's version and the time.
+3. **Waiting.** It takes a while, so it says what's going on. You can leave the screen; the result is there when you come back.
+4. **The suggestion:** the programs with estimated time, the muscle map for the week, why it's put together this way, and what couldn't be met. *Use these*, *Try again with a comment*, or *Discard*.
+
+**Change a program.** On each program: "Change with help". You write what you want, see the list of changes, and accept or discard. *Undo* stays available until the next change to that program.
+
+### How it fits together
+
+```
+app (GitHub Pages)                    server (Cloud Run)                Claude API
+  form, suggestion  ── request ──▶  who are you? within the limit?
+                                    filter, ask, check, retry  ─────▶  answer as JSON
+                    ◀─ programs ──  save the result            ◀─────
+```
+
+- **The server makes the whole program, not just the call.** If the app sent finished prompts, anyone who logged in could use our key for anything. The server only accepts a request in our form.
+- **The same code.** `src/features/generate` already runs outside the browser and takes `ask` as a parameter. The server is a thin layer around it, in `server/`, in this repo, in TypeScript with Bun.
+- **What's sent:** the request, your limits, your own exercises and marks ("Hurts", "Works for me"), and your programs when changing one. Not your sessions.
+- **The result is saved for a while,** under an id the app chooses. If the phone locks or loses its connection, the app can fetch it again instead of paying for a new one.
+
+### What we use
+
+| For | Service | Cost at our size |
+|---|---|---|
+| The server | Cloud Run, stops completely when unused | Free |
+| Login | Firebase Authentication, with Google | Free |
+| Usage counts, saved results | Firestore | Free |
+| The API key | Secret Manager | Free, or a few cents |
+| The model | Claude API with Sonnet 5.6, on the API credit from the Max plan | About $0.08 per program (estimate) |
+
+- **Where:** Stockholm if Cloud Run and Firestore are both there, otherwise Finland. Firestore's location can't be changed later, so check before creating it.
+- **The Google credit doesn't pay for Claude.** It's for Google's own services, and we hardly use any. It also runs out after 90 days, and then things stop unless the account is upgraded to a paid one.
+- **Before anyone else uses the app:** move the calls to Claude on Google Cloud with its EU endpoint, so health information stays in the EU. It costs 10% more, and is a new `ask` function, nothing else.
+
+### Keeping it safe
+
+- **Login is always required** by the server, and to begin with only accounts on a list are let in. Yours.
+- **Limits:** a number of programs a day per person, and one for everybody together. Google's budget alerts only warn; they don't stop anything.
+- **A spending limit** for the key in the Claude Console, as the last line of defence.
+- **At most a couple of server instances,** so a mistake can't multiply.
+- **No health information in logs.** Log how long it took, how many tokens and whether it passed. Not the request.
+
+### Building and releasing
+
+- **Set up with Terraform,** so everything in Google Cloud is described in the repo and can be recreated. More to learn than clicking, but that's part of the point.
+- **Released by GitHub Actions** together with the app, without a stored Google key (Google can trust GitHub's own identity instead).
+- **Tests:** the server's own rules (who gets in, limits, form of the request) with a fake `ask`, as now. The prompt is still tested with `bun run generate`.
+
+### Steps
+
+1. **Try Haiku** on the test requests (`bun run generate --model haiku`). It costs a twentieth of Sonnet. If it's good enough, that changes what we can afford.
+2. **Server on your computer:** the endpoints, limits and tests. `ask` through the Claude API.
+3. **Google Cloud:** project, login, Terraform, first release. The server answers only you.
+4. **Login and privacy notice** in the app.
+5. **The form and the suggestion.**
+6. **Changing a program,** with undo.
+
+Steps 1 and 2 need nothing from Google.
+
+## What the later stages mean for stage 1
+
+**2. Account and sync.** The app's data already has the right shape: programs, sessions and exercises each have an id, and sessions know when they were saved. Each becomes a record of its own under the account.
+- Firestore has offline support for web, Android and iPhone built in, which is most of what sync needs. The alternative is Postgres and our own sync: more work and about $11–35 a month, but better for statistics and easier to move. Decided in that stage's plan; stage 1 only stores counts and results, so it doesn't tie us down.
+- To solve then: the same session changed on two phones, deleting (a deleted thing mustn't come back from the other phone), and deleting your whole account.
+
+**3. Native apps.** Two ways: wrap the web app (Capacitor), so there is one codebase, or write separate apps. Wrapping gives access to what the web can't do, such as health data and vibration on iPhone. Suggestion: wrap first.
+
+**4. Running.** A run has distance, time, pace and heart rate, not sets. That needs another kind of session, and programs that can hold both. The activity profiles are a start: they already know that a runner's legs have other work to do.
+
+**5. Garmin.** Better than expected; Garmin opened its programme to individuals in October 2026.
+- **Personal key:** free, made on Garmin's site in a moment, for your own data only. Enough for us for a long time. The server fetches your runs.
+- **For other users:** apply as a business. Up to 1,000 users for free, after that a paid level.
+- **The other way:** Garmin Connect passes activities on to Health Connect (Android 14 and later) and Apple Health. A native app can read those, for any brand of watch, without an agreement with Garmin.
+
+Sources: [Garmin's levels](https://developerportal.garmin.com/developer-programs/connect-developer-api), [DC Rainmaker on the change](https://www.dcrainmaker.com/2026/10/garmin-connect-api-revamps-connect-developer.html), [Garmin to Health Connect and Apple Health](https://the5krunner.com/garmin-features/platform/third-party-sync/), [Firestore offline](https://firebase.google.com/docs/firestore), [Claude in the EU](https://aiwiz.uk/blog/claude-sonnet-5-6/).
+
+## Questions
+
+1. **Is the order right?** Running could come before native apps if you'd rather have that. *Suggestion: as above, but decide after stage 2.*
+2. **Account only when it's needed?** *Suggestion: yes. Training, logging and making programs by hand work without one; asking for programs, and later sync, need it.*
+3. **Google login only, to begin with?** *Suggestion: yes. Apple's App Store may require its own login too, so add that with the iPhone app.*
+4. **Terraform?** *Suggestion: yes, since this is also for learning. Otherwise a script with the same commands.*
+5. **When does your Google credit run out,** and is the account still a trial? It decides when it has to be upgraded.
