@@ -2,7 +2,8 @@
 // what's up next, and starting another session of the same program. Display only.
 
 import { Show } from 'solid-js';
-import { MuscleMap, type Loads } from '@features/muscles';
+import { MuscleMap } from '@features/muscles';
+import type { Loads } from '@shared/muscle-load';
 
 export interface FinishedPanelProps {
   summary: string;

@@ -103,18 +103,28 @@ test('each slice stylesheet is imported by its own slice', () => {
   }
 });
 
-test('every source file and stylesheet is used by the app (no leftovers)', () => {
-  // Start where the page does: the script index.html loads.
-  const entry = read('index.html').match(/<script type="module" src="\/([^"]+)"/)?.[1];
-  expect(entry, 'index.html loads no module script').toBeDefined();
-  // The generate slice has no screen yet; remove it here when the app uses it (docs/program-generation.md).
-  const seen = new Set<string>(), queue = [entry!, 'src/features/generate/index.ts'];
+/** Every file reached by following imports from `entries`. */
+function reached(...entries: string[]): Set<string> {
+  const seen = new Set<string>(), queue = entries;
   while (queue.length) {
     const f = queue.pop()!;
     if (seen.has(f)) continue;
     seen.add(f);
     if (f.endsWith('.ts') || f.endsWith('.tsx')) queue.push(...importsOf(f).map(i => i.target));
   }
+  return seen;
+}
+
+test('program generation runs outside the browser: no screens or stylesheets', () => {
+  expect([...reached('src/features/generate/index.ts')].filter(f => /\.(tsx|css)$/.test(f))).toEqual([]);
+});
+
+test('every source file and stylesheet is used by the app (no leftovers)', () => {
+  // Start where the page does: the script index.html loads.
+  const entry = read('index.html').match(/<script type="module" src="\/([^"]+)"/)?.[1];
+  expect(entry, 'index.html loads no module script').toBeDefined();
+  // The generate slice has no screen yet; remove it here when the app uses it (docs/program-generation.md).
+  const seen = reached(entry!, 'src/features/generate/index.ts');
   const typeOnly = new Set(['src/shared/types.ts', 'src/shared/context.ts']);
   for (const f of [...sourceFiles, ...cssFiles]) if (!typeOnly.has(f)) expect(seen.has(f), `${f} isn't used by the app`).toBe(true);
 });

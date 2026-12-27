@@ -1,6 +1,6 @@
 // Which part of the body an exercise is for: what splits, balance and gaps are counted in.
 
-import { mainMuscles } from '@features/exercises';
+import { mainMuscles } from '@shared/muscle-load';
 import type { Exercise, Muscle, Pattern } from '@shared/types';
 
 export type Area = 'push' | 'pull' | 'legs' | 'core';

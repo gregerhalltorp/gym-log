@@ -24,6 +24,7 @@ src/
     types.ts              data types
     context.ts            the contract between the shell and the slices
     data.ts               schema, ids, constants (muscles, patterns, measures), lists, sessions newest first
+    muscle-load.ts        hard sets per muscle for a program or a session, an exercise's main muscles
     format.ts             numbers, dates, units, summaries, rest seconds
     store.ts              saving on the device
     app-data.ts           the data as one Solid store: read reactively, write with update()
@@ -66,10 +67,10 @@ src/
     progress/             Solid. An exercise over time, shown by Train's cards and the exercise form
       index.ts  ProgressChart.tsx  progress.css
       progress.ts         rules: a point per session, the axis, where points go
-    generate/             rules for programs made with an LLM (no screen yet; docs/program-generation.md)
+    generate/             programs made with an LLM (no screen yet, only scripts/generate.ts; docs/program-generation.md)
     muscles/              Solid. The muscle map, shown by Programs and Train's finish summary
       index.ts  MuscleMap.tsx  muscles.css
-      load.ts             rules: hard sets per muscle for a program or a session, colour steps
+      load.ts             rules: colour steps, which muscles to name
       body.ts             the drawing: one shape per muscle, front and back
     timer/                Solid. Rest timer bar; start(seconds) is its public API
       index.ts  Timer.tsx  timer.css

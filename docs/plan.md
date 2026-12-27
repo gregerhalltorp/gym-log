@@ -18,7 +18,7 @@ The app is for Greger only for now. Keep choices easy to scale if it finds a mar
    - ExerciseBank: storing metadata is allowed, but not a public product on the free sandbox, nor use in a product after cancelling, and this repo is public. Look, don't copy: its concepts (loaded joints and so on) are inspiration for our own fields.
    - free-exercise-db: public domain, about 900 exercises. Usable as raw material; it has no movement patterns or activation scores. This is the source for now; Greger may find more data later.
 3. ~~**Injuries and limits**~~, for anyone, not one kind of injury. Done, see `docs/limits.md`. Program generation needs it.
-4. **Program generation with an LLM.** See `docs/program-generation.md`; the rules around the LLM call are built, the prompt and script are next. Send the filtered bank in the prompt, get a program back as JSON with exercise ids, check it with our own rules. No RAG to begin with. Start as a local script with test cases.
+4. **Program generation with an LLM.** See `docs/program-generation.md`; the rules, prompt and script are built; next is running it and reading the reports. Send the filtered bank in the prompt, get a program back as JSON with exercise ids, check it with our own rules. No RAG to begin with. Start as a local script with test cases.
 5. **Start page** for someone with nothing set up: describe what you want, get a program, adjust it by asking. Needs step 4 and a small server that keeps the API key.
    - **Privacy notice:** injuries and similar go to the LLM, so show a notice before anything is sent, and store that it was accepted (which version, and when). A placeholder text is enough while Greger is the only user; it must be done properly before anyone else uses the app.
 
@@ -34,7 +34,7 @@ The app is for Greger only for now. Keep choices easy to scale if it finds a mar
 - **Swap a day to other equipment.** When travelling there may be only a small gym, or none. For a scheduled day it must be easy to swap in another program, or make one on the spot, that targets the same muscles as closely as possible with the equipment at hand.
   - Only that day changes; the rest of the schedule stays. (Another app forced a new 8-week plan for this.)
   - Could be a primary program with ready-made secondary versions, or a swap when needed. Decide when we get there.
-  - Building blocks: equipment per exercise (the exercise bank) and hard sets per muscle (`muscles/load.ts`) to compare how close two programs are.
+  - Building blocks: equipment per exercise (the exercise bank) and hard sets per muscle (`shared/muscle-load.ts`) to compare how close two programs are.
 
 ## Restructure into vertical slices
 

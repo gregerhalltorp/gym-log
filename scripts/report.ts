@@ -1,0 +1,53 @@
+// A result as a page to read: would you do this? Pure; scripts/generate.ts writes the files.
+
+import { programMinutes, repsText, restText, type Result } from '@features/generate';
+import { limitLabel } from '@shared/limits';
+import { muscleLoads, plannedWork } from '@shared/muscle-load';
+import { nice } from '@shared/format';
+import type { Data } from '@shared/types';
+import type { TestRequest } from './requests';
+
+/** The model's text goes into tables and lists: keep it on one line and in its cell. */
+const cell = (s: string) => s.replace(/\s+/g, ' ').replace(/\|/g, '/').trim();
+const list = (items: readonly string[], none: string) => (items.length ? items.map(i => `- ${cell(i)}`).join('\n') : none);
+
+function asked({ request: r, limits = [] }: TestRequest): string {
+  return list([
+    `${r.days} days, ${r.minutes} minutes, goal: ${r.goal}, split: ${nice(r.split)}, level ${r.level}`,
+    `Equipment: ${r.equipment === 'gym' ? 'full gym' : r.equipment.map(nice).join(', ') || 'none'}`,
+    ...(r.focus.length ? [`Focus: ${r.focus.map(nice).join(', ')}`] : []),
+    ...limits.map(l => `${l.level === 'avoid' ? 'Avoid' : 'Careful'}: ${limitLabel(l.on).toLowerCase()}${l.note ? ` (${l.note})` : ''}`),
+    ...(r.wishes ? [`“${r.wishes}”`] : []),
+  ], '');
+}
+
+export function reportPage(n: number, test: TestRequest, data: Data, result: Result, model: string): string {
+  const { answer, report } = result.attempts[result.attempts.length - 1]!, first = result.attempts[0]!, bank = data.exercises;
+  const out = [`# ${n}. ${test.name}`, `Model: ${model}. **${result.ok ? 'Usable' : 'Not usable'}**${result.ok && result.attempts.length > 1 ? ', on the second try' : ''}.`,
+    `**Look for:** ${test.tests}`, '## Asked for', asked(test)];
+  if (answer) {
+    out.push('## The answer', cell(answer.summary), '**Couldn’t meet:**', list(answer.missing, 'Nothing.'));
+    for (const p of answer.programs) {
+      const rows = p.slots.map((s, i) => {
+        const x = bank[s.exercise];
+        return `| ${x?.name ?? `${cell(s.exercise)} (not in the bank)`} | ${s.sets} × ${x ? repsText(s, x) : `${s.from}–${s.to}`} | ${restText(s.rest, bank[p.slots[i + 1]?.exercise ?? ''])} | ${cell(s.why)} |`;
+      });
+      out.push(`### ${cell(p.name)} (about ${programMinutes(bank, p.slots)} min)`, ['| Exercise | Sets | Rest | Why |', '|---|---|---|---|', ...rows].join('\n'));
+    }
+    const loads = muscleLoads(data, plannedWork(data, answer.programs.flatMap(p => p.slots)));
+    out.push('## Hard sets in the week', loads.muscles.map(m => `${nice(m.muscle)} ${m.score.toFixed(1)}`).join(', ') || 'None.');
+  }
+  out.push('## Checks', '**Errors:**', list(report.errors, 'None.'), '**Warnings:**', list(report.warnings, 'None.'));
+  if (result.attempts.length > 1) out.push('**Wrong the first time:**', list(first.report.errors, ''));
+  return out.join('\n\n') + '\n';
+}
+
+export interface Row { n: number; name: string; file: string; result: Result }
+
+export function overviewPage(model: string, rows: readonly Row[]): string {
+  const line = ({ n, name, file, result }: Row) => {
+    const last = result.attempts[result.attempts.length - 1]!.report;
+    return `| [${n}. ${name}](${file}) | ${result.ok ? 'yes' : '**no**'} | ${result.attempts.length} | ${last.errors.length} | ${last.warnings.length} |`;
+  };
+  return `# Test requests with ${model}\n\nWritten by \`bun run generate\`. All requests are made up.\n\n| Request | Usable | Tries | Errors | Warnings |\n|---|---|---|---|---|\n${rows.map(line).join('\n')}\n`;
+}

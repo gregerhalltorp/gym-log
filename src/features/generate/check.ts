@@ -1,9 +1,8 @@
 // After asking: is the answer one we can use? Errors go back to the LLM for another try;
 // warnings say what could be better. The texts are read by the LLM and by people.
 
-import { mainMuscles } from '@features/exercises';
-import { muscleLoads, plannedWork } from '@features/muscles';
 import { nice, unitLabel } from '@shared/format';
+import { mainMuscles, muscleLoads, plannedWork } from '@shared/muscle-load';
 import type { Data, Measure, Muscle } from '@shared/types';
 import { area, type Area } from './area';
 import type { Offer } from './offer';
@@ -15,14 +14,20 @@ export interface Report { errors: string[]; warnings: string[] }
 /** Lowest and highest that make sense, per set. */
 const AMOUNT: Record<Measure, readonly [number, number]> = { reps: [1, 30], time: [5, 180], distance: [5, 200] };
 const SETS = [1, 6] as const, REST = [0, 300] as const;
+export const LIMITS = { amount: AMOUNT, sets: SETS, rest: REST };
 const TOO_LONG = 1.15, TOO_SHORT = 0.75;
 
 /** The muscles every week should cover. */
 export const MAIN: readonly Muscle[] = ['chest', 'front-delts', 'triceps', 'lats', 'upper-back', 'biceps', 'quads', 'hamstrings', 'glutes', 'abs'];
-/** Hard sets a week (see muscles/load.ts). Starting values, to be adjusted from real results. */
+/** Hard sets a week (see shared/muscle-load.ts). Starting values, to be adjusted from real results. */
 const ENOUGH = 4, PLENTY = 8;
 /** With less training time a week than this, less is expected of each muscle. */
 const FULL_WEEK_MINUTES = 150;
+
+/** The least a muscle should get in the week asked for, in hard sets. */
+export function least({ days, minutes, goal, focus }: Pick<ProgramRequest, 'days' | 'minutes' | 'goal' | 'focus'>, m: Muscle): number {
+  return (goal === 'muscle' || focus.includes(m) ? PLENTY : ENOUGH) * Math.min(1, (days * minutes) / FULL_WEEK_MINUTES);
+}
 
 /** The share of a program that must be what the split says; the rest is slack for the odd exercise. */
 const MOSTLY = 0.75;
@@ -111,12 +116,11 @@ export function check(data: Bank, request: ProgramRequest, offered: Offer, answe
 
   const loads = muscleLoads(data, plannedWork(data, programs.flatMap(p => p.slots)));
   const score = (m: Muscle) => loads.muscles.find(l => l.muscle === m)?.score ?? 0;
-  const scale = Math.min(1, (request.days * request.minutes) / FULL_WEEK_MINUTES);
   // Only muscles that something on offer is meant for: the rest is a gap, not a mistake.
   const trainable = (m: Muscle) => offered.exercises.some(o => mainMuscles(o.exercise).includes(m));
   for (const m of new Set([...MAIN, ...request.focus])) {
-    const focus = request.focus.includes(m), least = (focus || request.goal === 'muscle' ? PLENTY : ENOUGH) * scale;
-    if (score(m) < least && trainable(m)) warnings.push(`${nice(m)}${focus ? ' (focus)' : ''}: ${score(m).toFixed(1)} hard sets a week; aim for at least ${least.toFixed(1)}.`);
+    const min = least(request, m);
+    if (score(m) < min && trainable(m)) warnings.push(`${nice(m)}${request.focus.includes(m) ? ' (focus)' : ''}: ${score(m).toFixed(1)} hard sets a week; aim for at least ${min.toFixed(1)}.`);
   }
   const { push, pull } = setsByArea(data, programs), possible = (a: Area) => offered.exercises.some(o => area(o.exercise) === a);
   if (total([push, pull]) && possible('push') && possible('pull') && Math.max(push, pull) > UNEVEN * Math.min(push, pull)) warnings.push(`${push} sets of pushing and ${pull} of pulling; closer to even is better.`);

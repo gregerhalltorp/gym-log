@@ -1,5 +1,6 @@
 import { test, describe, expect } from 'bun:test';
-import { doneWork, mainly, muscleLoads, plannedWork, step } from '../load';
+import { mainly, step } from '../load';
+import { doneWork, muscleLoads, plannedWork } from '@shared/muscle-load';
 import { BACK, FRONT } from '../body';
 import { MUSCLES } from '@shared/data';
 import { exampleData } from '../../../../test/fixtures/programs';

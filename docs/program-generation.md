@@ -1,6 +1,6 @@
 # Program generation
 
-Status: **step 1 (the rules) built** in `src/features/generate/`; the prompt and script are next.
+Status: **steps 1 and 2 built**: the rules and the prompt in `src/features/generate/`, the script in `scripts/`. Next: run it and read the reports.
 
 ## The goal
 
@@ -141,14 +141,16 @@ All made up. Each runs through the same script and gets a report.
 ## The script
 
 ```
-bun scripts/generate.ts                 all test requests
-bun scripts/generate.ts 9               one of them
-bun scripts/generate.ts 1 --model opus  with another model
+bun install                          once, and after dependencies change
+bun run generate                     all test requests
+bun run generate 9 15                some of them
+bun run generate --model opus        with another model (default: sonnet)
+bun run generate 9 --show            only print the question
 ```
 
 - It calls `claude -p` with your normal Claude login: no API key, and it counts towards your plan's usage limits. All 15 requests are 15 calls, or up to 30 if every one needs a retry.
 - Options it uses: `--json-schema` for the fixed form, `--tools ""` and its own system prompt, so that it behaves like a plain question to the model and not like Claude Code.
-- **You run it on your computer.** Claude Code isn't signed in where Claude works on this repo. The reports are saved in `scripts/reports/` and committed, so we can both read them and see what a changed prompt did.
+- **You run it on your computer.** Claude Code isn't signed in where Claude works on this repo. The reports are saved in `scripts/reports/<model>/` and committed, so we can both read them and see what a changed prompt did.
 - Only made-up requests are committed. Running it with your own backup would send your data to Anthropic; the script can't do that to begin with.
 
 ## Where the code goes
@@ -159,14 +161,17 @@ src/features/generate/
   request.ts      ProgramRequest and Generated
   area.ts         push, pull, legs or core
   offer.ts        1. which exercises to offer, and what's missing
-  prompt.ts       2. the instructions, the list, the JSON form
+  prompt.ts       2. the instructions, the list, the JSON form, reading the answer
   check.ts        3. errors and warnings
   time.ts         estimated length of a workout
   to-programs.ts  the answer as ordinary programs
   generate.ts     the whole flow; gets `ask` as a parameter
   tests/
 scripts/
-  generate.ts     test requests, claude -p, reports
+  generate.ts     the command: options, running the requests, writing the reports
+  requests.ts     the test requests
+  report.ts       a result as a page to read
+  claude-code.ts  `ask` through claude -p
 ```
 
 Everything except `ask` is pure and has ordinary tests. `ask` is one function, `(system, message, schema) => Promise<unknown>`. The script passes one that calls `claude -p`; later the app passes one that calls our server. The tests pass a fake, so they need neither network nor login.
@@ -178,7 +183,7 @@ One call, plus our checks. Specialised agents (one plans, one reviews injuries, 
 ## Steps
 
 1. ~~**Rules:** request, offer, time and check, with tests.~~ Done. The example programs pass the checks without remarks, and so does a made-up week with two upper and two lower.
-2. **Prompt and script,** with the test requests and reports.
+2. ~~**Prompt and script,** with the test requests and reports.~~ Done, tried with a stand-in for Claude only.
 3. **Two or three rounds** of you running it, reading, and us adjusting. Compare a smaller and a larger model.
 4. **Decide** whether it's good enough for a screen. Then a plan for the start page: the form, the server with the API key, and the privacy notice.
 

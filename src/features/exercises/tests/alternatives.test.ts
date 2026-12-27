@@ -1,6 +1,7 @@
 import { test, describe } from 'bun:test';
 import assert from 'node:assert/strict';
 import * as A from '../alternatives';
+import { mainMuscles } from '@shared/muscle-load';
 import { exampleData } from '../../../../test/fixtures/programs';
 
 /** The first 27 exercises: the ones the table in docs/data-model.md covers. */
@@ -63,8 +64,8 @@ describe('alternatives', () => {
   });
   test('main muscles are those at 4–5, else the hardest worked', () => {
     const d = seed();
-    assert.deepEqual(A.mainMuscles(d.exercises['captains-chair-knee-raises']).sort(), ['abs', 'hip-flexors']);
-    assert.deepEqual(A.mainMuscles(d.exercises['reverse-crunch']), ['abs']);
-    assert.deepEqual(A.mainMuscles({ muscles: [] }), []);
+    assert.deepEqual(mainMuscles(d.exercises['captains-chair-knee-raises']).sort(), ['abs', 'hip-flexors']);
+    assert.deepEqual(mainMuscles(d.exercises['reverse-crunch']), ['abs']);
+    assert.deepEqual(mainMuscles({ muscles: [] }), []);
   });
 });
