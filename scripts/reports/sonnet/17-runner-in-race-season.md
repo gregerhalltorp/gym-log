@@ -6,33 +6,35 @@ Model: sonnet. **Usable**.
 
 ## Asked for
 
-- 1 days, 40 minutes, goal: general, split: any, level 2
+- 1 days, 40 minutes, for running (competing), split: any, level 2
 - Equipment: full gym
 - “It is the middle of my racing season and I run five times a week. Keep my strength up without tired legs.”
 
 ## The answer
 
-With one short session a week, I built a single full-body workout: a push, a pull, and a small dose of leg work. The legs get just two sets each of squat and hinge, so they should stay strong without tiring your running. The big lifts come first and the core work comes last.
+One full-body session, about 40 minutes with warm-up, that you can fit in any day of your running week. It starts with a few low jumps while you are fresh, then heavy low-rep leg work kept to few sets so your legs stay fresh for racing. A little pushing and pulling comes next, and bent-knee calf work finishes it.
+
+**From the app:** Leave at least a day between heavy leg work and hard running, and six hours between strength training and any run.
 
 **Couldn’t meet:**
 
-- Your legs (thighs, hamstrings, glutes) get only a small amount of work, on purpose, to protect your running. That is enough to maintain strength but not to build it.
-- Core work is limited to a short plank, plus what you get from the chin-ups. It is a small amount.
-- With only one session a week, every muscle group gets little work overall. It is a maintenance dose, not a growth dose.
+Nothing.
 
-### Full body, light legs (about 41 min with warm-up)
+### Run strength (about 40 min with warm-up)
 
 | Exercise | Sets | Rest | Why |
 |---|---|---|---|
-| Bench press | 3 × 6–10 | 90 s | Main pressing lift for chest, shoulders and triceps. |
-| Chin-ups | 3 × 6–10 | 90 s | Main pulling lift for lats, biceps and upper back, with some core work. |
-| Goblet squat | 2 × 8–12 | 90 s | Keeps quad and glute strength up without hammering your legs. |
-| Romanian deadlift | 2 × 8–10 | 90 s | Hamstrings and glutes, kept to two sets to protect running legs. |
-| Plank | 1 × 40 s |  | Quick core finisher. |
+| Pogo jumps | 2 × 8 | 30 s | Low-level springy contacts to wake up the calves and tendons while fresh. |
+| Single-leg hops | 1 × 5 per leg | 30 s | One-leg hops build the stiffness and spring your stride needs. |
+| Leg press | 2 × 5 | 2 min | Heavy low-rep leg work for stride power without much fatigue. |
+| Romanian deadlift | 2 × 5 | 2 min | Strong hamstrings and glutes for push-off and injury protection. |
+| Push-ups | 2 × 8 | Straight into chin-ups | Just enough chest, shoulder and triceps work, with some core. |
+| Chin-ups | 2 × 5 | 45 s | Pulling strength for back and biceps, with some core work. |
+| Seated calf raise | 2 × 10 | 45 s | Bent-knee calf work for the lower calf and Achilles. |
 
 ## Hard sets in the week
 
-chest 3.0, lats 3.0, glutes 2.8, grip 2.6, abs 2.6, biceps 2.4, hamstrings 2.0, front delts 1.8, triceps 1.8, upper back 1.8, quads 1.6, lower back 1.2, adductors 0.8, obliques 0.4
+calves 3.8, glutes 3.2, quads 2.4, grip 2.0, lats 2.0, hamstrings 2.0, chest 1.6, triceps 1.6, biceps 1.6, abs 1.6, front delts 1.2, upper back 1.2, lower back 1.2, adductors 0.8
 
 ## Checks
 

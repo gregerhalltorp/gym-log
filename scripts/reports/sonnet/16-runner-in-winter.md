@@ -6,42 +6,44 @@ Model: sonnet. **Usable**.
 
 ## Asked for
 
-- 2 days, 45 minutes, goal: general, split: any, level 2
+- 2 days, 45 minutes, for running (building up), split: any, level 2
 - Equipment: full gym
 - “I run four times a week and race in spring. I want a winter program that makes me a better runner.”
 
 ## The answer
 
-Two full-body days, each doing a leg lift, a push, a pull and some core, so you can do them in any order around your four runs. The legs get strong lifts and single-leg work for running, and pushing and pulling are balanced. Time is tight, so everything is kept to a few quality exercises.
+Two full-body days you can do in any order, each about 45 minutes with warm-up. One day is built around a heavy leg press, and the other around a heavy Romanian deadlift. Both start with low-impact jumps, then heavy low-rep leg work, calves, and just enough upper body and core. Leg work stays modest so your four weekly runs stay fresh.
+
+**From the app:** Leave at least a day between heavy leg work and hard running, and six hours between strength training and any run.
 
 **Couldn’t meet:**
 
-- Abs get only a little work (a plank and a cable crunch), which is probably too little to make much difference.
-- Running-specific extras such as calves, hips and single-leg stability get little or no direct work because of the limited time.
+Nothing.
 
-### Full body: legs + pull (about 45 min with warm-up)
-
-| Exercise | Sets | Rest | Why |
-|---|---|---|---|
-| Trap bar deadlift | 3 × 6–8 | 2 min | A big, strong lift for legs and hips that carries over to running power. |
-| Dumbbell bench press | 3 × 8–10 | 90 s | Builds chest and arm pushing strength. |
-| Chin-ups | 3 × 6–8 | 90 s | Strengthens lats, upper back and arms for posture and arm drive. |
-| Split squat | 2 × 8–10 per leg | 90 s | Single-leg strength that matches the demands of running. |
-| Plank | 1 × 30–40 s |  | Trunk stability to keep you steady as you tire. |
-
-### Full body: hinge + push (about 45 min with warm-up)
+### Squat and springs (about 45 min with warm-up)
 
 | Exercise | Sets | Rest | Why |
 |---|---|---|---|
-| Romanian deadlift | 3 × 8–10 | 2 min | Strengthens hamstrings and glutes, which drive your stride. |
-| Dumbbell shoulder press | 3 × 8–10 | 90 s | Shoulder and triceps strength for upper-body balance. |
-| Seated cable row | 3 × 10–12 | 90 s | Upper back strength to hold good running posture. |
-| Leg press | 2 × 10–12 | 90 s | Extra quad work with little fatigue on your balance. |
-| Cable crunch | 1 × 10–12 |  | Direct core work to finish the session. |
+| Pogo jumps | 3 × 12 | 45 s | Low, stiff-ankle bounces first to build spring while you are fresh. |
+| Leg press | 3 × 5 | 2 min | Heavy, low-rep leg strength for a stronger push-off. |
+| Bench press | 2 × 6 | 90 s | Just enough chest and arm work for the upper body. |
+| Chin-ups | 3 × 6 | 60 s | Pulling strength for posture and arm drive. |
+| Seated calf raise | 3 × 12 | 45 s | Bent-knee calf work for the deeper calf muscle. |
+| Hollow hold | 3 × 20 s | 15 s | Core stiffness to hold your running posture. |
+
+### Hinge and hops (about 45 min with warm-up)
+
+| Exercise | Sets | Rest | Why |
+|---|---|---|---|
+| Single-leg hops | 3 × 6 per leg | 30 s | One-leg hops build running-specific spring. |
+| Romanian deadlift | 4 × 5 | 150 s | Heavy hinge for strong hamstrings and glutes. |
+| Step-ups | 3 × 6 per leg | 90 s | Single-leg strength that matches the running stride. |
+| Standing machine calf raise | 2 × 10 | 45 s | Straight-leg calf strength for push-off. |
+| Seated cable row | 2 × 8 | 60 s | Balances the pressing and supports upright posture. |
 
 ## Hard sets in the week
 
-glutes 7.6, grip 6.2, quads 6.0, lats 5.4, front delts 4.8, hamstrings 4.8, biceps 4.2, upper back 4.2, triceps 3.6, lower back 3.6, chest 3.0, abs 2.8, side delts 1.8, rear delts 1.8, traps 1.8, adductors 1.6, obliques 0.8
+glutes 8.6, calves 8.6, quads 6.6, hamstrings 5.2, lats 4.6, biceps 3.6, abs 3.6, grip 3.4, upper back 3.4, lower back 2.4, adductors 2.4, chest 2.0, hip flexors 1.8, front delts 1.2, rear delts 1.2, triceps 1.2, obliques 1.2
 
 ## Checks
 
