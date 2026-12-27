@@ -11,70 +11,71 @@ Model: sonnet. **Usable**.
 
 ## The answer
 
-Six sessions in a push, pull, legs split run twice a week. Each is built to fit 37 minutes. Every session starts with heavy lifts at 6–10 reps and 2 minutes of rest, then moves to smaller exercises at 10–15 reps and 1 minute of rest. The two versions of each day use different main lifts and rep ranges. Every muscle you listed meets its weekly hard-set target. Any session can be done on any day and in any order.
+You train six days as two rounds of push, pull and legs, so every muscle is worked twice in the week. Each round has its own main lifts and rep ranges: heavier at 6–8 reps in one, 10–15 in the other. The order inside each program is only a suggestion, and you can do the days in any order. Abs work sits on the two volume days.
 
 **Couldn’t meet:**
 
 Nothing.
 
-### Push A (about 44 min with warm-up)
+### Push heavy (about 44 min with warm-up)
 
 | Exercise | Sets | Rest | Why |
 |---|---|---|---|
-| Bench press | 3 × 6–8 | 2 min | Heavy main chest lift while fresh. |
-| Overhead press | 3 × 6–8 | 2 min | Main vertical press for front delts. |
-| Incline dumbbell press | 3 × 10–12 | 90 s | Upper chest volume with a free range of motion. |
-| Triceps pushdown | 3 × 12–15 | 60 s | Direct triceps work. |
+| Bench press | 4 × 6–8 | 2 min | Main heavy chest lift. |
+| Overhead press | 3 × 6–8 | 2 min | Main shoulder builder. |
+| Triceps pushdown | 3 × 10–12 | 60 s | Direct triceps volume. |
+| Cable lateral raise | 2 × 12 per side | 60 s | Adds shoulder width. |
 
-### Pull A (about 44 min with warm-up)
+### Pull heavy (about 45 min with warm-up)
 
 | Exercise | Sets | Rest | Why |
 |---|---|---|---|
 | Pull-ups | 4 × 6–8 | 2 min | Main lat builder. |
-| Barbell row | 3 × 8–10 | 2 min | Heavy row for upper back and lats. |
-| Barbell curl | 3 × 10–12 | 60 s | Direct biceps work. |
-| Face pull | 2 × 15 | 60 s | Upper back and rear delts for shoulder balance. |
+| Barbell row | 3 × 8 | 2 min | Heavy row for the upper back. |
+| Face pull | 3 × 15 | 60 s | Upper back and rear shoulders. |
+| Barbell curl | 3 × 10 | 60 s | Direct biceps work. |
 
-### Legs A quad focus (about 44 min with warm-up)
+### Legs squat (about 44 min with warm-up)
 
 | Exercise | Sets | Rest | Why |
 |---|---|---|---|
-| Back squat | 4 × 6–8 | 2 min | Main quad and glute lift. |
-| Romanian deadlift | 3 × 8–10 | 2 min | Hamstring and glute hinge. |
-| Leg extension | 2 × 12–15 | 60 s | Extra quad isolation. |
+| Back squat | 3 × 6–8 | 2 min | Main leg lift. |
+| Romanian deadlift | 3 × 8 | 2 min | Hamstrings and glutes. |
+| Leg extension | 3 × 12 | 60 s | Finishes the quads. |
+| Standing machine calf raise | 4 × 12 | 60 s | Calf volume. |
+
+### Push volume (about 44 min with warm-up)
+
+| Exercise | Sets | Rest | Why |
+|---|---|---|---|
+| Incline dumbbell press | 3 × 10 | 90 s | Upper chest and shoulders. |
+| Dips | 3 × 10 | 90 s | Chest and triceps. |
+| Machine shoulder press | 2 × 10 | 90 s | Shoulder volume, stable. |
+| Cable fly | 2 × 12 | 60 s | Chest isolation. |
 | Cable crunch | 3 × 12 | 60 s | Direct abs work. |
 
-### Push B (about 43 min with warm-up)
+### Pull volume (about 45 min with warm-up)
 
 | Exercise | Sets | Rest | Why |
 |---|---|---|---|
-| Incline bench press | 3 × 6–8 | 2 min | Heavy upper chest and front delt press. |
-| Dumbbell shoulder press | 3 × 8–10 | 2 min | Second shoulder press with a different feel. |
-| Cable fly | 3 × 12–15 | 60 s | Chest isolation. |
-| Skullcrusher | 3 × 10–12 | 60 s | Direct triceps work. |
+| Neutral-grip pulldown | 3 × 10 | 90 s | Lat volume. |
+| Seated cable row | 3 × 10 | 90 s | Horizontal pull for the back. |
+| Reverse pec deck | 2 × 15 | 60 s | Rear shoulders and upper back. |
+| Hammer curl | 2 × 10 | 60 s | Biceps and forearms. |
+| Hanging leg raises | 4 × 10 | 60 s | Strong abs work. |
 
-### Pull B (about 45 min with warm-up)
-
-| Exercise | Sets | Rest | Why |
-|---|---|---|---|
-| T-bar row | 3 × 8–10 | 2 min | Heavy row for upper back. |
-| Neutral-grip pulldown | 3 × 10–12 | 90 s | Lat volume with a different grip. |
-| Reverse pec deck | 3 × 12–15 | 60 s | Rear delts and upper back. |
-| Hammer curl | 3 × 10–12 | 60 s | Biceps and forearms. |
-| Plank | 1 × 30 s |  | Quick core finisher. |
-
-### Legs B glute and ham (about 45 min with warm-up)
+### Legs volume (about 43 min with warm-up)
 
 | Exercise | Sets | Rest | Why |
 |---|---|---|---|
-| Barbell hip thrust | 3 × 8–10 | 2 min | Main glute lift. |
-| Bulgarian split squat | 3 × 8–10 per leg | 90 s | Single-leg quad and glute work. |
-| Seated leg curl | 4 × 10 | 60 s | Hamstring volume. |
-| Hanging leg raises | 3 × 12 | 60 s | Strong abs work. |
+| Leg press | 3 × 10 | 2 min | Heavy quad work. |
+| Lying leg curl | 4 × 10 | 60 s | Direct hamstrings. |
+| Barbell hip thrust | 3 × 10 | 90 s | Glute builder. |
+| Seated calf raise | 3 × 15 | 60 s | Calves, bent-knee. |
 
 ## Hard sets in the week
 
-triceps 15.0, biceps 14.0, front delts 13.8, upper back 12.4, lats 11.8, glutes 11.0, chest 10.8, quads 9.6, grip 9.4, hamstrings 8.8, rear delts 8.2, abs 8.2, lower back 6.6, adductors 4.8, side delts 4.4, forearms 4.2, obliques 3.4, hip flexors 2.4, calves 1.6, traps 1.2
+biceps 13.6, front delts 13.2, triceps 13.0, upper back 12.6, lats 11.8, chest 10.8, quads 10.2, glutes 9.6, hamstrings 8.8, calves 8.6, grip 8.4, abs 8.2, rear delts 8.0, side delts 6.2, lower back 4.8, adductors 4.2, obliques 3.6, forearms 3.4, hip flexors 3.2, traps 2.0
 
 ## Checks
 

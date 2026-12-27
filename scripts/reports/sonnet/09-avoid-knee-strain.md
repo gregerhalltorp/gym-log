@@ -2,7 +2,7 @@
 
 Model: sonnet. **Usable**.
 
-**Look for:** Legs without straining the knees
+**Look for:** Nothing that strains the knees a lot; milder ones to try
 
 ## Asked for
 
@@ -12,47 +12,46 @@ Model: sonnet. **Usable**.
 
 ## The answer
 
-Three full-body days, each built on a different main push, a pull and a hinge, and each can be done in any order. Heavy lifts come first with 90–120 s rest, then smaller work with about 1 minute. Across the week you reach the set targets for every muscle on your list, with quads only covered indirectly.
+Three full-body sessions you can do on any day in any order. Each starts with heavy compound lifts and ends with smaller work and core. Pushing and pulling are balanced, and your legs, back, arms and abs all get work each week. The leg exercises differ between sessions, so none of them repeats.
 
 **Couldn’t meet:**
 
-- No squats or lunges are available, so quads get work only from hip thrusts and bear holds. That is enough for the 4.0 target, but it is far less than squats would give.
+Nothing.
 
-### Full body A (about 59 min with warm-up)
-
-| Exercise | Sets | Rest | Why |
-|---|---|---|---|
-| Bench press | 4 × 6–8 | 2 min | Main chest lift while you are fresh. |
-| Romanian deadlift | 4 × 6–8 | 2 min | Heavy hinge for hamstrings and glutes. |
-| Barbell hip thrust | 4 × 8–10 | 90 s | Builds glutes and gives some quad work. |
-| Chest-supported dumbbell row | 3 × 8–12 | 90 s | Upper-back pull to balance the bench. |
-| Cable curl | 3 × 10–12 | 60 s | Direct biceps work. |
-
-### Full body B (about 60 min with warm-up)
+### Full body: bench and row (about 58 min with warm-up)
 
 | Exercise | Sets | Rest | Why |
 |---|---|---|---|
-| Overhead press | 4 × 6–8 | 2 min | Main shoulder lift for front delts and triceps. |
-| Chin-ups | 4 × 6–8 | 2 min | Heavy vertical pull for lats and biceps. |
-| Dumbbell Romanian deadlift | 3 × 8–10 | 90 s | Second hinge for hamstrings and glutes. |
-| Triceps pushdown | 3 × 10–12 | 60 s | Direct triceps volume. |
-| Bear hold | 3 × 30 s | 60 s | Core and quad work without squats. |
-| Cable crunch | 2 × 10–12 | 45 s | Direct abs work. |
+| Bench press | 4 × 6–8 | 2 min | A heavy chest press to build pressing strength. |
+| Barbell row | 3 × 6–8 | 2 min | A heavy row to balance the pressing. |
+| Leg press | 4 × 8–10 | 2 min | Main quad builder, with plenty of load and little balance demand. |
+| Dumbbell Romanian deadlift | 3 × 8–10 | 90 s | Works hamstrings and glutes with a hip hinge. |
+| Cable curl | 3 × 10–12 | 60 s | Direct biceps work to finish. |
 
-### Full body C (about 60 min with warm-up)
+### Full body: press and chins (about 57 min with warm-up)
 
 | Exercise | Sets | Rest | Why |
 |---|---|---|---|
-| Incline dumbbell press | 4 × 8–10 | 90 s | Upper chest and front delts. |
-| Neutral-grip pulldown | 4 × 8–12 | 90 s | Lat-focused vertical pull. |
-| Barbell hip thrust | 4 × 8–10 | 90 s | Glutes and some quad work. |
-| Seated cable row | 3 × 8–12 | 90 s | Horizontal pull for upper back. |
-| Dumbbell overhead triceps extension | 3 × 10–12 | 60 s | Triceps in a stretched position. |
-| Plank | 1 × 40 s |  | Quick core finisher. |
+| Overhead press | 4 × 6–8 | 2 min | Heavy shoulder press for shoulders and triceps. |
+| Chin-ups | 4 × 6–8 | 2 min | Top lift for lats and biceps. |
+| Goblet squat | 3 × 8–10 | 90 s | A lighter squat pattern for legs and trunk. |
+| Barbell hip thrust | 3 × 8–10 | 90 s | Strong glute work. |
+| Cable crunch | 3 × 10–12 | 60 s | Loaded abs work. |
+
+### Full body: volume (about 60 min with warm-up)
+
+| Exercise | Sets | Rest | Why |
+|---|---|---|---|
+| Incline dumbbell press | 3 × 8–10 | 90 s | Upper chest and front delts with a different angle. |
+| Seated cable row | 4 × 8–10 | 90 s | Steady back volume for upper back and lats. |
+| Romanian deadlift | 3 × 6–8 | 2 min | Heavy hinge for hamstrings and glutes. |
+| Neutral-grip pulldown | 3 × 8–10 | 90 s | More lat work with a vertical pull. |
+| Skullcrusher | 3 × 8–10 | 60 s | Direct triceps work. |
+| Hanging knee raises | 3 × 10–12 | 60 s | Abs and hip flexor work to finish. |
 
 ## Hard sets in the week
 
-glutes 13.6, triceps 13.2, lats 12.8, biceps 12.2, hamstrings 11.2, front delts 10.8, upper back 10.2, grip 8.6, chest 7.2, abs 6.0, quads 4.4, lower back 4.2, rear delts 3.6, adductors 3.2, side delts 2.4, obliques 2.4, traps 1.6, forearms 1.2
+lats 12.6, biceps 12.2, glutes 12.0, upper back 9.8, triceps 9.6, front delts 8.8, grip 8.4, abs 8.2, quads 7.6, hamstrings 7.2, chest 6.4, lower back 4.8, rear delts 4.2, adductors 4.0, side delts 2.4, forearms 2.4, hip flexors 2.4, traps 1.6, obliques 1.2
 
 ## Checks
 

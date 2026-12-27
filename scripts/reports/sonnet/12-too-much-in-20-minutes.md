@@ -12,24 +12,27 @@ Model: sonnet. **Usable**.
 
 ## The answer
 
-With only one 16-minute session, this is a compact full-body workout: a leg lift first, then a chest press and a pulldown done back to back, then calves. It hits most of your priority muscles (chest, lats, biceps, quads, glutes, calves) and keeps pushing and pulling even. Rest is shortened and the press and pulldown are paired to fit the time.
+With one 16-minute session, I built a short full-body workout around three lifts: legs first, then a pull, then a press. It hits the muscles you asked to emphasise as far as the time allows, using rep ranges of about 6–12 and longer rests on the big lifts.
 
 **Couldn’t meet:**
 
-- Hamstrings (0.5 hard sets) and abs (0.5 hard sets) did not fit in 16 minutes with 2 minutes of setup per exercise.
+- Calves: no time for them in a single 16-minute session, so they get no direct work.
+- Hamstrings and abs: left out for time, so they get nothing direct (only a little help from the leg work).
+- Chest gets only one hard set, so it's a very small amount and may be just under what makes a real difference.
+- Quads, glutes, lats and biceps get only a small amount of work, enough to maintain rather than build much.
+- Upper back, triceps and front delts get only a little indirect work.
 
-### Full body express (about 20 min with warm-up)
+### Full body express (about 21 min with warm-up)
 
 | Exercise | Sets | Rest | Why |
 |---|---|---|---|
-| Leg press | 2 × 8–10 | 60 s | A big lower-body lift for quads and glutes while you are fresh. |
-| Dumbbell bench press | 2 × 8–10 | Straight into neutral-grip pulldown | Main chest press, also works triceps and front delts. |
-| Neutral-grip pulldown | 2 × 8–10 | Straight into standing machine calf raise | Paired with the press to build lats and biceps and balance push and pull. |
-| Standing machine calf raise | 2 × 10–12 |  | Direct calf work to finish the session. |
+| Leg press | 2 × 8–12 | 90 s | A big lower-body lift that builds your quads and glutes. |
+| Chin-ups | 2 × 6–10 | 90 s | Works your lats and biceps together in one lift. |
+| Dumbbell bench press | 1 × 8–12 | 50 s | A single hard set to keep your chest, shoulders and triceps working. |
 
 ## Hard sets in the week
 
-chest 2.0, lats 2.0, quads 2.0, calves 2.0, front delts 1.2, triceps 1.2, biceps 1.2, upper back 1.2, glutes 1.2, grip 0.8, adductors 0.8
+lats 2.0, quads 2.0, biceps 1.6, grip 1.2, upper back 1.2, glutes 1.2, chest 1.0, abs 0.8, adductors 0.8, front delts 0.6, triceps 0.6
 
 ## Checks
 
@@ -39,5 +42,8 @@ None.
 
 **Warnings:**
 
+- The text to the person mentions hard sets, minimums or the list, which they know nothing about.
+- chest (focus): 1.0 hard sets a week; aim for at least 1.1.
 - hamstrings: 0.0 hard sets a week; aim for at least 0.5.
-- abs: 0.0 hard sets a week; aim for at least 0.5.
+- calves (focus): 0.0 hard sets a week; aim for at least 1.1.
+- 1 sets of pushing and 2 of pulling; closer to even is better.

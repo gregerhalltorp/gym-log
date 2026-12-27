@@ -12,50 +12,50 @@ Model: sonnet. **Usable**.
 
 ## The answer
 
-Three full-body days that can be done in any order. Each has a different main squat or hinge, a press and a pull, with push and pull kept about even. I left out machines and lunge-type moves as you asked, and set up supersets for arms, face pulls and abs. All your weekly set targets are met.
+Three full-body days that can be done in any order. Each has a big leg lift, a press and a pull, with a few pairs of exercises done back to back as you like. There are no machines, cables or lunges. Abs get most work on the first two days, and the third day is built around glutes and hamstrings.
 
 **Couldn’t meet:**
 
 Nothing.
 
-### Squat and bench (about 59 min with warm-up)
+### Squat, bench and chin-up (about 68 min with warm-up)
 
 | Exercise | Sets | Rest | Why |
 |---|---|---|---|
-| Back squat | 4 × 6–8 | 2 min | Main leg lift for quads and glutes, done while fresh. |
-| Bench press | 4 × 8 | 2 min | Main chest builder. |
-| Barbell row | 3 × 8–10 | 90 s | Heavy pull to balance the pressing. |
-| Dumbbell curl | 3 × 10 | Straight into triceps pushdown | Biceps, supersetted with triceps. |
-| Triceps pushdown | 3 × 10 | 60 s | Triceps work paired with the curls. |
-| Cable crunch | 3 × 12 | 60 s | Direct abs work to finish. |
+| Back squat | 4 × 6–8 | 2 min | Main leg lift for quads and glutes. |
+| Bench press | 4 × 6–8 | 2 min | Main chest and triceps press. |
+| Chin-ups | 3 × 6–10 | 90 s | Strong vertical pull for lats and biceps. |
+| Barbell row | 3 × 8–10 | 90 s | Builds the upper back to balance the pressing. |
+| Dumbbell curl | 3 × 10–12 | Straight into skullcrusher | Biceps, paired straight into triceps work. |
+| Skullcrusher | 3 × 10–12 | 60 s | Direct triceps work, superset with the curl. |
+| Hanging knee raises | 3 × 10–12 | 60 s | Core strength to finish. |
 
-### Hinge and press (about 60 min with warm-up)
-
-| Exercise | Sets | Rest | Why |
-|---|---|---|---|
-| Trap bar deadlift | 3 × 6 | 2 min | Heavy hinge for glutes, hamstrings and back. |
-| Overhead press | 4 × 8 | 2 min | Main shoulder lift for front delts. |
-| Chin-ups | 3 × 8 | 90 s | Vertical pull for lats and biceps. |
-| Incline dumbbell press | 3 × 10 | 75 s | Upper chest and more pressing volume. |
-| Face pull | 3 × 12 | Straight into hammer curl | Upper back and rear delts, supersetted with curls. |
-| Hammer curl | 3 × 10 | 60 s | Extra biceps and forearm work. |
-| Plank | 2 × 30 s |  | Simple core stability to finish. |
-
-### Front squat and dips (about 60 min with warm-up)
+### Deadlift and overhead (about 60 min with warm-up)
 
 | Exercise | Sets | Rest | Why |
 |---|---|---|---|
-| Front squat | 3 × 8 | 2 min | A different squat pattern from the other leg day. |
-| Dips | 3 × 8 | 90 s | Chest and triceps with bodyweight. |
-| Romanian deadlift | 3 × 8 | 90 s | Hamstrings and glutes. |
-| Neutral-grip pulldown | 3 × 10 | 90 s | Lat work to balance the dips. |
-| Chest-supported dumbbell row | 3 × 10 | 90 s | Upper back without loading the lower back. |
-| Dumbbell lateral raise | 3 × 12 | Straight into cable crunch | Shoulder width, supersetted with abs. |
-| Cable crunch | 2 × 12 | 30 s | More abs work paired with raises. |
+| Deadlift | 3 × 6 | 2 min | Heavy hinge for hamstrings, glutes and back. |
+| Overhead press | 4 × 6–8 | 2 min | Main shoulder strength lift. |
+| Pull-ups | 3 × 6–8 | 90 s | Vertical pull for lats and upper back. |
+| Incline dumbbell press | 3 × 8–12 | Straight into chest-supported dumbbell row | Upper chest and shoulders, superset with a row. |
+| Chest-supported dumbbell row | 3 × 8–12 | 60 s | Upper back work that pairs well with pressing. |
+| Dumbbell lateral raise | 3 × 12 | Straight into plank | Shoulder width, paired with core. |
+| Plank | 3 × 45 s | 45 s | Core stability. |
+
+### Glutes, hinge and upper (about 60 min with warm-up)
+
+| Exercise | Sets | Rest | Why |
+|---|---|---|---|
+| Barbell hip thrust | 4 × 8–10 | 90 s | Heavy glute builder. |
+| Dumbbell bench press | 4 × 8–12 | 90 s | Chest press with a different feel from the barbell. |
+| Romanian deadlift | 3 × 8–10 | 90 s | Hamstring and glute strength. |
+| Dumbbell row | 3 × 10 per side | Straight into dumbbell shoulder press | Lats and upper back, superset with the press. |
+| Dumbbell shoulder press | 3 × 8–12 | 75 s | Shoulder and triceps pressing. |
+| Dumbbell overhead triceps extension | 3 × 12 | 60 s | Extra triceps work. |
 
 ## Hard sets in the week
 
-biceps 14.4, upper back 13.2, triceps 12.0, front delts 11.8, lats 10.8, abs 10.2, glutes 9.8, quads 9.4, grip 9.0, chest 8.8, lower back 8.4, side delts 6.6, rear delts 6.0, hamstrings 4.8, traps 4.6, forearms 3.6, adductors 3.6, obliques 2.8
+triceps 16.8, front delts 15.4, lats 13.2, upper back 13.2, biceps 12.6, glutes 12.0, chest 10.4, grip 9.6, lower back 7.8, hamstrings 7.8, quads 7.4, side delts 7.2, abs 7.0, rear delts 5.4, traps 4.6, adductors 4.0, forearms 2.4, hip flexors 2.4, obliques 1.2
 
 ## Checks
 

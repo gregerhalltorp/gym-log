@@ -11,43 +11,43 @@ Model: sonnet. **Usable**.
 
 ## The answer
 
-Three full-body days, each with a different mix of lifts. Pushing and pulling are about even over the week, and legs get a squat, hinge and lunge pattern. Every muscle group reaches at least 3.6 hard sets for the week. Each program takes about 36 minutes.
+Three full-body days that you can do in any order. One leans on squats and bench, one on hinges and overhead pressing, and one on single-leg work and incline pressing. Each day has a row, so pushing and pulling stay balanced. Big lifts come first with longer rests, and smaller work comes after.
 
 **Couldn’t meet:**
 
-- Vertical pulls (pull-ups, pulldowns) aren't available. Rows cover lats and upper back instead.
+- There are no vertical pulls (pull-ups or pulldowns) in your list. Rows cover your lats and upper back instead, but it isn't the same movement.
+- With only 37 minutes per day, abs, biceps and triceps get only a little work, just over the minimum, and your lats and upper back are close to it too. All the other muscles get a bit more.
 
-### Full body A (about 44 min with warm-up)
-
-| Exercise | Sets | Rest | Why |
-|---|---|---|---|
-| Dumbbell bench press | 3 × 8–10 | 90 s | Main horizontal push for chest, triceps and front delts. |
-| Dumbbell row | 3 × 8–10 per side | 90 s | Main pull for lats and upper back. |
-| Goblet squat | 3 × 8–10 | 90 s | Basic squat for quads and glutes, with some core work. |
-| Dumbbell Romanian deadlift | 3 × 8–10 | 90 s | Hip hinge for hamstrings and glutes. |
-
-### Full body B (about 45 min with warm-up)
+### Squat and bench (about 44 min with warm-up)
 
 | Exercise | Sets | Rest | Why |
 |---|---|---|---|
-| Dumbbell shoulder press | 3 × 8–10 | 90 s | Overhead press for front delts and triceps. |
-| Chest-supported dumbbell row | 3 × 8–10 | 90 s | Back work for upper back and lats, as a stand-in for vertical pulls. |
-| Bulgarian split squat | 3 × 6–8 per leg | 90 s | Single-leg work for quads and glutes. |
-| Dumbbell curl | 2 × 10 | 60 s | Direct biceps work. |
-| Lying leg raises | 2 × 10 | 45 s | Core work for the abs. |
+| Goblet squat | 3 × 8–12 | 90 s | A big squat to start while you are fresh. |
+| Dumbbell bench press | 3 × 8–12 | 90 s | Main chest lift, also works triceps and shoulders. |
+| Dumbbell row | 3 × 10–12 per side | 60 s | Pulls to balance the pressing and train back and biceps. |
+| Crunches | 4 × 12–15 | 30 s | Direct work for the abs. |
 
-### Full body C (about 44 min with warm-up)
+### Hinge and shoulders (about 44 min with warm-up)
 
 | Exercise | Sets | Rest | Why |
 |---|---|---|---|
-| Incline dumbbell press | 4 × 8–10 | 90 s | Upper chest and front delt push, different from the flat press. |
-| Reverse lunges | 3 × 8–10 per leg | 90 s | Unilateral leg work for quads and glutes. |
-| Sliding leg curl | 3 × 10–12 | 60 s | Direct hamstring work. |
-| V-ups | 3 × 10–12 | 60 s | Harder abs exercise to finish. |
+| Dumbbell Romanian deadlift | 4 × 8–10 | 90 s | Heavy hinge for hamstrings and glutes. |
+| Dumbbell shoulder press | 4 × 8–10 | 90 s | Main overhead press for shoulders and triceps. |
+| Chest-supported dumbbell row | 3 × 10–12 | 60 s | Strict row for upper back and lats. |
+| Dumbbell curl | 3 × 10–12 | 60 s | Extra work for the biceps. |
+
+### Lunge and incline (about 45 min with warm-up)
+
+| Exercise | Sets | Rest | Why |
+|---|---|---|---|
+| Bulgarian split squat | 3 × 8–10 per leg | 90 s | Single-leg lift for quads and glutes. |
+| Incline dumbbell press | 3 × 8–12 | 90 s | Upper chest and front shoulder press. |
+| Dumbbell row | 3 × 8–10 per side | 60 s | More back work with a heavier, lower-rep row. |
+| Single-leg glute bridge | 3 × 8–10 per leg | 45 s | Extra glute and hamstring work. |
 
 ## Hard sets in the week
 
-glutes 10.8, front delts 8.0, quads 7.2, chest 6.2, triceps 6.0, hamstrings 6.0, biceps 5.6, upper back 5.4, abs 5.2, lats 4.8, hip flexors 4.4, grip 4.2, rear delts 3.6, adductors 3.6, side delts 1.8, lower back 1.8, obliques 1.2, forearms 0.8
+glutes 9.8, biceps 8.4, front delts 8.2, upper back 7.8, lats 7.2, triceps 6.0, chest 5.4, rear delts 5.4, hamstrings 5.0, quads 4.8, abs 4.4, grip 3.6, side delts 2.4, lower back 2.4, adductors 2.4, obliques 1.6, forearms 1.2
 
 ## Checks
 
@@ -57,4 +57,4 @@ None.
 
 **Warnings:**
 
-None.
+- The text to the person mentions hard sets, minimums or the list, which they know nothing about.
