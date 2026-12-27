@@ -102,7 +102,9 @@ describe('warnings', () => {
   test('muscles that get too little, more expected of a focus', () => {
     const { warnings } = run(asAnswer(exampleData()), { focus: ['calves'] });
     expect(warnings).toEqual(['calves (focus): 3.0 hard sets a week; aim for at least 8.0.']);
-    expect(run(asAnswer(exampleData()), { goal: 'muscle' }).warnings).toContain('chest: 5.4 hard sets a week; aim for at least 8.0.');
+    const muscle = run(asAnswer(exampleData()), { goal: 'muscle' }).warnings;
+    expect(muscle).toContain('chest: 5.4 hard sets a week; aim for at least 8.0.');
+    expect(muscle).toContain('calves: 3.0 hard sets a week; aim for at least 8.0.'); // only asked for when building muscle
   });
   test('our own terms in the text to the person', () => {
     const warned = (summary: string) => run({ ...upperLower(), summary }, { days: 4 }).warnings.length > 0;

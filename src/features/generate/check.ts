@@ -18,11 +18,15 @@ export const LIMITS = { amount: AMOUNT, sets: SETS, rest: REST };
 const TOO_LONG = 1.15, TOO_SHORT = 0.75;
 
 /** The muscles every week should cover. */
-export const MAIN: readonly Muscle[] = ['chest', 'front-delts', 'triceps', 'lats', 'upper-back', 'biceps', 'quads', 'hamstrings', 'glutes', 'abs'];
+const MAIN: readonly Muscle[] = ['chest', 'front-delts', 'triceps', 'lats', 'upper-back', 'biceps', 'quads', 'hamstrings', 'glutes', 'abs'];
 /** Hard sets a week (see shared/muscle-load.ts). Starting values, to be adjusted from real results. */
 const ENOUGH = 4, PLENTY = 8;
 /** With less training time a week than this, less is expected of each muscle. */
 export const FULL_WEEK_MINUTES = 150;
+
+/** The muscles this week should cover: the main ones, calves when it's about building muscle, and the focus. */
+export const wanted = ({ goal, focus }: Pick<ProgramRequest, 'goal' | 'focus'>): Muscle[] =>
+  [...new Set<Muscle>([...MAIN, ...(goal === 'muscle' ? ['calves' as const] : []), ...focus])];
 
 /** The least a muscle should get in the week asked for, in hard sets. */
 export function least({ days, minutes, goal, focus }: Pick<ProgramRequest, 'days' | 'minutes' | 'goal' | 'focus'>, m: Muscle): number {
@@ -124,7 +128,7 @@ export function check(data: Bank, request: ProgramRequest, offered: Offer, answe
   const score = (m: Muscle) => loads.muscles.find(l => l.muscle === m)?.score ?? 0;
   // Only muscles that something on offer is meant for: the rest is a gap, not a mistake.
   const trainable = (m: Muscle) => offered.exercises.some(o => mainMuscles(o.exercise).includes(m));
-  for (const m of new Set([...MAIN, ...request.focus])) {
+  for (const m of wanted(request)) {
     const min = least(request, m);
     if (score(m) < min && trainable(m)) warnings.push(`${nice(m)}${request.focus.includes(m) ? ' (focus)' : ''}: ${score(m).toFixed(1)} hard sets a week; aim for at least ${min.toFixed(1)}.`);
   }

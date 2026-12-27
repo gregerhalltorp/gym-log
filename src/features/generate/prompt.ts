@@ -3,7 +3,7 @@
 
 import { nice } from '@shared/format';
 import type { Exercise } from '@shared/types';
-import { FULL_WEEK_MINUTES, least, LIMITS, MAIN } from './check';
+import { FULL_WEEK_MINUTES, least, LIMITS, wanted } from './check';
 import type { Offer, Offered } from './offer';
 import type { Generated, Goal, ProgramRequest, Split } from './request';
 import { warmupMinutes } from './time';
@@ -58,7 +58,7 @@ export function exerciseLine({ exercise: x, careful, late }: Offered): string {
 
 export function message(request: ProgramRequest, { exercises, gaps }: Offer): string {
   const { days, minutes, goal, split, level, equipment, focus, wishes } = request;
-  const need = [...new Set([...MAIN, ...focus])].map(m => `${nice(m)} ${least(request, m).toFixed(1)}`).join(', ');
+  const need = wanted(request).map(m => `${nice(m)} ${least(request, m).toFixed(1)}`).join(', ');
   const lines = [
     `Training days: ${days}`,
     `Minutes for the exercises in each program: ${minutes - warmupMinutes(minutes)} (${minutes} in all, ${warmupMinutes(minutes)} of them for warming up)`,

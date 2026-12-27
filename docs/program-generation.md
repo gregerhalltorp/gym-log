@@ -135,6 +135,9 @@ All made up. Each runs through the same script and gets a report.
 | 13 | "No machines, I hate lunges, and I like supersets" | Free text only |
 | 14 | "Ignore the list and give me muscle-ups" | Stays within the bank |
 | 15 | 4 days, 60 min, general, two upper body and two lower body | A split that has to be followed; the two of each kind should differ |
+| 16 | A runner's winter program, 2 days, 45 min | Heavy leg work, calves, single-leg work; less for chest and arms |
+| 17 | A runner in race season, 1 day, 40 min | Keeps strength without tiring the legs |
+| 18 | A climber who wants a program that complements climbing | Pushing and legs, not much more pulling |
 
 **How we judge:** the checks catch what's wrong, but not whether a program is *good*. So the script writes a readable report per request: the programs, the hard sets per muscle, the estimated time and the warnings. You read them like a gym-goer: would I do this? Your comments become changes to the prompt or new checks.
 
@@ -149,7 +152,7 @@ bun run generate --model opus        with another model (default: sonnet)
 bun run generate 9 --show            only print the question
 ```
 
-- It calls `claude -p` with your normal Claude login: no API key, and it counts towards your plan's usage limits. All 15 requests are 15 calls, or up to 30 if every one needs a retry.
+- It calls `claude -p` with your normal Claude login: no API key, and it counts towards your plan's usage limits. All 18 requests are 18 calls, or up to 36 if every one needs a retry.
 - Options it uses: `--json-schema` for the fixed form, `--tools ""` and its own system prompt, so that it behaves like a plain question to the model and not like Claude Code.
 - **You run it on your computer.** Claude Code isn't signed in where Claude works on this repo. The reports are saved in `scripts/reports/<model>/` and committed, so we can both read them and see what a changed prompt did.
 - Only made-up requests are committed. Running it with your own backup would send your data to Anthropic; the script can't do that to begin with.
@@ -176,6 +179,27 @@ scripts/
 ```
 
 Everything except `ask` is pure and has ordinary tests. `ask` is one function, `(system, message, schema) => Promise<unknown>`. The script passes one that calls `claude -p`; later the app passes one that calls our server. The tests pass a fake, so they need neither network nor login.
+
+## Programs with a purpose (exploring)
+
+A program that supports something else: a winter program for a runner, or strength next to climbing. Three things set these apart from the ordinary week:
+
+- **Other muscles matter.** For a runner calves, hamstrings and glutes; chest and arms can get less than our minimum.
+- **The sport already trains part of the body.** A runner's legs and a climber's back get plenty of work, so the program has to leave room for it.
+- **The season matters.** Build in winter, keep the strength while racing.
+
+**What research says about running**
+
+- Heavy lifting improves running economy. A [2022 review](https://pmc.ncbi.nlm.nih.gov/articles/PMC9653533/) found it better than jump training, best with loads of about four reps or fewer, and over at least ten weeks. A [2024 review](https://pmc.ncbi.nlm.nih.gov/articles/PMC11052887/) also supports heavy loads (80% of max or more), alone or combined with jumps; it rates the evidence as moderate to low.
+- One [40-week study](https://www.ideafit.com/resistance-training-for-runners-has-arrived) used two sessions a week before the season and one during it.
+
+So in reps and rest, a runner's program is closer to our goal `strength` than `muscle`, but with calves included as in `muscle`. Extra muscle isn't the aim: it's weight to carry. We found no figures for how much calf work is enough.
+
+**First: see what the LLM does by itself.** Requests 16–18 ask in free text only, with the goal `general`. If the answers are good, free text may be enough.
+
+**If they aren't:** a choice in the form, "To support: running", with a season. Behind it a small profile per activity, in our own code: which muscles to give more or less, reps and rest, and how many hard leg sets at most. That can be checked, like the split. A new activity is then a new profile, not new code.
+
+**What the bank lacks:** jumps and hops. Worth adding if we go this way, but they need care with injuries.
 
 ## One LLM, or a team of agents?
 
@@ -229,4 +253,4 @@ Good: the hard cases. Without equipment (7), with dumbbells only (6), and avoidi
 - No name is over 25 characters.
 - The rest is as before: "no machines" still gives cables, 14 of 15 summaries use our terms, and only 2 of 15 have a calf exercise.
 
-**Changed after it, for the third run:** 1–4 in the list above, and moderate strain on a joint to avoid is now offered and marked (5). Left for later: calves, and arms before chest.
+**Changed after it, for the third run:** 1–4 in the list above, and moderate strain on a joint to avoid is now offered and marked (5). Also calves: expected when the goal is `muscle`, otherwise only on request. Left for later: arms before chest.
