@@ -2,9 +2,7 @@ import { test, describe } from 'bun:test';
 import assert from 'node:assert/strict';
 import * as S from '../session';
 import { sessionHasData } from '@shared/data';
-import { upgradeV1 } from '@shared/upgrade';
 import { exampleData } from '../../../../test/fixtures/programs';
-import { v1Fixture } from '../../../../test/fixtures/v1';
 
 const seed = () => exampleData();
 import type { Data, LoggedSet } from '@shared/types';
@@ -87,17 +85,6 @@ describe('sessions', () => {
     S.pickExercise(d, e, 'goblet-squat');
     assert.equal(e.exercise, 'goblet-squat'); assert.equal(e.name, 'Goblet squat');
     assert.deepEqual(e.sets[0], set(100, 12));
-  });
-});
-
-describe('after upgrading version 1', () => {
-  const d = upgradeV1(v1Fixture());
-  test('settings and history-driven logic work after the upgrade', () => {
-        assert.equal(S.upNext(d, '2030-01-01'), 'hinge-focus');
-    assert.equal(S.lastFor(d, 'hack-squat')!.session.date, '2026-12-17');
-    assert.equal(S.lastFor(d, 'lat-pulldown')!.session.date, '2026-12-10');
-    assert.equal(S.defaultPick(d, 'hinge-focus', d.programs['hinge-focus'].slots[0]), 'lat-pulldown');
-    assert.equal(S.defaultPick(d, 'strength-and-carries', d.programs['strength-and-carries'].slots[0]), 'goblet-squat');
   });
 });
 

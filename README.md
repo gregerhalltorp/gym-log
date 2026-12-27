@@ -21,7 +21,7 @@ bun run build      # production build into dist/
 | `index.html` | The page's `<head>`; everything else is drawn by the app |
 | `src/main.tsx`, `src/start.tsx` | Start the app: data, screens, router |
 | `src/routes.tsx`, `src/App.tsx` | Which screen each URL shows; the header and tab bar around it |
-| `src/shared/` | Code several features use: data types, formatting, storage, upgrade |
+| `src/shared/` | Code several features use: data types, formatting, storage |
 | `src/features/<feature>/` | One folder per feature (train, history, programs, exercises, limits, muscles, progress, backup, updates, timer) with its screen, rules, tests and styles |
 | `src/styles/` | Shared styles: tokens and building blocks |
 | `src/service-worker/sw.js` | Service worker template; the build fills in the files to keep offline |

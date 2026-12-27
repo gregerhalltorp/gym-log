@@ -141,6 +141,7 @@ All made up. Each runs through the same script and gets a report.
 ## The script
 
 ```
+claude auth login                    once; choose your Claude subscription (check with: claude auth status)
 bun install                          once, and after dependencies change
 bun run generate                     all test requests
 bun run generate 9 15                some of them

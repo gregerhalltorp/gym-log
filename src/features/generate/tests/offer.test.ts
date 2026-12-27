@@ -1,6 +1,6 @@
 import { test, describe, expect } from 'bun:test';
 import { offer } from '../offer';
-import { newData } from '@shared/upgrade';
+import { newData } from '@shared/catalogue';
 import type { Data, Equipment } from '@shared/types';
 
 const ids = (d: Data, equipment: 'gym' | Equipment[] = 'gym', level: 1 | 2 | 3 = 3) => offer(d, { equipment, level }).exercises.map(o => o.exercise.id);

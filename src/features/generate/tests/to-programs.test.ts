@@ -1,6 +1,6 @@
 import { test, expect } from 'bun:test';
 import { restText, toPrograms } from '../to-programs';
-import { newData } from '@shared/upgrade';
+import { newData } from '@shared/catalogue';
 import { restSeconds } from '@shared/format';
 import { exampleData } from '../../../../test/fixtures/programs';
 import { answer, slot } from './answers';

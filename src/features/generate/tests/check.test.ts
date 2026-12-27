@@ -4,7 +4,7 @@ import { offer } from '../offer';
 import { programMinutes, slotSeconds } from '../time';
 import type { Generated, ProgramRequest } from '../request';
 import type { Data } from '@shared/types';
-import { newData } from '@shared/upgrade';
+import { newData } from '@shared/catalogue';
 import { exampleData } from '../../../../test/fixtures/programs';
 import { answer, asAnswer, request, slot, upperLower } from './answers';
 

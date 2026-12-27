@@ -1,6 +1,6 @@
 import { test, describe, expect } from 'bun:test';
 import { offer, type Result } from '@features/generate';
-import { newData } from '@shared/upgrade';
+import { newData } from '@shared/catalogue';
 import { upperLower } from '../../src/features/generate/tests/answers';
 import { readOutput } from '../claude-code';
 import { readOptions } from '../generate';

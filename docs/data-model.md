@@ -157,26 +157,9 @@ Exercises with no alternatives get some as the bank grows. Hanging knee raises (
 - **Removing** an exercise or program that sessions refer to archives it instead of deleting it.
 - **History** shows entries in the order done, using each entry's own name and the exercise's measure for units.
 
-## Upgrading version 1 data
+## Older versions
 
-Runs automatically on load, and when importing a version 1 backup. The old data is kept under `gymlog.v1` until the next successful backup export.
-
-1. **Programs:** Day A, B and C become the programs *Squat focus*, *Hinge focus* and *Strength and carries*. Slot ids become `s1`, `s2`… in their current order.
-2. **Exercises:** split the "X or Y" exercises into two. The first becomes the slot's exercise; the second goes into the bank (and comes back as an alternative through its muscles). Lying leg raises are added to the bank too.
-
-   | Version 1 | Slot's exercise | Also in the bank | Past logs go to |
-   | --- | --- | --- | --- |
-   | Pull-ups or lat pulldown | Pull-ups | Lat pulldown | vertical-pull | Lat pulldown |
-   | Leg press or goblet squat | Leg press | squat | Goblet squat | squat | Goblet squat |
-   | Barbell or dumbbell row | Barbell row | Dumbbell row | horizontal-pull | Barbell row |
-   | Deadlift or trap bar deadlift | Deadlift | Trap bar deadlift | hinge | Deadlift |
-   | Captain's chair knee raises or reverse crunch | Captain's chair knee raises | Reverse crunch | trunk-flexion | (none logged) |
-
-   Every other exercise maps one to one. Past entries whose name differs from today's (e.g. "Hanging knee raises") get their own exercise, archived if it isn't one that comes with the app.
-3. **Per hand:** incline dumbbell press, calf raises, farmer's carry, dumbbell row, walking lunges and Bulgarian split squat are logged per hand. Goblet squat uses one dumbbell held in both hands, so its weight is the total.
-4. **Muscles and patterns:** each exercise gets the starting estimates below, to adjust as you go.
-5. **Sessions:** get the program id instead of the day letter. Entries with no sets and the note "Skipped" become `skipped: true`.
-6. **Settings:** `lastBackup` is copied over.
+Data and backups from version 1 (before 21 Dec 2026) were upgraded automatically at first. That code was removed on 27 Dec, when nobody had such data left. If the schema changes again, add an upgrade from 2 to the new version, run where data is loaded (`shared/store.ts`) and where backups are read (`backup-file.ts`).
 
 ## Starting estimates
 

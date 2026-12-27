@@ -154,34 +154,3 @@ export interface Data {
   limits?: Limit[];
   settings: Settings;
 }
-
-/* ---------- Version 1 (only read by the upgrade) ---------- */
-
-export interface V1Exercise {
-  id: string;
-  name: string;
-  sets: number;
-  reps: string;
-  rest: string;
-  unit?: 'reps' | 's' | 'm';
-  weighted?: boolean;
-}
-
-export interface V1Entry {
-  name?: string;
-  sets?: { w?: number | null; r?: number | null }[];
-  note?: string;
-}
-
-export interface V1Session {
-  date: string;
-  day: string;
-  entries?: Record<string, V1Entry>;
-  updated?: number;
-}
-
-export interface V1Data {
-  program?: { days?: Record<string, { name?: string; exercises?: V1Exercise[] }> };
-  sessions?: Record<string, V1Session>;
-  lastBackup?: number;
-}

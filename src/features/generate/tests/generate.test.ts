@@ -2,7 +2,7 @@ import { test, describe, expect } from 'bun:test';
 import { generate, type Question } from '../generate';
 import { offer } from '../offer';
 import { exerciseLine, message, readAnswer, schema } from '../prompt';
-import { newData } from '@shared/upgrade';
+import { newData } from '@shared/catalogue';
 import { request, upperLower } from './answers';
 
 const four = request({ days: 4, split: 'upper-lower' });

@@ -3,7 +3,7 @@
 // exercises later: raise CATALOGUE_VERSION and give the new lines that number as "since".
 
 import raw from './catalogue.json';
-import { clone } from './data';
+import { clone, emptyData } from './data';
 import type { Data, Equipment, Exercise, Joint, Level, Load, Measure, Muscle, Pattern, Position, Strain } from './types';
 
 export const CATALOGUE_VERSION = 1;
@@ -26,6 +26,14 @@ const toExercise = (l: Line): Exercise => ({
 
 /** Every exercise that comes with the app; a fresh copy each time. */
 export const catalogue = (): Exercise[] => LINES.map(l => clone(toExercise(l)));
+
+/** Starting data for a new install: these exercises, and no programs. */
+export function newData(): Data {
+  const data = emptyData();
+  for (const e of catalogue()) data.exercises[e.id] = e;
+  data.catalogue = CATALOGUE_VERSION;
+  return data;
+}
 
 const FIELDS = ['joints', 'positions', 'equipment', 'unilateral', 'level'] as const;
 

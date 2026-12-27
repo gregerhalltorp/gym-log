@@ -4,7 +4,7 @@
 import { test, describe, expect, beforeEach, afterEach } from 'bun:test';
 import { flush } from 'solid-js';
 import { memoryHistory, type MemoryHistoryAdapter } from '@solidjs/router';
-import { newData } from '@shared/upgrade';
+import { newData } from '@shared/catalogue';
 import { exampleData } from './fixtures/programs';
 import type { Data } from '@shared/types';
 import { startApp } from '../src/start';

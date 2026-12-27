@@ -9,7 +9,7 @@
 
 import fs from 'node:fs';
 import { generate, type Question } from '@features/generate';
-import { newData } from '@shared/upgrade';
+import { newData } from '@shared/catalogue';
 import { claudeCode } from './claude-code';
 import { overviewPage, reportPage, type Row } from './report';
 import { REQUESTS } from './requests';
