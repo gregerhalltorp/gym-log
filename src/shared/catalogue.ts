@@ -27,6 +27,9 @@ const toExercise = (l: Line): Exercise => ({
 /** Every exercise that comes with the app; a fresh copy each time. */
 export const catalogue = (): Exercise[] => LINES.map(l => clone(toExercise(l)));
 
+/** The exercises that had come with the app at a catalogue version. */
+export const catalogueOf = (version: number): Exercise[] => LINES.filter(l => (l.since ?? 0) <= version).map(l => clone(toExercise(l)));
+
 /** Starting data for a new install: these exercises, and no programs. */
 export function newData(): Data {
   const data = emptyData();

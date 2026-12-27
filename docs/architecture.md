@@ -66,7 +66,7 @@ src/
     progress/             Solid. An exercise over time, shown by Train's cards and the exercise form
       index.ts  ProgressChart.tsx  progress.css
       progress.ts         rules: a point per session, the axis, where points go
-    generate/             programs made with an LLM (no screen yet, only scripts/generate.ts; docs/program-generation.md)
+    generate/             programs made with an LLM (no screen yet; used by scripts/ and server/; docs/program-generation.md)
     muscles/              Solid. The muscle map, shown by Programs and Train's finish summary
       index.ts  MuscleMap.tsx  muscles.css
       load.ts             rules: colour steps, which muscles to name
@@ -75,6 +75,7 @@ src/
       index.ts  Timer.tsx  timer.css
       countdown.ts        rules: seconds left, +30 s
   service-worker/sw.js    template; scripts/build-sw.ts fills in the version and offline list
+server/                   makes programs for the app and keeps the API key (docs/cloud.md); the app never imports it
 test/
     checks the rules below
   solid-setup.ts          test preload: a DOM (happy-dom) and Solid's compiler for .tsx

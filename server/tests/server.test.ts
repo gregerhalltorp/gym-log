@@ -1,0 +1,136 @@
+import { test, describe, expect } from 'bun:test';
+import { personOf, PRIVACY, type Ask, type ChangeBody, type MakeBody } from '@features/generate';
+import { exampleData } from '../../test/fixtures/programs';
+import { change, request, upperLower } from '../../src/features/generate/tests/answers';
+import { createServer, type LogLine, type Setup } from '../server';
+import { DAY, GIVE_UP, KEEP, MemoryStore } from '../store';
+
+const four = request({ days: 4, split: 'upper-lower' });
+const make = (more: Partial<MakeBody> = {}): MakeBody => ({ id: 'q1', privacy: PRIVACY, person: personOf(exampleData()), request: four, ...more });
+
+function setUp(ask: Ask = async () => upperLower(), more: Partial<Setup> = {}) {
+  const store = new MemoryStore(), log: LogLine[] = [], clock = { now: Date.UTC(2026, 11, 27, 12) };
+  let asked = 0;
+  const server = createServer({
+    auth: async t => ({ me: { id: 'u1', email: 'Me@example.com' }, friend: { id: 'u2', email: 'friend@example.com' }, stranger: { id: 'u3', email: 'stranger@example.com' } })[t] ?? null,
+    invited: ['me@example.com', 'friend@example.com'], store, limits: { perPerson: 2, everybody: 3 }, origins: ['https://app.example'],
+    ask: used => async q => { asked++; used({ model: 'm', input: 100, output: 10 }); return ask(q); },
+    log: l => log.push(l), now: () => clock.now, ...more,
+  });
+  const call = async (path: string, body?: unknown, token: string | null = 'me') => {
+    const res = await server(new Request(`https://server.example${path}`, { method: body === undefined ? 'GET' : 'POST', headers: token ? { authorization: `Bearer ${token}` } : {}, body: body === undefined ? undefined : typeof body === 'string' ? body : JSON.stringify(body) }));
+    return { status: res.status, json: await res.json() };
+  };
+  return { server, call, store, log, clock, asked: () => asked };
+}
+
+describe('getting in', () => {
+  test('login first, and only those invited', async () => {
+    const { call, asked } = setUp();
+    expect(await call('/v1/programs', make(), null)).toEqual({ status: 401, json: { error: 'login' } });
+    expect((await call('/v1/programs', make(), 'nonsense')).status).toBe(401);
+    expect(await call('/v1/programs', make(), 'stranger')).toEqual({ status: 403, json: { error: 'not-invited' } });
+    expect(asked()).toBe(0);
+  });
+  test('not without having accepted the privacy notice', async () => {
+    const { call, asked } = setUp();
+    expect((await call('/v1/programs', make({ privacy: 0 }))).json).toMatchObject({ error: 'privacy' });
+    expect(asked()).toBe(0);
+  });
+  test('only the app’s own address may read answers in a browser', async () => {
+    // The test DOM's Request doesn't let anyone set Origin, just as in a browser.
+    const { server } = setUp(), preflight = (origin: string) => ({ url: 'https://server.example/v1/programs', method: 'OPTIONS', headers: new Map([['origin', origin]]) }) as unknown as Request;
+    const from = async (origin: string) => (await server(preflight(origin))).headers.get('access-control-allow-origin');
+    expect([await from('https://app.example'), await from('https://evil.example')]).toEqual(['https://app.example', null]);
+    expect(await (await server(new Request('https://server.example/health'))).text()).toBe('ok');
+  });
+});
+
+describe('asking', () => {
+  test('new programs', async () => {
+    const { call, log } = setUp();
+    const { status, json } = await call('/v1/programs', make());
+    expect(status).toBe(200);
+    expect(json).toMatchObject({ status: 'done', kind: 'programs', warnings: [] });
+    expect(json.answer.programs.length).toBe(4);
+    expect(log).toEqual([{ kind: 'programs', status: 'done', tries: 1, warnings: 0, seconds: 0, input: 100, output: 10 }]);
+  });
+  test('a change to a program', async () => {
+    const { call } = setUp(async () => ({ changes: [change({ do: 'remove', slot: 's4' })], name: '', summary: '', missing: [] }));
+    const body: ChangeBody = { id: 'q1', privacy: PRIVACY, person: personOf(exampleData()), programs: Object.values(exampleData().programs), request: { program: 'squat-focus', wish: 'No lunges', equipment: 'gym', level: 2 } };
+    const { json } = await call('/v1/changes', body);
+    expect(json).toMatchObject({ status: 'done', kind: 'change', after: { id: 'squat-focus' } });
+    expect(json.after.slots.length).toBe(5);
+    expect((await call('/v1/changes', { ...body, request: { ...body.request, program: 'other' } })).json).toEqual({ error: 'bad-request', detail: 'body.request.program: one of the programs' });
+  });
+  test('the same question again gives the same answer, without asking or counting twice', async () => {
+    const { call, asked } = setUp();
+    const first = await call('/v1/programs', make());
+    expect(await call('/v1/programs', make())).toEqual(first);
+    expect(await call('/v1/results/q1')).toEqual(first);
+    expect(asked()).toBe(1);
+  });
+  test('a result is only for the one who asked, and not for ever', async () => {
+    const { call, clock } = setUp();
+    await call('/v1/programs', make());
+    expect((await call('/v1/results/q1', undefined, 'friend')).status).toBe(404);
+    clock.now += KEEP + 1;
+    expect((await call('/v1/results/q1')).status).toBe(404);
+  });
+  test('while it’s working; and if the server disappeared, it counts as no answer', async () => {
+    let answer = (_: unknown) => {};
+    const { call, clock } = setUp(() => new Promise(r => { answer = r; }));
+    const waiting = call('/v1/programs', make());
+    await Bun.sleep(1);
+    expect((await call('/v1/results/q1')).json).toEqual({ status: 'working' });
+    clock.now += GIVE_UP + 1;
+    expect((await call('/v1/results/q1')).json).toEqual({ status: 'failed', reason: 'unavailable' });
+    answer(upperLower());
+    expect((await waiting).json.status).toBe('done');
+  });
+});
+
+describe('limits', () => {
+  test('per person and for everybody, starting over the next day', async () => {
+    const { call, clock } = setUp(), ask = async (id: string, who: string) => { const r = await call('/v1/programs', make({ id }), who); return r.json.error ?? r.json.status; };
+    expect([await ask('a', 'me'), await ask('b', 'me'), await ask('c', 'me')]).toEqual(['done', 'done', 'too-many-today']);
+    expect([await ask('a', 'friend'), await ask('b', 'friend')]).toEqual(['done', 'busy-today']);
+    clock.now += DAY;
+    expect(await ask('c', 'me')).toBe('done');
+  });
+  test('no answer isn’t counted, and may be asked again; the log doesn’t say what was asked', async () => {
+    let down = true;
+    const { call, log } = setUp(async () => { if (down) throw new Error('secret wish'); return upperLower(); });
+    for (let i = 0; i < 3; i++) expect((await call('/v1/programs', make())).json).toEqual({ status: 'failed', reason: 'unavailable' });
+    down = false;
+    expect((await call('/v1/programs', make())).json.status).toBe('done');
+    expect(JSON.stringify(log)).not.toContain('secret');
+  });
+  test('two unusable answers do count, and what they used is kept per person', async () => {
+    const { call, store } = setUp(async () => ({ hello: 1 }));
+    expect((await call('/v1/programs', make())).json).toEqual({ status: 'failed', reason: 'unusable' });
+    expect([...store.usage]).toEqual([['2026-12 u1 m', { input: 200, output: 20 }]]);
+  });
+});
+
+describe('what comes in', () => {
+  const says = async (body: unknown) => { const { status, json } = await setUp().call('/v1/programs', body); expect(status).toBe(400); return json.detail as string; };
+  const bad = (change: (b: any) => void) => { const b = JSON.parse(JSON.stringify(make())); change(b); return says(b); };
+  test('has to be in our form', async () => {
+    expect(await says('{')).toBe('not JSON');
+    expect(await says(' '.repeat(300_001))).toBe('too large');
+    expect(await says([])).toBe('body: an object');
+    expect(await bad(b => { b.request.days = 70; })).toBe('body.request.days: a whole number from 1 to 6');
+    expect(await bad(b => { b.request.equipment = ['rocket']; })).toStartWith('body.request.equipment[0]: one of');
+    expect(await bad(b => { b.request.wishes = 'x'.repeat(1001); })).toBe('body.request.wishes: text of 0–1000 characters');
+    expect(await bad(b => { b.id = 'a b'; })).toBe('body.id: an id');
+    expect(await bad(b => { b.person.exercises = [{ id: '__proto__' }]; })).toBe('body.person.exercises[0].id: an id');
+    expect(await bad(b => { b.person.limits = [{ on: { joint: 'nose' }, level: 'avoid', note: '' }]; })).toStartWith('body.person.limits[0].on.joint: one of');
+  });
+  test('every exercise and limit the app can have gets through', async () => {
+    const d = exampleData();
+    for (const e of Object.values(d.exercises)) e.feels = 'works';
+    d.limits = [{ on: { position: 'hanging' }, level: 'careful', note: 'fine once warm', until: '2027-01-15' }, { on: { joint: 'knee' }, level: 'avoid', note: '' }];
+    expect((await setUp().call('/v1/programs', make({ person: personOf(d) }))).json.status).toBe('done');
+  });
+});

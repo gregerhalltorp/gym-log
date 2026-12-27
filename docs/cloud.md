@@ -1,6 +1,6 @@
 # Cloud: start page, accounts and what comes after
 
-Status: **proposal, not built.** Questions for Greger are at the end.
+Status: **agreed 27 Dec; stage 1 is being built.** Step 2, the server on your own computer, is done.
 
 Google Cloud is chosen (27 Dec). The load will be small for a long time, but it's built as if it could grow: that's part of the point.
 
@@ -76,7 +76,7 @@ app (GitHub Pages)                    server (Cloud Run)                Claude A
 ### Steps
 
 1. **Try Haiku** on the test requests (`bun run generate --model haiku`). It costs a twentieth of Sonnet. If it's good enough, that changes what we can afford.
-2. **Server on your computer:** the endpoints, limits and tests. `ask` through the Claude API.
+2. ~~**Server on your computer:** the endpoints, limits and tests. `ask` through the Claude API.~~ Done.
 3. **Google Cloud:** project, login, Terraform, first release. The server answers only you.
 4. **Login and privacy notice** in the app.
 5. **The form and the suggestion.**
@@ -101,10 +101,35 @@ Steps 1 and 2 need nothing from Google.
 
 Sources: [Garmin's levels](https://developerportal.garmin.com/developer-programs/connect-developer-api), [DC Rainmaker on the change](https://www.dcrainmaker.com/2026/10/garmin-connect-api-revamps-connect-developer.html), [Garmin to Health Connect and Apple Health](https://the5krunner.com/garmin-features/platform/third-party-sync/), [Firestore offline](https://firebase.google.com/docs/firestore), [Claude in the EU](https://aiwiz.uk/blog/claude-sonnet-5-6/).
 
-## Questions
+## Decided (27 Dec)
 
-1. **Is the order right?** Running could come before native apps if you'd rather have that. *Suggestion: as above, but decide after stage 2.*
-2. **Account only when it's needed?** *Suggestion: yes. Training, logging and making programs by hand work without one; asking for programs, and later sync, need it.*
-3. **Google login only, to begin with?** *Suggestion: yes. Apple's App Store may require its own login too, so add that with the iPhone app.*
-4. **Terraform?** *Suggestion: yes, since this is also for learning. Otherwise a script with the same commands.*
-5. **When does your Google credit run out,** and is the account still a trial? It decides when it has to be upgraded.
+1. **The order** is right.
+2. **An account only when it's needed:** for asking for programs, and later sync.
+3. **Google login first, other OAuth logins later. No passwords,** so there are none to store or lose.
+4. **Terraform** for everything in Google Cloud.
+5. **If it goes public, asking for programs has to cost something.** So the server keeps how many tokens each person uses, per month and model, from the start. Tokens and not money, since prices change. How to charge is for later.
+6. **The Google account is already a paid one,** so nothing stops when the credit runs out on **2 February**. What stage 1 uses is nearly free anyway. The credit is best spent on trying what isn't: Postgres (Cloud SQL) next to Firestore, before stage 2's choice. Remove it before 2 February if it isn't chosen.
+
+## The server so far
+
+`server/` in this repo. It takes everything it depends on as parameters, so the same code runs in tests, on a computer and in the cloud.
+
+| File | What |
+|---|---|
+| `server.ts` | Who's asking, limits, the endpoints, what's logged |
+| `read-body.ts` | Is the request in our form; known values and sizes only |
+| `store.ts` | Counts, results and usage. In memory for now; Firestore gets the same interface |
+| `claude-api.ts` | `ask` through the Claude API |
+| `main.ts` | Starts it on your own computer. Refuses to run in the cloud, since anyone gets in |
+
+What the app and the server say to each other is in `src/features/generate/api.ts`, which both use. `person.ts` picks what's sent: your limits, your own exercises and marks. Not your notes or sessions.
+
+```
+bun run server                 through Claude Code, no key needed
+bun run try-server 15 c2       in another terminal: send test requests
+ANTHROPIC_API_KEY=… bun run server    through the Claude API
+```
+
+- **Asking again is safe.** Each question has an id made up by the app. The same id gives the same result, without asking Claude or counting twice, so a phone that lost its connection can just ask again.
+- **No answer doesn't count** towards the daily limit. Two answers that didn't pass the checks do, since they cost money.
+- **Results are kept for a week.**

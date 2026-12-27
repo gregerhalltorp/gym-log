@@ -45,7 +45,7 @@ function importsOf(file: string): { spec: string; target: string }[] {
 const sliceOf = (f: string) => f.match(/^src\/features\/([^/]+)\//)?.[1];
 
 test('tests are in a tests/ folder next to what they test', () => {
-  for (const f of [...walk('src'), ...walk('scripts')].filter(isTest)) expect(f).toMatch(/\/tests\/[^/]+$/);
+  for (const f of [...walk('src'), ...walk('scripts'), ...walk('server')].filter(isTest)) expect(f).toMatch(/\/tests\/[^/]+$/);
 });
 
 test('every slice has a public index.ts', () => {
@@ -114,6 +114,12 @@ function reached(...entries: string[]): Set<string> {
   }
   return seen;
 }
+
+test('the app knows nothing about the server’s code, and the server uses the app’s only through public APIs', () => {
+  const read = (f: string) => fs.readFileSync(path.join(ROOT, f), 'utf8');
+  for (const f of sourceFiles) expect(read(f), f).not.toMatch(/from '[^']*server\//);
+  for (const f of walk('server').filter(f => f.endsWith('.ts') && !f.includes('/tests/'))) expect(read(f), f).not.toMatch(/from '(?:[^']*\/src\/|@features\/[^']+\/)/);
+});
 
 test('program generation runs outside the browser: no screens or stylesheets', () => {
   expect([...reached('src/features/generate/index.ts')].filter(f => /\.(tsx|css)$/.test(f))).toEqual([]);
