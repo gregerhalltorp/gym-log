@@ -6,6 +6,7 @@ import { mainMuscles, muscleLoads, plannedWork } from '@shared/muscle-load';
 import type { Data, Measure, Muscle } from '@shared/types';
 import { area, type Area } from './area';
 import type { Offer } from './offer';
+import { isLegWork, landings, PROFILES } from './profiles';
 import type { Generated, GeneratedProgram, GeneratedSlot, ProgramRequest, Split } from './request';
 import { programMinutes, warmupMinutes } from './time';
 
@@ -20,17 +21,25 @@ const TOO_LONG = 1.1, TOO_SHORT = 0.75;
 /** The muscles every week should cover. */
 const MAIN: readonly Muscle[] = ['chest', 'front-delts', 'triceps', 'lats', 'upper-back', 'biceps', 'quads', 'hamstrings', 'glutes', 'abs'];
 /** Hard sets a week (see shared/muscle-load.ts). Starting values, to be adjusted from real results. */
-const ENOUGH = 4, PLENTY = 8;
+const LITTLE = 2, ENOUGH = 4, PLENTY = 8;
 /** With less training time a week than this, less is expected of each muscle. */
 export const FULL_WEEK_MINUTES = 150;
 
-/** The muscles this week should cover: the main ones, calves when it's about building muscle, and the focus. */
-export const wanted = ({ goal, focus }: Pick<ProgramRequest, 'goal' | 'focus'>): Muscle[] =>
-  [...new Set<Muscle>([...MAIN, ...(goal === 'muscle' ? ['calves' as const] : []), ...focus])];
+type Asked = Pick<ProgramRequest, 'days' | 'minutes' | 'goal' | 'focus' | 'purpose'>;
+
+/** The muscles this week should cover: the main ones, what the purpose needs or calves when building muscle, and the focus. */
+export const wanted = ({ goal, focus, purpose }: Pick<Asked, 'goal' | 'focus' | 'purpose'>): Muscle[] =>
+  [...new Set<Muscle>([...MAIN, ...(purpose ? PROFILES[purpose.activity].more : goal === 'muscle' ? ['calves' as const] : []), ...focus])];
 
 /** The least a muscle should get in the week asked for, in hard sets. */
-export function least({ days, minutes, goal, focus }: Pick<ProgramRequest, 'days' | 'minutes' | 'goal' | 'focus'>, m: Muscle): number {
-  return (goal === 'muscle' || focus.includes(m) ? PLENTY : ENOUGH) * Math.min(1, (days * minutes) / FULL_WEEK_MINUTES);
+export function least({ days, minutes, goal, focus, purpose }: Asked, m: Muscle): number {
+  let sets = goal === 'muscle' || focus.includes(m) ? PLENTY : ENOUGH;
+  if (purpose) {
+    // The purpose comes first: extra wishes get a normal amount, not as much as what it's for.
+    const { more, less } = PROFILES[purpose.activity];
+    sets = more.includes(m) && purpose.phase === 'build' ? PLENTY : less.includes(m) && !focus.includes(m) ? LITTLE : ENOUGH;
+  }
+  return sets * Math.min(1, (days * minutes) / FULL_WEEK_MINUTES);
 }
 
 /** The share of a program that must be what the split says; the rest is slack for the odd exercise. */
@@ -92,6 +101,29 @@ function splitErrors(split: Split, data: Bank, offered: Offer, programs: readonl
   return out;
 }
 
+/** What a purpose asks for: too much for the legs is an error, the rest could be better. */
+function checkPurpose(data: Bank, { purpose }: ProgramRequest, offered: Offer, programs: readonly GeneratedProgram[]): Report {
+  const errors: string[] = [], warnings: string[] = [];
+  if (!purpose) return { errors, warnings };
+  const { name, needs, phases } = PROFILES[purpose.activity], { legSets, landings: land, reps } = phases[purpose.phase];
+  const of = (s: GeneratedSlot) => data.exercises[s.exercise]!, all = programs.flatMap(p => p.slots);
+
+  const sets = total(all.filter(s => isLegWork(of(s))).map(s => s.sets));
+  if (sets > legSets[1]) errors.push(`${sets} sets for the legs in the week, calves included; at most ${legSets[1]} next to ${name}.`);
+  else if (sets < legSets[0]) warnings.push(`Only ${sets} sets for the legs in the week; ${legSets[0]}–${legSets[1]} is better for ${name}.`);
+  for (const p of programs) {
+    const n = total(p.slots.map(s => landings(of(s), s.sets, s.to)));
+    if (n > land[1]) errors.push(`${p.name}: ${n} landings from jumps; at most ${land[1]}.`);
+    const first = p.slots.find(s => of(s).pattern !== 'jump');
+    if (first && of(first).measure === 'reps' && first.to > reps[1]) warnings.push(`${p.name}: the first lift, ${of(first).name}, has ${first.from}–${first.to} reps; heavy work with ${reps[0]}–${reps[1]} is better for ${name}.`);
+  }
+  for (const need of needs) {
+    if (need.only && need.only !== purpose.phase) continue;
+    if (offered.exercises.some(o => need.fits(o.exercise)) && !all.some(s => need.fits(of(s)))) warnings.push(`The week lacks ${need.what}, which ${name} calls for.`);
+  }
+  return { errors, warnings };
+}
+
 export function check(data: Bank, request: ProgramRequest, offered: Offer, answer: Generated): Report {
   const errors: string[] = [], warnings: string[] = [], { programs } = answer;
   const ids = new Map(offered.exercises.map(o => [o.exercise.id, o]));
@@ -111,6 +143,9 @@ export function check(data: Bank, request: ProgramRequest, offered: Offer, answe
   if (errors.length) return { errors, warnings };
 
   errors.push(...splitErrors(request.split, data, offered, programs));
+  const forPurpose = checkPurpose(data, request, offered, programs);
+  errors.push(...forPurpose.errors);
+  warnings.push(...forPurpose.warnings);
   for (const p of programs) {
     const minutes = programMinutes(data.exercises, p.slots) + warmupMinutes(request.minutes);
     if (minutes > request.minutes * TOO_LONG) errors.push(`${p.name}: about ${minutes} minutes with warm-up; asked for ${request.minutes}.`);
@@ -133,6 +168,7 @@ export function check(data: Bank, request: ProgramRequest, offered: Offer, answe
     if (score(m) < min && trainable(m)) warnings.push(`${nice(m)}${request.focus.includes(m) ? ' (focus)' : ''}: ${score(m).toFixed(1)} hard sets a week; aim for at least ${min.toFixed(1)}.`);
   }
   const { push, pull } = setsByArea(data, programs), possible = (a: Area) => offered.exercises.some(o => area(o.exercise) === a);
-  if (total([push, pull]) && possible('push') && possible('pull') && Math.max(push, pull) > UNEVEN * Math.min(push, pull)) warnings.push(`${push} sets of pushing and ${pull} of pulling; closer to even is better.`);
+  // A purpose can call for more of one than the other.
+  if (!request.purpose && total([push, pull]) && possible('push') && possible('pull') && Math.max(push, pull) > UNEVEN * Math.min(push, pull)) warnings.push(`${push} sets of pushing and ${pull} of pulling; closer to even is better.`);
   return { errors, warnings };
 }

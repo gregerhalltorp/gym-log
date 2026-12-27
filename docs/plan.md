@@ -30,7 +30,8 @@ The app is for Greger only for now. Keep choices easy to scale if it finds a mar
   - `updated`, `finished` and `lastBackup` are moments in time; "last export" is shown as a date in the phone's current zone.
 - **Exercises the bank lacks.** Pulling without equipment (inverted rows under a table, towel rows), and a vertical pull with dumbbells. Found while planning program generation.
 - **Ask about equipment** when creating a program with the LLM. Greger's regular gym is a normal full gym.
-- **Programs with a purpose,** such as a winter program for a runner. Being explored in `docs/program-generation.md`; the season part belongs with scheduling.
+- **Programs with a purpose,** such as a winter program for a runner. Running and cross-country skiing are built (`docs/profiles.md`), without a screen; following the season over the year belongs with scheduling.
+- **Changing a program with the LLM.** Proposal in `docs/program-generation.md`.
 - **Scheduling.** Plan programs on dates or weekdays, several weeks ahead.
 - **Swap a day to other equipment.** When travelling there may be only a small gym, or none. For a scheduled day it must be easy to swap in another program, or make one on the spot, that targets the same muscles as closely as possible with the equipment at hand.
   - Only that day changes; the rest of the schedule stays. (Another app forced a new 8-week plan for this.)

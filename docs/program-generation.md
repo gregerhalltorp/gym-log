@@ -138,6 +138,9 @@ All made up. Each runs through the same script and gets a report.
 | 16 | A runner's winter program, 2 days, 45 min | Heavy leg work, calves, single-leg work; less for chest and arms |
 | 17 | A runner in race season, 1 day, 40 min | Keeps strength without tiring the legs |
 | 18 | A climber who wants a program that complements climbing | Pushing and legs, not much more pulling |
+| 19 | A cross-country skier in summer, 2 days | Poling muscles first, few leg exercises |
+| 20 | The same in race season, 1 day, 45 min | Short and heavy |
+| 21 | A runner in winter who also wants some upper body, 2 days | Still a running program, with a normal amount for chest, shoulders and arms |
 
 **How we judge:** the checks catch what's wrong, but not whether a program is *good*. So the script writes a readable report per request: the programs, the hard sets per muscle, the estimated time and the warnings. You read them like a gym-goer: would I do this? Your comments become changes to the prompt or new checks.
 
@@ -152,7 +155,7 @@ bun run generate --model opus        with another model (default: sonnet)
 bun run generate 9 --show            only print the question
 ```
 
-- It calls `claude -p` with your normal Claude login: no API key, and it counts towards your plan's usage limits. All 18 requests are 18 calls, or up to 36 if every one needs a retry.
+- It calls `claude -p` with your normal Claude login: no API key, and it counts towards your plan's usage limits. All 21 requests are 21 calls, or up to 42 if every one needs a retry.
 - Options it uses: `--json-schema` for the fixed form, `--tools ""` and its own system prompt, so that it behaves like a plain question to the model and not like Claude Code.
 - **You run it on your computer.** Claude Code isn't signed in where Claude works on this repo. The reports are saved in `scripts/reports/<model>/` and committed, so we can both read them and see what a changed prompt did.
 - Only made-up requests are committed. Running it with your own backup would send your data to Anthropic; the script can't do that to begin with.
@@ -164,6 +167,7 @@ src/features/generate/
   index.ts        public API
   request.ts      ProgramRequest and Generated
   area.ts         push, pull, legs or core
+  profiles.ts     what another activity asks for, such as running
   offer.ts        1. which exercises to offer, and what's missing
   prompt.ts       2. the instructions, the list, the JSON form, reading the answer
   check.ts        3. errors and warnings
@@ -180,7 +184,7 @@ scripts/
 
 Everything except `ask` is pure and has ordinary tests. `ask` is one function, `(system, message, schema) => Promise<unknown>`. The script passes one that calls `claude -p`; later the app passes one that calls our server. The tests pass a fake, so they need neither network nor login.
 
-## Programs with a purpose (exploring)
+## Programs with a purpose
 
 A program that supports something else: a winter program for a runner, or strength next to climbing. Three things set these apart from the ordinary week:
 
@@ -203,34 +207,37 @@ So in reps and rest, a runner's program is closer to our goal `strength` than `m
 
 Our own rules got in the way: the goal asks for 6–12 reps, and the minimums ask for every muscle, chest and arms included. Free text can't change those, so a purpose has to.
 
-**Proposal: a profile per activity,** in our code, researched once and reviewed. The LLM gets the one that fits; the checks use the same numbers.
+**So there's a profile per activity** (built 27 Dec), researched once and reviewed: `docs/profiles.md` for the content and sources, `profiles.ts` for the code. The request gets `purpose?: { activity, phase }`, which replaces the goal. The LLM gets the profile that fits, and the checks use the same numbers. Extra wishes work on top.
+
+- **Activities without a profile:** the LLM drafts one in the same form and shows it in plain words, to be corrected before the programs are made. Later.
+- **Next profiles:** downhill skiing, climbing and cycling.
+
+## Changing a program (proposal)
+
+"Swap the squats for something easier on my back", "make Tuesday's shorter", "add some arms". It should work on any program: generated, or made by hand.
+
+**The LLM answers with changes, not with a new program:**
 
 ```ts
-interface Profile {
-  id: 'running';
-  /** Muscles that need more, and ones where less than the minimum is fine. */
-  more: Muscle[]; less: Muscle[];
-  /** Movements every week should have, such as single-leg work. */
-  movements: { patterns: Pattern[]; why: string }[];
-  seasons: {
-    build: { reps: string; rest: string; legSets: [min: number, max: number] };   // before the season
-    keep:  { reps: string; rest: string; legSets: [min: number, max: number] };   // while competing
-  };
-  /** In plain words, for the LLM and the person. */
-  notes: string;
-  sources: string[];
-  checked: string;                    // date
-}
+type Change =
+  | { do: 'replace'; slot: string; with: GeneratedSlot }          // another exercise, or other sets and reps
+  | { do: 'add'; program: string; after: string | null; slot: GeneratedSlot }
+  | { do: 'remove'; slot: string }
+  | { do: 'move'; slot: string; program: string; after: string | null };   // also to another program
 ```
 
-- **The request** gets `purpose?: { profile, season }`. It replaces the goal: the profile says which reps and rest to use.
-- **Activities without a profile:** the LLM drafts one in the same form and shows it in plain words, to be corrected before the programs are made. Later, not in the first version.
-- **Only the conclusions and links are stored,** not the research.
-- **Who does what:** agents can research and draft profiles, since it's rare and needs digging, and we review them. Making programs stays one call plus checks.
+- **What isn't mentioned can't change.** The code applies the list, so the rest of the program stays exactly as it was, with your own texts and hints. If the LLM rewrote the whole program, small things could change without anyone noticing.
+- **You see the changes before they're saved:** "Hack squat → Leg press, 3 × 8–10. Easier on the back." Accept or discard.
+- **The same checks** run on the result, but only what the change made worse counts. A program that already was 70 minutes long isn't sent back for that.
+- **The same filter:** only exercises that fit your equipment and limits are offered.
+- **Moving an exercise between programs** is then a function that the ordinary editor can use too, without any LLM.
+- **History is safe:** sessions keep their own copy of what was done, and weights follow the exercise.
 
-Start with running and cross-country skiing: two that differ enough to show whether the form holds. Then downhill skiing, climbing and cycling.
+Questions:
 
-**Drafts of both profiles:** `docs/profiles.md`, waiting for review. **Jumps and hops** are in the bank since 27 Dec (`docs/exercise-bank.md`).
+1. **Change the program, or make a copy?** *Suggestion: change it, with undo. A copy each time soon gives a long list of nearly identical programs.*
+2. **Accept all changes together, or one by one?** *Suggestion: all together at first. If one is wrong, say so and get a new suggestion.*
+3. **One program at a time, or the whole week?** *Suggestion: you choose which programs it may touch; it sees all of them, so it can keep the balance.*
 
 ## One LLM, or a team of agents?
 
@@ -243,7 +250,7 @@ One call, plus our checks. Specialised agents (one plans, one reviews injuries, 
 3. **Two or three rounds** of you running it, reading, and us adjusting. Compare a smaller and a larger model.
 4. **Decide** whether it's good enough for a screen. Then a plan for the start page: the form, the server with the API key, and the privacy notice.
 
-**Later, not in this plan:** changing a program by asking ("swap the squats"), swapping one day to other equipment, scheduling, and using your history. The first two can use the same flow, with the current program added to the request.
+**Later, not in this plan:** swapping one day to other equipment, scheduling, and using your history. The first can use the same flow as changing a program.
 
 ## Decided (26 Dec)
 

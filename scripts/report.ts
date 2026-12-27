@@ -1,6 +1,6 @@
 // A result as a page to read: would you do this? Pure; scripts/generate.ts writes the files.
 
-import { programMinutes, warmupMinutes, repsText, restText, type Result } from '@features/generate';
+import { PROFILES, programMinutes, warmupMinutes, repsText, restText, type Result } from '@features/generate';
 import { limitLabel } from '@shared/limits';
 import { muscleLoads, plannedWork } from '@shared/muscle-load';
 import { nice } from '@shared/format';
@@ -13,7 +13,7 @@ const list = (items: readonly string[], none: string) => (items.length ? items.m
 
 function asked({ request: r, limits = [] }: TestRequest): string {
   return list([
-    `${r.days} days, ${r.minutes} minutes, goal: ${r.goal}, split: ${nice(r.split)}, level ${r.level}`,
+    `${r.days} days, ${r.minutes} minutes, ${r.purpose ? `for ${PROFILES[r.purpose.activity].name} (${r.purpose.phase === 'build' ? 'building up' : 'competing'})` : `goal: ${r.goal}`}, split: ${nice(r.split)}, level ${r.level}`,
     `Equipment: ${r.equipment === 'gym' ? 'full gym' : r.equipment.map(nice).join(', ') || 'none'}`,
     ...(r.focus.length ? [`Focus: ${r.focus.map(nice).join(', ')}`] : []),
     ...limits.map(l => `${l.level === 'avoid' ? 'Avoid' : 'Careful'}: ${limitLabel(l.on).toLowerCase()}${l.note ? ` (${l.note})` : ''}`),
@@ -26,7 +26,8 @@ export function reportPage(n: number, test: TestRequest, data: Data, result: Res
   const out = [`# ${n}. ${test.name}`, `Model: ${model}. **${result.ok ? 'Usable' : 'Not usable'}**${result.ok && result.attempts.length > 1 ? ', on the second try' : ''}.`,
     `**Look for:** ${test.tests}`, '## Asked for', asked(test)];
   if (answer) {
-    out.push('## The answer', cell(answer.summary), '**Couldn’t meet:**', list(answer.missing, 'Nothing.'));
+    const { purpose } = test.request;
+    out.push('## The answer', cell(answer.summary), ...(purpose ? [`**From the app:** ${PROFILES[purpose.activity].advice}`] : []), '**Couldn’t meet:**', list(answer.missing, 'Nothing.'));
     for (const p of answer.programs) {
       const rows = p.slots.map((s, i) => {
         const x = bank[s.exercise];

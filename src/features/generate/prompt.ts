@@ -5,6 +5,7 @@ import { nice } from '@shared/format';
 import type { Exercise } from '@shared/types';
 import { FULL_WEEK_MINUTES, least, LIMITS, wanted } from './check';
 import type { Offer, Offered } from './offer';
+import { PROFILES, type Purpose } from './profiles';
 import type { Generated, Goal, ProgramRequest, Split } from './request';
 import { warmupMinutes } from './time';
 
@@ -19,6 +20,7 @@ What has to be right, or the answer is sent back:
 - Sets ${sets[0]}–${sets[1]}. Reps ${amount.reps[0]}–${amount.reps[1]}, seconds ${amount.time[0]}–${amount.time[1]} or metres ${amount.distance[0]}–${amount.distance[1]} per set, depending on how the exercise is counted. For one-sided exercises, "from" and "to" are per side. Rest ${rest[0]}–${rest[1]} seconds.
 - The time. The exercises in each program should come close to the minutes there are for them, without going over; warming up is already taken off. Count 2 minutes per exercise for setting up, plus, for every set, the rest and the work: 4 seconds per rep, or 2 for jumps (both sides, if one-sided), or the seconds themselves, or 1.2 seconds per metre. Add it up before you answer.
 - The split, if one is asked for.
+- The most leg sets and landings, if the programs support another activity. The person's legs have that to do as well.
 - Exercises marked "late" need care because of an injury: put them in the second half of a program, never in the first, or use something else.
 
 What makes it good:
@@ -27,6 +29,7 @@ What makes it good:
 - Exercises marked "some strain" may or may not suit the person, who will try them out. Prefer ones without the mark when they do the job as well, and don't let a program depend on several of them for the same muscle.
 - Spread the work over the whole body during the week, unless the request says otherwise, and keep pushing and pulling about even.
 - Jumps train speed and spring, not muscle. Use them only when the request calls for it, such as running, skiing or being more explosive: first in the program, while fresh, one or two exercises with few reps and full rest. For a beginner, only level 1 jumps.
+- When the programs support another activity, that comes first, in what you choose and in the order. Extra wishes, such as some upper body work for looks, get the time that's left: fit in what you can, with exercises that don't tire the muscles the activity needs, and say in "missing" if it isn't much.
 - Muscle work is counted in hard sets: sets × the exercise's score for the muscle ÷ 5.
 - When two programs have the same purpose, make them clearly different: other main lifts, other rep ranges.
 - Fewer exercises done well beat many. Prefer lower-level exercises for a beginner.
@@ -50,6 +53,21 @@ const SPLIT: Record<Split, string> = {
 };
 const LEVEL = { 1: 'beginner', 2: 'some experience', 3: 'advanced' } as const;
 
+const range = ([a, b]: readonly [number, number]) => `${a}–${b}`;
+
+/** What the programs are for, in place of the goal. */
+function purposeLines({ activity, phase }: Purpose): string[] {
+  const { name, needs, phases, coaching, less } = PROFILES[activity], { sets: s, reps, rest: r, legSets, landings } = phases[phase];
+  return [
+    `Purpose: to support the person's ${name}, ${phase === 'build' ? 'building up before the season' : 'keeping their strength while they compete, without tiring them'}. ${coaching}`,
+    `The big lifts: ${range(s)} sets of ${range(reps)} reps, ${range(r)} seconds of rest. Smaller exercises can have more reps and less rest.`,
+    `Sets for the legs in the whole week, calves included, jumps not: ${range(legSets)}, never more`,
+    `Landings from jumps in one program: ${phase === 'build' ? range(landings) : `none, or ${range(landings)}`}, never more. Sets × reps, times two if one-sided; for metres, one landing per two metres.`,
+    `The week should have: ${needs.filter(n => !n.only || n.only === phase).map(n => n.what).join('; ')}`,
+    `A little is enough for: ${less.map(nice).join(', ')}`,
+  ];
+}
+
 /** "hack-squat | squat | 1 | reps | quads 5 glutes 3 adductors 2 | machine | late: deep knee bend" */
 export function exerciseLine({ exercise: x, careful, late }: Offered): string {
   const counted = (e: Exercise) => (e.measure === 'time' ? 'seconds' : e.measure === 'distance' ? 'metres' : 'reps') + (e.unilateral ? ' per side' : '');
@@ -58,18 +76,20 @@ export function exerciseLine({ exercise: x, careful, late }: Offered): string {
 }
 
 export function message(request: ProgramRequest, { exercises, gaps }: Offer): string {
-  const { days, minutes, goal, split, level, equipment, focus, wishes } = request;
+  const { days, minutes, goal, purpose, split, level, equipment, focus, wishes } = request;
+  // Next to another activity, fewer workouts are the plan and not a shortage.
+  const short = purpose ? days < PROFILES[purpose.activity].phases[purpose.phase].days : days * minutes < FULL_WEEK_MINUTES;
   const need = wanted(request).map(m => `${nice(m)} ${least(request, m).toFixed(1)}`).join(', ');
   const lines = [
     `Training days: ${days}`,
     `Minutes for the exercises in each program: ${minutes - warmupMinutes(minutes)} (${minutes} in all, ${warmupMinutes(minutes)} of them for warming up)`,
-    `Goal: ${GOAL[goal]}`,
+    ...(purpose ? purposeLines(purpose) : [`Goal: ${GOAL[goal]}`]),
     `Split: ${SPLIT[split]}`,
     `Level: ${LEVEL[level]}`,
     `Equipment: ${equipment === 'gym' ? 'a full gym' : equipment.map(nice).join(', ') || 'none'}`,
-    ...(focus.length ? [`Extra work for: ${focus.map(nice).join(', ')}`] : []),
+    ...(focus.length ? [`${purpose ? 'Also some work for' : 'Extra work for'}: ${focus.map(nice).join(', ')}`] : []),
     `At least this many hard sets in the whole week: ${need}`,
-    ...(days * minutes < FULL_WEEK_MINUTES ? ['This is little training time for a week, so the numbers above are lower than what gives good results. Say honestly in "missing" which wishes get only a little work.'] : []),
+    ...(short ? ['This is little training time for a week, so the numbers above are lower than what gives good results. Say honestly in "missing" which wishes get only a little work.'] : []),
     ...gaps.map(g => `Little to choose from: ${g.left ? 'only one exercise' : 'nothing'} for ${g.movement}. Do what you can with the rest, and mention it in "missing" if it matters.`),
   ];
   return `<request>

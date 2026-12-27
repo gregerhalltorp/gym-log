@@ -2,6 +2,7 @@
 // See docs/program-generation.md.
 
 import type { Equipment, Level, Muscle } from '@shared/types';
+import type { Purpose } from './profiles';
 
 export type Goal = 'general' | 'muscle' | 'strength';
 /** How the week is divided. 'any' leaves it to the LLM. */
@@ -13,11 +14,13 @@ export interface ProgramRequest {
   /** Minutes per workout, warm-up included. */
   minutes: number;
   goal: Goal;
+  /** To support another activity. Decides reps, rest and which muscles matter, instead of the goal. */
+  purpose?: Purpose;
   split: Split;
   level: Level;
   /** What's available; 'gym' means everything. */
   equipment: 'gym' | Equipment[];
-  /** Muscles to give extra work. */
+  /** Muscles to give extra work. With a purpose: a normal amount for ones it would give little. */
   focus: Muscle[];
   /** Anything else, in the person's own words. */
   wishes: string;

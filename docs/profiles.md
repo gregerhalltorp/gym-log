@@ -1,6 +1,6 @@
 # Activity profiles: running and cross-country skiing
 
-Status: **draft for review.** Nothing in the app uses this yet. The idea is described in `docs/program-generation.md`, "Programs with a purpose".
+Status: **reviewed 27 Dec and built** in `src/features/generate/profiles.ts`, used by the script so far. Change the values here and there together.
 
 Each value is marked: **R** comes from research or from how elite athletes train, **J** is our own judgement. Muscles and sets are in our own units (`docs/muscle-map.md`).
 
@@ -59,14 +59,23 @@ Each value is marked: **R** comes from research or from how elite athletes train
 
 **What we don't know:** whether one workout a week is enough to keep strength through the season; the same review says the grounds for it are unclear. Core work is common among skiers, but has little research behind it. Most studies are on well-trained skiers, not people who ski for fun.
 
-## What the two show about the form
+## How flexible they are
 
-- **The same fields fit both,** with opposite content. Good sign.
-- **Two fields to add** to the proposal: *workouts a week* (to suggest a number of days) and *jumps* (how many landings).
-- **Season as months differs** between sports, so the form asks "building up" or "competing", never for months.
-- **A cap on leg sets is needed,** not only a minimum. That's what the ordinary checks lack.
+A profile sets priorities, it doesn't lock the program. The person can always add wishes:
 
-## To review
+- **Muscles to focus on.** A muscle that's normally given little (chest or arms for a runner) goes back to the ordinary amount. Not more, since the activity comes first.
+- **Their own words,** such as "a bit of upper body, for looks".
+- **More time or days.** The extra goes to the rest of the body, since the leg sets have a limit.
 
-1. Does the running profile sound right to you as a runner? Anything you'd miss?
-2. Are 12–18 leg sets a week next to your running reasonable, or too much?
+What wishes can't change: the most leg sets and landings in a week, and the person's own limits. If something doesn't fit, the answer says so.
+
+## What the checks do
+
+- **Sent back:** more leg sets or landings than the most in the tables.
+- **Warned about:** too few leg sets, something missing that every week should have, and a first lift with too many reps.
+- While competing, jumps and one-leg work are optional.
+- The advice on fitting it in with the activity is shown by the app, word for word, not written by the LLM. For running it's from research (R); for skiing it's our own (J).
+
+## Adding an activity
+
+Research it, write a section here with sources, have it reviewed, then add it to `profiles.ts`. The two so far show that the same fields fit very different sports.

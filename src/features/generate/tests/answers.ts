@@ -28,3 +28,9 @@ export const upperLower = (): Generated => answer(
   ['Upper 2', [slot('incline-dumbbell-press', 4, 8, 10, 120), slot('seated-cable-row', 4, 8, 10, 120), slot('push-ups', 3, 10, 15), slot('pull-ups', 3, 6, 8, 120), slot('pallof-press', 3, 10, 10, 60)]],
   ['Lower 2', [slot('deadlift', 3, 5, 5, 180), slot('leg-press', 4, 10, 12, 120), slot('bulgarian-split-squat', 3, 8), slot('calf-raises', 3, 12, 15, 60), slot('ab-wheel', 3, 8, 10, 60)]],
 );
+
+/** Two workouts of 45 minutes for a runner in winter. */
+export const runner = (): Generated => answer(
+  ['Hinge and spring', [slot('pogo-jumps', 3, 15, 15, 60), slot('trap-bar-deadlift', 3, 5, 5, 150), slot('bulgarian-split-squat', 3, 6, 6, 120), slot('seated-calf-raise', 3, 8, 10, 60)]],
+  ['Press and one leg', [slot('single-leg-hops', 2, 8, 8, 60), slot('leg-press', 3, 6, 6, 150), slot('single-leg-romanian-deadlift', 3, 8, 8, 90), slot('single-leg-calf-raise', 2, 10, 10, 60), slot('seated-cable-row', 2, 8, 8, 90)]],
+);
