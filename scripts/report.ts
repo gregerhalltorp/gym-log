@@ -1,6 +1,6 @@
 // A result as a page to read: would you do this? Pure; scripts/generate.ts writes the files.
 
-import { programMinutes, repsText, restText, type Result } from '@features/generate';
+import { programMinutes, warmupMinutes, repsText, restText, type Result } from '@features/generate';
 import { limitLabel } from '@shared/limits';
 import { muscleLoads, plannedWork } from '@shared/muscle-load';
 import { nice } from '@shared/format';
@@ -32,7 +32,7 @@ export function reportPage(n: number, test: TestRequest, data: Data, result: Res
         const x = bank[s.exercise];
         return `| ${x?.name ?? `${cell(s.exercise)} (not in the bank)`} | ${s.sets} × ${x ? repsText(s, x) : `${s.from}–${s.to}`} | ${restText(s.rest, bank[p.slots[i + 1]?.exercise ?? ''])} | ${cell(s.why)} |`;
       });
-      out.push(`### ${cell(p.name)} (about ${programMinutes(bank, p.slots)} min)`, ['| Exercise | Sets | Rest | Why |', '|---|---|---|---|', ...rows].join('\n'));
+      out.push(`### ${cell(p.name)} (about ${programMinutes(bank, p.slots) + warmupMinutes(test.request.minutes)} min with warm-up)`, ['| Exercise | Sets | Rest | Why |', '|---|---|---|---|', ...rows].join('\n'));
     }
     const loads = muscleLoads(data, plannedWork(data, answer.programs.flatMap(p => p.slots)));
     out.push('## Hard sets in the week', loads.muscles.map(m => `${nice(m.muscle)} ${m.score.toFixed(1)}`).join(', ') || 'None.');

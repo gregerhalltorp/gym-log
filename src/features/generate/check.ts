@@ -7,7 +7,7 @@ import type { Data, Measure, Muscle } from '@shared/types';
 import { area, type Area } from './area';
 import type { Offer } from './offer';
 import type { Generated, GeneratedProgram, GeneratedSlot, ProgramRequest, Split } from './request';
-import { programMinutes } from './time';
+import { programMinutes, warmupMinutes } from './time';
 
 export interface Report { errors: string[]; warnings: string[] }
 
@@ -105,9 +105,9 @@ export function check(data: Bank, request: ProgramRequest, offered: Offer, answe
 
   errors.push(...splitErrors(request.split, data, offered, programs));
   for (const p of programs) {
-    const minutes = programMinutes(data.exercises, p.slots);
-    if (minutes > request.minutes * TOO_LONG) errors.push(`${p.name}: about ${minutes} minutes; asked for ${request.minutes}.`);
-    else if (minutes < request.minutes * TOO_SHORT) warnings.push(`${p.name}: only about ${minutes} minutes of ${request.minutes}.`);
+    const minutes = programMinutes(data.exercises, p.slots) + warmupMinutes(request.minutes);
+    if (minutes > request.minutes * TOO_LONG) errors.push(`${p.name}: about ${minutes} minutes with warm-up; asked for ${request.minutes}.`);
+    else if (minutes < request.minutes * TOO_SHORT) warnings.push(`${p.name}: only about ${minutes} minutes of ${request.minutes}, with warm-up.`);
     p.slots.forEach((s, i) => {
       const { careful } = ids.get(s.exercise)!;
       if (careful && i < Math.floor(p.slots.length / 2)) warnings.push(`${p.name}: ${data.exercises[s.exercise]!.name} comes early, but needs care (${careful}).`);

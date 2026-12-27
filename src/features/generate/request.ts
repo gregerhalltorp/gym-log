@@ -10,7 +10,7 @@ export type Split = 'any' | 'full-body' | 'upper-lower' | 'push-pull-legs';
 export interface ProgramRequest {
   /** Training days a week, 1–6. One program per day. */
   days: number;
-  /** Minutes per workout, without warm-up. */
+  /** Minutes per workout, warm-up included. */
   minutes: number;
   goal: Goal;
   split: Split;

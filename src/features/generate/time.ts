@@ -1,4 +1,4 @@
-// How long a workout takes, roughly. Warm-up isn't counted.
+// How long a workout takes, roughly.
 
 import type { Exercise, Measure } from '@shared/types';
 import type { GeneratedSlot } from './request';
@@ -8,6 +8,9 @@ const PACE: Record<Measure, number> = { reps: 4, time: 1, distance: 1.2 };
 /** Getting to the equipment and setting it up, per exercise. */
 const SETUP = 120;
 
+/** Minutes set aside for warming up, out of the minutes asked for: 8, or a fifth of a short workout. */
+export const warmupMinutes = (minutes: number): number => Math.min(8, Math.round(minutes / 5));
+
 type Timed = Pick<GeneratedSlot, 'sets' | 'to' | 'rest'>;
 
 /** Counts the top of the range, and both sides for one-sided exercises. */
@@ -15,7 +18,7 @@ export function slotSeconds(slot: Timed, x: Pick<Exercise, 'measure' | 'unilater
   return SETUP + slot.sets * (slot.to * PACE[x.measure] * (x.unilateral ? 2 : 1) + slot.rest);
 }
 
-/** Whole minutes; exercises that aren't in the bank are left out. */
+/** Whole minutes, without warm-up; exercises that aren't in the bank are left out. */
 export function programMinutes(exercises: Record<string, Exercise>, slots: readonly (Timed & { exercise: string })[]): number {
   let seconds = 0;
   for (const s of slots) { const x = exercises[s.exercise]; if (x) seconds += slotSeconds(s, x); }

@@ -42,6 +42,7 @@ describe('the prompt', () => {
   });
   test('has the request, the wishes, what’s missing, and only what’s offered', () => {
     const r = request({ equipment: [], focus: ['calves'], wishes: 'I hate lunges' }), o = offer(newData(), r), m = message(r, o);
+    expect(m).toContain('exercises in each program: 52 (60 in all, 8 of them for warming up)');
     expect(m).toContain('Equipment: none');
     expect(m).toContain('calves 8.0');
     expect(m).toContain('<own_words>\nI hate lunges\n</own_words>');

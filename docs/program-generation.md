@@ -29,7 +29,7 @@ The result is ordinary `Program` objects, the same as the ones made by hand, so 
 interface ProgramRequest {
   /** Training days a week, 1–6. One program per day. */
   days: number;
-  /** Minutes per workout, without warm-up. */
+  /** Minutes per workout, warm-up included. */
   minutes: number;
   goal: 'general' | 'muscle' | 'strength';
   /** How the week is divided; 'any' leaves it to the LLM. */
@@ -98,7 +98,7 @@ Numbers, not text: the code writes "8–10 per leg" and "2–3 min" in the app's
 - An exercise to be careful with comes early.
 - Well under the time asked for.
 
-**Estimating time:** 4 seconds per rep, both sides counted, plus rest, plus 2 minutes per exercise for setting up. The three example programs, made for about an hour, come out at 51, 53 and 57 minutes, so the formula seems reasonable.
+**Estimating time:** 4 seconds per rep, both sides counted, plus rest, plus 2 minutes per exercise for setting up, plus 8 minutes for warming up (a fifth of the time if the workout is under 40 minutes). The time asked for is the whole visit. Without the warm-up, the three example programs, made for about an hour, come out at 51, 53 and 57 minutes, so the formula seems reasonable.
 
 **How much is enough?** The American College of Sports Medicine's [2026 guidelines](https://acsm.org/resistance-training-guidelines-update-2026/) say about 10 sets per muscle group a week for growth, heavy sets (around 80% of max) for strength, and all major muscles at least twice a week. Our hard sets count differently: a set only counts fully for the muscles it works hardest. In the example week, chest gets 5.4, hamstrings 7.6 and quads 13.6. Starting values, to be adjusted once we see results: **at least 4** per main group, and **at least 8** for the goal `muscle` or a focus. With less than 150 minutes of training a week, proportionally less.
 
@@ -196,3 +196,9 @@ One call, plus our checks. Specialised agents (one plans, one reviews injuries, 
 - **The request** is a short form plus free text, with `split` added after trying it on "4 days, two upper body and two lower body, around 60 minutes". As free text only, our checks couldn't have told whether the answer followed it.
 - **Reports are committed.** All requests are made up.
 - That request is number 15.
+
+## Results
+
+**First run (27 Dec), request 15 with Sonnet:** usable on the first try, and Greger would do the workouts. The time didn't include warming up, so now it does, which should mean one or two exercises fewer. Program names were too long for the buttons in Train; the prompt now asks for at most 25 characters.
+
+To look for in the full run before changing more: calves without an exercise of their own (the checks don't cover them), and more arm work than chest in a general program.

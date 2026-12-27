@@ -1,7 +1,7 @@
 import { test, describe, expect } from 'bun:test';
 import { check } from '../check';
 import { offer } from '../offer';
-import { programMinutes, slotSeconds } from '../time';
+import { programMinutes, slotSeconds, warmupMinutes } from '../time';
 import type { Generated, ProgramRequest } from '../request';
 import type { Data } from '@shared/types';
 import { newData } from '@shared/catalogue';
@@ -15,6 +15,12 @@ describe('time', () => {
     expect(slotSeconds({ sets: 3, to: 10, rest: 60 }, { measure: 'reps', unilateral: false })).toBe(120 + 3 * (40 + 60));
     expect(slotSeconds({ sets: 3, to: 10, rest: 60 }, { measure: 'reps', unilateral: true })).toBe(120 + 3 * (80 + 60));
     expect(slotSeconds({ sets: 2, to: 45, rest: 0 }, { measure: 'time' })).toBe(120 + 90);
+  });
+  test('warming up is part of the time asked for, and shorter in a short workout', () => {
+    expect([20, 30, 45, 60, 90].map(warmupMinutes)).toEqual([4, 6, 8, 8, 8]);
+    const a = answer(['A', [slot('hack-squat', 5, 10, 10, 200)]]); // 22 minutes of work
+    expect(run(a, { days: 1, minutes: 25 }).errors).toEqual([]); // 27 with warm-up, just within the slack
+    expect(run(a, { days: 1, minutes: 20 }).errors).toEqual(['A: about 26 minutes with warm-up; asked for 20.']);
   });
   test('the example programs are made for about an hour', () => {
     const d = exampleData();
@@ -94,6 +100,6 @@ describe('warnings', () => {
   test('far more pushing than pulling, and well under the time', () => {
     const { warnings } = run(answer(['A', [slot('bench-press', 4), slot('overhead-press', 4)]]), { days: 1 });
     expect(warnings).toContain('8 sets of pushing and 0 of pulling; closer to even is better.');
-    expect(warnings[0]).toContain('of 60.');
+    expect(warnings[0]).toContain('only about 28 minutes of 60, with warm-up.');
   });
 });

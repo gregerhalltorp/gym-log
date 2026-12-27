@@ -5,5 +5,5 @@ export type { Generated, GeneratedProgram, GeneratedSlot, Goal, ProgramRequest, 
 export { offer, type Gap, type Offer, type Offered } from './offer';
 export { check, type Report } from './check';
 export { generate, type Ask, type Question, type Result } from './generate';
-export { programMinutes } from './time';
+export { programMinutes, warmupMinutes } from './time';
 export { repsText, restText, toPrograms } from './to-programs';
