@@ -32,6 +32,13 @@ The app is for Greger only for now. Keep choices easy to scale if it finds a mar
 - **Ask about equipment** when creating a program with the LLM. Greger's regular gym is a normal full gym.
 - **Programs with a purpose,** such as a winter program for a runner. Running and cross-country skiing are built (`docs/profiles.md`), without a screen; following the season over the year belongs with scheduling.
 - **Changing a program with the LLM.** Proposal in `docs/program-generation.md`.
+- **Session time.** (27 Dec) Start a session, and see how long it has been going. When it's finished, the length could be kept with the session and shown in History.
+  - Sessions store when they were finished, but not when they started, so a start time has to be added. Older sessions simply won't have one.
+  - To decide: a Start button, or start by itself at the first set; and what happens when a session is left open.
+  - Real lengths would also show whether the estimated time in program generation is right.
+- **Timer for timed exercises,** such as a plank. (27 Dec) About 5 seconds to get into position, then the time for the set. It has to work by ear, because it's often hard to see a watch or the phone: a sound for each second of the intro, one at the start and one at the end.
+  - Builds on the rest timer (`features/timer`), which already beeps. For one-sided exercises: a pause to change sides, then the other side.
+  - To decide: whether the time is filled in as done afterwards, and whether the length of the intro can be changed.
 - **Scheduling.** Plan programs on dates or weekdays, several weeks ahead.
 - **Swap a day to other equipment.** When travelling there may be only a small gym, or none. For a scheduled day it must be easy to swap in another program, or make one on the spot, that targets the same muscles as closely as possible with the equipment at hand.
   - Only that day changes; the rest of the schedule stays. (Another app forced a new 8-week plan for this.)
