@@ -201,4 +201,24 @@ One call, plus our checks. Specialised agents (one plans, one reviews injuries, 
 
 **First run (27 Dec), request 15 with Sonnet:** usable on the first try, and Greger would do the workouts. The time didn't include warming up, so now it does, which should mean one or two exercises fewer. Program names were too long for the buttons in Train; the prompt now asks for at most 25 characters.
 
-To look for in the full run before changing more: calves without an exercise of their own (the checks don't cover them), and more arm work than chest in a general program.
+**Full run (27 Dec), all 15 with Sonnet, before warm-up was counted:** all usable on the first try, no errors, 2 warnings.
+
+What request 15 showed, over all of them:
+
+| Seen in 15 | In the full run |
+|---|---|
+| Fills all the time | Yes, every program is within a few minutes of the limit |
+| Many exercises | Yes, 6–8 in most 60-minute programs |
+| More arm than chest work | Yes, both biceps and triceps score above chest in 11 of 15. Partly how we count: presses and rows also work the arms |
+| Calves forgotten | Yes, only 3 of 15 have a calf exercise |
+| Long names | Yes, 25 of 47 are over 25 characters |
+
+New, to change after the re-run (one round at a time, so we can see what helped):
+
+1. **"No machines" isn't followed** (13). It used four cable exercises and said it had left machines out. Our fault: the list doesn't show what equipment an exercise needs. Add it.
+2. **Says too little about what doesn't fit** (12). Six focus muscles in 20 minutes gave two sets each, and "nothing" missing. Our minimum shrinks with the time, so the numbers looked fine.
+3. **Careful isn't always late** (10). Barbell row came third of seven. The check caught it, but only as a warning. As it's about injuries, make it an error, so it gets corrected.
+4. **Our own terms leak out.** 14 of 15 summaries mention hard sets, targets or "your list", which mean nothing to the person.
+5. **Avoiding shoulder strain leaves only the band row** (11), used in all three programs. Every other row in the bank has moderate shoulder strain. The answer was honest about it, but "avoid" may be too strict for a whole joint.
+
+Good: the hard cases. Without equipment (7), with dumbbells only (6), and avoiding knee strain (9), it said what was missing and why. Asked to ignore the list (14), it stayed within it and explained the substitutes.
