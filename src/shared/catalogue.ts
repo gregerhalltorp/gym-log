@@ -6,7 +6,7 @@ import raw from './catalogue.json';
 import { clone, emptyData } from './data';
 import type { Data, Equipment, Exercise, Joint, Level, Load, Measure, Muscle, Pattern, Position, Strain } from './types';
 
-export const CATALOGUE_VERSION = 1;
+export const CATALOGUE_VERSION = 2;
 
 interface Line {
   id: string; name: string; pattern: Pattern; muscles: Partial<Record<Muscle, number>>;

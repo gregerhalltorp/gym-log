@@ -17,7 +17,7 @@ What has to be right, or the answer is sent back:
 - Only exercises from the list, by their id. The list is already adapted to the person's equipment, level and injuries. If something they want isn't in it, choose the closest thing and say so in "missing".
 - No exercise twice in the same program.
 - Sets ${sets[0]}–${sets[1]}. Reps ${amount.reps[0]}–${amount.reps[1]}, seconds ${amount.time[0]}–${amount.time[1]} or metres ${amount.distance[0]}–${amount.distance[1]} per set, depending on how the exercise is counted. For one-sided exercises, "from" and "to" are per side. Rest ${rest[0]}–${rest[1]} seconds.
-- The time. The exercises in each program should come close to the minutes there are for them, without going over; warming up is already taken off. Count 2 minutes per exercise for setting up, plus, for every set, the rest and the work: 4 seconds per rep (both sides, if one-sided), or the seconds themselves, or 1.2 seconds per metre. Add it up before you answer.
+- The time. The exercises in each program should come close to the minutes there are for them, without going over; warming up is already taken off. Count 2 minutes per exercise for setting up, plus, for every set, the rest and the work: 4 seconds per rep, or 2 for jumps (both sides, if one-sided), or the seconds themselves, or 1.2 seconds per metre. Add it up before you answer.
 - The split, if one is asked for.
 - Exercises marked "late" need care because of an injury: put them in the second half of a program, never in the first, or use something else.
 
@@ -26,6 +26,7 @@ What makes it good:
 - Start with the big, demanding lifts, while the person is fresh; smaller exercises and core work come later.
 - Exercises marked "some strain" may or may not suit the person, who will try them out. Prefer ones without the mark when they do the job as well, and don't let a program depend on several of them for the same muscle.
 - Spread the work over the whole body during the week, unless the request says otherwise, and keep pushing and pulling about even.
+- Jumps train speed and spring, not muscle. Use them only when the request calls for it, such as running, skiing or being more explosive: first in the program, while fresh, one or two exercises with few reps and full rest. For a beginner, only level 1 jumps.
 - Muscle work is counted in hard sets: sets × the exercise's score for the muscle ÷ 5.
 - When two programs have the same purpose, make them clearly different: other main lifts, other rep ranges.
 - Fewer exercises done well beat many. Prefer lower-level exercises for a beginner.

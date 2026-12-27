@@ -55,6 +55,24 @@ describe('catalogue', () => {
     expect(now.programs).toEqual(old.programs);
   });
 
+  test('data with an earlier version gets only what is newer', () => {
+    const d = exampleData();
+    d.catalogue = 1;
+    delete d.exercises['push-ups']; // came with version 1, deleted since
+    delete d.exercises['pogo-jumps']; // comes with version 2
+    const now = applyCatalogue(d);
+    expect([now.exercises['push-ups'], now.exercises['pogo-jumps']?.name, now.catalogue]).toEqual([undefined, 'Pogo jumps', CATALOGUE_VERSION]);
+  });
+
+  test('jumps can be ruled out, and never count as training a muscle hard', () => {
+    const jumps = catalogue().filter(e => e.pattern === 'jump');
+    expect(jumps.length).toBeGreaterThan(0);
+    for (const e of jumps) {
+      expect(e.positions, e.id).toContain('jumping');
+      expect(Math.max(...e.muscles.map(m => m.activation)), e.id).toBeLessThanOrEqual(3);
+    }
+  });
+
   test('up-to-date data is returned as it is, so exercises deleted later stay deleted', () => {
     const d = exampleData();
     delete d.exercises['push-ups'];

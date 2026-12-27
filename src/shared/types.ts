@@ -8,7 +8,7 @@ export type Muscle =
 export type Pattern =
   | 'squat' | 'lunge' | 'hinge' | 'horizontal-push' | 'vertical-push' | 'horizontal-pull'
   | 'vertical-pull' | 'carry' | 'trunk-flexion' | 'anti-extension' | 'anti-rotation'
-  | 'anti-lateral-flexion' | 'rotation' | 'isolation';
+  | 'anti-lateral-flexion' | 'rotation' | 'jump' | 'isolation';
 
 export type Equipment =
   | 'barbell' | 'rack' | 'bench' | 'dumbbells' | 'kettlebell' | 'cable' | 'machine' | 'trap-bar' | 'pull-up-bar'
@@ -21,7 +21,7 @@ export type Strain = 1 | 2 | 3;
 /** Positions and movements that can bother someone whatever the load. Meanings: docs/exercise-scoring.md. */
 export type Position =
   | 'hanging' | 'arms-overhead' | 'arms-back' | 'wrists-bent-back' | 'bent-forward' | 'back-rounding' | 'twisting'
-  | 'deep-knee-bend' | 'kneeling' | 'held-still';
+  | 'deep-knee-bend' | 'kneeling' | 'jumping' | 'held-still';
 
 export type LimitLevel = 'careful' | 'avoid';
 

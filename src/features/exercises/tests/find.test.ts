@@ -29,7 +29,7 @@ describe('finding exercises', () => {
     expect(find(some, q, { includeArchived: true }).length).toBe(1);
   });
   test('there is something without equipment for every movement except vertical pull and carry', () => {
-    const none = (['squat', 'lunge', 'hinge', 'horizontal-push', 'vertical-push', 'trunk-flexion', 'anti-extension', 'anti-rotation', 'anti-lateral-flexion', 'rotation'] as Pattern[])
+    const none = (['squat', 'lunge', 'hinge', 'horizontal-push', 'vertical-push', 'trunk-flexion', 'anti-extension', 'anti-rotation', 'anti-lateral-flexion', 'rotation', 'jump'] as Pattern[])
       .filter(pattern => !ids({ pattern, place: 'nothing' }).length);
     expect(none).toEqual([]);
   });

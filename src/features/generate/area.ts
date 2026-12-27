@@ -6,7 +6,7 @@ import type { Exercise, Muscle, Pattern } from '@shared/types';
 export type Area = 'push' | 'pull' | 'legs' | 'core';
 
 const BY_PATTERN: Partial<Record<Pattern, Area>> = {
-  squat: 'legs', lunge: 'legs', hinge: 'legs',
+  squat: 'legs', lunge: 'legs', hinge: 'legs', jump: 'legs',
   'horizontal-push': 'push', 'vertical-push': 'push', 'horizontal-pull': 'pull', 'vertical-pull': 'pull',
   'trunk-flexion': 'core', 'anti-extension': 'core', 'anti-rotation': 'core', 'anti-lateral-flexion': 'core', rotation: 'core',
   carry: 'core', // fits in any workout, like the trunk exercises

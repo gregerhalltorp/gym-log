@@ -12,7 +12,8 @@ export interface Verdict {
   moderate?: boolean;
 }
 
-export const positionLabel = (p: Position): string => (p === 'arms-back' ? 'arms turned or pulled back' : nice(p));
+const LABELS: Partial<Record<Position, string>> = { 'arms-back': 'arms turned or pulled back', jumping: 'jumping and landing' };
+export const positionLabel = (p: Position): string => LABELS[p] ?? nice(p);
 
 /** "Hanging", "Strain on the lower back". */
 export function limitLabel(on: Limit['on']): string {
@@ -66,10 +67,10 @@ export const JOINT_POSITIONS: Record<Joint, readonly Position[]> = {
   shoulder: ['hanging', 'arms-overhead', 'arms-back', 'held-still'],
   elbow: ['hanging', 'arms-overhead'],
   wrist: ['wrists-bent-back', 'hanging'],
-  'lower-back': ['bent-forward', 'back-rounding', 'twisting', 'held-still'],
-  hip: ['deep-knee-bend', 'bent-forward', 'twisting'],
-  knee: ['deep-knee-bend', 'kneeling'],
-  ankle: ['deep-knee-bend'],
+  'lower-back': ['bent-forward', 'back-rounding', 'twisting', 'jumping', 'held-still'],
+  hip: ['deep-knee-bend', 'bent-forward', 'twisting', 'jumping'],
+  knee: ['deep-knee-bend', 'kneeling', 'jumping'],
+  ankle: ['deep-knee-bend', 'jumping'],
 };
 
 /** Set what applies to something: replaces an earlier limit on it, keeping its note. Changes `data` in place. */

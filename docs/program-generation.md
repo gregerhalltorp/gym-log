@@ -54,7 +54,7 @@ One line per allowed exercise:
 hack-squat | squat | 1 | reps | quads 5 glutes 3 adductors 2 | machine
 ```
 
-- **It all fits.** All 134 exercises are about 12,000 characters, roughly 4,000 tokens. So no RAG: searching for "relevant" exercises could only leave out good ones. Worth another look at well over 1,000 exercises.
+- **It all fits.** All of them (143) are about 13,000 characters, roughly 4,000 tokens. So no RAG: searching for "relevant" exercises could only leave out good ones. Worth another look at well over 1,000 exercises.
 - Exercises to be careful with are marked, with the reason, and should come late in the workout.
 - The rules it should follow, in plain words: big lifts first, both pushing and pulling, a balanced week, how sets, reps and rest follow from the goal.
 - What the filter removed entirely, so it doesn't try to work around it (see "When it isn't possible").
@@ -230,7 +230,7 @@ interface Profile {
 
 Start with running and cross-country skiing: two that differ enough to show whether the form holds. Then downhill skiing, climbing and cycling.
 
-**What the bank lacks:** jumps and hops. Worth adding if we go this way, but they need care with injuries.
+**Drafts of both profiles:** `docs/profiles.md`, waiting for review. **Jumps and hops** are in the bank since 27 Dec (`docs/exercise-bank.md`).
 
 ## One LLM, or a team of agents?
 
