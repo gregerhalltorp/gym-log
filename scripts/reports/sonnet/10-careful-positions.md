@@ -13,51 +13,48 @@ Model: sonnet. **Usable**.
 
 ## The answer
 
-Three full-body sessions, each with a different main lift focus, so you can do them in any order. Each one has a squat or press, a pull, a hinge or leg movement, and some arm and core work. Over the week every muscle you listed gets at least 4 hard sets, and pushing and pulling stay about even. Each session takes about 60 minutes.
+Three full-body sessions that can be done in any order. Each starts with a big lift and finishes with smaller work and core. Each session uses a different main lift and rep range. Pushing and pulling are about even, and every muscle you listed reaches at least 4 hard sets over the week.
 
 **Couldn’t meet:**
 
 Nothing.
 
-### Full body: squat and bench (about 60 min)
+### Squat and press (about 60 min with warm-up)
 
 | Exercise | Sets | Rest | Why |
 |---|---|---|---|
-| Back squat | 4 × 6–8 | 2 min | Main lower-body strength lift while fresh. |
-| Bench press | 3 × 6–8 | 2 min | Main horizontal push for chest, triceps and front delts. |
-| Barbell row | 3 × 8–10 | 2 min | Heavy pull to balance the bench press. |
-| Romanian deadlift | 3 × 8–10 | 90 s | Hamstring and glute work through a hinge. |
-| Dumbbell shoulder press | 3 × 8–10 | 60 s | Builds front delts overhead. |
-| Triceps pushdown | 2 × 10–12 | 60 s | Direct triceps work. |
-| Cable crunch | 3 × 10–12 | 60 s | Loaded ab work. |
+| Back squat | 4 × 6–8 | 2 min | Heavy squat for leg and glute strength while you are fresh. |
+| Bench press | 3 × 6–8 | 2 min | Main horizontal press for chest, triceps and front delts. |
+| Chest-supported dumbbell row | 3 × 8–10 | 90 s | Back-supported row to balance the pressing. |
+| Dumbbell shoulder press | 3 × 8–10 | 90 s | Vertical press for front delts. |
+| Triceps pushdown | 3 × 10–12 | 60 s | Direct triceps work. |
+| Cable crunch | 2 × 10–12 | 60 s | Loaded core work. |
 
-### Full body: overhead and pulldown (about 61 min)
+### Pull and hinge (about 59 min with warm-up)
 
 | Exercise | Sets | Rest | Why |
 |---|---|---|---|
-| Overhead press | 4 × 6–8 | 2 min | Main vertical push for front delts. |
-| Lat pulldown | 4 × 8–10 | 90 s | Main vertical pull for lats. |
-| Leg press | 3 × 10 | 2 min | Heavy quad work with little fatigue on the back. |
+| Leg press | 3 × 8–10 | 2 min | Big quad lift with little strain on the back. |
+| Neutral-grip pulldown | 3 × 8–10 | 90 s | Vertical pull for lats. |
+| Incline dumbbell press | 3 × 8–10 | 90 s | Upper chest and front delts. |
+| Romanian deadlift | 3 × 6–8 | 2 min | Hamstring and glute strength through the hinge. |
+| Dumbbell curl | 3 × 10–12 | 60 s | Direct biceps work. |
+| Plank | 3 × 30–40 s | 60 s | Trunk stability. |
+
+### Single leg and glutes (about 60 min with warm-up)
+
+| Exercise | Sets | Rest | Why |
+|---|---|---|---|
+| Bulgarian split squat | 3 × 6–8 per leg | 2 min | Single-leg work for quads and glutes. |
+| Seated cable row | 3 × 10–12 | 90 s | Horizontal pull for upper back and lats. |
+| Dips | 3 × 6–8 | 90 s | Compound press for chest and triceps. |
+| Barbell hip thrust | 3 × 8–10 | 90 s | Direct glute loading. |
 | Lying leg curl | 3 × 10–12 | 60 s | Direct hamstring work. |
-| Barbell hip thrust | 3 × 8–10 | 90 s | Strong glute loading. |
-| Cable curl | 3 × 10–12 | 60 s | Direct biceps work. |
-| Plank | 2 × 30 s | 45 s | Core stability finisher. |
-
-### Full body: incline and lunge (about 60 min)
-
-| Exercise | Sets | Rest | Why |
-|---|---|---|---|
-| Incline dumbbell press | 4 × 8–10 | 90 s | Upper chest and front delts. |
-| Seated cable row | 3 × 10 | 90 s | Upper back and lat work. |
-| Bulgarian split squat | 3 × 8 per leg | 90 s | Single-leg quad and glute strength. |
-| Pec deck | 3 × 10–12 | 60 s | Chest isolation. |
-| Dumbbell row | 3 × 10 per side | 60 s | Single-arm lat and upper back work. |
-| Hammer curl | 3 × 10 | 60 s | Biceps and forearms. |
-| Dumbbell overhead triceps extension | 3 × 10–12 | 60 s | Triceps in a stretched position. |
+| Cable crunch | 3 × 10–12 | 60 s | More abs work to reach the weekly target. |
 
 ## Hard sets in the week
 
-triceps 13.4, front delts 13.2, biceps 13.2, glutes 12.8, quads 10.6, lats 10.4, upper back 9.6, chest 9.2, hamstrings 7.8, adductors 6.0, abs 5.8, rear delts 5.4, lower back 5.4, side delts 4.2, forearms 3.6, grip 2.4, obliques 2.0, traps 1.6, calves 1.2
+glutes 12.8, triceps 10.8, quads 10.6, front delts 9.0, biceps 8.4, abs 8.4, chest 7.8, lats 7.8, hamstrings 7.8, upper back 7.2, adductors 6.0, lower back 4.2, rear delts 3.6, grip 3.6, obliques 3.2, side delts 1.8, forearms 1.2, calves 1.2
 
 ## Checks
 
@@ -67,4 +64,4 @@ None.
 
 **Warnings:**
 
-- Full body: squat and bench: Barbell row comes early, but needs care (bent forward (fine once warm)).
+None.

@@ -11,33 +11,33 @@ Model: sonnet. **Usable**.
 
 ## The answer
 
-Two full-body days, each about 29 minutes. Day A centres on squat, push and vertical pull plus abs. Day B centres on hinge, row and overhead press plus biceps. Every muscle on your list reaches at least 1.6 hard sets over the week, with pushing and pulling about even.
+Two full-body days that can be done in any order. Each starts with big lifts and ends with a small one. Each day fits the 24 minutes. Together they cover every muscle you listed at 1.6 hard sets or more, with pushing and pulling about even.
 
 **Couldn’t meet:**
 
 Nothing.
 
-### Full body A: squat, push, pull (about 30 min)
+### Full body A (about 30 min with warm-up)
 
 | Exercise | Sets | Rest | Why |
 |---|---|---|---|
-| Leg press | 3 × 8–12 | 90 s | A big, stable leg lift for quads and glutes. |
-| Dumbbell bench press | 3 × 8–12 | 90 s | Main chest lift, also works triceps and front delts. |
-| Lat pulldown | 2 × 8–12 | 90 s | Vertical pull for lats and biceps. |
-| Cable crunch | 2 × 10–12 | 60 s | Direct abs work. |
+| Leg press | 2 × 8–10 | 90 s | A big, stable lower-body lift for quads and glutes. |
+| Dumbbell bench press | 2 × 8–10 | 90 s | Main chest press, also works triceps and front delts. |
+| Lat pulldown | 2 × 8–10 | 90 s | Builds the lats and biceps with a beginner-friendly pull. |
+| Cable crunch | 2 × 10 | 45 s | Direct ab work to finish the session. |
 
-### Full body B: hinge, row, press (about 31 min)
+### Full body B (about 30 min with warm-up)
 
 | Exercise | Sets | Rest | Why |
 |---|---|---|---|
-| Romanian deadlift | 3 × 6–10 | 2 min | Main lift for hamstrings and glutes. |
-| Seated cable row | 3 × 8–12 | 90 s | Horizontal pull for upper back and lats. |
-| Dumbbell shoulder press | 2 × 8–12 | 90 s | Overhead press for front delts and triceps. |
-| Dumbbell curl | 2 × 10–12 | 60 s | Extra biceps work. |
+| Romanian deadlift | 2 × 8–10 | 90 s | Hinge for hamstrings and glutes. |
+| Dumbbell shoulder press | 2 × 8–10 | 90 s | Overhead press for front delts and triceps. |
+| Seated cable row | 2 × 8–10 | 90 s | Horizontal pull for upper back and lats, balancing the presses. |
+| Triceps pushdown | 2 × 10 | 45 s | Extra direct triceps work. |
 
 ## Hard sets in the week
 
-biceps 5.0, glutes 4.2, lats 4.0, front delts 3.8, upper back 3.6, chest 3.0, triceps 3.0, quads 3.0, hamstrings 3.0, abs 2.0, rear delts 1.8, lower back 1.8, side delts 1.2, grip 1.2, adductors 1.2, forearms 0.8, obliques 0.8
+triceps 4.4, front delts 3.2, lats 3.2, upper back 2.8, glutes 2.8, biceps 2.4, chest 2.0, abs 2.0, quads 2.0, hamstrings 2.0, side delts 1.2, rear delts 1.2, lower back 1.2, grip 0.8, obliques 0.8, adductors 0.8
 
 ## Checks
 

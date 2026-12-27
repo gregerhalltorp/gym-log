@@ -12,52 +12,50 @@ Model: sonnet. **Usable**.
 
 ## The answer
 
-Three full-body programs, each doable on any day. One centres on squat and bench, one on deadlift and overhead press, and one on higher-volume legs, glutes and back. Big lifts come first with 1.5–2.5 minutes of rest, and the small lifts are supersetted with shorter rests. I left out machines and lunge-type exercises, as you asked. Every muscle you listed reaches its weekly target.
+Three full-body days that can be done in any order. Each has a different main squat or hinge, a press and a pull, with push and pull kept about even. I left out machines and lunge-type moves as you asked, and set up supersets for arms, face pulls and abs. All your weekly set targets are met.
 
 **Couldn’t meet:**
 
 Nothing.
 
-### Squat and bench strength (about 59 min)
+### Squat and bench (about 59 min with warm-up)
 
 | Exercise | Sets | Rest | Why |
 |---|---|---|---|
-| Back squat | 4 × 6–8 | 2 min | Heavy main leg lift while fresh. |
-| Bench press | 4 × 6–8 | 2 min | Main chest and pushing strength lift. |
-| Barbell row | 3 × 8–10 | 90 s | Heavy pull to balance the bench. |
-| Romanian deadlift | 3 × 8–10 | 90 s | Hamstrings and glutes. |
-| Dumbbell curl | 3 × 10–12 | Straight into triceps pushdown | Biceps, superset with pushdowns. |
-| Triceps pushdown | 3 × 10–12 | 60 s | Triceps, paired with curls. |
-| Cable crunch | 2 × 10–12 | 60 s | Direct abs work. |
+| Back squat | 4 × 6–8 | 2 min | Main leg lift for quads and glutes, done while fresh. |
+| Bench press | 4 × 8 | 2 min | Main chest builder. |
+| Barbell row | 3 × 8–10 | 90 s | Heavy pull to balance the pressing. |
+| Dumbbell curl | 3 × 10 | Straight into triceps pushdown | Biceps, supersetted with triceps. |
+| Triceps pushdown | 3 × 10 | 60 s | Triceps work paired with the curls. |
+| Cable crunch | 3 × 12 | 60 s | Direct abs work to finish. |
 
-### Deadlift and overhead strength (about 61 min)
-
-| Exercise | Sets | Rest | Why |
-|---|---|---|---|
-| Deadlift | 3 × 6–8 | 150 s | Main full-body pulling lift. |
-| Overhead press | 4 × 6–8 | 2 min | Main shoulder strength lift. |
-| Chin-ups | 3 × 6–10 | 90 s | Vertical pull for lats and biceps. |
-| Incline dumbbell press | 3 × 8–12 | 90 s | Upper chest and front delts. |
-| Face pull | 3 × 12–15 | Straight into dumbbell lateral raise | Upper back and rear delts, superset. |
-| Dumbbell lateral raise | 3 × 12–15 | 60 s | Shoulder width, paired with face pulls. |
-| Hanging knee raises | 3 × 8–10 | 60 s | Abs work. |
-
-### Volume legs, glutes and back (about 60 min)
+### Hinge and press (about 60 min with warm-up)
 
 | Exercise | Sets | Rest | Why |
 |---|---|---|---|
-| Front squat | 3 × 8–10 | 2 min | Different squat for quads. |
-| Dumbbell bench press | 3 × 8–12 | 90 s | Chest volume with dumbbells. |
-| Barbell hip thrust | 3 × 8–10 | 90 s | Direct glute work. |
-| Dumbbell row | 3 × 8–10 per side | 90 s | Single-arm back work. |
-| Neutral-grip pulldown | 3 × 10–12 | 90 s | Lat volume. |
-| Hammer curl | 2 × 10–12 | Straight into skullcrusher | Biceps and forearms, superset. |
-| Skullcrusher | 2 × 10–12 | 60 s | Triceps, paired with curls. |
-| Plank | 2 × 25 s | 30 s | Core stability to finish. |
+| Trap bar deadlift | 3 × 6 | 2 min | Heavy hinge for glutes, hamstrings and back. |
+| Overhead press | 4 × 8 | 2 min | Main shoulder lift for front delts. |
+| Chin-ups | 3 × 8 | 90 s | Vertical pull for lats and biceps. |
+| Incline dumbbell press | 3 × 10 | 75 s | Upper chest and more pressing volume. |
+| Face pull | 3 × 12 | Straight into hammer curl | Upper back and rear delts, supersetted with curls. |
+| Hammer curl | 3 × 10 | 60 s | Extra biceps and forearm work. |
+| Plank | 2 × 30 s |  | Simple core stability to finish. |
+
+### Front squat and dips (about 60 min with warm-up)
+
+| Exercise | Sets | Rest | Why |
+|---|---|---|---|
+| Front squat | 3 × 8 | 2 min | A different squat pattern from the other leg day. |
+| Dips | 3 × 8 | 90 s | Chest and triceps with bodyweight. |
+| Romanian deadlift | 3 × 8 | 90 s | Hamstrings and glutes. |
+| Neutral-grip pulldown | 3 × 10 | 90 s | Lat work to balance the dips. |
+| Chest-supported dumbbell row | 3 × 10 | 90 s | Upper back without loading the lower back. |
+| Dumbbell lateral raise | 3 × 12 | Straight into cable crunch | Shoulder width, supersetted with abs. |
+| Cable crunch | 2 × 12 | 30 s | More abs work paired with raises. |
 
 ## Hard sets in the week
 
-upper back 14.4, biceps 13.6, triceps 13.4, glutes 12.8, front delts 11.8, lats 10.8, quads 10.0, abs 9.6, chest 9.4, grip 9.2, lower back 9.0, hamstrings 7.2, side delts 6.6, rear delts 6.0, adductors 4.8, traps 4.6, forearms 4.0, hip flexors 2.4, obliques 1.6
+biceps 14.4, upper back 13.2, triceps 12.0, front delts 11.8, lats 10.8, abs 10.2, glutes 9.8, quads 9.4, grip 9.0, chest 8.8, lower back 8.4, side delts 6.6, rear delts 6.0, hamstrings 4.8, traps 4.6, forearms 3.6, adductors 3.6, obliques 2.8
 
 ## Checks
 
