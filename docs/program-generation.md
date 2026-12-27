@@ -230,6 +230,7 @@ Built 27 Dec as rules and in the script; no screen yet.
 - **The program itself changes, with undo.** The old one isn't touched while making the suggestion, so undo is putting it back.
 - **Only what the change brings is checked.** A program that already was long isn't sent back for that, unless a time was asked for. Less than the minimum for a muscle in the week, when it had enough before, gives a warning.
 - **Injuries and equipment count as usual.** Exercises that don't suit the person are marked in the program, so "my knees hurt" is enough to go on.
+- **A program keeps its character.** If it has leg, push, pull and core work, some of each should stay unless asked otherwise. The LLM is told so, and you get a warning if one kind disappears.
 - **Pairs stay sensible.** "Straight into plank" follows a new partner, and becomes an ordinary rest if the partner is gone.
 
 Not included yet: moving an exercise to another program (that takes two programs; better done in the editor), and remembering that a program was made for running, so that changes keep to that profile.
@@ -239,7 +240,7 @@ Not included yet: moving an exercise to another program (that takes two programs
 | # | Program | Wish | What it tests |
 |---|---|---|---|
 | c1 | Squat focus | Swap what's hardest on the lower back | Changes little else |
-| c2 | Hinge focus | Shorter, 45 minutes | Keeps the big lifts |
+| c2 | Hinge focus | Shorter, 45 minutes | Keeps the big lifts and some core work |
 | c3 | Strength and carries | A little biceps and triceps | Adds late, touches nothing else |
 | c4 | Squat focus | More chest | Sees what the other days have |
 | c5 | Hinge focus | Only dumbbells and a bench | Replacements with the same purpose |
@@ -320,3 +321,8 @@ Good: the hard cases. Without equipment (7), with dumbbells only (6), and avoidi
 - *Runner who wants some upper body:* still a running program, with twice the chest work and lateral raises. It says that trunk work got too little.
 - One false warning: close-grip push-ups weren't counted as triceps work. Fixed.
 - One text mentions "the weekly leg set limit", which the person knows nothing about.
+
+**Sixth run (27 Dec), the eight changes:** all usable on the first try, and Greger agreed with all but one. They changed only what was asked for.
+
+- *Shorter (c2)* removed both core exercises, since the other days have core work. That felt unbalanced. The prompt now says to save a little in several places first and keep some of each kind of work, and a kind that disappears gives a warning.
+- The texts guessed the time wrong ("about 70 minutes" when it was 76). The app shows the time, so the LLM no longer mentions it.

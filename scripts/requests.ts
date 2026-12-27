@@ -51,7 +51,7 @@ const alter = (program: string, wish: string, more: Partial<ChangeRequest> = {})
 /** Changes to the three example programs in test/fixtures/programs.ts. */
 export const CHANGES: readonly TestChange[] = [
   { name: 'Easier on the back', tests: 'Only the row, and perhaps the squat; the rest is left alone', request: alter('squat-focus', 'Swap whatever is hardest on my lower back for something easier on it.') },
-  { name: 'Shorter', tests: 'Fits in 45 minutes; keeps the big lifts', request: alter('hinge-focus', 'I need this one to be shorter.', { minutes: 45 }) },
+  { name: 'Shorter', tests: 'Fits in 45 minutes; keeps the big lifts and some core work', request: alter('hinge-focus', 'I need this one to be shorter.', { minutes: 45 }) },
   { name: 'Some arms', tests: 'Adds one or two exercises late, touches nothing else', request: alter('strength-and-carries', 'Add a little biceps and triceps work.') },
   { name: 'More chest', tests: 'Sees what the other days already have', request: alter('squat-focus', 'I want more work for my chest.') },
   { name: 'Only dumbbells today', tests: 'Everything that needs other equipment is replaced, with the same purpose', request: alter('hinge-focus', 'I only have dumbbells and a bench. Replace what I can’t do.', { equipment: ['dumbbells', 'bench'] }) },

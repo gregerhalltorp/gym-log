@@ -97,9 +97,14 @@ describe('checking a change', () => {
     expect(run(says(change({ do: 'replace', slot: 's1', ...slot('hack-squat', 2, 6, 8, 150) })), {}, d).errors).toEqual([]);
     expect(changeMessage(d, ask(), offer(d, ask()))).toContain('s1 | hack-squat | 4 × 6–8 | rest: 2–3 min | not suitable, avoid: you’ve marked it as hurting');
   });
+  test('warns when a whole kind of work disappears, not when some of it stays', () => {
+    const drop = (...ids: string[]) => run(says(...ids.map(slot => change({ do: 'remove', slot })))).warnings.filter(w => w.includes('no longer'));
+    expect(drop('s6')).toEqual([]);
+    expect(drop('s5', 's6')).toEqual(['The program no longer has any core work.']);
+  });
   test('warns when a muscle falls behind in the week', () => {
     const { warnings } = run(says(change({ do: 'remove', slot: 's2' })));
-    expect(warnings[0]).toStartWith('chest gets less work in the week: ');
+    expect(warnings.some(w => w.startsWith('chest gets less work in the week: '))).toBe(true);
   });
 });
 

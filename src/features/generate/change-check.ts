@@ -4,6 +4,7 @@
 import { nice } from '@shared/format';
 import { muscleLoads, plannedWork } from '@shared/muscle-load';
 import type { Data, Program } from '@shared/types';
+import { area, type Area } from './area';
 import { applyChanges, readProgram, type ChangeAnswer } from './change-apply';
 import { ENOUGH, MAIN, OUR_WORDS, slotErrors, TOO_LONG, type Report } from './check';
 import type { Offer } from './offer';
@@ -18,6 +19,8 @@ export interface ChangeRequest extends Pick<ProgramRequest, 'equipment' | 'level
   /** Minutes the workout may take, warm-up included. Leave out if it doesn't matter. */
   minutes?: number;
 }
+
+const AREA: Record<Area, string> = { push: 'pushing', pull: 'pulling', legs: 'leg work', core: 'core work' };
 
 type Programs = Pick<Data, 'exercises' | 'programs'>;
 
@@ -52,6 +55,9 @@ export function checkChange(data: Programs, request: ChangeRequest, offered: Off
   const was = wholeMinutes(data, before), is = wholeMinutes(data, after);
   if (request.minutes && is > request.minutes * TOO_LONG && is >= was) errors.push(`The program takes about ${is} minutes with warm-up; asked for ${request.minutes}.`);
   else if (request.minutes && is > request.minutes * TOO_LONG) errors.push(`The program still takes about ${is} minutes with warm-up (${was} before); asked for ${request.minutes}.`);
+
+  const areas = (p: Program) => new Set(p.slots.flatMap(s => (data.exercises[s.exercise] ? [area(data.exercises[s.exercise]!)] : []))), left = areas(after);
+  for (const a of areas(before)) if (!left.has(a)) warnings.push(`The program no longer has any ${AREA[a]}.`);
 
   const score = (programs: Program[]) => { const { muscles } = muscleLoads(data, plannedWork(data, programs.flatMap(p => p.slots))); return (m: string) => muscles.find(l => l.muscle === m)?.score ?? 0; };
   const then = score(week(data)), now = score(week(data, after));

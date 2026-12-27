@@ -20,6 +20,10 @@ What has to be right, or the answer is sent back:
 - Exercises marked "late" need care because of an injury: put them in the second half of the program, never in the first, or use something else.
 - The time, if one is given. ${TIME}
 
+What makes it good:
+- The program keeps its character. If it has work for the legs, pushing, pulling and the core, it still has some of each afterwards, unless the person asks to drop one. That the other days have it too is no reason to take it all away.
+- To make it shorter, save a little in several places before you remove anything: a set less on the smaller exercises, shorter rests, and two exercises that don't tire each other done as a pair. Then remove one of two that do the same job. The first, big lift goes last of all.
+
 The changes, carried out in order:
 - "replace": another exercise in a slot, or the same exercise with other sets, reps or rest. Give the slot, and the exercise, sets, from, to and rest as they should be afterwards.
 - "add": a new exercise. Give "after", the slot it comes after, or "" to put it first.
@@ -28,7 +32,7 @@ The changes, carried out in order:
 Fill in "" or 0 for what a change doesn't use. "why" is one short, plain sentence to the person about that change.
 
 Resting 0 seconds means going straight into the next exercise. If you split up such a pair, give the one that's left a rest.
-"name" is a new name of at most 25 characters if the old one no longer fits, otherwise "". "summary" is one or two sentences to the person about what you did. "missing" lists what they asked for that you couldn't do, and why; otherwise leave it empty. ${WORDS}
+"name" is a new name of at most 25 characters if the old one no longer fits, otherwise "". "summary" is one or two sentences to the person about what you did; don't say how long the program takes, the app shows that. "missing" lists what they asked for that you couldn't do, and why; otherwise leave it empty. ${WORDS}
 
 If the wish has nothing to do with their training, make no changes and say so in "missing".`;
 
