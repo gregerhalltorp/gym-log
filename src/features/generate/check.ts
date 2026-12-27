@@ -15,7 +15,7 @@ export interface Report { errors: string[]; warnings: string[] }
 const AMOUNT: Record<Measure, readonly [number, number]> = { reps: [1, 30], time: [5, 180], distance: [5, 200] };
 const SETS = [1, 6] as const, REST = [0, 300] as const;
 export const LIMITS = { amount: AMOUNT, sets: SETS, rest: REST };
-const TOO_LONG = 1.15, TOO_SHORT = 0.75;
+const TOO_LONG = 1.1, TOO_SHORT = 0.75;
 
 /** The muscles every week should cover. */
 const MAIN: readonly Muscle[] = ['chest', 'front-delts', 'triceps', 'lats', 'upper-back', 'biceps', 'quads', 'hamstrings', 'glutes', 'abs'];

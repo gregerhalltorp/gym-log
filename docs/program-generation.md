@@ -87,7 +87,7 @@ Numbers, not text: the code writes "8–10 per leg" and "2–3 min" in the app's
 - An exercise that wasn't in the list, or the same one twice in a workout.
 - The wrong number of programs, or an empty one.
 - Sets, reps or rest outside sensible bounds (for example 1–6 sets).
-- Estimated time more than 15% over what was asked.
+- Estimated time more than 10% over what was asked.
 - An exercise to be careful with in the first half of a program. Moderate strain on a joint to avoid doesn't count here.
 - Another split than the one asked for: every program at least 75% upper or lower body (or push, pull or legs), and the kinds spread evenly over the week. Core work and carries fit anywhere.
 
@@ -195,9 +195,40 @@ A program that supports something else: a winter program for a runner, or streng
 
 So in reps and rest, a runner's program is closer to our goal `strength` than `muscle`, but with calves included as in `muscle`. Extra muscle isn't the aim: it's weight to carry. We found no figures for how much calf work is enough.
 
-**First: see what the LLM does by itself.** Requests 16–18 ask in free text only, with the goal `general`. If the answers are good, free text may be enough.
+**What the LLM did by itself** (third run, free text only, goal `general`):
 
-**If they aren't:** a choice in the form, "To support: running", with a season. Behind it a small profile per activity, in our own code: which muscles to give more or less, reps and rest, and how many hard leg sets at most. That can be checked, like the split. A new activity is then a new profile, not new code.
+- *Runner in winter:* an ordinary full-body week. 6–12 reps, no calves, and a quarter of the sets on chest and shoulders. It said itself that calves and hips were left out for lack of time.
+- *Runner in race season:* the right idea, two sets each of squat and hinge to keep the legs fresh, but light weights and no calves.
+- *Climber:* good. Pushing and legs first, pulling that spares the fingers.
+
+Our own rules got in the way: the goal asks for 6–12 reps, and the minimums ask for every muscle, chest and arms included. Free text can't change those, so a purpose has to.
+
+**Proposal: a profile per activity,** in our code, researched once and reviewed. The LLM gets the one that fits; the checks use the same numbers.
+
+```ts
+interface Profile {
+  id: 'running';
+  /** Muscles that need more, and ones where less than the minimum is fine. */
+  more: Muscle[]; less: Muscle[];
+  /** Movements every week should have, such as single-leg work. */
+  movements: { patterns: Pattern[]; why: string }[];
+  seasons: {
+    build: { reps: string; rest: string; legSets: [min: number, max: number] };   // before the season
+    keep:  { reps: string; rest: string; legSets: [min: number, max: number] };   // while competing
+  };
+  /** In plain words, for the LLM and the person. */
+  notes: string;
+  sources: string[];
+  checked: string;                    // date
+}
+```
+
+- **The request** gets `purpose?: { profile, season }`. It replaces the goal: the profile says which reps and rest to use.
+- **Activities without a profile:** the LLM drafts one in the same form and shows it in plain words, to be corrected before the programs are made. Later, not in the first version.
+- **Only the conclusions and links are stored,** not the research.
+- **Who does what:** agents can research and draft profiles, since it's rare and needs digging, and we review them. Making programs stays one call plus checks.
+
+Start with running and cross-country skiing: two that differ enough to show whether the form holds. Then downhill skiing, climbing and cycling.
 
 **What the bank lacks:** jumps and hops. Worth adding if we go this way, but they need care with injuries.
 
@@ -254,3 +285,14 @@ Good: the hard cases. Without equipment (7), with dumbbells only (6), and avoidi
 - The rest is as before: "no machines" still gives cables, 14 of 15 summaries use our terms, and only 2 of 15 have a calf exercise.
 
 **Changed after it, for the third run:** 1–4 in the list above, and moderate strain on a joint to avoid is now offered and marked (5). Also calves: expected when the goal is `muscle`, otherwise only on request. Left for later: arms before chest.
+
+**Third run (27 Dec), 18 requests:** all usable on the first try.
+
+- "No machines" is followed: no machines or cables.
+- Avoiding shoulder strain gives normal rows and presses again, and avoiding knee strain gives leg press and goblet squat.
+- Nothing that needs care came early, without needing a second try.
+- Weeks for building muscle have calves, two exercises each.
+- With 20 minutes it says plainly what gets little. It dropped calves, which were asked for, but said so.
+- Our own terms: 6 of 18, down from 14 of 15. It also mentions the time without warm-up ("16-minute session"); the prompt now asks for the full time.
+- One program came out at 68 minutes of 60, inside the 15% we allowed. Now 10%.
+- The runner's winter program isn't good enough; see "Programs with a purpose".
