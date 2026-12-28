@@ -30,6 +30,10 @@ The app is for Greger only for now. Keep choices easy to scale if it finds a mar
 
 ### Notes for later (25 Dec)
 
+- **New name: Träna** (28 Dec), since the app will hold more than what's done in a gym. `trana` where ä could cause trouble: ids, file names, addresses. Greger changes the infrastructure first, before it's created; the app can wait. When the app's turn comes, these need care:
+  - **Keep the storage keys** `gymlog` and `gymlog.version` (`store.ts`, `Updates.tsx`), or move the data over. Just renaming them makes the app start empty.
+  - **Backups** say `app: 'gym-log'`. Write the new name, but keep reading files with the old one.
+  - **Renaming the repository** changes the app's address on GitHub Pages, and the old one stops working. The app has to be installed again, and on iPhone the data doesn't come along: make a backup first.
 - **Dates and time zones.** Look over `today()` in `shared/format.ts` and everything that uses it, for someone who logs in one time zone and opens the app in another.
   - Session dates are stored as plain dates (`2026-12-22`) and read back without a time zone, so a logged date doesn't change when shown elsewhere.
   - What can go wrong is "today": it follows the phone, so after flying west it can be *earlier* than a session already logged. That affects "In progress", "Up next", moving to a new day, and a limit's date.
