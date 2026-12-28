@@ -3,6 +3,7 @@
 //
 //   POST /v1/programs      MakeBody    → Reply    new programs
 //   POST /v1/changes       ChangeBody  → Reply    changes to one program
+//   GET  /v1/me                        → Me       is this account let in?
 //   GET  /v1/results/<id>              → Reply    the result again, or whether it's still working
 //
 // Every request has "Authorization: Bearer <token>". Errors are a Problem, with status 4xx or 5xx.
@@ -36,6 +37,9 @@ interface Body {
 export interface MakeBody extends Body { request: ProgramRequest }
 /** `programs`: the ones in use, with the one to change among them. */
 export interface ChangeBody extends Body { request: ChangeRequest; programs: Program[] }
+
+/** 403 'not-invited' instead, for someone who isn't. */
+export interface Me { email: string }
 
 export type Reply =
   | { status: 'working' }

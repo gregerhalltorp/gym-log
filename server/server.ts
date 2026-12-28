@@ -2,7 +2,7 @@
 // generation as in scripts/. Everything it depends on comes in as a parameter, so it runs the
 // same in a test, on a computer and in the cloud.
 
-import { changeProgram, dataOf, generate, PRIVACY, type Ask, type ChangeBody, type MakeBody, type Problem, type Reply } from '@features/generate';
+import { changeProgram, dataOf, generate, PRIVACY, type Ask, type ChangeBody, type MakeBody, type Me, type Problem, type Reply } from '@features/generate';
 import { BadBody, readChange, readMake } from './read-body';
 import type { Limits, Store, Usage } from './store';
 
@@ -100,8 +100,9 @@ export function createServer(setup: Setup): (req: Request) => Promise<Response> 
     return { tries: attempts.length, reply: ok && a && after ? { status: 'done', kind: 'change', answer: a, after, warnings: report.warnings } : { status: 'failed', reason: 'unusable' } };
   });
 
-  async function route(req: Request): Promise<Reply> {
+  async function route(req: Request): Promise<Reply | Me> {
     const { pathname } = new URL(req.url), user = await whoIs(req);
+    if (req.method === 'GET' && pathname === '/v1/me') return { email: user.email };
     if (req.method === 'POST' && pathname === '/v1/programs') return make(user, readMake(await body(req), 'body'));
     if (req.method === 'POST' && pathname === '/v1/changes') return change(user, readChange(await body(req), 'body'));
     const id = /^\/v1\/results\/([^/]+)$/.exec(pathname)?.[1];

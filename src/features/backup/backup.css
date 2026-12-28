@@ -1,7 +1,5 @@
 /* App page: backup panel and the version line. */
 #app{padding-top:16px;padding-bottom:40px}
 .filebtn{display:inline-flex;align-items:center}
-/* Pinned to the bottom of the screen. Fixed positioning, not a full-height layout:
-   on phones 100vh/100dvh can be taller than the visible screen, which made the page scroll. */
-.ver{position:fixed;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));margin:0;font-size:13px;color:var(--mute);text-align:center;pointer-events:none}
-body.timing .ver{bottom:calc(78px + env(safe-area-inset-bottom))}
+/* Last on the page, not pinned to the screen: the account panel can be longer than it. */
+.ver{margin:20px 0 0;font-size:13px;color:var(--mute);text-align:center}

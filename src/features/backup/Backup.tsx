@@ -1,4 +1,4 @@
-// App page: export and import backups, and the version line. File format rules live in backup-file.ts, the wording in summary.ts.
+// App page: export and import backups, the account (its own slice) and the version line. File format rules live in backup-file.ts, the wording in summary.ts.
 
 import './backup.css';
 import { createSignal, Show } from 'solid-js';
@@ -6,6 +6,7 @@ import { appVersion } from '@shared/dom';
 import { today } from '@shared/format';
 import type { AppContext, Slice } from '@shared/context';
 import type { Data } from '@shared/types';
+import { AccountPanel } from '@features/account';
 import { backupOf, readBackup, mergeData, OtherVersion } from './backup-file';
 import { deviceLine, importSummary } from './summary';
 
@@ -87,6 +88,7 @@ export function create(ctx: AppContext): Slice {
           </div>
           <span class="stat" id="bstat" role="status">{status()}</span>
         </div>
+        <AccountPanel flush={() => ctx.flush()} />
         <p class="ver" id="ver">Gym log · Version {appVersion()}</p>
       </>
     );

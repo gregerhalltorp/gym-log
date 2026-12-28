@@ -1,0 +1,32 @@
+import { test, expect, afterEach } from 'bun:test';
+import { createSignal, flush } from 'solid-js';
+import { render } from '@solidjs/web';
+import { AccountPanel } from '../AccountPanel';
+import type { Account, Invited } from '../account';
+
+let dispose = () => {};
+afterEach(() => { dispose(); document.body.innerHTML = ''; });
+const $ = (sel: string) => document.querySelector<HTMLElement>(sel);
+
+test('log in saves what’s being typed first; logged in shows who, and whether they’re invited', () => {
+  const [email, setEmail] = createSignal<string | null>(null), [invited, setInvited] = createSignal<Invited>('unknown'), did: string[] = [];
+  const account: Account = {
+    email, invited, busy: createSignal(false)[0], problem: createSignal('')[0], start: async () => {}, token: async () => null,
+    logIn: () => { did.push('login'); }, logOut: () => { did.push('logout'); }, checkInvited: async () => {},
+  };
+  const root = document.body.appendChild(document.createElement('div'));
+  dispose = render(() => <AccountPanel flush={() => did.push('flush')} account={account} />, root);
+  flush();
+  $('#alogin')!.click();
+  expect(did).toEqual(['flush', 'login']);
+  setEmail('me@example.com'); flush();
+  expect($('#awho')!.textContent).toBe('Logged in as me@example.com.');
+  expect($('#ainvited')).toBeNull();
+  setInvited('no'); flush();
+  expect($('#ainvited')!.textContent).toContain('isn’t invited');
+  $('#alogout')!.click();
+  expect(did).toEqual(['flush', 'login', 'logout']);
+  expect($('#privacy')).toBeNull();
+  $('#anotice')!.click(); flush();
+  expect($('#privacy')!.textContent).toContain('This can say something about your health.');
+});

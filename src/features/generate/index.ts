@@ -3,7 +3,7 @@
 // nothing here may import a screen or a stylesheet.
 export type { Generated, GeneratedProgram, GeneratedSlot, Goal, ProgramRequest, Split } from './request';
 export { PROFILES, type Activity, type Phase, type Purpose } from './profiles';
-export { PRIVACY, type ChangeBody, type MakeBody, type Person, type Problem, type Reply } from './api';
+export { PRIVACY, type ChangeBody, type MakeBody, type Me, type Person, type Problem, type Reply } from './api';
 export { dataOf, personOf } from './person';
 export { offer, type Gap, type Offer, type Offered } from './offer';
 export { check, type Report } from './check';

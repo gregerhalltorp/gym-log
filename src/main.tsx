@@ -5,6 +5,10 @@ import './styles/components.css';
 import { $ } from '@shared/dom';
 import * as store from '@shared/store';
 import { startApp } from './start';
+import { account } from '@features/account';
+
+// Before the router: coming back from Google's login, its answer is in our address.
+void account.start();
 
 const { ctx } = startApp({ root: $('root') });
 

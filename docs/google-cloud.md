@@ -14,7 +14,7 @@ What's described in `infra/`, and how to create it. You run all of this on your 
 
 So there's nothing to store, change or leak.
 
-One secret may come later: logging in with Google in the app may need a client secret. That's for step 4.
+Logging in with Google in the app has a *client secret*, but it stays with Google: Firebase made it, and we never need it.
 
 ## Before the first time
 
@@ -87,6 +87,22 @@ Done by hand in the [Claude Console](https://platform.claude.com), after the fir
    | Token lifetime | 600 seconds |
 
 4. **Put the ids in `terraform.tfvars`,** under `claude`: the organization, the workspace (`wrkspc_…`), the service account (`svac_…`) and the rule (`fdrl_…`). They aren't secret: without Google vouching for the server they open nothing.
+
+## Logging in to the app
+
+Done by hand, once: the button that turns on Google login in Firebase also makes the client secret. Terraform would need that secret from us.
+
+1. **[Firebase console](https://console.firebase.google.com):** create a project by adding Firebase to the existing Google Cloud project. No Analytics.
+2. **Authentication → Sign-in method → Google:** enable. Leave everything else off, email and password in particular.
+3. **Project settings → Your apps → `</>`:** register the app. Its `apiKey` goes in `src/features/account/config.ts`.
+4. **[Google Auth Platform → Clients](https://console.cloud.google.com/auth/clients):** in the web client that Firebase made, add the addresses people come back to under *Authorized redirect URIs*, exactly, with the slash at the end: the app's, and `http://localhost:5173/`. The client id goes in the same file.
+5. **Audience:** "In production". Anyone can log in; the server only lets in those in `invited`.
+
+Both values are public. The `apiKey` only says which project a login belongs to. GitHub may warn about it as a leaked key: close the warning as a false positive.
+
+**If the app gets a new address** (a renamed repository, a domain of its own), add it in 4 and in `origins` in `infra/variables.tf`, or nobody can log in.
+
+How it works: the app goes to Google's page and comes back with a proof of who it is after the `#`. No popup, since those don't work in installed apps. Firebase swaps the proof for a login that lasts, and the server checks Firebase's signature. The login is kept on the device next to the log, never in a backup.
 
 ## Releases
 
