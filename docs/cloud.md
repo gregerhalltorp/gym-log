@@ -53,7 +53,7 @@ app (GitHub Pages)                    server (Cloud Run)                Claude A
 | Login | Firebase Authentication, with Google | Free |
 | Usage counts, saved results | Firestore | Free |
 | Access to Claude | No API key: Google vouches for the server (`docs/google-cloud.md`) | Free |
-| The model | Claude API with Sonnet 5.6, on the API credit from the Max plan | About $0.08 per program (estimate) |
+| The model | Claude API with Sonnet 5.6, on the API credit from the Max plan | About $0.05 for the first real one (28 Dec); estimated $0.08 |
 
 - **Where:** Stockholm (`europe-north2`). Cloud Run and Firestore are both there. Firestore's location can't be changed later.
 - **The Google credit doesn't pay for Claude.** It's for Google's own services, and we hardly use any.
@@ -78,9 +78,9 @@ app (GitHub Pages)                    server (Cloud Run)                Claude A
 
 1. **Try Haiku** (done 28 Dec, see `docs/program-generation.md`: good for ordinary requests, but four times slower than Sonnet and a bit weaker, so Sonnet it is) on the test requests (`bun run generate --model haiku`). It costs a twentieth of Sonnet. If it's good enough, that changes what we can afford.
 2. ~~**Server on your computer:** the endpoints, limits and tests. `ask` through the Claude API.~~ Done.
-3. **Google Cloud:** the project and Terraform (`infra/`, created 28 Dec) and the server's cloud version are done. Left: the first release. The server answers only you.
+3. **Google Cloud:** the project and Terraform (`infra/`, created 28 Dec) and the server's cloud version are done, and released 28 Dec. The server answers only you.
 4. **Login and privacy notice** in the app: built 28 Dec, on the App page. Saying yes to the notice comes with the form in step 5, where it's needed. The text is a draft; have it checked before anyone but invited people use it.
-5. **The form and the suggestion:** built 28 Dec (`src/features/suggest/`), under Program → Get a suggestion.
+5. **The form and the suggestion:** released in 2.8.0, 28 Dec (`src/features/suggest/`), under Program → Get a suggestion. The first real one, on an iPhone, worked.
 6. **Changing a program,** with undo.
 
 Steps 1 and 2 need nothing from Google.
