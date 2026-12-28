@@ -3,7 +3,8 @@
 // The page goes to Google and comes back, instead of opening a popup: popups don't work in
 // an installed app. Google puts its answer after the # in our address.
 
-export interface Question { state: string; nonce: string }
+/** `back`: where in the app to return to. */
+export interface Question { state: string; nonce: string; back?: string }
 
 /** The address Google sends people back to; it has to be on the list in Google Cloud, exactly. */
 export const returnAddress = (origin: string, path: string): string => origin + path.replace(/[^/]*$/, '');

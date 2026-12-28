@@ -173,6 +173,11 @@ describe('a new install', () => {
     await tap('#start [data-a="import"]');
     expect(url()).toBe('/app');
     await back();
+    await tap('#start [data-a="suggest"]');
+    expect(url()).toBe('/program/suggest');
+    expect(activeTab()).toEqual(['program']);
+    expect($('#sform')).not.toBeNull();
+    await back();
     await tap('#start [data-a="programs"]');
     expect(url()).toBe('/program/programs');
     await tap('[data-a="newprog"]');

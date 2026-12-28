@@ -14,6 +14,7 @@ export interface Screens {
   programs: Slice;
   exercises: Slice;
   limits: Slice;
+  suggest: Slice;
   app: Slice;
 }
 
@@ -27,6 +28,7 @@ export function pathFor(view: View, params: ViewParams = {}): string {
     case 'programs': return '/program/programs';
     case 'exercises': return '/program/exercises';
     case 'limits': return '/program/limits';
+    case 'suggest': return '/program/suggest';
     default: return '/' + view;
   }
 }
@@ -81,6 +83,7 @@ export function createAppRouter(screens: Screens, history: RouterHistory = hashH
       { path: '/program/programs', component: programScreen('programs') },
       { path: '/program/exercises', component: programScreen('exercises') },
       { path: '/program/limits', component: programScreen('limits') },
+      { path: '/program/suggest', component: screen('suggest', screens.suggest) },
       { path: '/app', component: screen('app', screens.app) },
       // #/, an old or mistyped URL: Train.
       { path: '*', component: () => <Go to={() => '/train'} /> },

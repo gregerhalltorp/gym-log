@@ -140,6 +140,11 @@ describe('what comes in', () => {
     expect(await bad(b => { b.person.exercises = [{ id: '__proto__' }]; })).toBe('body.person.exercises[0].id: an id');
     expect(await bad(b => { b.person.limits = [{ on: { joint: 'nose' }, level: 'avoid', note: '' }]; })).toStartWith('body.person.limits[0].on.joint: one of');
   });
+  test('a second suggestion can say what the first one was', async () => {
+    const again = { programs: upperLower().programs, comment: 'No dips' };
+    expect((await setUp().call('/v1/programs', make({ request: { ...four, again } }))).json.status).toBe('done');
+    expect(await bad(b => { b.request.again = { ...again, comment: 'x'.repeat(1001) }; })).toStartWith('body.request.again.comment');
+  });
   test('every exercise and limit the app can have gets through', async () => {
     const d = exampleData();
     for (const e of Object.values(d.exercises)) e.feels = 'works';

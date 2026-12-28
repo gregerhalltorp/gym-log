@@ -1,5 +1,5 @@
 import { test, describe, expect } from 'bun:test';
-import { mainly, step } from '../load';
+import { mainly, step, WEEK } from '../load';
 import { doneWork, muscleLoads, plannedWork } from '@shared/muscle-load';
 import { BACK, FRONT } from '../body';
 import { MUSCLES } from '@shared/data';
@@ -39,8 +39,11 @@ describe('muscle loads', () => {
     expect(mainly(loads)).toEqual([]);
   });
 
+  test('a week has its own scale', () => {
+    expect([0, 1, 4, 8.5, 12.9, 16].map(n => step(n, WEEK))).toEqual([0, 1, 2, 3, 4, 5]);
+  });
   test('colour steps', () => {
-    expect([0, 0.4, 1.9, 2, 3, 4.9, 5, 12].map(step)).toEqual([0, 1, 1, 2, 3, 4, 5, 5]);
+    expect([0, 0.4, 1.9, 2, 3, 4.9, 5, 12].map(n => step(n))).toEqual([0, 1, 1, 2, 3, 4, 5, 5]);
   });
 
   test('every muscle in the bank has a place on the body', () => {

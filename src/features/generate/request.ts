@@ -24,6 +24,8 @@ export interface ProgramRequest {
   focus: Muscle[];
   /** Anything else, in the person's own words. */
   wishes: string;
+  /** A suggestion they've seen, and what they want different. */
+  again?: { programs: GeneratedProgram[]; comment: string };
 }
 
 export interface GeneratedSlot {

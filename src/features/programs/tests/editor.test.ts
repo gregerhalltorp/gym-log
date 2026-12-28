@@ -12,7 +12,7 @@ describe('programs editor', () => {
     p.slots[0]!.sets = '';
     p.slots[1]!.sets = '5';
     p.slots[2]!.sets = '2,5';
-    const out = E.fromForm(f)['squat-focus']!;
+    const out = E.fromForm(p);
     expect(out.slots.slice(0, 3).map(s => s.sets)).toEqual([1, 5, 2]);
     expect(out.name).toBe('Squat focus');
   });
@@ -41,12 +41,27 @@ describe('programs editor', () => {
     expect(slotIds(p).length).toBe(start.length);
   });
 
-  test('programs with history are archived, others deleted', () => {
-    const f = form();
-    expect(E.archiveOrDelete(f, 'squat-focus', true)).toBe('archived');
-    expect(f['squat-focus']!.archived).toBe(true);
-    expect(E.archiveOrDelete(f, 'hinge-focus', false)).toBe('deleted');
-    expect(f['hinge-focus']).toBeUndefined();
+  test('typing something and taking it back is no change', () => {
+    const d: E.Draft = { programs: form(), saved: form() }, p = d.programs['squat-focus']!;
+    p.name = 'Legs';
+    expect(E.isChanged(d, 'squat-focus')).toBe(true);
+    p.name = 'Squat focus';
+    expect(E.isChanged(d, 'squat-focus')).toBe(false);
+  });
+
+  test('catching up: what happened elsewhere shows, and unsaved changes are kept', () => {
+    const d: E.Draft = { programs: form(), saved: form() }, now = exampleData().programs;
+    d.programs['squat-focus']!.name = 'Legs';
+    const mine = E.addProgram(d.programs);
+    now['squat-focus']!.archived = true;
+    now['hinge-focus']!.name = 'Hinge';
+    delete now['strength-and-carries'];
+    now['upper'] = { id: 'upper', name: 'Upper', order: 9, archived: false, slots: [] };
+    E.catchUp(d, now);
+    expect(Object.keys(d.programs).sort()).toEqual(['hinge-focus', mine, 'squat-focus', 'upper']);
+    expect(d.programs['squat-focus']).toMatchObject({ name: 'Legs', archived: true });
+    expect(d.programs['hinge-focus']!.name).toBe('Hinge');
+    expect(['squat-focus', mine, 'hinge-focus', 'upper'].map(id => E.isChanged(d, id))).toEqual([true, true, false, false]);
   });
 
   test('a slot names its exercise even when it is archived or gone', () => {

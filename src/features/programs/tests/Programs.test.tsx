@@ -2,6 +2,7 @@
 
 import { test, describe, expect, beforeEach } from 'bun:test';
 import { flush } from 'solid-js';
+import { render, type JSX } from '@solidjs/web';
 import { exampleData } from '../../../../test/fixtures/programs';
 import { create } from '../Programs';
 import { screen, type Screen } from '../../../../test/screen';
@@ -97,16 +98,75 @@ describe('Programs screen', () => {
     expect(data().programs['new-program']!.name).toBe('Arms');
   });
 
-  test('a program with history is archived; one without is deleted', () => {
-    expect($('#predit [data-a="archive"]').textContent).toBe('Archive program');
+  test('Save and Discard can only be used when there’s something to save', () => {
+    const off = () => ['#prsave', '#prundo'].map(b => $<HTMLButtonElement>(b).disabled);
+    expect(off()).toEqual([true, true]);
+    type('#prname', 'Legs');
+    expect(off()).toEqual([false, false]);
+    type('#prname', 'Squat focus');
+    expect([off(), status()]).toEqual([[true, true], '']);
+    type('#prname', 'Legs');
+    click('#prpick [data-p="hinge-focus"]'); // another program: nothing to save there
+    expect(off()).toEqual([true, true]);
+    expect(all('#prpick [data-unsaved]').map(b => b.dataset.p)).toEqual(['squat-focus']);
+    click('#prpick [data-p="squat-focus"]');
+    click('#prsave');
+    expect([off(), status()]).toEqual([[true, true], 'Saved']);
+  });
+
+  /** Tap the button in the last notice. */
+  function tapNotice(): void {
+    const root = document.body.appendChild(document.createElement('div')), stop = render(() => fake.toasts.at(-1) as JSX.Element, root);
+    flush();
+    root.querySelector('button')!.click();
+    flush(); stop(); root.remove();
+  }
+
+  test('a program with history is archived, at once; restored or undone', () => {
+    type('#prname', 'Legs');
+    expect($('#predit [data-a="delete"]')).toBeNull();
     click('#predit [data-a="archive"]');
-    expect(tabs()[0]).toBe('Squat focus (archived)');
+    expect(data().programs['squat-focus']).toMatchObject({ name: 'Squat focus', archived: true });
+    expect(tabs()[0]).toBe('Legs (archived)');
     click('#predit [data-a="unarchive"]');
-    click('#prpick [data-p="hinge-focus"]');
-    expect($('#predit [data-a="archive"]').textContent).toBe('Delete program');
+    expect(data().programs['squat-focus']!.archived).toBe(false);
     click('#predit [data-a="archive"]');
+    tapNotice();
+    expect(data().programs['squat-focus']!.archived).toBe(false);
+    expect($<HTMLInputElement>('#prname').value).toBe('Legs');
+  });
+
+  test('a program without history is deleted, at once; undo brings back unsaved changes too', () => {
+    click('#prpick [data-p="hinge-focus"]');
+    type('#prname', 'Hinge');
+    click('#predit [data-a="delete"]');
+    expect(Object.keys(data().programs)).not.toContain('hinge-focus');
     expect(tabs()).toEqual(['Squat focus', 'Strength and carries']);
-    expect(pressed()).toEqual(['squat-focus']);
+    tapNotice();
+    expect(data().programs['hinge-focus']!.name).toBe('Hinge focus');
+    expect([pressed(), $<HTMLInputElement>('#prname').value, status()]).toEqual([['hinge-focus'], 'Hinge', 'Unsaved changes']);
+  });
+
+  test('archived programs are folded away', () => {
+    view!.hide();
+    fake.ctx.update(d => { d.programs['squat-focus']!.archived = true; d.programs['hinge-focus']!.archived = true; });
+    view!.show(); flush();
+    expect(tabs()).toEqual(['Strength and carries']);
+    expect($('#prpick [data-a="archived"]').textContent).toBe('Archived (2)');
+    click('#prpick [data-a="archived"]');
+    expect(tabs().length).toBe(3);
+    click('#prpick [data-p="hinge-focus"]');
+    click('#predit [data-a="delete"]'); // never done, so it can go
+    expect(tabs().length).toBe(2);
+  });
+
+  test('leaving with unsaved changes says so, and can save them', () => {
+    type('#prname', 'Legs');
+    view!.hide();
+    tapNotice();
+    expect(data().programs['squat-focus']!.name).toBe('Legs');
+    view!.show(); view!.hide();
+    expect(fake.toasts.length).toBe(1);
   });
 
   test('Show muscles follows the draft; tapping a muscle shows what works it', () => {
@@ -140,5 +200,22 @@ describe('Programs screen', () => {
     expect($<HTMLInputElement>('#prname').value).toBe('Legs');
     click('#predit [data-a="newslot"]');
     expect($('.flist [data-x="belt-squat"]')).not.toBeNull();
+  });
+});
+
+describe('programs that change elsewhere while there are unsaved changes here', () => {
+  test('are shown, and saving doesn’t remove them', () => {
+    type('#prname', 'Legs');
+    view!.hide();
+    fake.ctx.update(d => {
+      for (const p of Object.values(d.programs)) p.archived = true;
+      d.programs['upper'] = { id: 'upper', name: 'Upper', order: 9, archived: false, slots: [] };
+    });
+    view!.show(); flush();
+    expect(tabs()).toEqual(['Legs (archived)', 'Upper']);
+    click('#prpick [data-p="squat-focus"]');
+    click('#prsave');
+    expect(Object.keys(data().programs)).toContain('upper');
+    expect(data().programs['squat-focus']).toMatchObject({ name: 'Legs', archived: true });
   });
 });

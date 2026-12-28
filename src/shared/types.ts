@@ -139,6 +139,8 @@ export interface Session {
 export interface Settings {
   /** Last backup export (ms since 1970). */
   lastBackup?: number;
+  /** The privacy notice that was accepted, and when. Not taken along in a backup: asked again on another device. */
+  privacy?: { version: number; at: number };
   /** Positions the app has asked about and that aren't a problem. */
   notLimits?: Position[];
 }

@@ -47,8 +47,8 @@ export function createAccount(b: Browser) {
     if (kept?.refresh) { login = kept; setEmail(kept.email); }
     const answer = readAnswer(b.address().hash);
     if (!answer) return;
-    b.setHash('#/app');
     const question = read<Question>(QUESTION_KEY);
+    b.setHash(question?.back ?? '#/app');
     write(QUESTION_KEY, null);
     if ('error' in answer) { if (answer.error !== 'access_denied') setProblem('Google couldn’t log you in. Try again.'); return; }
     // An answer to a question we didn't ask: someone else's link, or an old one.
@@ -63,10 +63,10 @@ export function createAccount(b: Browser) {
     } finally { setBusy(false); }
   }
 
-  /** Leaves the app for Google's page. */
-  function logIn(): void {
+  /** Leaves the app for Google's page, and comes back to `back`. */
+  function logIn(back = '#/app'): void {
     setProblem('');
-    const question = { state: b.random(), nonce: b.random() }, { origin, pathname } = b.address();
+    const question = { state: b.random(), nonce: b.random(), back }, { origin, pathname } = b.address();
     write(QUESTION_KEY, question);
     b.go(loginPage(GOOGLE_CLIENT, returnAddress(origin, pathname), question));
   }
@@ -90,17 +90,26 @@ export function createAccount(b: Browser) {
     return renewing;
   }
 
+  /** Ask our server something. null: nobody is logged in. Throws if it can't be reached. */
+  async function send(path: string, body?: unknown): Promise<{ status: number; answer: unknown } | null> {
+    const t = await token();
+    if (!t) return null;
+    const res = await b.fetch(SERVER + path, {
+      method: body === undefined ? 'GET' : 'POST', headers: { authorization: `Bearer ${t}`, ...(body === undefined ? {} : { 'content-type': 'application/json' }) },
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    });
+    return { status: res.status, answer: await res.json() };
+  }
+
   /** Ask the server whether this account is let in. */
   async function checkInvited(): Promise<void> {
     try {
-      const t = await token();
-      if (!t) return;
-      const res = await b.fetch(`${SERVER}/v1/me`, { headers: { authorization: `Bearer ${t}` } });
-      if (login) setInvited(res.ok ? 'yes' : res.status === 403 ? 'no' : 'unknown');
+      const r = await send('/v1/me');
+      if (r && login) setInvited(r.status === 200 ? 'yes' : r.status === 403 ? 'no' : 'unknown');
     } catch { setInvited('unknown'); }
   }
 
-  return { email, busy, problem, invited, start, logIn, logOut, token, checkInvited };
+  return { email, busy, problem, invited, start, logIn, logOut, token, send, checkInvited };
 }
 export type Account = ReturnType<typeof createAccount>;
 

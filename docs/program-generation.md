@@ -345,6 +345,8 @@ Good: the hard cases. Without equipment (7), with dumbbells only (6), and avoidi
   Haiku's slowest of all was request 21, 233 s. Probably it's the thinking: `--effort` sets how much, and the reports now include seconds and tokens. Not tried yet.
 - Changes to a program take Sonnet 3–11 s.
 
+**Try again** (28 Dec): the request can carry the last suggestion and what the person wants different. Not yet tried with a real Claude.
+
 **So: Sonnet, with default thinking.** Better programs and faster. Haiku with `--effort low` is worth a try if the cost starts to matter.
 
 Also: `server/claude-api.ts` gives up on an answer after 3 minutes, and Haiku's request 21 took longer than that. Fine for Sonnet; look at it again if the model changes.

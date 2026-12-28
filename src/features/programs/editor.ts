@@ -1,5 +1,6 @@
 // The Programs editor's rules: the programs as edited on screen (a draft until Save), and
-// the changes the screen can make to it. Sets are kept as typed text, so clearing the field
+// the changes the screen can make to it. Archiving and deleting aren't part of the draft:
+// they're done at once, with an undo. Sets are kept as typed text, so clearing the field
 // to type a new number doesn't snap back to 1; they become numbers on Save.
 // Pure functions; the ones that change the draft change it in place.
 
@@ -21,10 +22,27 @@ export function parseSets(text: string): number {
   return Math.max(1, parseInt(text, 10) || 1);
 }
 
-export function fromForm(form: ProgramsForm): Record<string, Program> {
-  const out: Record<string, Program> = {};
-  for (const [id, p] of Object.entries(form)) out[id] = { ...p, slots: p.slots.map(s => ({ ...s, sets: parseSets(s.sets) })) };
-  return out;
+export const fromForm = (p: ProgramForm): Program => ({ ...p, slots: p.slots.map(s => ({ ...s, sets: parseSets(s.sets) })) });
+
+/** What's on screen: the programs as edited, and as they were saved. */
+export interface Draft { programs: ProgramsForm; saved: ProgramsForm }
+
+/** Are there changes to this program that aren't saved? Typing something and taking it back isn't one. */
+export const isChanged = ({ programs, saved }: Draft, id: string): boolean => JSON.stringify(programs[id]) !== JSON.stringify(saved[id]);
+
+/**
+ * Take in programs that were changed somewhere else: by a suggestion, an import or another
+ * tab. Unsaved changes to a program are kept, but never hide what happened to the others.
+ */
+export function catchUp(draft: Draft, programs: Record<string, Program>): void {
+  const now = toForm(programs);
+  for (const id of Object.keys(draft.programs)) if (!now[id] && draft.saved[id]) delete draft.programs[id]; // not one that's new here
+  for (const [id, p] of Object.entries(now)) {
+    const mine = draft.programs[id];
+    if (!mine || !draft.saved[id] || !isChanged(draft, id)) draft.programs[id] = p;
+    else { mine.archived = p.archived; mine.order = p.order; }
+  }
+  draft.saved = toForm(programs);
 }
 
 /** The programs in screen order, archived ones included. */
@@ -57,17 +75,6 @@ export function moveSlot(p: ProgramForm, i: number, step: -1 | 1): void {
 
 export function removeSlot(p: ProgramForm, i: number): void {
   if (i >= 0 && i < p.slots.length) p.slots.splice(i, 1);
-}
-
-/**
- * A program with logged sessions is archived (its history stays readable); one without is
- * deleted. Returns 'archived' or 'deleted'.
- */
-export function archiveOrDelete(form: ProgramsForm, id: string, hasSessions: boolean): 'archived' | 'deleted' {
-  const p = form[id];
-  if (p && hasSessions) { p.archived = true; return 'archived'; }
-  delete form[id];
-  return 'deleted';
 }
 
 /** An exercise's name for a slot, also when it has been archived or is unknown. */

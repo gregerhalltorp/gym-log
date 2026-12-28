@@ -202,9 +202,11 @@ export function create(ctx: AppContext): Slice<TrainProps> {
           </Show>
           <Show when={!tiles().length}>
             <div class="panel notice" id="start">
-              <p>No programs to train yet. Make your first one, or import a backup if you have one.</p>
+              <h2>No programs yet</h2>
+              <p>A program is one workout: which exercises, and how many sets. Say how often you want to train and what for, and get a suggestion from Claude, an AI. Or pick the exercises yourself.</p>
               <div class="acts">
-                <button class="btn pri" data-a="programs" onClick={() => ctx.navigate('programs')}>Make a program</button>
+                <button class="btn pri" data-a="suggest" onClick={() => ctx.navigate('suggest')}>Get a suggestion</button>
+                <button class="btn" data-a="programs" onClick={() => ctx.navigate('programs')}>Make my own</button>
                 <button class="btn" data-a="import" onClick={() => ctx.navigate('app')}>Import a backup</button>
               </div>
             </div>
