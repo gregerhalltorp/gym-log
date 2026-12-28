@@ -75,7 +75,7 @@ app (GitHub Pages)                    server (Cloud Run)                Claude A
 
 ### Steps
 
-1. **Try Haiku** on the test requests (`bun run generate --model haiku`). It costs a twentieth of Sonnet. If it's good enough, that changes what we can afford.
+1. **Try Haiku** (done 28 Dec, see `docs/program-generation.md`: good for ordinary requests, slow with default thinking; next is less thinking) on the test requests (`bun run generate --model haiku`). It costs a twentieth of Sonnet. If it's good enough, that changes what we can afford.
 2. ~~**Server on your computer:** the endpoints, limits and tests. `ask` through the Claude API.~~ Done.
 3. **Google Cloud:** project, login, Terraform, first release. The server answers only you.
 4. **Login and privacy notice** in the app.
@@ -128,6 +128,7 @@ What the app and the server say to each other is in `src/features/generate/api.t
 bun run server                 through Claude Code, no key needed
 bun run try-server 15 c2       in another terminal: send test requests
 ANTHROPIC_API_KEY=… bun run server    through the Claude API
+MODEL=claude-haiku-5-5 EFFORT=low …    another model, thinking less
 ```
 
 - **Asking again is safe.** Each question has an id made up by the app. The same id gives the same result, without asking Claude or counting twice, so a phone that lost its connection can just ask again.

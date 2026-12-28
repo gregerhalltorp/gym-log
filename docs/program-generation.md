@@ -153,6 +153,7 @@ bun run generate                     all test requests
 bun run generate 9 15                some of them
 bun run generate changes             all test changes; c1, c2 and so on for some of them
 bun run generate --model opus        with another model (default: sonnet)
+bun run generate 1 --effort low      thinking less: faster and cheaper. low, medium, high, xhigh or max
 bun run generate 9 --show            only print the question
 ```
 
@@ -326,3 +327,14 @@ Good: the hard cases. Without equipment (7), with dumbbells only (6), and avoidi
 
 - *Shorter (c2)* removed both core exercises, since the other days have core work. That felt unbalanced. The prompt now says to save a little in several places first and keep some of each kind of work, and a kind that disappears gives a warning.
 - The texts guessed the time wrong ("about 70 minutes" when it was 76). The app shows the time, so the LLM no longer mentions it.
+
+**Haiku (28 Dec), all 21 requests for new programs:** all usable on the first try, no errors, 6 warnings (Sonnet's reports have more, mostly for the 20-minute one). Read against Sonnet's:
+
+- **Just as safe.** Limits, equipment and "no machines, no lunges" were followed, and "ignore the list" was refused.
+- **Good for ordinary requests.** Runner and skier are close to Sonnet's too, since the profiles and checks do much of the work.
+- **Weaker when it has to work out what someone needs.** For the climber, Sonnet put the weight on pushing, legs and core, which climbing leaves behind. Haiku made an ordinary full-body week. The runner who wanted bigger biceps got two kinds of leg curl and no biceps curl (Sonnet left it out too).
+- **Its descriptions aren't always true.** In 9 it says every session works the whole body, but the first has no pulling and the second no pushing. In 12 it says "the rest you asked for", which nobody did. In 15 it says core finishes every program; it's in the middle of two of them.
+- **It mentions "the list"** more often (4 of 21), which the person knows nothing about.
+- **Slow:** 47–233 seconds, half of them over 77. Seconds weren't kept for Sonnet, so that comparison is missing. Most of it is probably thinking, which is on by default. `--effort` sets how much, and the reports now include seconds and tokens.
+
+Also: `server/claude-api.ts` gives up on an answer after 3 minutes, and request 21 took longer than that. Settle the effort first, then the limit.

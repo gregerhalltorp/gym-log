@@ -4,22 +4,23 @@
 // Settings, as environment variables:
 //   ANTHROPIC_API_KEY  the key; without one it asks through Claude Code, as bun run generate does
 //   MODEL              default claude-sonnet-5-6 (sonnet through Claude Code)
+//   EFFORT             low, medium or high; how much it thinks. Default: the model's own
 //   PORT               default 8080
 
-import type { Ask } from '@features/generate';
 import { claudeApi } from './claude-api';
 import { createServer } from './server';
 import { MemoryStore } from './store';
 
 if (process.env.K_SERVICE) throw new Error('This starts the version for your own computer, where anyone gets in. It must not run in the cloud.');
 
-const { ANTHROPIC_API_KEY: key, MODEL: model } = process.env, port = Number(process.env.PORT) || 8080;
+const { ANTHROPIC_API_KEY: key, MODEL: model, EFFORT } = process.env, port = Number(process.env.PORT) || 8080;
+const effort = (['low', 'medium', 'high'] as const).find(e => e === EFFORT);
+if (EFFORT && !effort) throw new Error('EFFORT has to be low, medium or high.');
 let ask: Parameters<typeof createServer>[0]['ask'];
-if (key) ask = claudeApi(key, model ?? 'claude-sonnet-5-6');
+if (key) ask = claudeApi(key, model ?? 'claude-sonnet-5-6', effort);
 else {
   const { claudeCode } = await import('../scripts/claude-code');
-  const viaClaudeCode: Ask = claudeCode(model ?? 'sonnet');
-  ask = () => viaClaudeCode;
+  ask = used => claudeCode(model ?? 'sonnet', effort, u => { used({ model: model ?? 'sonnet', ...u }); });
 }
 
 Bun.serve({

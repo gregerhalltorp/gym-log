@@ -62,12 +62,12 @@ export function changePage(key: string, test: TestChange, data: Data, result: Re
   return out.join('\n\n') + '\n';
 }
 
-export interface Row { n: number; name: string; file: string; result: Result<Attempt<unknown>> }
+export interface Row { n: number; name: string; file: string; result: Result<Attempt<unknown>>; seconds: number; /** Written by the model, thinking included. */ tokens: number }
 
 export function overviewPage(model: string, rows: readonly Row[]): string {
-  const line = ({ n, name, file, result }: Row) => {
+  const line = ({ n, name, file, result, seconds, tokens }: Row) => {
     const last = result.attempts[result.attempts.length - 1]!.report;
-    return `| [${n}. ${name}](${file}) | ${result.ok ? 'yes' : '**no**'} | ${result.attempts.length} | ${last.errors.length} | ${last.warnings.length} |`;
+    return `| [${n}. ${name}](${file}) | ${result.ok ? 'yes' : '**no**'} | ${result.attempts.length} | ${last.errors.length} | ${last.warnings.length} | ${seconds} | ${tokens} |`;
   };
-  return `# Test requests with ${model}\n\nWritten by \`bun run generate\`. All requests are made up.\n\n| Request | Usable | Tries | Errors | Warnings |\n|---|---|---|---|---|\n${rows.map(line).join('\n')}\n`;
+  return `# Test requests with ${model}\n\nWritten by \`bun run generate\`. All requests are made up.\n\n| Request | Usable | Tries | Errors | Warnings | Seconds | Tokens written |\n|---|---|---|---|---|---|---|\n${rows.map(line).join('\n')}\n`;
 }
