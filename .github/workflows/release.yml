@@ -4,7 +4,7 @@
 #   2. build with that version (shown on the App page, and the offline cache name)
 #   3. release the server on Cloud Run, if it's set up (docs/google-cloud.md); first, since the app needs it
 #   4. deploy dist/ to GitHub Pages
-#   5. create the tag and a GitHub release with generated notes
+#   5. create the tag and a GitHub release that lists the commits
 #
 # Versioning (semver): every release bumps the patch number.
 # Put #minor or #major in any commit message or PR title since the last release
@@ -148,6 +148,23 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      # GitHub's own notes only list pull requests, and a release is just one of those.
+      - name: List the commits since the last release
+        run: |
+          last=$(git describe --tags --abbrev=0 --match 'v[0-9]*' 2>/dev/null || true)
+          git log --no-merges --reverse --format='- %s (%h)' ${last:+"$last.."}HEAD > notes.md
+          [ -s notes.md ] || echo 'No commits of its own.' > notes.md
+          if [ -n "$last" ]; then
+            printf '\n**All changes:** %s/%s/compare/%s...%s\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$last" "$VERSION" >> notes.md
+          fi
+          cat notes.md
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
+
       - name: Create tag and release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -157,4 +174,4 @@ jobs:
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
             --title "$VERSION" \
-            --generate-notes
+            --notes-file notes.md
