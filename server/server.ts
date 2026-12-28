@@ -24,10 +24,14 @@ export interface Setup {
   /** The addresses the app is served from. */
   origins: readonly string[];
   log?: (line: LogLine) => void;
+  /** Can it reach what it needs? For /health. Each throws if not. */
+  checks?: Record<string, () => Promise<unknown>>;
   now?: () => number;
 }
 
-const MAX_BODY = 300_000;
+export const MAX_BODY = 300_000;
+/** /health is open to anyone, so it doesn't look more often than this. */
+const CHECK_EVERY = 60_000;
 const STATUS: Record<Problem['error'], number> = { login: 401, 'not-invited': 403, privacy: 403, 'bad-request': 400, 'too-many-today': 429, 'busy-today': 503, 'not-found': 404, broken: 500 };
 
 /** An answer other than a Reply. */
@@ -35,7 +39,21 @@ class Stop extends Error { constructor(readonly problem: Problem) { super(proble
 const stop = (error: Problem['error'], detail?: string): never => { throw new Stop({ error, ...(detail ? { detail } : {}) }); };
 
 export function createServer(setup: Setup): (req: Request) => Promise<Response> {
-  const { auth, invited, store, limits, origins, log = () => {}, now = Date.now } = setup;
+  const { auth, invited, store, limits, origins, log = () => {}, checks = {}, now = Date.now } = setup;
+
+  let checked: { at: number; result: Promise<Record<string, string>> } | undefined;
+  /** 'ok' or the kind of error, for each thing it needs. */
+  const health = (): Promise<Record<string, string>> => {
+    if (!checked || now() - checked.at > CHECK_EVERY) {
+      checked = { at: now(), result: Promise.all(Object.entries(checks).map(async ([name, check]) => {
+        try { await check(); return [name, 'ok']; } catch (e) {
+          console.error(`${name} can't be reached:`, e); // no person is involved, so the message is safe to log
+          return [name, e instanceof Error ? e.name : 'unknown'];
+        }
+      })).then(Object.fromEntries) };
+    }
+    return checked.result;
+  };
 
   async function whoIs(req: Request): Promise<User> {
     const token = /^Bearer (.+)$/.exec(req.headers.get('authorization') ?? '')?.[1], user = token ? await auth(token) : null;
@@ -100,7 +118,10 @@ export function createServer(setup: Setup): (req: Request) => Promise<Response> 
       headers.set('access-control-max-age', '86400');
       return new Response(null, { status: 204, headers });
     }
-    if (new URL(req.url).pathname === '/health') return new Response('ok', { headers });
+    if (new URL(req.url).pathname === '/health') {
+      const result = await health();
+      return Response.json(result, { status: Object.values(result).every(r => r === 'ok') ? 200 : 503, headers });
+    }
     try {
       return Response.json(await route(req), { headers });
     } catch (e) {

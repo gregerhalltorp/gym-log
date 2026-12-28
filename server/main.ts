@@ -1,5 +1,4 @@
-// Starts the server on your own computer: bun run server. The cloud version comes with
-// Google Cloud (docs/cloud.md, stage 1, step 3).
+// Starts the server on your own computer: bun run server. In the cloud it's cloud.ts.
 //
 // Settings, as environment variables:
 //   ANTHROPIC_API_KEY  the key; without one it asks through Claude Code, as bun run generate does
@@ -17,7 +16,7 @@ const { ANTHROPIC_API_KEY: key, MODEL: model, EFFORT } = process.env, port = Num
 const effort = (['low', 'medium', 'high'] as const).find(e => e === EFFORT);
 if (EFFORT && !effort) throw new Error('EFFORT has to be low, medium or high.');
 let ask: Parameters<typeof createServer>[0]['ask'];
-if (key) ask = claudeApi(key, model ?? 'claude-sonnet-5-6', effort);
+if (key) ({ ask } = claudeApi({ apiKey: key }, model ?? 'claude-sonnet-5-6', effort));
 else {
   const { claudeCode } = await import('../scripts/claude-code');
   ask = used => claudeCode(model ?? 'sonnet', effort, u => { used({ model: model ?? 'sonnet', ...u }); });

@@ -78,7 +78,7 @@ app (GitHub Pages)                    server (Cloud Run)                Claude A
 
 1. **Try Haiku** (done 28 Dec, see `docs/program-generation.md`: good for ordinary requests, but four times slower than Sonnet and a bit weaker, so Sonnet it is) on the test requests (`bun run generate --model haiku`). It costs a twentieth of Sonnet. If it's good enough, that changes what we can afford.
 2. ~~**Server on your computer:** the endpoints, limits and tests. `ask` through the Claude API.~~ Done.
-3. **Google Cloud:** the project and Terraform (`infra/`, written 28 Dec, not created yet), then the server's cloud version and the first release. The server answers only you.
+3. **Google Cloud:** the project and Terraform (`infra/`, created 28 Dec) and the server's cloud version are done. Left: the first release. The server answers only you.
 4. **Login and privacy notice** in the app.
 5. **The form and the suggestion.**
 6. **Changing a program,** with undo.
@@ -120,9 +120,11 @@ Sources: [Garmin's levels](https://developerportal.garmin.com/developer-programs
 |---|---|
 | `server.ts` | Who's asking, limits, the endpoints, what's logged |
 | `read-body.ts` | Is the request in our form; known values and sizes only |
-| `store.ts` | Counts, results and usage. In memory for now; Firestore gets the same interface |
-| `claude-api.ts` | `ask` through the Claude API |
+| `store.ts`, `firestore-store.ts` | Counts, results and usage: in memory on your computer, in Firestore in the cloud |
+| `firebase-auth.ts` | Is the login token real, and from our own app |
+| `claude-api.ts` | `ask` through the Claude API, with a key or with Google vouching |
 | `main.ts` | Starts it on your own computer. Refuses to run in the cloud, since anyone gets in |
+| `cloud.ts`, `Dockerfile` | Starts it on Cloud Run |
 
 What the app and the server say to each other is in `src/features/generate/api.ts`, which both use. `person.ts` picks what's sent: your limits, your own exercises and marks. Not your notes or sessions.
 
@@ -136,3 +138,4 @@ MODEL=claude-haiku-5-5 EFFORT=low …    another model, thinking less
 - **Asking again is safe.** Each question has an id made up by the app. The same id gives the same result, without asking Claude or counting twice, so a phone that lost its connection can just ask again.
 - **No answer doesn't count** towards the daily limit. Two answers that didn't pass the checks do, since they cost money.
 - **Results are kept for a week.**
+- **When the phone goes away while it works,** Cloud Run may pause the server, since nobody is waiting. It continues when the app asks how it went. So the app should keep asking every few seconds until there's an answer (step 5).

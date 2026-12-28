@@ -11,3 +11,7 @@ output "github_provider" {
 output "server_images" {
   value = "${var.region}-docker.pkg.dev/${var.project}/${google_artifact_registry_repository.server.repository_id}"
 }
+
+output "server_url" {
+  value = google_cloud_run_v2_service.server.uri
+}

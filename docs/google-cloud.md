@@ -12,7 +12,7 @@ What's described in `infra/`, and how to create it. You run all of this on your 
 | The server on Cloud Run | Claude's API | Google vouches for it; Claude's API gives it a pass for ten minutes |
 | Server on your computer | Claude | Claude Code, as now |
 
-So there's nothing to store, change or leak. If `ANTHROPIC_API_KEY` is set somewhere, the library uses that instead, without saying so: never set it on Cloud Run.
+So there's nothing to store, change or leak.
 
 One secret may come later: logging in with Google in the app may need a client secret. That's for step 4.
 
@@ -88,6 +88,24 @@ Done by hand in the [Claude Console](https://platform.claude.com), after the fir
 
 4. **Put the ids in `terraform.tfvars`,** under `claude`: the organization, the workspace (`wrkspc_…`), the service account (`svac_…`) and the rule (`fdrl_…`). They aren't secret: without Google vouching for the server they open nothing.
 
+## Releases
+
+Merging to `main` releases the server together with the app. The new version is started next to the one in use, and has to reach Claude and Firestore before it takes over. If it can't, nothing changes for anyone, and the app isn't released either.
+
+GitHub needs to know where, once. Under the repository's Settings → Secrets and variables → Actions → **Variables**, or with `gh` from `infra/`:
+
+```
+gh variable set GCP_PROVIDER        --body "$(terraform output -raw github_provider)"
+gh variable set GCP_RELEASE_ACCOUNT --body "$(terraform output -raw release_account)"
+gh variable set GCP_IMAGES          --body "$(terraform output -raw server_images)"
+```
+
+They aren't secret. Without them the server is skipped and only the app is released.
+
+**Is it alive?** `curl $(terraform output -raw server_url)/health` says `ok` for each thing it needs. `claude` not ok: look at the login attempts for the rule in the Claude Console.
+
+**The first time,** `apply` starts Google's example page as a stand-in, since there's no server to run before the first release.
+
 ## What's in it
 
 | File | What |
@@ -95,9 +113,8 @@ Done by hand in the [Claude Console](https://platform.claude.com), after the fir
 | `versions.tf` | Which tools, and where Terraform's memory is |
 | `variables.tf` | What you can choose, with defaults |
 | `project.tf` | Services switched on, Firestore, a place for the packed server, the budget |
+| `cloud-run.tf` | The server: who's invited, limits, which Claude, at most one running |
 | `identities.tf` | The server's and the release workflow's accounts, and what they may do |
 | `outputs.tf` | What the release workflow will need |
-
-Cloud Run itself isn't here yet: it needs a packed server to run. That comes with the first release.
 
 What this costs with nobody using it: about nothing. Firestore, the budget and the accounts are free at our size, and stored packages cost at most a few cents.

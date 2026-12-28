@@ -2,8 +2,9 @@
 #   0. type check and run the tests; a failure stops the release
 #   1. work out the next version from the last v* tag
 #   2. build with that version (shown on the App page, and the offline cache name)
-#   3. deploy dist/ to GitHub Pages
-#   4. create the tag and a GitHub release with generated notes
+#   3. release the server on Cloud Run, if it's set up (docs/google-cloud.md); first, since the app needs it
+#   4. deploy dist/ to GitHub Pages
+#   5. create the tag and a GitHub release with generated notes
 #
 # Versioning (semver): every release bumps the patch number.
 # Put #minor or #major in any commit message or PR title since the last release
@@ -83,8 +84,52 @@ jobs:
         with:
           path: dist
 
-  deploy:
+  # Without a stored key: Google trusts GitHub's word that this is our main branch.
+  # Skipped until the repository's variables are set.
+  server:
     needs: build
+    if: vars.GCP_PROVIDER != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      IMAGE: ${{ vars.GCP_IMAGES }}/server:${{ needs.build.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_PROVIDER }}
+          service_account: ${{ vars.GCP_RELEASE_ACCOUNT }}
+
+      # GCP_IMAGES looks like europe-north2-docker.pkg.dev/<project>/server
+      - name: Where to
+        run: |
+          IFS=/ read -r host project _ <<< "$IMAGE"
+          echo "HOST=$host" >> "$GITHUB_ENV"
+          echo "CLOUDSDK_CORE_PROJECT=$project" >> "$GITHUB_ENV"
+          echo "CLOUDSDK_RUN_REGION=${host%-docker.pkg.dev}" >> "$GITHUB_ENV"
+
+      - name: Pack and upload
+        run: |
+          gcloud auth configure-docker "$HOST" --quiet
+          docker build -f server/Dockerfile -t "$IMAGE" .
+          docker push "$IMAGE"
+
+      - name: Start it next to the one in use
+        run: gcloud run services update server --image "$IMAGE" --no-traffic --tag next --quiet
+
+      - name: Can it reach Claude and Firestore?
+        run: |
+          url=$(gcloud run services describe server --format=json | jq -r '.status.traffic[] | select(.tag == "next") | .url')
+          curl -sS --retry 5 --retry-all-errors --retry-delay 5 --max-time 60 --fail-with-body "$url/health"
+
+      - name: Switch over
+        run: gcloud run services update-traffic server --to-latest --quiet
+
+  deploy:
+    needs: [build, server]
+    if: ${{ !failure() && !cancelled() }}
     runs-on: ubuntu-latest
     permissions:
       pages: write
@@ -98,7 +143,7 @@ jobs:
 
   release:
     needs: [build, deploy]
-    if: needs.build.outputs.existing != 'true'
+    if: ${{ !failure() && !cancelled() && needs.build.outputs.existing != 'true' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write

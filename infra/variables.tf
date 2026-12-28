@@ -37,3 +37,32 @@ variable "github_repository_id" {
   type        = string
   default     = "1503054504" # gregerhalltorp/gym-log
 }
+
+variable "invited" {
+  description = "Who may ask for programs: the addresses they log in to Google with."
+  type        = list(string)
+}
+
+variable "origins" {
+  description = "The addresses the app is served from."
+  type        = list(string)
+  default     = ["https://gregerhalltorp.github.io"]
+}
+
+variable "daily_limit" {
+  description = "How many programs or changes a day, for one person and for everybody together."
+  type = object({
+    per_person = number
+    everybody  = number
+  })
+  default = {
+    per_person = 20
+    everybody  = 30
+  }
+}
+
+variable "model" {
+  description = "Which Claude to ask."
+  type        = string
+  default     = "claude-sonnet-5-6"
+}

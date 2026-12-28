@@ -42,7 +42,18 @@ describe('getting in', () => {
     const { server } = setUp(), preflight = (origin: string) => ({ url: 'https://server.example/v1/programs', method: 'OPTIONS', headers: new Map([['origin', origin]]) }) as unknown as Request;
     const from = async (origin: string) => (await server(preflight(origin))).headers.get('access-control-allow-origin');
     expect([await from('https://app.example'), await from('https://evil.example')]).toEqual(['https://app.example', null]);
-    expect(await (await server(new Request('https://server.example/health'))).text()).toBe('ok');
+  });
+  test('health says what it can reach, without looking every time', async () => {
+    let looks = 0, up = false;
+    const { call, clock } = setUp(undefined, { checks: { claude: async () => { looks++; if (!up) throw new TypeError('down'); }, store: async () => {} } });
+    const quiet = console.error; console.error = () => {};
+    expect(await call('/health', undefined, null)).toEqual({ status: 503, json: { claude: 'TypeError', store: 'ok' } });
+    console.error = quiet;
+    up = true;
+    expect((await call('/health', undefined, null)).status).toBe(503);
+    expect(looks).toBe(1);
+    clock.now += 61_000;
+    expect(await call('/health', undefined, null)).toEqual({ status: 200, json: { claude: 'ok', store: 'ok' } });
   });
 });
 

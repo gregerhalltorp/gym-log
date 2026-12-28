@@ -27,6 +27,17 @@ resource "google_firestore_database" "main" {
   depends_on = [google_project_service.on]
 }
 
+# Answers and daily counts say themselves when they've expired. Firestore removes them within a day or so.
+resource "google_firestore_field" "expires" {
+  for_each = toset(["counts", "results"])
+
+  database   = google_firestore_database.main.name
+  collection = each.value
+  field      = "expires"
+
+  ttl_config {}
+}
+
 # The server, packed for Cloud Run. Old versions are thrown away.
 resource "google_artifact_registry_repository" "server" {
   repository_id = "server"

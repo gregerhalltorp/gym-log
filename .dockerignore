@@ -1,0 +1,8 @@
+# Only what server/Dockerfile copies.
+*
+!package.json
+!bun.lock
+!tsconfig.json
+!src
+!server
+**/tests
