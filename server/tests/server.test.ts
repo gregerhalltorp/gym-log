@@ -29,6 +29,8 @@ describe('getting in', () => {
     const { call, asked } = setUp();
     expect(await call('/v1/programs', make(), null)).toEqual({ status: 401, json: { error: 'login' } });
     expect((await call('/v1/programs', make(), 'nonsense')).status).toBe(401);
+    expect(await call('/v1/me')).toEqual({ status: 200, json: { email: 'Me@example.com' } });
+    expect(await call('/v1/me', undefined, 'stranger')).toEqual({ status: 403, json: { error: 'not-invited' } });
     expect(await call('/v1/programs', make(), 'stranger')).toEqual({ status: 403, json: { error: 'not-invited' } });
     expect(asked()).toBe(0);
   });

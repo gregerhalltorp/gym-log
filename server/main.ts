@@ -7,6 +7,7 @@
 //   PORT               default 8080
 
 import { claudeApi } from './claude-api';
+import { firebaseAuth } from './firebase-auth';
 import { createServer } from './server';
 import { MemoryStore } from './store';
 
@@ -15,6 +16,7 @@ if (process.env.K_SERVICE) throw new Error('This starts the version for your own
 const { ANTHROPIC_API_KEY: key, MODEL: model, EFFORT } = process.env, port = Number(process.env.PORT) || 8080;
 const effort = (['low', 'medium', 'high'] as const).find(e => e === EFFORT);
 if (EFFORT && !effort) throw new Error('EFFORT has to be low, medium or high.');
+const loggedIn = firebaseAuth(process.env.PROJECT ?? 'trana-geggas');
 let ask: Parameters<typeof createServer>[0]['ask'];
 if (key) ({ ask } = claudeApi({ apiKey: key }, model ?? 'claude-sonnet-5-6', effort));
 else {
@@ -26,8 +28,8 @@ Bun.serve({
   port, hostname: '127.0.0.1', // only this computer
   idleTimeout: 255, // an answer can take minutes
   fetch: createServer({
-    // No login here: the token "dev" is you.
-    auth: async token => (token === 'dev' ? { id: 'dev', email: 'dev@localhost' } : null), invited: ['dev@localhost'],
+    // The token "dev" is you, and so is anyone logged in to the app: only this computer gets here.
+    auth: async token => (token === 'dev' || await loggedIn(token) ? { id: 'dev', email: 'dev@localhost' } : null), invited: ['dev@localhost'],
     store: new MemoryStore(), ask, limits: { perPerson: 50, everybody: 50 },
     origins: ['http://localhost:5173', 'http://localhost:4173'],
     log: line => console.log(JSON.stringify(line)),

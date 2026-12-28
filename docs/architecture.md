@@ -54,6 +54,11 @@ src/
       find.ts             rules: search, movement and equipment filters
       bank.ts             rules: the draft, new exercises and their ids, muscles, in use, alternatives shown
       alternatives.ts     rules: similarity and alternatives (also used by Train)
+    account/              Solid. Logging in with Google, shown on the App page (docs/google-cloud.md)
+      index.ts  AccountPanel.tsx  PrivacyNotice.tsx  account.css
+      account.ts          who's logged in, and proof of it for the server
+      google.ts  firebase.ts   rules: Google's page and its answer; Firebase's two requests
+      config.ts           which app we are; public
     backup/               Solid. App page: export, import, version line
       index.ts  Backup.tsx  backup.css
       backup-file.ts      rules: the file format, reading and merging an import

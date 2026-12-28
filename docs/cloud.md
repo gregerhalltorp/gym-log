@@ -79,7 +79,7 @@ app (GitHub Pages)                    server (Cloud Run)                Claude A
 1. **Try Haiku** (done 28 Dec, see `docs/program-generation.md`: good for ordinary requests, but four times slower than Sonnet and a bit weaker, so Sonnet it is) on the test requests (`bun run generate --model haiku`). It costs a twentieth of Sonnet. If it's good enough, that changes what we can afford.
 2. ~~**Server on your computer:** the endpoints, limits and tests. `ask` through the Claude API.~~ Done.
 3. **Google Cloud:** the project and Terraform (`infra/`, created 28 Dec) and the server's cloud version are done. Left: the first release. The server answers only you.
-4. **Login and privacy notice** in the app.
+4. **Login and privacy notice** in the app: built 28 Dec, on the App page. Saying yes to the notice comes with the form in step 5, where it's needed. The text is a draft; have it checked before anyone but invited people use it.
 5. **The form and the suggestion.**
 6. **Changing a program,** with undo.
 
