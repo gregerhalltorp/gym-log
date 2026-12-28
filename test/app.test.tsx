@@ -166,6 +166,16 @@ describe('app routes with history', () => {
   });
 });
 
+test('asking for a change opens it for the program on screen', async () => {
+  dispose();
+  await start('/program/programs');
+  await tap('#prpick [data-p="hinge-focus"]');
+  await tap('#predit [data-a="change"]');
+  expect(url()).toBe('/program/change/hinge-focus');
+  expect($('#cform h2')!.textContent).toBe('Change Hinge focus');
+  expect(activeTab()).toEqual(['program']);
+});
+
 describe('a new install', () => {
   test('Train points to making a program or importing; a new program can be trained', async () => {
     await start('/', () => {}, newData());

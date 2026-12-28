@@ -4,8 +4,9 @@ import { exampleData } from '../../../../test/fixtures/programs';
 import { fakeContext } from '../../../../test/fake-context';
 import { screen, type Screen } from '../../../../test/screen';
 import { upperLower } from '../../generate/tests/answers';
-import { createAsking } from '../asking';
-import { create } from '../Suggest';
+import { askForPrograms } from '../asking';
+import { createParts } from '../parts';
+import { createSuggest } from '../Suggest';
 import type { Account } from '@features/account';
 
 let view: Screen;
@@ -18,13 +19,13 @@ function setUp(loggedIn = true) {
   window.scrollTo = () => {};
   const [email, setEmail] = createSignal<string | null>(loggedIn ? 'me@example.com' : null), bodies: any[] = [], went: string[] = [], fake = fakeContext(exampleData());
   let stored = '';
-  const asking = createAsking({
+  const asking = askForPrograms({
     storage: { getItem: () => stored, setItem: (_, v) => { stored = v; } }, person: () => ({ catalogue: 2, exercises: [], removed: [], limits: [] }),
     async send(_, body) { bodies.push(body); return { status: 200, answer: { status: 'done', kind: 'programs', answer: { ...upperLower(), summary: 'Four days.', missing: ['No muscle-ups.'] }, warnings: [] } }; },
     now: Date.now, newId: () => `q${bodies.length}`, wait: async () => {}, onAnswer: () => {},
   });
   const account = { email, busy: createSignal(false)[0], problem: createSignal('')[0], logIn: (back: string) => went.push(back) } as unknown as Account;
-  view = screen(create(fake.ctx, { account, asking }));
+  view = screen(createSuggest(createParts(fake.ctx, { account, asking })));
   view.show();
   return { fake, bodies, went, setEmail, stored: () => stored };
 }

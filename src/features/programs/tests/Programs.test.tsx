@@ -219,3 +219,37 @@ describe('programs that change elsewhere while there are unsaved changes here', 
     expect(data().programs['squat-focus']).toMatchObject({ name: 'Legs', archived: true });
   });
 });
+
+describe('after a change that was asked for', () => {
+  beforeEach(() => {
+    view!.hide();
+    fake.ctx.update(d => {
+      const p = d.programs['squat-focus']!;
+      p.previous = { name: p.name, slots: p.slots.map(s => ({ ...s })), wish: 'shorter', at: Date.UTC(2026, 11, 28, 12) };
+      p.name = 'Short squats';
+      p.slots = p.slots.slice(0, 3);
+    });
+    view!.show(); flush();
+  });
+  test('it can go back to how it was, saved at once', () => {
+    expect($('#prprev').textContent).toContain('28 Dec: “shorter”');
+    click('[data-a="goback"]');
+    const p = data().programs['squat-focus']!;
+    expect([p.name, p.slots.length, 'previous' in p]).toEqual(['Squat focus', 6, false]);
+    expect([exercises().length, !!$('#prprev')]).toEqual([6, false]);
+  });
+  test('or be kept; an ordinary edit doesn’t lose the way back', () => {
+    type('#prname', 'Quick squats');
+    expect($<HTMLButtonElement>('[data-a="goback"]').disabled).toBe(true);
+    expect($<HTMLButtonElement>('[data-a="change"]').disabled).toBe(true);
+    click('#prsave');
+    expect(data().programs['squat-focus']!.previous!.name).toBe('Squat focus');
+    click('[data-a="keep"]');
+    expect([data().programs['squat-focus']!.name, 'previous' in data().programs['squat-focus']!, !!$('#prprev')]).toEqual(['Quick squats', false, false]);
+  });
+  test('asking for a change is for the program on screen', () => {
+    click('#prpick [data-p="hinge-focus"]');
+    click('[data-a="change"]');
+    expect(fake.went.at(-1)).toEqual(['change', { program: 'hinge-focus' }]);
+  });
+});

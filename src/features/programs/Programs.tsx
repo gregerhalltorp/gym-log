@@ -12,6 +12,7 @@ import type { Data, Program } from '@shared/types';
 import { alternatives, emptyQuery, ExerciseFinder, type Query } from '@features/exercises';
 import { MuscleMap } from '@features/muscles';
 import { muscleLoads, plannedWork } from '@shared/muscle-load';
+import { dateLabel, ymd } from '@shared/format';
 import { verdict, verdictText } from '@shared/limits';
 import * as E from './editor';
 import { SlotEditor } from './SlotEditor';
@@ -78,6 +79,14 @@ export function create(ctx: AppContext): Slice {
         setCurrent(id);
       }}>Undo</button>
     </>, 10_000);
+  }
+
+  /** After trying a change that was asked for: go back to how the program was, or keep it. Saved at once. */
+  function settle(id: string, back: boolean): void {
+    const ok = ctx.update(d => { const p = d.programs[id]; if (p && back) E.goBack(p); else if (p) delete p.previous; });
+    setPicking(null);
+    if (ok) catchUp();
+    setStatus(ok ? (back ? 'It’s back to how it was' : '') : 'Couldn’t save on this device');
   }
 
   const hasSessions = (id: string) => Object.values(data().sessions).some(s => s.program === id);
@@ -158,7 +167,22 @@ export function create(ctx: AppContext): Slice {
                   <button class="btn" data-a="muscles" aria-expanded={showMuscles() ? 'true' : 'false'} onClick={() => setShowMuscles(s => !s)}>
                     {showMuscles() ? 'Hide muscles' : 'Show muscles'}
                   </button>
+                  <Show when={!p().archived && p().slots.length}>
+                    <button class="btn" data-a="change" disabled={changed()} onClick={() => ctx.navigate('change', { program: p().id })}>Ask for a change</button>
+                    <Show when={changed()}><span class="stat">Save or discard first</span></Show>
+                  </Show>
                 </div>
+                <Show when={p().previous}>
+                  {old => (
+                    <div class="panel" id="prprev">
+                      <p>Changed {dateLabel(ymd(new Date(old().at)))}: “{old().wish}”</p>
+                      <div class="acts">
+                        <button class="btn" data-a="goback" disabled={changed()} onClick={() => settle(p().id, true)}>Go back to how it was</button>
+                        <button class="btn" data-a="keep" disabled={changed()} onClick={() => settle(p().id, false)}>Keep it like this</button>
+                      </div>
+                    </div>
+                  )}
+                </Show>
                 {/* Follows the draft, so a change shows before it's saved. */}
                 <Show when={showMuscles()}>
                   <div class="panel" id="prmuscles">

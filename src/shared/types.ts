@@ -98,6 +98,8 @@ export interface Program {
   order: number;
   slots: Slot[];
   archived: boolean;
+  /** How it was before the last change that was asked for, so it can be tried out and undone. */
+  previous?: { name: string; slots: Slot[]; wish: string; at: number };
 }
 
 /** One logged set. `r` is reps, seconds or metres, depending on the exercise. */
