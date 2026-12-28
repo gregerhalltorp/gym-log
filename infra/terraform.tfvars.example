@@ -1,5 +1,10 @@
 # Copy to terraform.tfvars and fill in.
-project             = "trana-something"
-billing_account     = "000000-000000-000000"
-claude_organization = "00000000-0000-0000-0000-000000000000"
-claude_workspace    = "wrkspc_something"
+project         = "trana-something"
+billing_account = "000000-000000-000000"
+
+claude = {
+  organization = "00000000-0000-0000-0000-000000000000"
+  workspace    = "wrkspc_something"
+  account      = "svac_something"
+  rule         = "fdrl_something"
+}

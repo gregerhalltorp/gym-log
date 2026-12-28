@@ -18,7 +18,7 @@ One secret may come later: logging in with Google in the app may need a client s
 
 ## Before the first time
 
-Install [Terraform](https://developer.hashicorp.com/terraform/install) (1.11 or later), [gcloud](https://cloud.google.com/sdk/docs/install) and [ant](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart#installation), Claude's command line tool.
+Install [Terraform](https://developer.hashicorp.com/terraform/install) (1.11 or later) and [gcloud](https://cloud.google.com/sdk/docs/install).
 
 **1. The project.** Its id has to be unique in the whole world and can't be changed. Pick one, such as `gym-log-` and a few characters.
 
@@ -50,15 +50,7 @@ gcloud storage buckets create gs://$PROJECT-terraform --location=europe-north2 \
 gcloud storage buckets update gs://$PROJECT-terraform --versioning
 ```
 
-**4. Claude.** You need an organization in the [Claude Console](https://platform.claude.com), where you're admin. Its id is under Settings → Organization.
-
-```
-ant auth login --profile admin --scope org:admin
-```
-
-This is an admin login, so run `ant profile activate default` when you're done.
-
-**5. Your values.** Copy `infra/terraform.tfvars.example` to `infra/terraform.tfvars` and fill it in. Git ignores it.
+**4. Your values.** Copy `infra/terraform.tfvars.example` to `infra/terraform.tfvars` and fill it in. Git ignores it. The ids under `claude` come from the next section; leave them as they are until then.
 
 ## Creating and changing things
 
@@ -74,6 +66,28 @@ terraform apply      # shows the plan again and asks first
 - **Commit `infra/.terraform.lock.hcl`** after the first `init`, so everybody gets the same versions.
 - **Afterwards, set a spending limit** for the workspace `gym-log` in the Claude Console. The budget in Google only covers Google, and only sends mail.
 
+## The server's access to Claude
+
+Done by hand in the [Claude Console](https://platform.claude.com), after the first apply, since it needs the server's account in Google. There is a Terraform provider for it, but Claude's API refuses it for an individual organization (tried 28 Dec: 403 and 404). The Console allows it.
+
+1. **A workspace** of its own, so that its cost and spending limit are separate.
+2. **The number of the server's account** in Google:
+   ```
+   gcloud iam service-accounts describe server@$PROJECT.iam.gserviceaccount.com --format='value(uniqueId)'
+   ```
+3. **[Workload identity](https://platform.claude.com/keys/workload-identity) → Connect workload → Google Cloud:**
+
+   | Field | Value |
+   |---|---|
+   | Audience | `https://api.anthropic.com` |
+   | Service account unique ID (`sub`) | the number above; never reused, so nobody else can become our server |
+   | Email | `server@<project>.iam.gserviceaccount.com` |
+   | Workspace | the one from 1 |
+   | Scope | `workspace:inference`: may ask Claude questions, nothing else |
+   | Token lifetime | 600 seconds |
+
+4. **Put the ids in `terraform.tfvars`,** under `claude`: the organization, the workspace (`wrkspc_…`), the service account (`svac_…`) and the rule (`fdrl_…`). They aren't secret: without Google vouching for the server they open nothing.
+
 ## What's in it
 
 | File | What |
@@ -82,7 +96,6 @@ terraform apply      # shows the plan again and asks first
 | `variables.tf` | What you can choose, with defaults |
 | `project.tf` | Services switched on, Firestore, a place for the packed server, the budget |
 | `identities.tf` | The server's and the release workflow's accounts, and what they may do |
-| `claude.tf` | The server's access to Claude |
 | `outputs.tf` | What the release workflow will need |
 
 Cloud Run itself isn't here yet: it needs a packed server to run. That comes with the first release.

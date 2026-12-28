@@ -10,19 +10,14 @@ variable "billing_account" {
   type        = string
 }
 
-variable "claude_organization" {
-  description = "The organization's id in the Claude Console."
-  type        = string
-}
-
-variable "claude_workspace" {
-  description = "The id of Träna's own workspace in the Claude Console."
-  type        = string
-
-  validation {
-    condition     = startswith(var.claude_workspace, "wrkspc_")
-    error_message = "Use the workspace's id, which starts with wrkspc_, not its name."
-  }
+variable "claude" {
+  description = "How the server gets in to Claude. Made by hand in the Claude Console, see docs/google-cloud.md. Not secret."
+  type = object({
+    organization = string
+    workspace    = string # wrkspc_…
+    account      = string # svac_…
+    rule         = string # fdrl_…
+  })
 }
 
 variable "region" {

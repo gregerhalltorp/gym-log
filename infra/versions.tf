@@ -1,4 +1,4 @@
-# Everything Träna has in Google Cloud, and its access to Claude.
+# Everything Träna has in Google Cloud.
 # How to use it: docs/google-cloud.md
 
 terraform {
@@ -8,10 +8,6 @@ terraform {
     google = {
       source  = "hashicorp/google"
       version = "~> 7.0"
-    }
-    anthropic = {
-      source  = "anthropics/anthropic"
-      version = "~> 0.5.1" # beta: a new 0.x may change things
     }
   }
 
@@ -29,8 +25,4 @@ provider "google" {
   # Count our calls on this project, also those to services that aren't in a project.
   user_project_override = true
   billing_project       = var.project
-}
-
-provider "anthropic" {
-  organization_id = var.claude_organization
 }
