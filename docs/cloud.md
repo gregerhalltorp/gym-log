@@ -123,8 +123,31 @@ Sources: [Garmin's levels](https://developerportal.garmin.com/developer-programs
 | `store.ts`, `firestore-store.ts` | Counts, results and usage: in memory on your computer, in Firestore in the cloud |
 | `firebase-auth.ts` | Is the login token real, and from our own app |
 | `claude-api.ts` | `ask` through the Claude API, with a key or with Google vouching |
-| `main.ts` | Starts it on your own computer. Refuses to run in the cloud, since anyone gets in |
+| `local.ts` | Starts it on your own computer. Refuses to run in the cloud, since anyone gets in |
 | `cloud.ts`, `Dockerfile` | Starts it on Cloud Run |
+
+### What happens when you ask for a program
+
+A change to a program goes the same way, with `askForChange`, `readChange` and `changeProgram` instead.
+
+| Step | Where |
+|---|---|
+| 1. The app sends the form, the person's limits and own exercises, an id for the question and the login token. It keeps the question on the phone, and asks again until there's an answer | `suggest/Suggest.tsx` `submit`, `suggest/asking.ts` `run`, `generate/person.ts` `personOf`, `account/account.ts` `send` |
+| 2. The server checks who's asking, that they're invited, the form of the request and the privacy notice | `server.ts` `route`, `whoIs`, `answer`; `firebase-auth.ts`; `read-body.ts` |
+| 3. It looks for the id. Known: that result is the reply, and nothing more happens. New: it checks the daily limits, counts the question and notes "working", all in one transaction | `firestore-store.ts` `begin` |
+| 4. It leaves out exercises that don't suit the person, writes the prompt and asks Claude | `server.ts` `make`; `generate/generate.ts`, `offer.ts`, `prompt.ts`; `claude-api.ts` |
+| 5. It checks the answer. Errors give one more try, with what was wrong; warnings are only passed on | `generate.ts` `askUntilRight`, `check.ts` |
+| 6. It saves the result and the tokens used, and replies. The app keeps the suggestion until it's used or thrown away | `server.ts` `answer`; `firestore-store.ts` `finish`, `addUsage` |
+
+### Which code actually runs
+
+`createServer` in `server.ts` gets its parts as parameters, so "go to definition" on `ask` or `store` leads to a type. Look where the parts are put together instead:
+
+| Running | Put together in | `ask` | `store` |
+|---|---|---|---|
+| In the cloud | `cloud.ts` | `claude-api.ts` | `firestore-store.ts` |
+| On your computer | `local.ts` | `scripts/claude-code.ts`, or `claude-api.ts` with a key | `MemoryStore` in `store.ts` |
+| In the tests | `tests/server.test.ts` | a made-up answer | `MemoryStore` |
 
 What the app and the server say to each other is in `src/features/generate/api.ts`, which both use. `person.ts` picks what's sent: your limits, your own exercises and marks. Not your notes or sessions.
 

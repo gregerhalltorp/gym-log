@@ -1,6 +1,6 @@
 // The two flows, making programs and changing one: filter, ask, check, and ask once more if
-// something was wrong. Who answers is up to the caller: `ask` calls Claude Code in the
-// script, and will call our server in the app.
+// something was wrong. Who answers is up to the caller: `ask` is Claude's API on the server
+// in the cloud, and Claude Code in the script.
 
 import type { Data, Program } from '@shared/types';
 import type { ChangeAnswer } from './change-apply';
