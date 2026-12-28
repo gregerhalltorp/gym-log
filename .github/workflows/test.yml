@@ -20,3 +20,20 @@ jobs:
       - run: bun run typecheck
       - run: bun test
       - run: bun run build
+
+  # Only reads the files: no login, and nothing in Google Cloud is touched.
+  infra:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: infra
+    steps:
+      - uses: actions/checkout@v5
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: ~1.15.0
+      - run: terraform fmt -check -diff
+      - run: terraform init -backend=false
+      - run: terraform validate

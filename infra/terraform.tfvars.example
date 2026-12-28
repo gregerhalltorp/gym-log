@@ -1,0 +1,4 @@
+# Copy to terraform.tfvars and fill in.
+project             = "gym-log-something"
+billing_account     = "000000-000000-000000"
+claude_organization = "00000000-0000-0000-0000-000000000000"

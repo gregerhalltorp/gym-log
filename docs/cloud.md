@@ -8,7 +8,7 @@ Google Cloud is chosen (27 Dec). The load will be small for a long time, but it'
 
 | Stage | What you get | Needs |
 |---|---|---|
-| **1. Server and start page** | Programs made and changed by asking, in the app | Login, a server that keeps the API key |
+| **1. Server and start page** | Programs made and changed by asking, in the app | Login, a server that may ask Claude |
 | **2. Account and sync** | Programs, sessions and settings stored with your account; the same on every phone | Stage 1's login |
 | **3. Native apps** | Android and iPhone apps with the same functions | Stage 2, or each app has its own data |
 | **4. Running** | Running sessions and programs next to strength | New kinds of sessions in the data model |
@@ -52,18 +52,19 @@ app (GitHub Pages)                    server (Cloud Run)                Claude A
 | The server | Cloud Run, stops completely when unused | Free |
 | Login | Firebase Authentication, with Google | Free |
 | Usage counts, saved results | Firestore | Free |
-| The API key | Secret Manager | Free, or a few cents |
+| Access to Claude | No API key: Google vouches for the server (`docs/google-cloud.md`) | Free |
 | The model | Claude API with Sonnet 5.6, on the API credit from the Max plan | About $0.08 per program (estimate) |
 
-- **Where:** Stockholm if Cloud Run and Firestore are both there, otherwise Finland. Firestore's location can't be changed later, so check before creating it.
-- **The Google credit doesn't pay for Claude.** It's for Google's own services, and we hardly use any. It also runs out after 90 days, and then things stop unless the account is upgraded to a paid one.
+- **Where:** Stockholm (`europe-north2`). Cloud Run and Firestore are both there. Firestore's location can't be changed later.
+- **The Google credit doesn't pay for Claude.** It's for Google's own services, and we hardly use any.
 - **Before anyone else uses the app:** move the calls to Claude on Google Cloud with its EU endpoint, so health information stays in the EU. It costs 10% more, and is a new `ask` function, nothing else.
 
 ### Keeping it safe
 
 - **Login is always required** by the server, and to begin with only accounts on a list are let in. Yours.
 - **Limits:** a number of programs a day per person, and one for everybody together. Google's budget alerts only warn; they don't stop anything.
-- **A spending limit** for the key in the Claude Console, as the last line of defence.
+- **A spending limit** for Gym log's workspace in the Claude Console, as the last line of defence.
+- **No keys to leak:** the server, GitHub and Google recognise each other (`docs/google-cloud.md`).
 - **At most a couple of server instances,** so a mistake can't multiply.
 - **No health information in logs.** Log how long it took, how many tokens and whether it passed. Not the request.
 
@@ -77,7 +78,7 @@ app (GitHub Pages)                    server (Cloud Run)                Claude A
 
 1. **Try Haiku** (done 28 Dec, see `docs/program-generation.md`: good for ordinary requests, but four times slower than Sonnet and a bit weaker, so Sonnet it is) on the test requests (`bun run generate --model haiku`). It costs a twentieth of Sonnet. If it's good enough, that changes what we can afford.
 2. ~~**Server on your computer:** the endpoints, limits and tests. `ask` through the Claude API.~~ Done.
-3. **Google Cloud:** project, login, Terraform, first release. The server answers only you.
+3. **Google Cloud:** the project and Terraform (`infra/`, written 28 Dec, not created yet), then the server's cloud version and the first release. The server answers only you.
 4. **Login and privacy notice** in the app.
 5. **The form and the suggestion.**
 6. **Changing a program,** with undo.
@@ -108,7 +109,8 @@ Sources: [Garmin's levels](https://developerportal.garmin.com/developer-programs
 3. **Google login first, other OAuth logins later. No passwords,** so there are none to store or lose.
 4. **Terraform** for everything in Google Cloud.
 5. **If it goes public, asking for programs has to cost something.** So the server keeps how many tokens each person uses, per month and model, from the start. Tokens and not money, since prices change. How to charge is for later.
-6. **The Google account is already a paid one,** so nothing stops when the credit runs out on **2 February**. What stage 1 uses is nearly free anyway. The credit is best spent on trying what isn't: Postgres (Cloud SQL) next to Firestore, before stage 2's choice. Remove it before 2 February if it isn't chosen.
+6. **Gym log gets its own Google Cloud project** (28 Dec), and no API keys.
+7. **The Google account is already a paid one,** so nothing stops when the credit runs out on **2 February**. What stage 1 uses is nearly free anyway. The credit is best spent on trying what isn't: Postgres (Cloud SQL) next to Firestore, before stage 2's choice. Remove it before 2 February if it isn't chosen.
 
 ## The server so far
 

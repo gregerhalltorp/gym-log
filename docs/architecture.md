@@ -75,7 +75,8 @@ src/
       index.ts  Timer.tsx  timer.css
       countdown.ts        rules: seconds left, +30 s
   service-worker/sw.js    template; scripts/build-sw.ts fills in the version and offline list
-server/                   makes programs for the app and keeps the API key (docs/cloud.md); the app never imports it
+server/                   makes programs for the app by asking Claude (docs/cloud.md); the app never imports it
+infra/                    what's in Google Cloud, as Terraform (docs/google-cloud.md)
 test/
     checks the rules below
   solid-setup.ts          test preload: a DOM (happy-dom) and Solid's compiler for .tsx
