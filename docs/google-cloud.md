@@ -20,16 +20,16 @@ One secret may come later: logging in with Google in the app may need a client s
 
 Install [Terraform](https://developer.hashicorp.com/terraform/install) (1.11 or later) and [gcloud](https://cloud.google.com/sdk/docs/install).
 
-**1. The project.** Its id has to be unique in the whole world and can't be changed. Pick one, such as `gym-log-` and a few characters.
+**1. The project.** Its id has to be unique in the whole world and can't be changed. Pick one, such as `trana-` and a few characters.
 
 ```
 gcloud auth login
 gcloud billing accounts list          # the id is needed below
 
-export PROJECT=gym-log-something
+export PROJECT=trana-log-something
 export BILLING=000000-000000-000000
 
-gcloud projects create $PROJECT --name="Gym log"
+gcloud projects create $PROJECT --name="Trana"
 gcloud billing projects link $PROJECT --billing-account=$BILLING
 gcloud config set project $PROJECT
 gcloud services enable cloudresourcemanager.googleapis.com serviceusage.googleapis.com cloudbilling.googleapis.com
@@ -64,7 +64,7 @@ terraform apply      # shows the plan again and asks first
 - **Read the plan before saying yes.** The first one should only add things. Later, look for *destroy* and *must be replaced*.
 - **If the first apply fails** saying a service hasn't been used or is disabled: switching it on takes a few minutes. Wait and run it again; it carries on where it stopped.
 - **Commit `infra/.terraform.lock.hcl`** after the first `init`, so everybody gets the same versions.
-- **Afterwards, set a spending limit** for the workspace `gym-log` in the Claude Console. The budget in Google only covers Google, and only sends mail.
+- **Afterwards, set a spending limit** for the workspace `trana` in the Claude Console. The budget in Google only covers Google, and only sends mail.
 
 ## The server's access to Claude
 
