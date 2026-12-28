@@ -15,6 +15,16 @@ variable "claude_organization" {
   type        = string
 }
 
+variable "claude_workspace" {
+  description = "The id of Träna's own workspace in the Claude Console."
+  type        = string
+
+  validation {
+    condition     = startswith(var.claude_workspace, "wrkspc_")
+    error_message = "Use the workspace's id, which starts with wrkspc_, not its name."
+  }
+}
+
 variable "region" {
   description = "Where everything is. Firestore can't be moved afterwards."
   type        = string

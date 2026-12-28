@@ -2,3 +2,4 @@
 project             = "trana-something"
 billing_account     = "000000-000000-000000"
 claude_organization = "00000000-0000-0000-0000-000000000000"
+claude_workspace    = "wrkspc_something"

@@ -1,10 +1,8 @@
 # The server's access to Claude, without an API key: Google signs a note saying "this is the
 # server", and Claude's API swaps it for a pass that lasts ten minutes.
 
-# Its own workspace, so its cost and its spending limit are separate from everything else.
-resource "anthropic_workspace" "trana" {
-  name = "trana"
-}
+# The workspace is made by hand in the Claude Console: Claude's API doesn't let an individual
+# organization create one. It's separate so that its cost and spending limit are too.
 
 resource "anthropic_service_account" "server" {
   name        = "trana-server"
@@ -17,7 +15,7 @@ resource "anthropic_service_account" "server" {
 }
 
 resource "anthropic_workspace_service_account" "server" {
-  workspace_id       = anthropic_workspace.trana.id
+  workspace_id       = var.claude_workspace
   service_account_id = anthropic_service_account.server.id
   workspace_role     = "workspace_developer"
 }
@@ -43,7 +41,7 @@ resource "anthropic_federation_rule" "server" {
     service_account = { service_account_id = anthropic_service_account.server.id }
   }
 
-  workspace_id           = anthropic_workspace.trana.id
+  workspace_id           = var.claude_workspace
   oauth_scope            = "workspace:inference" # may ask Claude questions, nothing else
   token_lifetime_seconds = 600
 }
