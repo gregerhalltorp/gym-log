@@ -54,7 +54,7 @@ resource "google_artifact_registry_repository" "server" {
 # Only warns, by mail to whoever runs the billing account. It stops nothing.
 resource "google_billing_budget" "monthly" {
   billing_account = var.billing_account
-  display_name    = "Gym log"
+  display_name    = "Träna"
 
   budget_filter {
     projects = ["projects/${data.google_project.this.number}"]

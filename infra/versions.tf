@@ -1,4 +1,4 @@
-# Everything Gym log has in Google Cloud, and its access to Claude.
+# Everything Träna has in Google Cloud, and its access to Claude.
 # How to use it: docs/google-cloud.md
 
 terraform {
@@ -18,7 +18,7 @@ terraform {
   # What Terraform knows about is kept in a bucket. Its name is given to
   # "terraform init", since it can't be a variable.
   backend "gcs" {
-    prefix = "gym-log"
+    prefix = "trana"
   }
 }
 
