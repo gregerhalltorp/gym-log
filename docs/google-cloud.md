@@ -102,7 +102,7 @@ Both values are public. The `apiKey` only says which project a login belongs to.
 
 **If the app gets a new address** (a renamed repository, a domain of its own), add it in 4 and in `origins` in `infra/variables.tf`, or nobody can log in.
 
-How it works: the app goes to Google's page and comes back with a proof of who it is after the `#`. No popup, since those don't work in installed apps. Firebase swaps the proof for a login that lasts, and the server checks Firebase's signature. The login is kept on the device next to the log, never in a backup.
+How it works: the app goes to Google's page and comes back with a proof of who it is after the `#`. No popup, since those don't work in installed apps. Tried on Android and iPhone, from the home screen (28 Dec). Firebase swaps the proof for a login that lasts, and the server checks Firebase's signature. The login is kept on the device next to the log, never in a backup.
 
 ## Releases
 
@@ -128,7 +128,7 @@ They aren't secret. Without them the server is skipped and only the app is relea
 |---|---|
 | `versions.tf` | Which tools, and where Terraform's memory is |
 | `variables.tf` | What you can choose, with defaults |
-| `project.tf` | Services switched on, Firestore, a place for the packed server, the budget |
+| `project.tf` | Services switched on, Firestore and its rules (closed to browsers), a place for the packed server, the budget |
 | `cloud-run.tf` | The server: who's invited, limits, which Claude, at most one running |
 | `identities.tf` | The server's and the release workflow's accounts, and what they may do |
 | `outputs.tf` | What the release workflow will need |

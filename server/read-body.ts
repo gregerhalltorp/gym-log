@@ -1,7 +1,7 @@
 // Is what came in a request in our form? Everything from outside passes here before it's
 // used: right types, known values, and sizes that keep one request from costing a fortune.
 
-import type { ChangeBody, MakeBody, Person } from '@features/generate';
+import type { ChangeBody, GeneratedProgram, GeneratedSlot, MakeBody, Person } from '@features/generate';
 import { EQUIPMENT, JOINTS, MEASURES, MUSCLES, PATTERNS, POSITIONS } from '@shared/data';
 import type { Exercise, Limit, Program, Slot } from '@shared/types';
 
@@ -50,13 +50,15 @@ const person = object<Person>({ catalogue: whole(0, 1000), exercises: list(exerc
 const equipment: Reader<MakeBody['request']['equipment']> = (v, at) => (v === 'gym' ? v : list(oneOf(EQUIPMENT), EQUIPMENT.length)(v, at));
 const WORDS = 1000, minutes = whole(15, 180);
 
+const suggested = object<GeneratedProgram>({ name: text(80), slots: list(object<GeneratedSlot>({ exercise: id, sets: whole(1, 50), from: whole(0, 1000), to: whole(0, 1000), rest: whole(0, 900), why: text(400) }), 40) });
+
 export const readMake: Reader<MakeBody> = object<MakeBody>({
   id, privacy: whole(0, 1000), person,
   request: object<MakeBody['request']>({
     days: whole(1, 6), minutes, goal: oneOf(['general', 'muscle', 'strength'] as const),
     purpose: maybe(object({ activity: oneOf(['running', 'cross-country-skiing'] as const), phase: oneOf(['build', 'keep'] as const) })),
     split: oneOf(['any', 'full-body', 'upper-lower', 'push-pull-legs'] as const), level, equipment,
-    focus: list(oneOf(MUSCLES), MUSCLES.length), wishes: text(WORDS),
+    focus: list(oneOf(MUSCLES), MUSCLES.length), wishes: text(WORDS), again: maybe(object<NonNullable<MakeBody['request']['again']>>({ comment: text(WORDS), programs: list(suggested, 6) })),
   }),
 });
 

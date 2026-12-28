@@ -50,3 +50,7 @@ The scoring is also what program generation needs later, to check that a suggest
 
 - **Program tab → Programs:** a "Show muscles" button under the program's name folds the map out. It follows the draft, so it changes as you add, remove or swap exercises, before you save.
 - **Finish summary:** shown straight away under the summary line.
+
+## A whole week
+
+The scale above is for one workout. A week adds up to so much more that nearly everything would be darkest, so a suggestion for a week uses its own: under 4, 4–7, 7–10, 10–13, and 13 hard sets or more (28 Dec).

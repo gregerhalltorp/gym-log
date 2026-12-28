@@ -71,7 +71,12 @@ src/
     progress/             Solid. An exercise over time, shown by Train's cards and the exercise form
       index.ts  ProgressChart.tsx  progress.css
       progress.ts         rules: a point per session, the axis, where points go
-    generate/             programs made with an LLM (no screen yet; used by scripts/ and server/; docs/program-generation.md)
+    generate/             programs made with an LLM (used by suggest/, scripts/ and server/; docs/program-generation.md)
+    suggest/              Solid. Asking for programs: the form, waiting, the suggestion
+      index.ts  Suggest.tsx  FormView.tsx  SuggestionView.tsx  suggest.css
+      form.ts             rules: the form, and the request it becomes
+      asking.ts           rules: asking the server until there's an answer, also after a restart
+      use.ts              rules: from a suggestion to programs of your own
     muscles/              Solid. The muscle map, shown by Programs and Train's finish summary
       index.ts  MuscleMap.tsx  muscles.css
       load.ts             rules: colour steps, which muscles to name

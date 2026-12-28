@@ -14,6 +14,7 @@ import * as history from '@features/history';
 import * as programs from '@features/programs';
 import * as exercises from '@features/exercises';
 import * as limits from '@features/limits';
+import * as suggest from '@features/suggest';
 import * as backup from '@features/backup';
 import * as updates from '@features/updates';
 import { App } from './App';
@@ -55,6 +56,7 @@ export function startApp(opts: StartOptions): { ctx: AppContext; dispose: () => 
     programs: programs.create(ctx),
     exercises: exercises.create(ctx),
     limits: limits.create(ctx),
+    suggest: suggest.create(ctx),
     app: backup.create(ctx),
   };
   if (opts.updates !== false) updates.mount(ctx);

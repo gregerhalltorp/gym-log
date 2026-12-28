@@ -6,6 +6,7 @@ resource "google_project_service" "on" {
   for_each = toset([
     "artifactregistry.googleapis.com",
     "billingbudgets.googleapis.com",
+    "firebaserules.googleapis.com",
     "firestore.googleapis.com",
     "iam.googleapis.com",
     "iamcredentials.googleapis.com",
@@ -25,6 +26,37 @@ resource "google_firestore_database" "main" {
   delete_protection_state = "DELETE_PROTECTION_ENABLED"
 
   depends_on = [google_project_service.on]
+}
+
+# Browsers can ask Firestore directly, without our server. They get nothing: only the server
+# reads and writes here, with its own Google account, which these rules don't apply to.
+resource "google_firebaserules_ruleset" "closed" {
+  source {
+    files {
+      name    = "firestore.rules"
+      content = <<-EOT
+        rules_version = '2';
+        service cloud.firestore {
+          match /databases/{database}/documents {
+            match /{document=**} {
+              allow read, write: if false;
+            }
+          }
+        }
+      EOT
+    }
+  }
+
+  lifecycle {
+    create_before_destroy = true
+  }
+
+  depends_on = [google_firestore_database.main]
+}
+
+resource "google_firebaserules_release" "firestore" {
+  name         = "cloud.firestore"
+  ruleset_name = google_firebaserules_ruleset.closed.name
 }
 
 # Answers and daily counts say themselves when they've expired. Firestore removes them within a day or so.

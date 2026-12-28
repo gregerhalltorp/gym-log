@@ -11,11 +11,11 @@ const $ = (sel: string) => document.querySelector<HTMLElement>(sel);
 test('log in saves what’s being typed first; logged in shows who, and whether they’re invited', () => {
   const [email, setEmail] = createSignal<string | null>(null), [invited, setInvited] = createSignal<Invited>('unknown'), did: string[] = [];
   const account: Account = {
-    email, invited, busy: createSignal(false)[0], problem: createSignal('')[0], start: async () => {}, token: async () => null,
+    email, invited, busy: createSignal(false)[0], problem: createSignal('')[0], start: async () => {}, token: async () => null, send: async () => null,
     logIn: () => { did.push('login'); }, logOut: () => { did.push('logout'); }, checkInvited: async () => {},
   };
   const root = document.body.appendChild(document.createElement('div'));
-  dispose = render(() => <AccountPanel flush={() => did.push('flush')} account={account} />, root);
+  dispose = render(() => <AccountPanel flush={() => did.push('flush')} accepted={Date.UTC(2026, 11, 28, 12)} onTakeBack={() => did.push('back')} account={account} />, root);
   flush();
   $('#alogin')!.click();
   expect(did).toEqual(['flush', 'login']);
@@ -29,4 +29,7 @@ test('log in saves what’s being typed first; logged in shows who, and whether 
   expect($('#privacy')).toBeNull();
   $('#anotice')!.click(); flush();
   expect($('#privacy')!.textContent).toContain('This can say something about your health.');
+  expect($('#ayes')!.textContent).toContain('28 Dec');
+  $('#aback')!.click();
+  expect(did.at(-1)).toBe('back');
 });

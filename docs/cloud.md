@@ -80,7 +80,7 @@ app (GitHub Pages)                    server (Cloud Run)                Claude A
 2. ~~**Server on your computer:** the endpoints, limits and tests. `ask` through the Claude API.~~ Done.
 3. **Google Cloud:** the project and Terraform (`infra/`, created 28 Dec) and the server's cloud version are done. Left: the first release. The server answers only you.
 4. **Login and privacy notice** in the app: built 28 Dec, on the App page. Saying yes to the notice comes with the form in step 5, where it's needed. The text is a draft; have it checked before anyone but invited people use it.
-5. **The form and the suggestion.**
+5. **The form and the suggestion:** built 28 Dec (`src/features/suggest/`), under Program → Get a suggestion.
 6. **Changing a program,** with undo.
 
 Steps 1 and 2 need nothing from Google.
@@ -138,4 +138,4 @@ MODEL=claude-haiku-5-5 EFFORT=low …    another model, thinking less
 - **Asking again is safe.** Each question has an id made up by the app. The same id gives the same result, without asking Claude or counting twice, so a phone that lost its connection can just ask again.
 - **No answer doesn't count** towards the daily limit. Two answers that didn't pass the checks do, since they cost money.
 - **Results are kept for a week.**
-- **When the phone goes away while it works,** Cloud Run may pause the server, since nobody is waiting. It continues when the app asks how it went. So the app should keep asking every few seconds until there's an answer (step 5).
+- **When the phone goes away while it works,** Cloud Run may pause the server, since nobody is waiting. It continues when the app asks how it went. So the app asks again every three seconds until there's an answer, and carries on if it was closed meanwhile.

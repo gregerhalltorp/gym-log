@@ -97,11 +97,12 @@ export function create(ctx: AppContext): Slice {
                 </button>
               )}
             </For>
+            <button data-a="suggest" onClick={() => ctx.navigate('suggest')}>Get a suggestion</button>
             <button data-a="newprog" onClick={() => change(ps => { setCurrent(E.addProgram(ps)); })}>+ New program</button>
           </div>
         </div>
         <div id="predit">
-          <Show when={shown()} fallback={<p class="empty">No programs yet. Tap “+ New program” to make one.</p>}>
+          <Show when={shown()} fallback={<p class="empty">No programs yet. Tap “Get a suggestion”, or “+ New program” to make your own.</p>}>
             {p => (
               <>
                 <label class="lab">Program name

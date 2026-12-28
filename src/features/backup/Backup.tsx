@@ -88,7 +88,7 @@ export function create(ctx: AppContext): Slice {
           </div>
           <span class="stat" id="bstat" role="status">{status()}</span>
         </div>
-        <AccountPanel flush={() => ctx.flush()} />
+        <AccountPanel flush={() => ctx.flush()} accepted={ctx.data().settings.privacy?.at} onTakeBack={() => ctx.update(d => { delete d.settings.privacy; })} />
         <p class="ver" id="ver">Gym log · Version {appVersion()}</p>
       </>
     );

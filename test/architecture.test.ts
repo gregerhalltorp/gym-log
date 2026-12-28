@@ -129,8 +129,7 @@ test('every source file and stylesheet is used by the app (no leftovers)', () =>
   // Start where the page does: the script index.html loads.
   const entry = read('index.html').match(/<script type="module" src="\/([^"]+)"/)?.[1];
   expect(entry, 'index.html loads no module script').toBeDefined();
-  // The generate slice has no screen yet; remove it here when the app uses it (docs/program-generation.md).
-  const seen = reached(entry!, 'src/features/generate/index.ts');
+  const seen = reached(entry!);
   const typeOnly = new Set(['src/shared/types.ts', 'src/shared/context.ts']);
   for (const f of [...sourceFiles, ...cssFiles]) if (!typeOnly.has(f)) expect(seen.has(f), `${f} isn't used by the app`).toBe(true);
 });

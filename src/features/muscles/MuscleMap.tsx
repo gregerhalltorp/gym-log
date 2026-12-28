@@ -8,16 +8,18 @@ import { fmtNum } from '@shared/format';
 import type { Muscle } from '@shared/types';
 import { BACK, FRONT, HEIGHT, OUTLINE, WIDTH, type Shape } from './body';
 import type { Loads } from '@shared/muscle-load';
-import { mainly, step, STEPS } from './load';
+import { mainly, step, WEEK, WORKOUT } from './load';
 
 const nice = (m: Muscle) => (m[0]!.toUpperCase() + m.slice(1)).replace(/-/g, ' ');
 const sets = (score: number) => fmtNum(Math.round(score * 10) / 10);
 
-export function MuscleMap(props: { loads: Loads }) {
+/** `week`: the loads are for a whole week, which has its own scale. */
+export function MuscleMap(props: { loads: Loads; week?: boolean }) {
+  const scale = () => (props.week ? WEEK : WORKOUT);
   const [picked, setPicked] = createSignal<Muscle | null>(null);
   const load = (m: Muscle) => props.loads.muscles.find(x => x.muscle === m);
   const pick = (m: Muscle) => setPicked(p => (p === m ? null : m));
-  const names = createMemo(() => mainly(props.loads));
+  const names = createMemo(() => mainly(props.loads, scale()));
 
   /** One side of the body, drawn once and mirrored. */
   function Half(p: { shapes: readonly Shape[] }) {
@@ -26,7 +28,7 @@ export function MuscleMap(props: { loads: Loads }) {
         <path class="body" d={OUTLINE} />
         <For each={p.shapes}>
           {([muscle, d]) => (
-            <path d={d} data-muscle={muscle} class={['m', `m${step(load(muscle)?.score ?? 0)}`, { on: picked() === muscle }]} onClick={() => pick(muscle)} />
+            <path d={d} data-muscle={muscle} class={['m', `m${step(load(muscle)?.score ?? 0, scale())}`, { on: picked() === muscle }]} onClick={() => pick(muscle)} />
           )}
         </For>
       </>
@@ -70,8 +72,8 @@ export function MuscleMap(props: { loads: Loads }) {
         </Show>
       </p>
       <div class="scale">
-        <span>Hard sets</span>
-        <For each={STEPS}>{(label, i) => <span><i class={`m${i() + 1}`} />{label}</span>}</For>
+        <span>{scale().title}</span>
+        <For each={scale().labels}>{(label, i) => <span><i class={`m${i() + 1}`} />{label}</span>}</For>
       </div>
       <Show when={props.loads.unknown.length}>
         <p class="mute unknown">Not on the map, no muscles set: {props.loads.unknown.join(', ')}</p>
