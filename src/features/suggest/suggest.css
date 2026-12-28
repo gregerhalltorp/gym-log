@@ -36,4 +36,3 @@
 .waiting .bar i{display:block;height:100%;width:92%;background:var(--acc);animation:usual 35s cubic-bezier(.2,.7,.4,1)}
 @keyframes usual{from{width:2%}}
 .consent .privacy{border:0;padding:0}
-#toast .look{min-width:auto;padding:0 10px;font-size:16px;font-weight:600;text-decoration:underline;opacity:1}

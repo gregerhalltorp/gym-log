@@ -22,7 +22,7 @@ export function create(ctx: AppContext, parts: { account?: Account; asking?: Ask
     send: account.send, person: () => personOf(ctx.data()), now: Date.now, newId: () => crypto.randomUUID(), wait: ms => new Promise(r => setTimeout(r, ms)),
     onAnswer: () => {
       if (shown) window.scrollTo(0, 0);
-      else ctx.toast(<><span>Your suggestion is ready.</span><button class="x look" onClick={() => { hideToast(); ctx.navigate('suggest'); }}>Look</button></>);
+      else ctx.toast(<><span>Your suggestion is ready.</span><button class="x word" onClick={() => { hideToast(); ctx.navigate('suggest'); }}>Look</button></>);
     },
   });
   void asking.resume();

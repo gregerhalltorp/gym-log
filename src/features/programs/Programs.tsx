@@ -1,12 +1,14 @@
 // Programs screen (Program → Programs): edit programs and their exercise slots.
-// Changes are a draft (editor.ts) until Save. State lives here; SlotEditor only displays
+// Changes to a program are a draft (editor.ts) until Save; archiving, restoring and deleting
+// are done at once and can be undone from the notice. State lives here; SlotEditor only displays
 // one slot and reports changes.
 
 import './programs.css';
 import { createMemo, createSignal, createStore, flush, For, onSettled, Show, snapshot } from 'solid-js';
 import { clone } from '@shared/data';
+import { hideToast } from '@shared/toast';
 import type { AppContext, Slice } from '@shared/context';
-import type { Data } from '@shared/types';
+import type { Data, Program } from '@shared/types';
 import { alternatives, emptyQuery, ExerciseFinder, type Query } from '@features/exercises';
 import { MuscleMap } from '@features/muscles';
 import { muscleLoads, plannedWork } from '@shared/muscle-load';
@@ -16,54 +18,94 @@ import { SlotEditor } from './SlotEditor';
 
 export function create(ctx: AppContext): Slice {
   const data = (): Data => ctx.data();
-  const [form, setForm] = createStore<{ programs: E.ProgramsForm }>({ programs: {} });
+  const [form, setForm] = createStore<E.Draft>({ programs: {}, saved: {} });
   const [current, setCurrent] = createSignal<string | null>(null);
-  const [dirty, setDirty] = createSignal(false);
+  /** How the last save went. */
   const [status, setStatus] = createSignal('');
+  const [showArchived, setShowArchived] = createSignal(false);
   /** The slot whose exercise is being changed. */
   const [picking, setPicking] = createSignal<string | null>(null);
   const [query, setQuery] = createSignal<Query>(emptyQuery());
   const [showMuscles, setShowMuscles] = createSignal(false);
 
-  /** Start the draft again from the saved programs. */
-  function load(): void {
-    setPicking(null);
-    setForm(f => { f.programs = E.toForm(clone(ctx.data().programs)); });
-    setDirty(false);
-  }
-  /** Change the draft and mark it unsaved. */
+  const isChanged = (id: string): boolean => E.isChanged(form, id);
+  const unsaved = (): E.ProgramForm[] => Object.values(form.programs).filter(p => isChanged(p.id));
+
+  /** Take in what was saved, here or elsewhere; unsaved changes are kept. */
+  const catchUp = (): void => { setForm(f => { E.catchUp(f, clone(ctx.data().programs)); }); };
+  /** Change the draft. */
   function change(fn: (programs: E.ProgramsForm) => void): void {
     setForm(f => { fn(f.programs); });
-    setDirty(true);
-    setStatus('Unsaved changes');
+    setStatus('');
   }
   /** Change one program in the draft. */
   const changeProgram = (id: string, fn: (p: E.ProgramForm) => void) => change(ps => { const p = ps[id]; if (p) fn(p); });
+  /** The program as it is on screen, and as it's saved; copies. */
+  const draftOf = (id: string) => clone(snapshot(form).programs[id]) as E.ProgramForm | undefined;
+  const savedOf = (id: string): Program | undefined => { const p = data().programs[id]; return p && clone(p); };
 
-  function save(): void {
+  function save(ids: string[]): void {
     flush(); // apply pending edits before reading the draft
-    const programs = clone(E.fromForm(snapshot(form).programs as E.ProgramsForm));
-    const ok = ctx.update(d => { d.programs = programs; });
-    load();
-    setDirty(!ok);
+    const ready = ids.map(draftOf).filter(p => p !== undefined).map(E.fromForm);
+    const ok = ctx.update(d => { for (const p of ready) d.programs[p.id] = p; });
+    setPicking(null);
+    if (ok) catchUp();
     setStatus(ok ? 'Saved' : 'Couldn’t save on this device');
   }
-  function discard(): void {
-    load();
+  function discard(id: string): void {
+    setPicking(null);
+    change(ps => { const p = savedOf(id); if (p) ps[id] = E.toForm({ [id]: p })[id]!; else delete ps[id]; });
+  }
+
+  /** Archive, restore or delete: saved at once, with an undo that also brings back unsaved changes. */
+  function putAway(id: string, how: 'archive' | 'restore' | 'delete'): void {
+    const was = savedOf(id), draft = draftOf(id), name = draft?.name ?? '';
+    if (was) {
+      if (!ctx.update(d => { if (how === 'delete') delete d.programs[id]; else d.programs[id]!.archived = how === 'archive'; })) { setStatus('Couldn’t save on this device'); return; }
+      catchUp();
+    } else change(ps => { delete ps[id]; });
+    setPicking(null);
     setStatus('');
+    if (how !== 'delete') setCurrent(id); // stays on screen
+    else window.scrollTo(0, 0); // away from the next program's Delete button
+    if (how === 'restore') return;
+    ctx.toast(<>
+      <span>“{name}” is {how === 'archive' ? 'archived' : 'deleted'}.</span>
+      <button class="x word" onClick={() => {
+        hideToast();
+        if (was) { ctx.update(d => { const p = d.programs[id]; if (p) p.archived = was.archived; else d.programs[id] = was; }); catchUp(); }
+        if (draft) change(ps => { ps[id] = draft; });
+        setCurrent(id);
+      }}>Undo</button>
+    </>, 10_000);
   }
 
   const hasSessions = (id: string) => Object.values(data().sessions).some(s => s.program === id);
 
   function ProgramsView() {
-    // Opening the screen starts a fresh draft from the saved data, unless one is being edited.
-    onSettled(() => { if (!dirty()) { load(); setStatus(''); } });
-    const tabs = createMemo(() => E.programTabs(form.programs));
+    onSettled(() => {
+      catchUp();
+      setStatus('');
+      if (data().programs[current() ?? '']?.archived) setCurrent(null);
+      return () => {
+        const left = unsaved();
+        if (!left.length) return;
+        ctx.toast(<>
+          <span>Unsaved changes in {left.map(p => `“${p.name}”`).join(', ')}.</span>
+          <button class="x word" onClick={() => { hideToast(); save(left.map(p => p.id)); }}>Save</button>
+        </>, 10_000);
+      };
+    });
+    const all = createMemo(() => E.programTabs(form.programs));
     /** The program on screen: the one picked, or the first if that one is gone. */
     const shown = createMemo(() => {
       const c = current();
-      return (c && form.programs[c]) || tabs()[0] || null;
+      return (c && form.programs[c]) || all().find(p => !p.archived) || null;
     });
+    const archived = () => all().filter(p => p.archived).length;
+    /** Archived ones only when asked for, on screen, or with something to save. */
+    const tabs = createMemo(() => all().filter(p => !p.archived || showArchived() || p.id === shown()?.id || isChanged(p.id)));
+    const changed = createMemo(() => { const p = shown(); return !!p && isChanged(p.id); });
     const warning = (id: string) => { const x = data().exercises[id]; return x ? verdictText(verdict(x, data().limits)) : ''; };
     /** For an exercise to avoid: the closest alternative with nothing to watch out for, or else any. */
     function swapFor(id: string): { id: string; name: string } | null {
@@ -92,17 +134,21 @@ export function create(ctx: AppContext): Slice {
           <div class="filt">
             <For each={tabs()}>
               {p => (
-                <button data-p={p.id} aria-pressed={p.id === shown()?.id ? 'true' : 'false'} onClick={() => { setCurrent(p.id); setPicking(null); }}>
+                <button data-p={p.id} aria-pressed={p.id === shown()?.id ? 'true' : 'false'} data-unsaved={isChanged(p.id) ? '' : undefined} title={isChanged(p.id) ? 'Unsaved changes' : undefined}
+                  onClick={() => { setCurrent(p.id); setPicking(null); setStatus(''); }}>
                   {p.name}{p.archived ? ' (archived)' : ''}
                 </button>
               )}
             </For>
+            <Show when={archived()}>
+              <button class="quiet" data-a="archived" aria-expanded={showArchived() ? 'true' : 'false'} onClick={() => setShowArchived(s => !s)}>{showArchived() ? 'Hide archived' : `Archived (${archived()})`}</button>
+            </Show>
             <button data-a="suggest" onClick={() => ctx.navigate('suggest')}>Get a suggestion</button>
             <button data-a="newprog" onClick={() => change(ps => { setCurrent(E.addProgram(ps)); })}>+ New program</button>
           </div>
         </div>
         <div id="predit">
-          <Show when={shown()} fallback={<p class="empty">No programs yet. Tap “Get a suggestion”, or “+ New program” to make your own.</p>}>
+          <Show when={shown()} fallback={<p class="empty">No programs in use. Tap “Get a suggestion”, or “+ New program” to make your own.</p>}>
             {p => (
               <>
                 <label class="lab">Program name
@@ -142,32 +188,33 @@ export function create(ctx: AppContext): Slice {
                 </For>
                 <div class="acts">
                   <button class="btn" data-a="newslot" onClick={() => addSlot(p().id)}>+ Add exercise</button>
-                  <Show
-                    when={p().archived}
-                    fallback={
-                      <button class="btn" data-a="archive" onClick={() => change(ps => { E.archiveOrDelete(ps, p().id, hasSessions(p().id)); })}>
-                        {hasSessions(p().id) ? 'Archive program' : 'Delete program'}
-                      </button>
-                    }
-                  >
-                    <button class="btn" data-a="unarchive" onClick={() => changeProgram(p().id, x => { x.archived = false; })}>Restore program</button>
+                  <Show when={p().archived}><button class="btn" data-a="unarchive" onClick={() => putAway(p().id, 'restore')}>Restore program</button></Show>
+                  <Show when={!hasSessions(p().id)} fallback={<Show when={!p().archived}><button class="btn" data-a="archive" onClick={() => putAway(p().id, 'archive')}>Archive program</button></Show>}>
+                    <button class="btn" data-a="delete" onClick={() => putAway(p().id, 'delete')}>Delete program</button>
                   </Show>
                 </div>
               </>
             )}
           </Show>
         </div>
-        <div class="acts savebar">
-          <button class="btn pri" id="prsave" onClick={save}>Save changes</button>
-          <button class="btn" id="prundo" onClick={discard}>Discard</button>
-          <span class="stat" id="prstat" role="status">{status()}</span>
-        </div>
+        <Show when={shown()}>
+          {p => (
+            <div class="acts savebar">
+              <button class="btn pri" id="prsave" disabled={!changed()} onClick={() => save([p().id])}>Save changes</button>
+              <button class="btn" id="prundo" disabled={!changed()} onClick={() => discard(p().id)}>Discard</button>
+              <span class="stat" id="prstat" role="status">{status() || (changed() ? 'Unsaved changes' : '')}</span>
+            </div>
+          )}
+        </Show>
       </>
     );
   }
 
   return {
     View: ProgramsView,
-    reset() { setDirty(false); },
+    reset(o) {
+      if (!o?.external) setForm(f => { f.programs = {}; f.saved = {}; }); // an import: start over
+      catchUp();
+    },
   };
 }
