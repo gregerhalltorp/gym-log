@@ -63,7 +63,7 @@ export const readMake: Reader<MakeBody> = object<MakeBody>({
 });
 
 const slot = object<Slot>({ id, exercise: id, sets: whole(1, 50), reps: text(60), rest: text(60), hint: text(300) });
-const program = object<Program>({ id, name: text(80), order: whole(-10_000, 10_000), slots: list(slot, 40), archived: yes });
+const program = object<Program>({ id, name: text(80), order: whole(-10_000, 10_000), slots: list(slot, 40), archived: yes, previous: () => undefined });
 const change = object<ChangeBody>({
   id, privacy: whole(0, 1000), person, programs: list(program, 30),
   request: object<ChangeBody['request']>({ program: id, wish: text(WORDS, 1), minutes: maybe(minutes), equipment, level }),

@@ -6,9 +6,9 @@ import type { JSX } from '@solidjs/web';
 import type { Data } from './types';
 
 /** The views the shell can show. 'program' means whichever of programs/exercises was used last. */
-export type View = 'train' | 'history' | 'program' | 'programs' | 'exercises' | 'limits' | 'suggest' | 'app';
+export type View = 'train' | 'history' | 'program' | 'programs' | 'exercises' | 'limits' | 'suggest' | 'change' | 'app';
 
-/** Params a view can be opened with. Train takes the session to open (from History). */
+/** Params a view can be opened with. Train takes the session to open (from History), 'change' the program. */
 export interface ViewParams {
   program?: string;
   date?: string;

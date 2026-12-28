@@ -44,6 +44,7 @@ A router gives each screen a URL, makes back and forward work, and replaces the 
 | `#/program/exercises` | Exercises | |
 | `#/program/limits` | Limits | |
 | `#/program/suggest` | Asking for programs, and the suggestion | |
+| `#/program/change/:program` | Asking for a change to a program | |
 | `#/program` | goes to whichever of the two was used last | Same as today's Program tab |
 | `#/app` | App page (backup, version) | |
 | anything else | goes to `#/` | |

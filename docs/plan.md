@@ -42,6 +42,13 @@ The app is for Greger only for now. Keep choices easy to scale if it finds a mar
 - **Ask about equipment** when creating a program with the LLM. Greger's regular gym is a normal full gym.
 - **Programs with a purpose,** such as a winter program for a runner. Running and cross-country skiing are built (`docs/profiles.md`), without a screen; following the season over the year belongs with scheduling.
 - **Changing a program with the LLM.** The rules are built (`docs/program-generation.md`); the screen comes with the start page. Moving an exercise to another program belongs in the ordinary editor.
+- **Adjusting today's workout.** (28 Dec) “My knee hurts today” or “I only have half an hour” is said at the gym, on Train, and is about today and not the program. So it's something else than asking for a change to a program, which is lasting:
+  - The change goes in the session; the program stays as it is. Next time everything is back.
+  - Sets already logged are left alone.
+  - What's swapped in is logged as what it is, so history and the progress graphs stay right.
+  - It has to be quick, one hand between two sets: a few choices to tap, and words if they're needed.
+  - Some of it may not need an LLM: the app already finds alternatives for one exercise.
+  - If the same thing is asked for several times, suggest making it lasting: a limit, or a change to the program.
 - **Session time.** (27 Dec) Start a session, and see how long it has been going. When it's finished, the length could be kept with the session and shown in History.
   - Sessions store when they were finished, but not when they started, so a start time has to be added. Older sessions simply won't have one.
   - To decide: a Start button, or start by itself at the first set; and what happens when a session is left open.

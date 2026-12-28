@@ -36,3 +36,8 @@
 .waiting .bar i{display:block;height:100%;width:92%;background:var(--acc);animation:usual 35s cubic-bezier(.2,.7,.4,1)}
 @keyframes usual{from{width:2%}}
 .consent .privacy{border:0;padding:0}
+.waiting.quick .bar i{animation-duration:14s}
+.changes ul{list-style:none;padding:0;display:grid}
+.changes li{display:grid;gap:2px;padding:9px 0;border-bottom:1px solid var(--line)}
+.changes li b{font-weight:600}
+.changes li small{font-size:14px;color:var(--mute)}

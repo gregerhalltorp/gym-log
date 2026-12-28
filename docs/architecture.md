@@ -47,7 +47,7 @@ src/
       list.ts             rules: the filter options and what each session card shows
     programs/             Solid. Program editor (a draft until Save)
       index.ts  Programs.tsx  SlotEditor.tsx  programs.css
-      editor.ts           rules: the draft (sets as text), add/move/remove slots, archive or delete, exercise choices
+      editor.ts           rules: the draft (sets as text), catching up with changes made elsewhere, slots, going back
     exercises/            Solid. Exercise bank editor (a draft until Save); alternatives
       index.ts  Exercises.tsx  ExerciseForm.tsx  exercises.css
       ExerciseFinder.tsx  the searchable list, also used by Programs to pick an exercise
@@ -72,11 +72,14 @@ src/
       index.ts  ProgressChart.tsx  progress.css
       progress.ts         rules: a point per session, the axis, where points go
     generate/             programs made with an LLM (used by suggest/, scripts/ and server/; docs/program-generation.md)
-    suggest/              Solid. Asking for programs: the form, waiting, the suggestion
-      index.ts  Suggest.tsx  FormView.tsx  SuggestionView.tsx  suggest.css
+    suggest/              Solid. Asking for programs, or for a change to one
+      index.ts            two screens that share parts.tsx: who's logged in, what's being asked
+      Suggest.tsx  FormView.tsx  SuggestionView.tsx     new programs
+      Change.tsx          a change to one program
+      Consent.tsx  Waiting.tsx  suggest.css
       form.ts             rules: the form, and the request it becomes
       asking.ts           rules: asking the server until there's an answer, also after a restart
-      use.ts              rules: from a suggestion to programs of your own
+      use.ts              rules: from an answer to programs of your own, or a changed one
     muscles/              Solid. The muscle map, shown by Programs and Train's finish summary
       index.ts  MuscleMap.tsx  muscles.css
       load.ts             rules: colour steps, which muscles to name

@@ -81,7 +81,7 @@ app (GitHub Pages)                    server (Cloud Run)                Claude A
 3. **Google Cloud:** the project and Terraform (`infra/`, created 28 Dec) and the server's cloud version are done, and released 28 Dec. The server answers only you.
 4. **Login and privacy notice** in the app: built 28 Dec, on the App page. Saying yes to the notice comes with the form in step 5, where it's needed. The text is a draft; have it checked before anyone but invited people use it.
 5. **The form and the suggestion:** released in 2.8.0, 28 Dec (`src/features/suggest/`), under Program → Get a suggestion. The first real one, on an iPhone, worked.
-6. **Changing a program,** with undo.
+6. **Changing a program:** built 28 Dec, under Programs → Ask for a change. The program remembers how it was before the last such change, so it can be tried in the gym and undone.
 
 Steps 1 and 2 need nothing from Google.
 

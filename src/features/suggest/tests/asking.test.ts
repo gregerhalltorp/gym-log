@@ -1,6 +1,7 @@
 import { test, describe, expect } from 'bun:test';
 import { flush } from 'solid-js';
-import { createAsking, PATIENCE, type AskingDeps } from '../asking';
+import { again, askForPrograms as createAsking, PATIENCE, type AskingDeps } from '../asking';
+import type { ProgramRequest } from '@features/generate';
 import { formProblem, inShort, START, toRequest } from '../form';
 
 const done = { status: 'done', kind: 'programs', answer: { programs: [{ name: 'A', slots: [] }], summary: 's', missing: [] }, warnings: [] };
@@ -8,7 +9,7 @@ type Say = 'offline' | 'loggedout' | [number, unknown];
 
 function setUp(says: Say[], stored = '') {
   const box = { stored, now: 1000, bodies: [] as any[], answered: 0, n: 0 };
-  const deps: AskingDeps = {
+  const deps: AskingDeps<ProgramRequest> = {
     storage: { getItem: () => box.stored, setItem: (_, v) => { box.stored = v; } },
     async send(path, body) {
       expect(path).toBe('/v1/programs');
@@ -42,7 +43,7 @@ describe('asking', () => {
   test('an answer is kept, also after a restart', async () => {
     const { asking, box, open } = setUp([[200, done]]);
     const going = asking.ask(request); flush();
-    expect(asking.waiting()).toEqual(request);
+    expect(asking.waiting()).toEqual({ request });
     await going; flush();
     expect([asking.waiting(), asking.suggestion()!.answer.summary, box.answered]).toEqual([null, 's', 1]);
     expect(open().suggestion()!.answer.summary).toBe('s');
@@ -98,8 +99,8 @@ describe('asking', () => {
   test('try again sends the last suggestion and the comment, as a new question', async () => {
     const { asking, box, ids } = setUp([[200, done], [200, done], [200, done]]);
     await asking.ask(request); flush();
-    await asking.askAgain('No dips'); flush();
-    await asking.askAgain('More calves'); flush();
+    await asking.ask(again(asking.suggestion()!, 'No dips')); flush();
+    await asking.ask(again(asking.suggestion()!, 'More calves')); flush();
     expect(ids()).toEqual(['q1', 'q2', 'q3']);
     expect(box.bodies[2].request).toEqual({ ...request, again: { programs: done.answer.programs, comment: 'More calves' } });
   });

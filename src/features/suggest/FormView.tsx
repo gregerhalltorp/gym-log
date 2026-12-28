@@ -6,7 +6,7 @@ import { nice } from '@shared/format';
 import { DAYS, isActivity, KIT, LEVELS, MINUTES, MOST_WORDS, PHASE, SPLITS, WHAT, type Form } from './form';
 
 /** Choose one. */
-function Pick<T extends string | number>(props: { id: string; label: string; choices: readonly (readonly [T, string])[]; value: T; onPick: (v: T) => void; even?: boolean }) {
+export function Pick<T extends string | number>(props: { id: string; label: string; choices: readonly (readonly [T, string])[]; value: T; onPick: (v: T) => void; even?: boolean }) {
   return (
     <div class={['pick', { even: !!props.even }]} id={props.id} role="group" aria-label={props.label}>
       <For each={props.choices}>{([v, label]) => <button data-v={v} aria-pressed={props.value === v ? 'true' : 'false'} onClick={() => props.onPick(v)}>{label}</button>}</For>
@@ -21,6 +21,16 @@ function PickMany<T extends string>(props: { id: string; label: string; choices:
         {v => <button data-v={v} aria-pressed={props.value.includes(v) ? 'true' : 'false'} onClick={() => props.onPick(props.value.includes(v) ? props.value.filter(x => x !== v) : [...props.value, v])}>{nice(v)[0]!.toUpperCase() + nice(v).slice(1)}</button>}
       </For>
     </div>
+  );
+}
+
+/** What there is to train with. */
+export function Kit(props: { form: Form; onChange: (part: Partial<Form>) => void }) {
+  return (
+    <>
+      <Pick id="skit" label="Equipment" choices={KIT} value={props.form.kit} onPick={kit => props.onChange({ kit })} />
+      <Show when={props.form.kit === 'some'}><PickMany id="sequipment" label="What you have" choices={EQUIPMENT} value={props.form.equipment} onPick={equipment => props.onChange({ equipment })} /></Show>
+    </>
   );
 }
 
@@ -62,8 +72,7 @@ export function FormView(props: FormViewProps) {
       <div class="q"><h3>Your experience</h3><Pick id="slevel" label="Your experience of strength training" choices={LEVELS} value={props.form.level} onPick={level => props.onChange({ level })} /></div>
       <div class="q">
         <h3>Equipment</h3>
-        <Pick id="skit" label="Equipment" choices={KIT} value={props.form.kit} onPick={kit => props.onChange({ kit })} />
-        <Show when={props.form.kit === 'some'}><PickMany id="sequipment" label="What you have" choices={EQUIPMENT} value={props.form.equipment} onPick={equipment => props.onChange({ equipment })} /></Show>
+        <Kit form={props.form} onChange={part => props.onChange(part)} />
       </div>
       <div class="q">
         <h3>Anything else?</h3>

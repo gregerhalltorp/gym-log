@@ -77,6 +77,14 @@ export function removeSlot(p: ProgramForm, i: number): void {
   if (i >= 0 && i < p.slots.length) p.slots.splice(i, 1);
 }
 
+/** Back to how the program was before the last change that was asked for. */
+export function goBack(p: Program): void {
+  if (!p.previous) return;
+  p.name = p.previous.name;
+  p.slots = p.previous.slots;
+  delete p.previous;
+}
+
 /** An exercise's name for a slot, also when it has been archived or is unknown. */
 export function exerciseLabel(data: Pick<Data, 'exercises'>, id: string): string {
   const x = data.exercises[id];

@@ -201,3 +201,7 @@ Activation 1–5 per muscle. Rough estimates from how the exercises are usually 
 - `js/store.js`: reading and writing local storage, and the upgrade on load.
 - `js/app.js`: the screens.
 - `test/model.test.js`: run with `node --test`; no extra libraries.
+
+## How a program was before
+
+`program.previous` (optional, 28 Dec) is the name and exercises from before the last change that was asked for, with the words it was asked for in and when. Going back puts them in place and removes it; keeping the change only removes it. One step only, and ordinary edits don't touch it. It isn't sent to the server.

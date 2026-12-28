@@ -6,6 +6,7 @@ import { createRouter, hashHistory, useNavigate, type RouterHistory } from '@sol
 import { today } from '@shared/format';
 import type { Slice, View, ViewParams } from '@shared/context';
 import type { TrainProps } from '@features/train';
+import type { ChangeProps } from '@features/suggest';
 
 /** The screens, created once in main.tsx. */
 export interface Screens {
@@ -15,6 +16,7 @@ export interface Screens {
   exercises: Slice;
   limits: Slice;
   suggest: Slice;
+  change: Slice<ChangeProps>;
   app: Slice;
 }
 
@@ -29,6 +31,7 @@ export function pathFor(view: View, params: ViewParams = {}): string {
     case 'exercises': return '/program/exercises';
     case 'limits': return '/program/limits';
     case 'suggest': return '/program/suggest';
+    case 'change': return `/program/change/${encodeURIComponent(params.program ?? '')}`;
     default: return '/' + view;
   }
 }
@@ -84,6 +87,7 @@ export function createAppRouter(screens: Screens, history: RouterHistory = hashH
       { path: '/program/exercises', component: programScreen('exercises') },
       { path: '/program/limits', component: programScreen('limits') },
       { path: '/program/suggest', component: screen('suggest', screens.suggest) },
+      { path: '/program/change/:program', component: screen('change', screens.change) },
       { path: '/app', component: screen('app', screens.app) },
       // #/, an old or mistyped URL: Train.
       { path: '*', component: () => <Go to={() => '/train'} /> },

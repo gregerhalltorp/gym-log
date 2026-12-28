@@ -56,7 +56,7 @@ export function startApp(opts: StartOptions): { ctx: AppContext; dispose: () => 
     programs: programs.create(ctx),
     exercises: exercises.create(ctx),
     limits: limits.create(ctx),
-    suggest: suggest.create(ctx),
+    ...suggest.create(ctx),
     app: backup.create(ctx),
   };
   if (opts.updates !== false) updates.mount(ctx);
