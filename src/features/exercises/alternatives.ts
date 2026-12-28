@@ -2,6 +2,7 @@
 // enough muscle profile. Pure functions only. See docs/data-model.md.
 
 import { verdict } from '@shared/limits';
+import { mainMuscles } from '@shared/muscle-load';
 import type { Data, Exercise, Muscle } from '@shared/types';
 
 export const SIMILARITY_THRESHOLD = 0.85;
@@ -25,16 +26,6 @@ export function similarity(a: HasMuscles, b: HasMuscles): number {
   for (const [k, v] of Object.entries(pa) as [Muscle, number][]) { na += v ** 2; dot += v * (pb[k] || 0); }
   for (const v of Object.values(pb)) nb += (v as number) ** 2;
   return na && nb ? dot / Math.sqrt(na * nb) : 0;
-}
-
-/** Muscles an exercise works at 4 or 5; if none, the ones it works hardest. */
-export function mainMuscles(ex: HasMuscles): Muscle[] {
-  const entries = Object.entries(profile(ex)) as [Muscle, number][];
-  if (!entries.length) return [];
-  const strong = entries.filter(([, v]) => v >= 4).map(([k]) => k);
-  if (strong.length) return strong;
-  const top = Math.max(...entries.map(([, v]) => v));
-  return entries.filter(([, v]) => v === top).map(([k]) => k);
 }
 
 const intensityOn = (ex: HasMuscles, muscles: Muscle[]): number => {

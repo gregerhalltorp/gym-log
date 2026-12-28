@@ -1,0 +1,58 @@
+import { test, describe, expect } from 'bun:test';
+import { Firestore } from '@google-cloud/firestore';
+import { FirestoreStore } from '../firestore-store';
+import { DAY, GIVE_UP, KEEP, MemoryStore, type Store } from '../store';
+import type { Reply } from '@features/generate';
+
+// Both stores have to do the same. Firestore's part needs its emulator, which runs on GitHub.
+const emulator = process.env.FIRESTORE_EMULATOR_HOST;
+const kinds: [string, () => Store][] = [['in memory', () => new MemoryStore()]];
+let n = 0;
+if (emulator) kinds.push(['in Firestore', () => new FirestoreStore(new Firestore({ projectId: `test-${Date.now()}-${n++}` }))]);
+
+const now = Date.UTC(2026, 11, 28, 12), limits = { perPerson: 2, everybody: 3 };
+const done: Reply = { status: 'done', kind: 'programs', answer: { programs: [], summary: 'x', missing: [] } as never, warnings: ['w'] };
+const none: Reply = { status: 'failed', reason: 'unavailable' };
+
+for (const [name, make] of kinds) describe(`the store ${name}`, () => {
+  test('a question is new once, and then has a result for a week', async () => {
+    const s = make();
+    expect(await s.result('u', 'a', now)).toBeNull();
+    expect(await s.begin('u', 'a', limits, now)).toBe('new');
+    expect(await s.begin('u', 'a', limits, now)).toEqual({ status: 'working' });
+    await s.finish('u', 'a', done, now);
+    expect(await s.begin('u', 'a', limits, now)).toEqual(done);
+    expect(await s.result('u', 'a', now + KEEP)).toEqual(done);
+    expect(await s.result('u', 'a', now + KEEP + 1)).toBeNull();
+    expect(await s.result('other', 'a', now)).toBeNull();
+  });
+  test('limits per person and for everybody, and again the next day', async () => {
+    const s = make();
+    expect([await s.begin('u', 'a', limits, now), await s.begin('u', 'b', limits, now), await s.begin('u', 'c', limits, now)]).toEqual(['new', 'new', 'too-many-today']);
+    expect([await s.begin('v', 'a', limits, now), await s.begin('v', 'b', limits, now)]).toEqual(['new', 'busy-today']);
+    expect(await s.begin('u', 'c', limits, now + DAY)).toBe('new');
+  });
+  test('no answer is given back to the day it was counted on, and may be asked again', async () => {
+    const s = make(), late = Date.UTC(2026, 11, 28, 23, 59), one = { perPerson: 1, everybody: 1 };
+    expect(await s.begin('u', 'a', one, late)).toBe('new');
+    await s.finish('u', 'a', none, late + 120_000);
+    expect(await s.begin('u', 'b', one, late)).toBe('new');
+    expect(await s.begin('u', 'a', one, late + 120_000)).toBe('new');
+  });
+  test('a server that disappeared gave no answer', async () => {
+    const s = make();
+    await s.begin('u', 'a', limits, now);
+    expect(await s.result('u', 'a', now + GIVE_UP + 1)).toEqual(none);
+  });
+  test('two at the same time can’t both take the last one', async () => {
+    const s = make(), all = await Promise.all(['a', 'b', 'c', 'd'].map(id => s.begin('u', id, limits, now)));
+    expect(all.filter(r => r === 'new').length).toBe(2);
+  });
+  test('usage adds up', async () => {
+    const s = make();
+    await s.addUsage('u', { model: 'claude-x', input: 100, output: 10 }, now);
+    await s.addUsage('u', { model: 'claude-x', input: 5, output: 1 }, now);
+    if (s instanceof MemoryStore) expect([...s.usage.values()]).toEqual([{ input: 105, output: 11 }]);
+    else expect((await (s as unknown as { db: Firestore }).db.doc('usage/2026-12_u_claude-x').get()).data()).toMatchObject({ user: 'u', month: '2026-12', input: 105, output: 11 });
+  });
+});

@@ -3,17 +3,15 @@
 // exercises later: raise CATALOGUE_VERSION and give the new lines that number as "since".
 
 import raw from './catalogue.json';
-import { clone } from './data';
+import { clone, emptyData } from './data';
 import type { Data, Equipment, Exercise, Joint, Level, Load, Measure, Muscle, Pattern, Position, Strain } from './types';
 
-export const CATALOGUE_VERSION = 1;
+export const CATALOGUE_VERSION = 2;
 
 interface Line {
   id: string; name: string; pattern: Pattern; muscles: Partial<Record<Muscle, number>>;
   measure: Measure; weighted: boolean; load: Load;
   joints: Partial<Record<Joint, Strain>>; positions: Position[]; equipment: Equipment[]; unilateral: boolean; level: Level;
-  /** Starts archived (kept for history only). */
-  archived?: boolean;
   /** The catalogue version it came with; none for the exercises from before there was a catalogue. */
   since?: number;
 }
@@ -23,11 +21,22 @@ const toExercise = (l: Line): Exercise => ({
   id: l.id, name: l.name, measure: l.measure, weighted: l.weighted, load: l.load, pattern: l.pattern,
   muscles: (Object.entries(l.muscles) as [Muscle, number][]).map(([muscle, activation]) => ({ muscle, activation })),
   joints: l.joints, positions: l.positions, equipment: l.equipment, unilateral: l.unilateral, level: l.level,
-  notes: '', archived: !!l.archived,
+  notes: '', archived: false,
 });
 
 /** Every exercise that comes with the app; a fresh copy each time. */
 export const catalogue = (): Exercise[] => LINES.map(l => clone(toExercise(l)));
+
+/** The exercises that had come with the app at a catalogue version. */
+export const catalogueOf = (version: number): Exercise[] => LINES.filter(l => (l.since ?? 0) <= version).map(l => clone(toExercise(l)));
+
+/** Starting data for a new install: these exercises, and no programs. */
+export function newData(): Data {
+  const data = emptyData();
+  for (const e of catalogue()) data.exercises[e.id] = e;
+  data.catalogue = CATALOGUE_VERSION;
+  return data;
+}
 
 const FIELDS = ['joints', 'positions', 'equipment', 'unilateral', 'level'] as const;
 
@@ -40,7 +49,7 @@ export function fillFields(exercises: Record<string, Exercise>): void {
   for (const c of catalogue()) {
     const mine = exercises[c.id];
     if (!mine) continue;
-    if (!mine.pattern && !mine.muscles.length) Object.assign(mine, { pattern: c.pattern, muscles: c.muscles, archived: c.archived });
+    if (!mine.pattern && !mine.muscles.length) Object.assign(mine, { pattern: c.pattern, muscles: c.muscles, archived: false });
     for (const f of FIELDS) if (mine[f] === undefined) Object.assign(mine, { [f]: c[f] });
   }
 }

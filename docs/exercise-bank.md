@@ -99,3 +99,21 @@ Release after step 4 as one minor version, so the long lists never appear withou
 1. Is anything missing from the list, or should anything go?
 2. Is 1–3 per joint a good idea, and are the joints the right ones?
 3. Fine to use two agents for the scoring?
+
+## Added later
+
+**Catalogue 2 (27 Dec): nine jumps,** for programs that support running and skiing. Existing users get them with the update. From easiest to hardest:
+
+| Exercise | Level | Knee | Ankle | For |
+|---|---|---|---|---|
+| Pogo jumps | 1 | 1 | 2 | Springy ankles; the place to start |
+| Box jumps | 1 | 2 | 2 | Power with a soft landing |
+| Squat jumps | 1 | 3 | 2 | Power |
+| Single-leg hops | 2 | 2 | 3 | Spring on one leg |
+| Broad jumps | 2 | 3 | 2 | Power forwards |
+| Split squat jumps | 2 | 3 | 2 | Power in a running stance |
+| Skater jumps | 2 | 3 | 3 | Sideways, one leg; close to skate skiing |
+| Bounding | 3 | 3 | 3 | Running with long leaps, in metres |
+| Drop jumps | 3 | 3 | 3 | Hardest landing |
+
+They have a movement type of their own (`jump`) and the position `jumping`, which can be avoided under Limits when a knee, ankle, hip or the lower back hurts.

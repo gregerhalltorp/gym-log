@@ -22,11 +22,14 @@ describe('finding exercises', () => {
     expect([possibleAt({}, 'any'), possibleAt({}, 'small'), possibleAt({}, 'nothing')]).toEqual([true, false, false]);
   });
   test('archived exercises only when asked for', () => {
-    expect(ids({ text: 'hanging knee' })).toEqual([]);
-    expect(find(bank, { ...emptyQuery(), text: 'hanging knee' }, { includeArchived: true }).length).toBe(1);
+    const some = exampleData().exercises, q = { ...emptyQuery(), text: 'hanging knee' };
+    expect(find(some, q).length).toBe(1);
+    some['hanging-knee-raises']!.archived = true;
+    expect(find(some, q).length).toBe(0);
+    expect(find(some, q, { includeArchived: true }).length).toBe(1);
   });
   test('there is something without equipment for every movement except vertical pull and carry', () => {
-    const none = (['squat', 'lunge', 'hinge', 'horizontal-push', 'vertical-push', 'trunk-flexion', 'anti-extension', 'anti-rotation', 'anti-lateral-flexion', 'rotation'] as Pattern[])
+    const none = (['squat', 'lunge', 'hinge', 'horizontal-push', 'vertical-push', 'trunk-flexion', 'anti-extension', 'anti-rotation', 'anti-lateral-flexion', 'rotation', 'jump'] as Pattern[])
       .filter(pattern => !ids({ pattern, place: 'nothing' }).length);
     expect(none).toEqual([]);
   });

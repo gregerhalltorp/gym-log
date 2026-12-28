@@ -6,7 +6,7 @@ import { createMemo, For, Show } from 'solid-js';
 import { nice } from '@shared/format';
 import { verdict, verdictText } from '@shared/limits';
 import type { Exercise, Limit, Pattern } from '@shared/types';
-import { mainMuscles } from './alternatives';
+import { mainMuscles } from '@shared/muscle-load';
 import { PATTERN_CHOICES } from './bank';
 import { find, PLACES, type Place, type Query } from './find';
 

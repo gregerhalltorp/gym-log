@@ -7,7 +7,8 @@ import { createMemo, createSignal, For, Show } from 'solid-js';
 import { fmtNum } from '@shared/format';
 import type { Muscle } from '@shared/types';
 import { BACK, FRONT, HEIGHT, OUTLINE, WIDTH, type Shape } from './body';
-import { mainly, step, STEPS, type Loads } from './load';
+import type { Loads } from '@shared/muscle-load';
+import { mainly, step, STEPS } from './load';
 
 const nice = (m: Muscle) => (m[0]!.toUpperCase() + m.slice(1)).replace(/-/g, ' ');
 const sets = (score: number) => fmtNum(Math.round(score * 10) / 10);

@@ -1,7 +1,7 @@
 // Example data for tests: the exercises that come with the app plus three made-up programs.
 // The app itself comes without programs.
 
-import { newData } from '../../src/shared/upgrade';
+import { newData } from '../../src/shared/catalogue';
 import type { Data, Program, Slot } from '../../src/shared/types';
 
 const slot = (id: string, exercise: string, sets: number, reps: string, rest: string): Slot => ({ id, exercise, sets, reps, rest, hint: '' });

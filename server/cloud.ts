@@ -1,0 +1,31 @@
+// Starts the server on Cloud Run. Everything it needs to know comes from infra/cloud-run.tf,
+// as environment variables. None of them is secret.
+
+import { Firestore } from '@google-cloud/firestore';
+import { claudeApi, googleIdentity } from './claude-api';
+import { firebaseAuth } from './firebase-auth';
+import { FirestoreStore } from './firestore-store';
+import { createServer, MAX_BODY } from './server';
+
+const setting = (name: string): string => process.env[name] || (() => { throw new Error(`${name} isn't set`); })();
+const list = (name: string): string[] => setting(name).split(',').map(s => s.trim()).filter(Boolean);
+const number = (name: string): number => { const n = Number(setting(name)); if (!(n >= 0)) throw new Error(`${name} isn't a number`); return n; };
+
+const project = setting('PROJECT'), db = new Firestore({ projectId: project });
+const claude = claudeApi({ identity: googleIdentity, federation: {
+  organization: setting('CLAUDE_ORGANIZATION'), workspace: setting('CLAUDE_WORKSPACE'), account: setting('CLAUDE_ACCOUNT'), rule: setting('CLAUDE_RULE'),
+} }, setting('MODEL'));
+
+Bun.serve({
+  port: Number(process.env.PORT) || 8080,
+  idleTimeout: 255, // an answer can take minutes
+  maxRequestBodySize: 4 * MAX_BODY, // in bytes; the server counts characters
+  fetch: createServer({
+    auth: firebaseAuth(project), invited: list('INVITED').map(e => e.toLowerCase()), origins: list('ORIGINS'),
+    limits: { perPerson: number('PER_PERSON'), everybody: number('EVERYBODY') },
+    store: new FirestoreStore(db), ask: claude.ask,
+    checks: { claude: claude.check, store: () => db.collection('counts').limit(1).get() },
+    log: line => console.log(JSON.stringify(line)),
+  }),
+});
+console.log('started');

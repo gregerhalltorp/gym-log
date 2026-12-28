@@ -36,7 +36,8 @@ A new slice, `src/features/muscles/`, used by Train and Programs through its `in
 
 | File | Role |
 |---|---|
-| `load.ts` | Rules: scores for a program or a session, colour steps, the "Mainly" line, exercises behind a muscle |
+| `@shared/muscle-load` | Rules: scores for a program or a session, exercises behind a muscle. Shared, because program generation uses them too |
+| `load.ts` | Rules: colour steps and the "Mainly" line |
 | `body.ts` | The drawing: outline and one path per muscle, front and back |
 | `MuscleMap.tsx` | The component: takes scores, shows both views |
 | `muscles.css` | Layout |

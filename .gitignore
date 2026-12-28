@@ -1,2 +1,8 @@
 node_modules/
 dist/
+
+# Terraform: downloads, your own values and saved plans. The lock file is committed.
+.terraform/
+*.tfvars
+*.tfstate*
+*.tfplan

@@ -24,11 +24,11 @@ src/
     types.ts              data types
     context.ts            the contract between the shell and the slices
     data.ts               schema, ids, constants (muscles, patterns, measures), lists, sessions newest first
+    muscle-load.ts        hard sets per muscle for a program or a session, an exercise's main muscles
     format.ts             numbers, dates, units, summaries, rest seconds
     store.ts              saving on the device
     app-data.ts           the data as one Solid store: read reactively, write with update()
-    upgrade.ts  v1-names.ts  starting data (exercises, no programs); version 1 → 2 upgrade
-    catalogue.ts          the exercises that come with the app, and bringing older data up to date with them
+    catalogue.ts          the exercises that come with the app, starting data (no programs), and bringing older data up to date
     limits.ts             what to be careful with or avoid: verdict(), used by every slice (docs/limits.md)
     catalogue.json        one exercise per line (scored by docs/exercise-scoring.md)
     dom.ts                $(), app version
@@ -66,14 +66,17 @@ src/
     progress/             Solid. An exercise over time, shown by Train's cards and the exercise form
       index.ts  ProgressChart.tsx  progress.css
       progress.ts         rules: a point per session, the axis, where points go
+    generate/             programs made with an LLM (no screen yet; used by scripts/ and server/; docs/program-generation.md)
     muscles/              Solid. The muscle map, shown by Programs and Train's finish summary
       index.ts  MuscleMap.tsx  muscles.css
-      load.ts             rules: hard sets per muscle for a program or a session, colour steps
+      load.ts             rules: colour steps, which muscles to name
       body.ts             the drawing: one shape per muscle, front and back
     timer/                Solid. Rest timer bar; start(seconds) is its public API
       index.ts  Timer.tsx  timer.css
       countdown.ts        rules: seconds left, +30 s
   service-worker/sw.js    template; scripts/build-sw.ts fills in the version and offline list
+server/                   makes programs for the app by asking Claude (docs/cloud.md); the app never imports it
+infra/                    what's in Google Cloud, as Terraform (docs/google-cloud.md)
 test/
     checks the rules below
   solid-setup.ts          test preload: a DOM (happy-dom) and Solid's compiler for .tsx

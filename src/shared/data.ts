@@ -10,12 +10,12 @@ export const MUSCLES: readonly Muscle[] = ['chest', 'front-delts', 'side-delts',
   'hamstrings', 'adductors', 'calves'];
 export const PATTERNS: readonly Pattern[] = ['squat', 'lunge', 'hinge', 'horizontal-push', 'vertical-push',
   'horizontal-pull', 'vertical-pull', 'carry', 'trunk-flexion', 'anti-extension', 'anti-rotation',
-  'anti-lateral-flexion', 'rotation', 'isolation'];
+  'anti-lateral-flexion', 'rotation', 'jump', 'isolation'];
 export const EQUIPMENT: readonly Equipment[] = ['barbell', 'rack', 'bench', 'dumbbells', 'kettlebell', 'cable', 'machine',
   'trap-bar', 'pull-up-bar', 'dip-bars', 'landmine', 'bands', 'suspension', 'ball', 'ab-wheel'];
 export const JOINTS: readonly Joint[] = ['shoulder', 'elbow', 'wrist', 'lower-back', 'hip', 'knee', 'ankle'];
 export const POSITIONS: readonly Position[] = ['hanging', 'arms-overhead', 'arms-back', 'wrists-bent-back', 'bent-forward',
-  'back-rounding', 'twisting', 'deep-knee-bend', 'kneeling', 'held-still'];
+  'back-rounding', 'twisting', 'deep-knee-bend', 'kneeling', 'jumping', 'held-still'];
 export const MEASURES: readonly Measure[] = ['reps', 'time', 'distance'];
 
 /** A deep copy of plain JSON data. */

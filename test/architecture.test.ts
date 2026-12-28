@@ -17,7 +17,7 @@ function walk(dir: string, out: string[] = []): string[] {
 }
 
 const isTest = (f: string) => /\.test\.tsx?$/.test(f);
-const sourceFiles = walk('src').filter(f => /\.tsx?$/.test(f) && !isTest(f) && !f.endsWith('.d.ts'));
+const sourceFiles = walk('src').filter(f => /\.tsx?$/.test(f) && !f.includes('/tests/') && !f.endsWith('.d.ts'));
 const cssFiles = walk('src').filter(f => f.endsWith('.css'));
 const slices = fs.readdirSync(path.join(ROOT, 'src/features'), { withFileTypes: true }).filter(e => e.isDirectory()).map(e => e.name);
 
@@ -45,7 +45,7 @@ function importsOf(file: string): { spec: string; target: string }[] {
 const sliceOf = (f: string) => f.match(/^src\/features\/([^/]+)\//)?.[1];
 
 test('tests are in a tests/ folder next to what they test', () => {
-  for (const f of [...walk('src'), ...walk('scripts')].filter(isTest)) expect(f).toMatch(/\/tests\/[^/]+$/);
+  for (const f of [...walk('src'), ...walk('scripts'), ...walk('server')].filter(isTest)) expect(f).toMatch(/\/tests\/[^/]+$/);
 });
 
 test('every slice has a public index.ts', () => {
@@ -103,17 +103,34 @@ test('each slice stylesheet is imported by its own slice', () => {
   }
 });
 
-test('every source file and stylesheet is used by the app (no leftovers)', () => {
-  // Start where the page does: the script index.html loads.
-  const entry = read('index.html').match(/<script type="module" src="\/([^"]+)"/)?.[1];
-  expect(entry, 'index.html loads no module script').toBeDefined();
-  const seen = new Set<string>(), queue = [entry!];
+/** Every file reached by following imports from `entries`. */
+function reached(...entries: string[]): Set<string> {
+  const seen = new Set<string>(), queue = entries;
   while (queue.length) {
     const f = queue.pop()!;
     if (seen.has(f)) continue;
     seen.add(f);
     if (f.endsWith('.ts') || f.endsWith('.tsx')) queue.push(...importsOf(f).map(i => i.target));
   }
+  return seen;
+}
+
+test('the app knows nothing about the server’s code, and the server uses the app’s only through public APIs', () => {
+  const read = (f: string) => fs.readFileSync(path.join(ROOT, f), 'utf8');
+  for (const f of sourceFiles) expect(read(f), f).not.toMatch(/from '[^']*server\//);
+  for (const f of walk('server').filter(f => f.endsWith('.ts') && !f.includes('/tests/'))) expect(read(f), f).not.toMatch(/from '(?:[^']*\/src\/|@features\/[^']+\/)/);
+});
+
+test('program generation runs outside the browser: no screens or stylesheets', () => {
+  expect([...reached('src/features/generate/index.ts')].filter(f => /\.(tsx|css)$/.test(f))).toEqual([]);
+});
+
+test('every source file and stylesheet is used by the app (no leftovers)', () => {
+  // Start where the page does: the script index.html loads.
+  const entry = read('index.html').match(/<script type="module" src="\/([^"]+)"/)?.[1];
+  expect(entry, 'index.html loads no module script').toBeDefined();
+  // The generate slice has no screen yet; remove it here when the app uses it (docs/program-generation.md).
+  const seen = reached(entry!, 'src/features/generate/index.ts');
   const typeOnly = new Set(['src/shared/types.ts', 'src/shared/context.ts']);
   for (const f of [...sourceFiles, ...cssFiles]) if (!typeOnly.has(f)) expect(seen.has(f), `${f} isn't used by the app`).toBe(true);
 });

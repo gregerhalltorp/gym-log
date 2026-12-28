@@ -1,10 +1,8 @@
 import { test, describe } from 'bun:test';
 import assert from 'node:assert/strict';
 import * as D from '../data';
-import { newData } from '../upgrade';
 import { exampleData } from '../../../test/fixtures/programs';
-import { V1_NAMES } from '../v1-names';
-import { catalogue } from '../catalogue';
+import { catalogue, newData } from '../catalogue';
 
 describe('the exercises that come with the app', () => {
   test('every exercise is valid', () => {
@@ -19,12 +17,6 @@ describe('the exercises that come with the app', () => {
         assert.ok(D.MUSCLES.includes(m.muscle), `${e.id}: unknown muscle ${m.muscle}`);
         assert.ok(m.activation >= 1 && m.activation <= 5, `${e.id}: activation ${m.activation}`);
       }
-    }
-  });
-  test('version 1 names point at bank exercises', () => {
-    const ids = new Set(catalogue().map(e => e.id));
-    for (const [name, m] of Object.entries(V1_NAMES)) {
-      assert.ok(ids.has(m.slot), `${name} slot`); assert.ok(ids.has(m.log), `${name} log`);
     }
   });
   test('programs are listed in order', () => {

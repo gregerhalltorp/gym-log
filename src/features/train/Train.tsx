@@ -11,7 +11,7 @@ import type { AppContext, Slice } from '@shared/context';
 import type { Data, Exercise } from '@shared/types';
 import { verdict, verdictText } from '@shared/limits';
 import { alternatives } from '@features/exercises';
-import { doneWork, muscleLoads } from '@features/muscles';
+import { doneWork, muscleLoads } from '@shared/muscle-load';
 import { progress } from '@features/progress';
 import { start as startTimer } from '@features/timer';
 import { inProgress, isNewDay, latestNumber, upNext, lastFor, openSession, pickExercise } from './session';

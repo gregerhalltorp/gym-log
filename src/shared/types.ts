@@ -8,7 +8,7 @@ export type Muscle =
 export type Pattern =
   | 'squat' | 'lunge' | 'hinge' | 'horizontal-push' | 'vertical-push' | 'horizontal-pull'
   | 'vertical-pull' | 'carry' | 'trunk-flexion' | 'anti-extension' | 'anti-rotation'
-  | 'anti-lateral-flexion' | 'rotation' | 'isolation';
+  | 'anti-lateral-flexion' | 'rotation' | 'jump' | 'isolation';
 
 export type Equipment =
   | 'barbell' | 'rack' | 'bench' | 'dumbbells' | 'kettlebell' | 'cable' | 'machine' | 'trap-bar' | 'pull-up-bar'
@@ -21,7 +21,7 @@ export type Strain = 1 | 2 | 3;
 /** Positions and movements that can bother someone whatever the load. Meanings: docs/exercise-scoring.md. */
 export type Position =
   | 'hanging' | 'arms-overhead' | 'arms-back' | 'wrists-bent-back' | 'bent-forward' | 'back-rounding' | 'twisting'
-  | 'deep-knee-bend' | 'kneeling' | 'held-still';
+  | 'deep-knee-bend' | 'kneeling' | 'jumping' | 'held-still';
 
 export type LimitLevel = 'careful' | 'avoid';
 
@@ -153,35 +153,4 @@ export interface Data {
   /** What to be careful with or avoid; at most one per position or joint. */
   limits?: Limit[];
   settings: Settings;
-}
-
-/* ---------- Version 1 (only read by the upgrade) ---------- */
-
-export interface V1Exercise {
-  id: string;
-  name: string;
-  sets: number;
-  reps: string;
-  rest: string;
-  unit?: 'reps' | 's' | 'm';
-  weighted?: boolean;
-}
-
-export interface V1Entry {
-  name?: string;
-  sets?: { w?: number | null; r?: number | null }[];
-  note?: string;
-}
-
-export interface V1Session {
-  date: string;
-  day: string;
-  entries?: Record<string, V1Entry>;
-  updated?: number;
-}
-
-export interface V1Data {
-  program?: { days?: Record<string, { name?: string; exercises?: V1Exercise[] }> };
-  sessions?: Record<string, V1Session>;
-  lastBackup?: number;
 }

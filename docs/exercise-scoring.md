@@ -14,6 +14,7 @@ The rules behind the numbers in the exercise bank, so exercises added later are 
 
 - List 1 to 7 muscles, only those at 2 or more. When unsure between two scores, pick the lower.
 - Most exercises have no more than three muscles at 4 or 5. Many have no 5 at all: an easy exercise (glute bridge without weight, plank) tops out at 3 or 4, since it's hard to push the muscle near its limit.
+- Jumps get at most 3: they train speed and spring, and are stopped long before a muscle gives out.
 - Muscles: `chest`, `front-delts`, `side-delts`, `rear-delts`, `triceps`, `biceps`, `forearms`, `grip`, `lats`, `upper-back`, `traps`, `lower-back`, `abs`, `obliques`, `hip-flexors`, `glutes` (hip abduction counts here), `quads`, `hamstrings`, `adductors`, `calves`.
 - `traps` is the upper part; the middle and lower parts count as `upper-back`. `grip` is holding on; `forearms` is bending the wrist or gripping hard for long.
 
@@ -46,18 +47,20 @@ Strain says *how much*, positions say *how*. A sore joint often tolerates a heav
 | `twisting` | The trunk turns against resistance |
 | `deep-knee-bend` | Knees bent to about 90° or more under load |
 | `kneeling` | Weight on the knees |
+| `jumping` | Leaving the ground and landing |
 | `held-still` | Held in one position instead of moving |
 
 ## Movement pattern
 
-One of `squat`, `lunge`, `hinge`, `horizontal-push`, `vertical-push`, `horizontal-pull`, `vertical-pull`, `carry`, `trunk-flexion`, `anti-extension`, `anti-rotation`, `anti-lateral-flexion`, `rotation`, `isolation`.
+One of `squat`, `lunge`, `hinge`, `horizontal-push`, `vertical-push`, `horizontal-pull`, `vertical-pull`, `carry`, `trunk-flexion`, `anti-extension`, `anti-rotation`, `anti-lateral-flexion`, `rotation`, `jump`, `isolation`.
 
 - `lunge` is any split stance or one-leg squat with a step. A one-leg squat without support (pistol) is `squat`.
+- `jump` is anything that leaves the ground, on one leg or two. Landing counts for the joints: knees and ankles are normally 3, and 2 when the landing is soft or low.
 - `isolation` is movement in mainly one joint for one muscle group, whatever the body part.
 
 ## Other fields
 
-- **equipment:** everything needed, from `barbell`, `rack`, `bench`, `dumbbells`, `kettlebell`, `cable`, `machine`, `trap-bar`, `pull-up-bar`, `dip-bars`, `bands`, `suspension`, `ball`, `ab-wheel`, `landmine`. Empty if nothing is needed, or only a floor, wall, chair or step. An EZ bar counts as `barbell`. `rack` when the bar must start at shoulder or bench height.
+- **equipment:** everything needed, from `barbell`, `rack`, `bench`, `dumbbells`, `kettlebell`, `cable`, `machine`, `trap-bar`, `pull-up-bar`, `dip-bars`, `bands`, `suspension`, `ball`, `ab-wheel`, `landmine`. Empty if nothing is needed, or only a floor, wall, chair, step or sturdy box. An EZ bar counts as `barbell`. `rack` when the bar must start at shoulder or bench height.
 - **unilateral:** true when one arm or leg does the work at a time (including alternating).
 - **level:** 1 a beginner can do it safely after a short introduction; 2 needs some practice or strength; 3 needs good technique or considerable strength.
 - **measure:** `reps`, `time` (held positions) or `distance` (carries).

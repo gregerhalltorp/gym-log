@@ -1,22 +1,18 @@
-// App page: export and import backups, the note about the pre-upgrade copy, and the version
-// line. File format rules live in backup-file.ts, the wording in summary.ts.
+// App page: export and import backups, and the version line. File format rules live in backup-file.ts, the wording in summary.ts.
 
 import './backup.css';
-import { createSignal, onSettled, Show } from 'solid-js';
+import { createSignal, Show } from 'solid-js';
 import { appVersion } from '@shared/dom';
 import { today } from '@shared/format';
-import * as store from '@shared/store';
 import type { AppContext, Slice } from '@shared/context';
 import type { Data } from '@shared/types';
-import { backupOf, readBackup, mergeData } from './backup-file';
+import { backupOf, readBackup, mergeData, OtherVersion } from './backup-file';
 import { deviceLine, importSummary } from './summary';
 
 export function create(ctx: AppContext): Slice {
   /** A file read and waiting for "Import" or "Cancel". */
   const [pending, setPending] = createSignal<Data | null>(null);
   const [status, setStatus] = createSignal('');
-  /** The pre-upgrade copy lives in local storage, outside the data store: checked on show and after export. */
-  const [v1Copy, setV1Copy] = createSignal(store.hasV1Copy());
 
   async function exportBackup(): Promise<void> {
     ctx.flush();
@@ -36,8 +32,6 @@ export function create(ctx: AppContext): Slice {
       setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     }
     ctx.update(d => { d.settings = d.settings || {}; d.settings.lastBackup = Date.now(); });
-    store.dropV1Copy();
-    setV1Copy(false);
     setStatus('Backup exported.');
   }
 
@@ -49,9 +43,9 @@ export function create(ctx: AppContext): Slice {
       const incoming = readBackup(JSON.parse(await f.text()));
       setPending(() => incoming);
       setStatus('');
-    } catch {
+    } catch (e) {
       setPending(null);
-      setStatus('That file isn’t a Gym log backup.');
+      setStatus(e instanceof OtherVersion ? 'That backup is from another version of the app and can’t be read.' : 'That file isn’t a Gym log backup.');
     }
   }
 
@@ -64,7 +58,6 @@ export function create(ctx: AppContext): Slice {
   }
 
   function BackupView() {
-    onSettled(() => { setV1Copy(store.hasV1Copy()); });
     return (
       <>
         <div class="panel" id="backup">
@@ -76,9 +69,6 @@ export function create(ctx: AppContext): Slice {
             <label class="btn filebtn" for="bfile">Import backup</label>
             <input type="file" id="bfile" accept="application/json,.json" hidden onChange={e => void readFile(e.currentTarget)} />
           </div>
-          <Show when={v1Copy()}>
-            <p class="mute" id="bupgrade">Your log was upgraded to the new format. The old copy is kept on this device until your next export.</p>
-          </Show>
           <div id="bconfirm">
             <Show when={pending()}>
               {incoming => {

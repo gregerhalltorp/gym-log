@@ -18,23 +18,42 @@ The app is for Greger only for now. Keep choices easy to scale if it finds a mar
    - ExerciseBank: storing metadata is allowed, but not a public product on the free sandbox, nor use in a product after cancelling, and this repo is public. Look, don't copy: its concepts (loaded joints and so on) are inspiration for our own fields.
    - free-exercise-db: public domain, about 900 exercises. Usable as raw material; it has no movement patterns or activation scores. This is the source for now; Greger may find more data later.
 3. ~~**Injuries and limits**~~, for anyone, not one kind of injury. Done, see `docs/limits.md`. Program generation needs it.
-4. **Program generation with an LLM.** Proposal in `docs/program-generation.md`, waiting for review. Send the filtered bank in the prompt, get a program back as JSON with exercise ids, check it with our own rules. No RAG to begin with. Start as a local script with test cases.
-5. **Start page** for someone with nothing set up: describe what you want, get a program, adjust it by asking. Needs step 4 and a small server that keeps the API key.
+4. **Program generation with an LLM.** See `docs/program-generation.md`; the rules, prompt and script are built and tried on made-up requests, for new programs, activities and changes. Send the filtered bank in the prompt, get a program back as JSON with exercise ids, check it with our own rules. No RAG to begin with. Start as a local script with test cases.
+5. **Start page** for someone with nothing set up: describe what you want, get a program, adjust it by asking. Needs step 4 and a small server that asks Claude. Agreed plan in `docs/cloud.md`; the server runs on a computer, and Google Cloud is described in `infra/`.
    - **Privacy notice:** injuries and similar go to the LLM, so show a notice before anything is sent, and store that it was accepted (which version, and when). A placeholder text is enough while Greger is the only user; it must be done properly before anyone else uses the app.
+
+6. **After that,** Greger's ideas from 27 Dec, in the order they depend on each other (`docs/cloud.md`). More will come.
+   - Everything stored with an account and synced, with login and other account information
+   - Native apps with the same functions, in sync with each other
+   - Running, with its own sessions and programs
+   - Data from Garmin and similar
 
 ### Notes for later (25 Dec)
 
+- **New name: Träna** (28 Dec), since the app will hold more than what's done in a gym. `trana` where ä could cause trouble: ids, file names, addresses. Greger changes the infrastructure first, before it's created; the app can wait. When the app's turn comes, these need care:
+  - **Keep the storage keys** `gymlog` and `gymlog.version` (`store.ts`, `Updates.tsx`), or move the data over. Just renaming them makes the app start empty.
+  - **Backups** say `app: 'gym-log'`. Write the new name, but keep reading files with the old one.
+  - **Renaming the repository** changes the app's address on GitHub Pages, and the old one stops working. The app has to be installed again, and on iPhone the data doesn't come along: make a backup first.
 - **Dates and time zones.** Look over `today()` in `shared/format.ts` and everything that uses it, for someone who logs in one time zone and opens the app in another.
   - Session dates are stored as plain dates (`2026-12-22`) and read back without a time zone, so a logged date doesn't change when shown elsewhere.
   - What can go wrong is "today": it follows the phone, so after flying west it can be *earlier* than a session already logged. That affects "In progress", "Up next", moving to a new day, and a limit's date.
   - `updated`, `finished` and `lastBackup` are moments in time; "last export" is shown as a date in the phone's current zone.
 - **Exercises the bank lacks.** Pulling without equipment (inverted rows under a table, towel rows), and a vertical pull with dumbbells. Found while planning program generation.
 - **Ask about equipment** when creating a program with the LLM. Greger's regular gym is a normal full gym.
+- **Programs with a purpose,** such as a winter program for a runner. Running and cross-country skiing are built (`docs/profiles.md`), without a screen; following the season over the year belongs with scheduling.
+- **Changing a program with the LLM.** The rules are built (`docs/program-generation.md`); the screen comes with the start page. Moving an exercise to another program belongs in the ordinary editor.
+- **Session time.** (27 Dec) Start a session, and see how long it has been going. When it's finished, the length could be kept with the session and shown in History.
+  - Sessions store when they were finished, but not when they started, so a start time has to be added. Older sessions simply won't have one.
+  - To decide: a Start button, or start by itself at the first set; and what happens when a session is left open.
+  - Real lengths would also show whether the estimated time in program generation is right.
+- **Timer for timed exercises,** such as a plank. (27 Dec) About 5 seconds to get into position, then the time for the set. It has to work by ear, because it's often hard to see a watch or the phone: a sound for each second of the intro, one at the start and one at the end.
+  - Builds on the rest timer (`features/timer`), which already beeps. For one-sided exercises: a pause to change sides, then the other side.
+  - To decide: whether the time is filled in as done afterwards, and whether the length of the intro can be changed.
 - **Scheduling.** Plan programs on dates or weekdays, several weeks ahead.
 - **Swap a day to other equipment.** When travelling there may be only a small gym, or none. For a scheduled day it must be easy to swap in another program, or make one on the spot, that targets the same muscles as closely as possible with the equipment at hand.
   - Only that day changes; the rest of the schedule stays. (Another app forced a new 8-week plan for this.)
   - Could be a primary program with ready-made secondary versions, or a swap when needed. Decide when we get there.
-  - Building blocks: equipment per exercise (the exercise bank) and hard sets per muscle (`muscles/load.ts`) to compare how close two programs are.
+  - Building blocks: equipment per exercise (the exercise bank) and hard sets per muscle (`shared/muscle-load.ts`) to compare how close two programs are.
 
 ## Restructure into vertical slices
 

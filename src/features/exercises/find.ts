@@ -2,7 +2,7 @@
 
 import { exerciseList } from '@shared/data';
 import type { Equipment, Exercise, Pattern } from '@shared/types';
-import { mainMuscles } from './alternatives';
+import { mainMuscles } from '@shared/muscle-load';
 
 /** Where you are: anywhere, somewhere with a few loose weights and bands, or with nothing. */
 export type Place = 'any' | 'small' | 'nothing';

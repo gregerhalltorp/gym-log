@@ -20,11 +20,15 @@ describe('verdict', () => {
     const v = verdict(bank()['pistol-squat']!, [position('deep-knee-bend', 'careful'), { on: { joint: 'knee' }, level: 'avoid', note: '' }]);
     expect(verdictText(v)).toBe('Avoid: strain on the knee');
   });
-  test('joints: avoid from real load, careful only from heavy strain', () => {
+  test('joints: only heavy strain counts in full; avoiding also marks moderate strain, to try out', () => {
     const b = bank(), knee = (level: LimitLevel): Limit[] => [{ on: { joint: 'knee' }, level, note: '' }];
     expect(b['leg-press']!.joints!.knee).toBe(2);
-    expect([verdict(b['leg-press']!, knee('avoid')).level, verdict(b['leg-press']!, knee('careful')).level]).toEqual(['avoid', 'ok']);
-    expect(verdict(b['leg-extension']!, knee('careful')).level).toBe('careful');
+    expect(verdict(b['leg-press']!, knee('avoid'))).toEqual({ level: 'careful', reason: 'some strain on the knee', moderate: true });
+    expect(verdict(b['leg-press']!, knee('careful')).level).toBe('ok');
+    expect(b['leg-extension']!.joints!.knee).toBe(3);
+    expect([verdict(b['leg-extension']!, knee('avoid')).level, verdict(b['leg-extension']!, knee('careful')).level]).toEqual(['avoid', 'careful']);
+    // A stricter reason hides the moderate one.
+    expect(verdict(b['leg-press']!, [...knee('avoid'), position('deep-knee-bend', 'careful')]).moderate).toBe(b['leg-press']!.positions!.includes('deep-knee-bend') ? undefined : true);
   });
   test('the person’s own verdict beats limits, both ways', () => {
     const b = bank(), x = b['pull-ups']!;

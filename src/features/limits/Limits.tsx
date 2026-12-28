@@ -124,7 +124,7 @@ export function create(ctx: AppContext): Slice {
               <For each={JOINT_POSITIONS[j()]}>
                 {p => <Choice on={{ position: p }} name={limitLabel({ position: p })} examples={examples(x => !!x.positions?.includes(p))} />}
               </For>
-              <Choice on={{ joint: j() }} name={`Anything that strains the ${nice(j())}`} examples="If you’re not sure which position it is" />
+              <Choice on={{ joint: j() }} name={`Anything that strains the ${nice(j())}`} examples="If you’re not sure which position it is. Avoid leaves out what strains it most; milder exercises are marked, so you can try them" />
             </div>
           )}
         </Show>

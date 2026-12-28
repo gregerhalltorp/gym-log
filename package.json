@@ -8,6 +8,9 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.test.json",
     "test": "bun test",
+    "generate": "bun scripts/generate.ts",
+    "server": "bun server/main.ts",
+    "try-server": "bun scripts/try-server.ts",
     "check": "bun run typecheck && bun test && bun run build"
   },
   "devDependencies": {
@@ -19,8 +22,11 @@
   },
   "packageManager": "bun@1.5.0",
   "dependencies": {
+    "@anthropic-ai/sdk": "1.25.0",
+    "@google-cloud/firestore": "9.4.1",
     "@solidjs/router": "2.0.1",
     "@solidjs/web": "2.0.6",
+    "jose": "6.3.1",
     "solid-js": "2.0.6"
   }
 }
