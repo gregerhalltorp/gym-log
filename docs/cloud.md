@@ -75,7 +75,7 @@ app (GitHub Pages)                    server (Cloud Run)                Claude A
 
 ### Steps
 
-1. **Try Haiku** (done 28 Dec, see `docs/program-generation.md`: good for ordinary requests, slow with default thinking; next is less thinking) on the test requests (`bun run generate --model haiku`). It costs a twentieth of Sonnet. If it's good enough, that changes what we can afford.
+1. **Try Haiku** (done 28 Dec, see `docs/program-generation.md`: good for ordinary requests, but four times slower than Sonnet and a bit weaker, so Sonnet it is) on the test requests (`bun run generate --model haiku`). It costs a twentieth of Sonnet. If it's good enough, that changes what we can afford.
 2. ~~**Server on your computer:** the endpoints, limits and tests. `ask` through the Claude API.~~ Done.
 3. **Google Cloud:** project, login, Terraform, first release. The server answers only you.
 4. **Login and privacy notice** in the app.

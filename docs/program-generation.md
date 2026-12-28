@@ -335,6 +335,16 @@ Good: the hard cases. Without equipment (7), with dumbbells only (6), and avoidi
 - **Weaker when it has to work out what someone needs.** For the climber, Sonnet put the weight on pushing, legs and core, which climbing leaves behind. Haiku made an ordinary full-body week. The runner who wanted bigger biceps got two kinds of leg curl and no biceps curl (Sonnet left it out too).
 - **Its descriptions aren't always true.** In 9 it says every session works the whole body, but the first has no pulling and the second no pushing. In 12 it says "the rest you asked for", which nobody did. In 15 it says core finishes every program; it's in the middle of two of them.
 - **It mentions "the list"** more often (4 of 21), which the person knows nothing about.
-- **Slow:** 47–233 seconds, half of them over 77. Seconds weren't kept for Sonnet, so that comparison is missing. Most of it is probably thinking, which is on by default. `--effort` sets how much, and the reports now include seconds and tokens.
+- **About four times slower.** Requests 1–18, both with their default thinking, through Claude Code:
 
-Also: `server/claude-api.ts` gives up on an answer after 3 minutes, and request 21 took longer than that. Settle the effort first, then the limit.
+  | | Fastest | Middle | Slowest |
+  |---|---|---|---|
+  | Sonnet | 15 s | 18 s | 34 s |
+  | Haiku | 47 s | 74 s | 120 s |
+
+  Haiku's slowest of all was request 21, 233 s. Probably it's the thinking: `--effort` sets how much, and the reports now include seconds and tokens. Not tried yet.
+- Changes to a program take Sonnet 3–11 s.
+
+**So: Sonnet, with default thinking.** Better programs and faster. Haiku with `--effort low` is worth a try if the cost starts to matter.
+
+Also: `server/claude-api.ts` gives up on an answer after 3 minutes, and Haiku's request 21 took longer than that. Fine for Sonnet; look at it again if the model changes.
