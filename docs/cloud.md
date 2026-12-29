@@ -1,6 +1,6 @@
 # Cloud: start page, accounts and what comes after
 
-Status: **agreed 27 Dec; stage 1 is being built.** Step 2, the server on your own computer, is done.
+Status: **agreed 27 Dec; stage 1 is done** (28 Dec). Stage 2 is proposed in `docs/account.md`.
 
 Google Cloud is chosen (27 Dec). The load will be small for a long time, but it's built as if it could grow: that's part of the point.
 
@@ -87,7 +87,7 @@ Steps 1 and 2 need nothing from Google.
 
 ## What the later stages mean for stage 1
 
-**2. Account and sync.** The app's data already has the right shape: programs, sessions and exercises each have an id, and sessions know when they were saved. Each becomes a record of its own under the account.
+**2. Account and sync.** Proposed plan: `docs/account.md`. The app's data already has the right shape: programs, sessions and exercises each have an id, and sessions know when they were saved. Each becomes a record of its own under the account.
 - Firestore has offline support for web, Android and iPhone built in, which is most of what sync needs. The alternative is Postgres and our own sync: more work and about $11–35 a month, but better for statistics and easier to move. Decided in that stage's plan; stage 1 only stores counts and results, so it doesn't tie us down.
 - To solve then: the same session changed on two phones, deleting (a deleted thing mustn't come back from the other phone), and deleting your whole account.
 - **Which logic moves to the server,** and what has to stay in the app because it's needed offline: logging a set, last time's weights, the rest timer and today's program at least.
