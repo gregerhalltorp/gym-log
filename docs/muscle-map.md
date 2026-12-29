@@ -32,11 +32,11 @@ Our own SVG: one half of the body, mirrored. All 20 muscles in the bank have a p
 
 ## In the code
 
-A new slice, `src/features/muscles/`, used by Train and Programs through its `index.ts`:
+A new slice, `apps/web/src/features/muscles/`, used by Train and Programs through its `index.ts`:
 
 | File | Role |
 |---|---|
-| `@shared/muscle-load` | Rules: scores for a program or a session, exercises behind a muscle. Shared, because program generation uses them too |
+| `@trana/core/muscle-load` | Rules: scores for a program or a session, exercises behind a muscle. Shared, because program generation uses them too |
 | `load.ts` | Rules: colour steps and the "Mainly" line |
 | `body.ts` | The drawing: outline and one path per muscle, front and back |
 | `MuscleMap.tsx` | The component: takes scores, shows both views |

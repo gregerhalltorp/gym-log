@@ -1,5 +1,7 @@
 # Routing: an App root with a router
 
+> Paths here are as they were when this was written. Since 29 Dec the app is in `apps/web/`, and what it shares with the server in `packages/core/` (`docs/architecture.md`).
+
 Status: **built** (after review: the router; the tile choice and the History filter stay out of the URL; the Programs/Exercises toggle replaces the history entry).
 
 Differences from the proposal, found while building:

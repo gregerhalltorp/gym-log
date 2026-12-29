@@ -1,6 +1,6 @@
 # Program generation
 
-Status: **steps 1 and 2 built**: the rules and the prompt in `src/features/generate/`, the script in `scripts/`. Next: run it and read the reports.
+Status: **steps 1 and 2 built**: the rules and the prompt in `apps/server/src/generate/`, the script in `apps/server/scripts/`. Next: run it and read the reports.
 
 ## The goal
 
@@ -159,35 +159,37 @@ bun run generate 9 --show            only print the question
 
 - It calls `claude -p` with your normal Claude login: no API key, and it counts towards your plan's usage limits. All 21 requests are 21 calls, or up to 42 if every one needs a retry.
 - Options it uses: `--json-schema` for the fixed form, `--tools ""` and its own system prompt, so that it behaves like a plain question to the model and not like Claude Code.
-- **You run it on your computer.** Claude Code isn't signed in where Claude works on this repo. The reports are saved in `scripts/reports/<model>/` and committed, so we can both read them and see what a changed prompt did.
+- **You run it on your computer.** Claude Code isn't signed in where Claude works on this repo. The reports are saved in `apps/server/scripts/reports/<model>/` and committed, so we can both read them and see what a changed prompt did.
 - Only made-up requests are committed. Running it with your own backup would send your data to Anthropic; the script can't do that to begin with.
 
 ## Where the code goes
 
 ```
-src/features/generate/
-  index.ts        public API
-  request.ts      ProgramRequest and Generated
-  area.ts         push, pull, legs or core
-  profiles.ts     what another activity asks for, such as running
-  offer.ts        1. which exercises to offer, and what's missing
-  prompt.ts       2. the instructions, the list, the JSON form, reading the answer
-  check.ts        3. errors and warnings
-  time.ts         estimated length of a workout
-  to-programs.ts  the answer as ordinary programs
-  generate.ts     the two flows, making and changing; get `ask` as a parameter
-  change-apply.ts   changing a program: carrying out the changes, and describing them
-  change-check.ts   changing a program: errors and warnings
+apps/server/src/generate/       making them: only the server needs this
+  offer.ts          1. which exercises to offer, and what's missing
+  prompt.ts         2. the instructions, the list, the JSON form, reading the answer
+  check.ts          3. errors and warnings
   change-prompt.ts  changing a program: the instructions and the form
-  tests/
-scripts/
-  generate.ts     the command: options, running the requests, writing the reports
-  requests.ts     the test requests
-  report.ts       a result as a page to read
-  claude-code.ts  `ask` through claude -p
+  change-check.ts   changing a program: errors and warnings
+  generate.ts       the two flows, making and changing; get `ask` as a parameter
+packages/core/src/programs/     what the app needs too
+  api.ts            what the app and the server say to each other
+  person.ts         what the server gets to know about someone
+  request.ts        ProgramRequest, ChangeRequest and Generated
+  profiles.ts       what another activity asks for, such as running
+  area.ts           push, pull, legs or core
+  time.ts           estimated length of a workout
+  change-apply.ts   carrying out changes to a program, and describing them
+  to-programs.ts    the answer as ordinary programs
+apps/server/scripts/
+  generate.ts       the command: options, running the requests, writing the reports
+  requests.ts       the test requests
+  report.ts         a result as a page to read
+  claude-code.ts    `ask` through claude -p
+  try-server.ts     sends the test requests to the server on your computer
 ```
 
-Everything except `ask` is pure and has ordinary tests. `ask` is one function, `(system, message, schema) => Promise<unknown>`. The script passes one that calls `claude -p`; later the app passes one that calls our server. The tests pass a fake, so they need neither network nor login.
+Everything except `ask` is pure and has ordinary tests. `ask` is one function, `(system, message, schema) => Promise<unknown>`. The script passes one that calls `claude -p`, and the server one that calls Claude's API. The tests pass a fake, so they need neither network nor login.
 
 ## Programs with a purpose
 
@@ -349,4 +351,4 @@ Good: the hard cases. Without equipment (7), with dumbbells only (6), and avoidi
 
 **So: Sonnet, with default thinking.** Better programs and faster. Haiku with `--effort low` is worth a try if the cost starts to matter.
 
-Also: `server/claude-api.ts` gives up on an answer after 3 minutes, and Haiku's request 21 took longer than that. Fine for Sonnet; look at it again if the model changes.
+Also: `apps/server/src/claude-api.ts` gives up on an answer after 3 minutes, and Haiku's request 21 took longer than that. Fine for Sonnet; look at it again if the model changes.

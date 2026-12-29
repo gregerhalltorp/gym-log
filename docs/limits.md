@@ -1,6 +1,6 @@
 # Injuries and limits
 
-Status: **built**, except the parts about program generation. The rule is in `src/shared/limits.ts`, the screen under Program → Limits.
+Status: **built**, except the parts about program generation. The rule is in `packages/core/src/limits.ts`, the screen under Program → Limits.
 
 ## The idea
 

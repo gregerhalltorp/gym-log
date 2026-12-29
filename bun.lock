@@ -3,22 +3,38 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "gym-log",
+      "name": "trana",
+      "devDependencies": {
+        "@types/bun": "1.5.0",
+        "typescript": "7.1.2",
+      },
+    },
+    "apps/server": {
+      "name": "@trana/server",
       "dependencies": {
         "@anthropic-ai/sdk": "1.25.0",
         "@google-cloud/firestore": "9.4.1",
+        "@trana/core": "workspace:*",
+        "jose": "6.3.1",
+      },
+    },
+    "apps/web": {
+      "name": "@trana/web",
+      "dependencies": {
         "@solidjs/router": "2.0.1",
         "@solidjs/web": "2.0.6",
-        "jose": "6.3.1",
+        "@trana/core": "workspace:*",
         "solid-js": "2.0.6",
       },
       "devDependencies": {
         "@happy-dom/global-registrator": "21.0.4",
+        "@solidjs/compiler": "2.0.5",
         "@solidjs/vite-plugin": "3.0.1",
-        "@types/bun": "1.5.0",
-        "typescript": "7.1.2",
         "vite": "8.4.5",
       },
+    },
+    "packages/core": {
+      "name": "@trana/core",
     },
   },
   "packages": {
@@ -135,6 +151,12 @@
     "@solidjs/web": ["@solidjs/web@2.0.6", "", { "dependencies": { "csstype": "^3.1.0", "seroval": "^1.8.0", "seroval-plugins": "^1.8.0" }, "peerDependencies": { "solid-js": "^2.0.6" } }, "sha512-UqhMQIU38ErYq4hGEVnGNzXCkr0I3uOJ4lSEtg2nnd4U9Zi7KkBoxrSZi38AZ1SlZSEKzrbCNcNqAF9BkeDPYQ=="],
 
     "@stablelib/base64": ["@stablelib/base64@1.0.1", "", {}, "sha512-1bnPQqSxSuc3Ii6MhBysoWCg58j97aUjuCSZrGSmDxNqtytIi0k8utUenAwTZN4V5mXXYGsVUI9zeBqy+jBOSQ=="],
+
+    "@trana/core": ["@trana/core@workspace:packages/core"],
+
+    "@trana/server": ["@trana/server@workspace:apps/server"],
+
+    "@trana/web": ["@trana/web@workspace:apps/web"],
 
     "@tybys/wasm-util": ["@tybys/wasm-util@0.10.5", "", { "dependencies": { "tslib": "^2.4.0" } }, "sha512-dOGOPxlaNV+G046mZzN+9C0dAcQZeSKcXiVaM0TYy/LM4ttTmgSBDxYfovcYI8Em3+eAbiAYpvWLOv8+ZVRJKA=="],
 

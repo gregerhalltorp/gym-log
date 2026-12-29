@@ -1,5 +1,7 @@
 # Stack: TypeScript, Bun and Solid
 
+> Paths here are as they were when this was written. Since 29 Dec the app is in `apps/web/`, and what it shares with the server in `packages/core/` (`docs/architecture.md`).
+
 Status: **phases 1 and 2 done**: every screen is Solid, and the data is one Solid store. Decisions: Solid 2.0, `bun:test`, Vite.
 
 ## Goals

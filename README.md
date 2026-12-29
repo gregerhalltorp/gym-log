@@ -8,31 +8,28 @@ Written in TypeScript with [Solid](https://www.solidjs.com), built with Vite, an
 
 ```sh
 bun install        # once
-bun run dev        # dev server with reload
-bun test           # tests
+bun run dev        # the app, with reload
+bun run server     # the server, on your computer
+bun run test       # all tests
 bun run typecheck  # type checking
-bun run build      # production build into dist/
+bun run build      # production build of the app, into apps/web/dist/
+bun run check      # types, tests and build
 ```
 
 ## Files
 
-| File | What it is |
+| Folder | What it is |
 | --- | --- |
-| `index.html` | The page's `<head>`; everything else is drawn by the app |
-| `src/main.tsx`, `src/start.tsx` | Start the app: data, screens, router |
-| `src/routes.tsx`, `src/App.tsx` | Which screen each URL shows; the header and tab bar around it |
-| `src/shared/` | Code several features use: data types, formatting, storage |
-| `src/features/<feature>/` | One folder per feature (train, history, programs, exercises, limits, muscles, progress, backup, updates, timer) with its screen, rules, tests and styles |
-| `src/styles/` | Shared styles: tokens and building blocks |
-| `src/service-worker/sw.js` | Service worker template; the build fills in the files to keep offline |
-| `public/` | Copied as is: app manifest and icons |
-| `scripts/build-sw.ts` | Writes `dist/sw.js` after the build |
-| `test/` | Architecture checks, whole-app tests, test helpers and fixtures |
-| `docs/` | Design notes and plans |
+| `apps/web/` | The app. `src/features/` has one folder per feature, with its screen, rules, tests and styles |
+| `apps/server/` | The server, which makes programs by asking Claude. `scripts/` tries the prompts out |
+| `packages/core/` | What both use: data types, the exercises, limits, and what the app and server say to each other |
+| `infra/` | What's in Google Cloud, as Terraform |
+| `test/` | Checks that the parts keep to the rules in `docs/architecture.md` |
+| `docs/` | Design notes and plans; start with `architecture.md` |
 
 ## Releases and GitHub Pages
 
-Work goes to `dev`; merging `dev` into `main` releases. The release workflow type checks, tests, builds with the next version number and deploys `dist/` to GitHub Pages (Settings → Pages → Source: *GitHub Actions*). See `CLAUDE.md` for how version numbers are chosen.
+Work goes to `dev`; merging `dev` into `main` releases. The release workflow type checks, tests, builds with the next version number and deploys `apps/web/dist/` to GitHub Pages (Settings → Pages → Source: *GitHub Actions*). See `CLAUDE.md` for how version numbers are chosen.
 
 GitHub Pages on a private repo needs a paid GitHub plan. On the free plan, make the repo public. The repo holds no workout data: that stays on your phone.
 

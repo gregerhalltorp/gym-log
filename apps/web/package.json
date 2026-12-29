@@ -1,0 +1,24 @@
+{
+  "name": "@trana/web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && bun scripts/build-sw.ts",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@solidjs/router": "2.0.1",
+    "@solidjs/web": "2.0.6",
+    "@trana/core": "workspace:*",
+    "solid-js": "2.0.6"
+  },
+  "devDependencies": {
+    "@happy-dom/global-registrator": "21.0.4",
+    "@solidjs/compiler": "2.0.5",
+    "@solidjs/vite-plugin": "3.0.1",
+    "vite": "8.4.5"
+  }
+}

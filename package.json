@@ -1,32 +1,26 @@
 {
-  "name": "gym-log",
+  "name": "trana",
   "private": true,
   "type": "module",
+  "workspaces": [
+    "apps/web",
+    "apps/server",
+    "packages/*"
+  ],
   "scripts": {
-    "dev": "vite",
-    "build": "vite build && bun scripts/build-sw.ts",
-    "preview": "vite preview",
-    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.test.json",
-    "test": "bun test",
-    "generate": "bun scripts/generate.ts",
-    "server": "bun server/local.ts",
-    "try-server": "bun scripts/try-server.ts",
-    "check": "bun run typecheck && bun test && bun run build"
+    "dev": "bun run --cwd apps/web dev",
+    "build": "bun run --cwd apps/web build",
+    "preview": "bun run --cwd apps/web preview",
+    "server": "bun run --cwd apps/server start",
+    "generate": "bun run --cwd apps/server generate",
+    "try-server": "bun run --cwd apps/server try",
+    "typecheck": "bun run --cwd packages/core typecheck && bun run --cwd apps/server typecheck && bun run --cwd apps/web typecheck",
+    "test": "bun test ./test && bun run --cwd packages/core test && bun run --cwd apps/server test && bun run --cwd apps/web test",
+    "check": "bun run typecheck && bun run test && bun run build"
   },
   "devDependencies": {
-    "@happy-dom/global-registrator": "21.0.4",
-    "@solidjs/vite-plugin": "3.0.1",
     "@types/bun": "1.5.0",
-    "typescript": "7.1.2",
-    "vite": "8.4.5"
+    "typescript": "7.1.2"
   },
-  "packageManager": "bun@1.5.0",
-  "dependencies": {
-    "@anthropic-ai/sdk": "1.25.0",
-    "@google-cloud/firestore": "9.4.1",
-    "@solidjs/router": "2.0.1",
-    "@solidjs/web": "2.0.6",
-    "jose": "6.3.1",
-    "solid-js": "2.0.6"
-  }
+  "packageManager": "bun@1.5.0"
 }

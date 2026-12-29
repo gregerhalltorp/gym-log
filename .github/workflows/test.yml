@@ -18,7 +18,7 @@ jobs:
           bun-version-file: package.json
       - run: bun install --frozen-lockfile
       - run: bun run typecheck
-      - run: bun test
+      - run: bun run test
       - run: bun run build
 
   # Only reads the files: no login, and nothing in Google Cloud is touched.
@@ -54,10 +54,10 @@ jobs:
           docker run -d --name firestore -p 8080:8080 gcr.io/google.com/cloudsdktool/google-cloud-cli:emulators \
             gcloud emulators firestore start --host-port=0.0.0.0:8080
           timeout 90 bash -c 'until curl -sf localhost:8080 > /dev/null; do sleep 1; done'
-      - run: bun test server/tests/store.test.ts
+      - run: bun test apps/server/src/tests/store.test.ts
         env:
           FIRESTORE_EMULATOR_HOST: localhost:8080
-      - run: docker build -f server/Dockerfile -t server .
+      - run: docker build -f apps/server/Dockerfile -t server .
       - name: The packed server starts, and lets nobody in
         run: |
           docker run -d --name server --network host -e PORT=8090 -e FIRESTORE_EMULATOR_HOST=localhost:8080 \

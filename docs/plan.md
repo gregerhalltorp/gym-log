@@ -34,12 +34,8 @@ The app is for Greger only for now. Keep choices easy to scale if it finds a mar
   - **Keep the storage keys** `gymlog` and `gymlog.version` (`store.ts`, `Updates.tsx`), or move the data over. Just renaming them makes the app start empty.
   - **Backups** say `app: 'gym-log'`. Write the new name, but keep reading files with the old one.
   - **Renaming the repository** changes the app's address on GitHub Pages, and the old one stops working. The app has to be installed again, and on iPhone the data doesn't come along: make a backup first.
-- **Split the repo by who runs what.** (28 Dec, Greger's idea; not decided in detail) `server/` and `src/` next to each other doesn't show what belongs to the app and what to the server. Keep one repo, but with clear parts, before there's more backend and before the native apps. Suggestion:
-  - `apps/web` (today's `src/`, `public/`, `index.html`), `apps/server` (today's `server/`), later `apps/android` and `apps/ios`.
-  - `packages/core`: what both need, with no screens and no server in it. Today that's `features/generate` and most of `shared/`, which the server now fetches from inside the app.
-  - Each part its own `package.json`, so the app can't use the server's packages by mistake. The architecture test checks who may use whom.
-  - Only moves files; nothing should work differently. Its own release, before stage 2 in `docs/cloud.md`.
-- **Dates and time zones.** Look over `today()` in `shared/format.ts` and everything that uses it, for someone who logs in one time zone and opens the app in another.
+- ~~**Split the repo by who runs what.**~~ (29 Dec) Done: `apps/web`, `apps/server` and `packages/core`, see `docs/architecture.md`. Decided at the same time: logic lives on the server as far as possible, and the native apps are written in Kotlin and Swift.
+- **Dates and time zones.** Look over `today()` in `packages/core/src/format.ts` and everything that uses it, for someone who logs in one time zone and opens the app in another.
   - Session dates are stored as plain dates (`2026-12-22`) and read back without a time zone, so a logged date doesn't change when shown elsewhere.
   - What can go wrong is "today": it follows the phone, so after flying west it can be *earlier* than a session already logged. That affects "In progress", "Up next", moving to a new day, and a limit's date.
   - `updated`, `finished` and `lastBackup` are moments in time; "last export" is shown as a date in the phone's current zone.

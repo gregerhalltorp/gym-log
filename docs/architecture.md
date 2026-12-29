@@ -1,6 +1,34 @@
-# Architecture: vertical slices
+# Architecture
 
-Status: **done** in version 2.0.1. Since the move to TypeScript (`docs/stack.md`), paths are `src/…` and files `.ts`; the rules are unchanged except where noted below.
+One repo with parts that are built and released on their own (since 29 Dec), and vertical slices inside the web app (since 2.0.1).
+
+## The parts
+
+```
+apps/
+  web/            the web app: what you see, and what has to work offline
+  server/         the server: makes programs by asking Claude (docs/cloud.md)
+packages/
+  core/           what both use: data types, the exercises, limits, and what they say to each other
+infra/            what's in Google Cloud, as Terraform (docs/google-cloud.md)
+docs/
+test/             checks that the parts and slices keep to the rules below
+```
+
+Later: `apps/android` (Kotlin) and `apps/ios` (Swift).
+
+1. **The app and the server know nothing about each other.** Both may use `@trana/core/<file>`, and core uses neither, nor any package.
+2. **Each part has its own `package.json`,** and only sees the packages listed there. If the app tries to use the server's Firestore package, it isn't found.
+3. **Logic lives on the server, presentation in the apps,** as far as possible. Kotlin and Swift can't use core, so every rule an app needs is written once per app. A rule goes in an app only if the app needs it without a connection.
+4. **Core isn't a drawer for things that might be shared.** Something moves there when both the app and the server use it. What only the server uses belongs in the server.
+
+**Not there yet:** the web app still has most of the logic, since it's older than the server and has to work without one: up next, last time, the finish summary, hard sets per muscle, alternatives, limits. What moves, and what has to stay because it's needed offline in the gym, is decided with stage 2 (`docs/cloud.md`).
+
+Commands run from the top folder: `bun run test`, `bun run check` and so on go through all the parts. Inside a part, `bun test` runs only its own. (`bun test` at the top doesn't work: the web app's tests need its setup.)
+
+# The web app: vertical slices
+
+Paths below are inside `apps/web/`.
 
 ## Idea
 
@@ -21,16 +49,9 @@ src/
     base.css              tokens (colours, type, spacing, radii), reset, page layout
     components.css        shared building blocks: buttons, inputs, cards, panels, chips, segmented control, toast
   shared/
-    types.ts              data types
     context.ts            the contract between the shell and the slices
-    data.ts               schema, ids, constants (muscles, patterns, measures), lists, sessions newest first
-    muscle-load.ts        hard sets per muscle for a program or a session, an exercise's main muscles
-    format.ts             numbers, dates, units, summaries, rest seconds
     store.ts              saving on the device
     app-data.ts           the data as one Solid store: read reactively, write with update()
-    catalogue.ts          the exercises that come with the app, starting data (no programs), and bringing older data up to date
-    limits.ts             what to be careful with or avoid: verdict(), used by every slice (docs/limits.md)
-    catalogue.json        one exercise per line (scored by docs/exercise-scoring.md)
     dom.ts                $(), app version
     toast.tsx             the notice at the top of the screen (text or JSX, with a close button)
   features/
@@ -71,7 +92,6 @@ src/
     progress/             Solid. An exercise over time, shown by Train's cards and the exercise form
       index.ts  ProgressChart.tsx  progress.css
       progress.ts         rules: a point per session, the axis, where points go
-    generate/             programs made with an LLM (used by suggest/, scripts/ and server/; docs/program-generation.md)
     suggest/              Solid. Asking for programs, or for a change to one
       index.ts            two screens that share parts.tsx: who's logged in, what's being asked
       Suggest.tsx  FormView.tsx  SuggestionView.tsx     new programs
@@ -88,29 +108,40 @@ src/
       index.ts  Timer.tsx  timer.css
       countdown.ts        rules: seconds left, +30 s
   service-worker/sw.js    template; scripts/build-sw.ts fills in the version and offline list
-server/                   makes programs for the app by asking Claude (docs/cloud.md); the app never imports it
-infra/                    what's in Google Cloud, as Terraform (docs/google-cloud.md)
+scripts/build-sw.ts       runs after the build
 test/
-    checks the rules below
   solid-setup.ts          test preload: a DOM (happy-dom) and Solid's compiler for .tsx
-            the whole app with its routes: tabs, URLs, back, drafts kept
+  app.test.tsx            the whole app with its routes: tabs, URLs, back, drafts kept
   fake-context.ts         a slice context for component tests (real store, fake save)
   screen.tsx              shows a slice's View in tests the way the router does
-  fixtures/               made-up data
 ```
 
-Tests aren't listed: each folder has its own `tests/` with them (`src/features/train/tests/form.test.ts` tests `src/features/train/form.ts`). `test/` at the top holds the whole-app tests and what tests share.
+Core, in `packages/core/src/`, imported as `@trana/core/<file>`:
+
+```
+types.ts                data types
+data.ts                 schema, ids, constants (muscles, patterns, measures), lists, sessions newest first
+format.ts               numbers, dates, units, summaries, rest seconds
+catalogue.ts            the exercises that come with the app, starting data (no programs), and bringing older data up to date
+catalogue.json          one exercise per line (scored by docs/exercise-scoring.md)
+limits.ts               what to be careful with or avoid: verdict() (docs/limits.md)
+muscle-load.ts          hard sets per muscle for a program or a session, an exercise's main muscles
+programs/               asking for programs and changes: what's sent and answered, and showing and saving the answer
+testing/                made-up data for the tests in all parts
+```
+
+Tests aren't listed: each folder has its own `tests/` with them (`src/features/train/tests/form.test.ts` tests `src/features/train/form.ts`). `apps/web/test/` holds the whole-app tests and what the app's tests share.
 
 ## Rules
 
-1. **A slice's public API is its `index.ts`.** Other slices import a slice only as `@features/<slice>`, never its other files; shared code as `@shared/<file>`. Inside a slice, imports are relative. Example: Train imports `alternatives` from `@features/exercises`.
+1. **A slice's public API is its `index.ts`.** Other slices import a slice only as `@features/<slice>`, never its other files; the app's shared code as `@shared/<file>`, and core as `@trana/core/<file>`. Inside a slice, imports are relative. Example: Train imports `alternatives` from `@features/exercises`.
 2. **Slices never import another slice's screen.** Public APIs export rules and data functions, plus the slice's own `create`. Only the shell (`start.tsx`) calls `create`, and only the shell uses the router: slices move between screens with `ctx.navigate`.
-3. **Shared code never imports from `features/`.**
+3. **Shared code never imports from `features/`.** `src/shared/` is for the app only: the store, `ctx`, the toast.
 4. **Rules are pure and tested.** Screen files (`Train.tsx` etc.) hold DOM code only; anything worth testing goes in a rules file next to it, with a test in the slice's `tests/` folder. Solid screens also get component tests (`<Slice>.test.tsx`) for behaviour: typing, saving, buttons.
 5. **Styles: slices use the shared layer first.** A slice's CSS only covers what's specific to it, and uses the tokens from `base.css` (colours, sizes, radii) rather than its own values. A new building block that a second slice needs moves to `components.css`.
 6. **Every file the app loads is in the service worker's offline list.** Since the TypeScript move the build generates that list, so this is no longer checked by hand.
 
-Rules 1, 2 (the router part), 3 and 6 are checked by `test/architecture.test.ts`, which reads the import lines and `sw.js`. Rule 5's "tokens only" is checked roughly: slice CSS may not contain colour values.
+Rules 1, 2 (the router part), 3 and 6 are checked by `test/architecture.test.ts` in the top folder, which reads the import lines, and so are the rules for the parts. Rule 5's "tokens only" is checked roughly: slice CSS may not contain colour values.
 
 ## How a slice plugs in
 

@@ -1,6 +1,6 @@
 # A bigger exercise bank
 
-Status: **built.** The exercises are in `src/shared/catalogue.json`. What changed along the way:
+Status: **built.** The exercises are in `packages/core/src/catalogue.json`. What changed along the way:
 
 - **Positions** were added next to joint strain, since the position often matters more than the load (`docs/exercise-scoring.md`).
 - **"How it feels for you"** (works / hurts) on each exercise. One that hurts isn't suggested as an alternative.
