@@ -1,6 +1,6 @@
 # Stage 2: your data with your account
 
-Status: **proposal, 29 Dec.** Waiting for Greger's review; the decisions are at the end.
+Status: **agreed 29 Dec,** not started. The decisions are at the end.
 
 What you get: your log and programs are stored with your account and are the same on every phone. If the phone is lost, nothing is. For what comes after, it's what the Kotlin and Swift apps will stand on.
 
@@ -30,11 +30,16 @@ That makes this stage much smaller than "sync everything", which is where it usu
                                                     your records, by account
 ```
 
+**When there's no connection,** the app shows it at the top, and buttons that need one are greyed out with a word on why, rather than failing when tapped. A phone can say it's connected when it isn't (a gym's Wi-Fi with a login page), so the app goes by whether the server answers, not only by what the phone says.
+
 ## What's stored
 
-Each thing is a record of its own: a session, a program, an exercise, a limit, and your settings. They have ids already. Every record has a **version**, a number that goes up by one for each change to anything in the account.
+Each thing is a record of its own: a session, a program, an exercise, a limit, and your settings. Every record has a **version**, a number that goes up by one for each change to anything in the account.
 
 - **Exercises:** only your own and the ones you've changed or marked, as when you ask for programs today. The rest come from the catalogue, which moves to the server so that all apps get the same.
+- **A workout's id is random,** made by the app when it's started. Today it's the date and the program, so two phones that log the same program on the same day without a connection would get the same id, and one workout would be lost. The server only takes random ids, so no app can get this wrong. It can't hand them out itself: when a phone sends something again because the reply got lost, the id is how the server knows that it's the same workout and not a new one.
+- **A workout also gets a start time.** That gives the order within a day, and "session 2" is counted from it instead of being part of the id. Old workouts get new ids when they're moved to the account, or imported.
+- **Programs and exercises** get their ids from the server from step 5. Until then: if an id is taken by something else, the server says so, and the app sends it again with the next free one.
 - **Deleted records leave a mark** saying so. Otherwise an old phone that wakes up would bring them back.
 - **What stays on the phone:** a workout being logged, and what's needed to show things quickly.
 
@@ -49,7 +54,7 @@ It's little data: a session is about 1 kB, so four workouts a week for ten years
 **Sessions** are sent the same way, but from a queue, since they may be hours old.
 - The app saves on the phone first, always, then sends after each pause in the typing and when the workout is finished. If there's no connection it tries again when there is one, and when the app is opened.
 - Sending the same thing twice changes nothing, so it's always safe to try again.
-- **The same session changed in two places:** the one edited last wins, and the server keeps the other for 30 days. That should be very rare, so no screen for it: I'd dig it out.
+- **The same workout changed in two places** (logged on one phone and corrected on another): the one edited last wins, and the server keeps the other for 30 days. That should be very rare, so no screen for it: I'd dig it out.
 
 **Getting changes:** the app asks "what's new since version 512?" when it's opened and when it comes back to the front. No connection that's always open; it would cost more, and you have one phone in your hand at a time.
 
@@ -81,9 +86,35 @@ What the app has today, and where it should end up:
 | "Up next" right after a workout, before it's sent | App | App: mark it as done, take the next in the order the server gave |
 | Timer, drawing, words on buttons | App | App |
 
-**Core shrinks as this happens.** In the end it has the types of what's sent and little more. For Kotlin and Swift that's a description in OpenAPI, written from the same types, so all three apps get their code from one place. That's done last in this stage, when the addresses have settled.
+**Core shrinks as this happens.** In the end it has the types of what's sent and little more. The types of what's sent come from the API's description instead, see below.
 
 **One thing gets a little worse:** without a connection, the finish summary shows what you did but not the muscle map. It comes when the workout has been sent.
+
+## The API's description
+
+**Written once, in the server, with each address.** What a request and its answer look like is a schema (Zod, through `@hono/zod-openapi`). From that comes:
+- the check of what comes in, instead of our handwritten `read-body.ts`
+- the types in the server's code
+- `openapi.json`, which is in the repo. A test fails if it doesn't match the server.
+
+**Each app gets its code from `openapi.json`:**
+
+| App | Made with |
+|---|---|
+| Web | `openapi-typescript` for the types, `openapi-fetch` to call with. Instead of the `send` we have now |
+| iPhone | Apple's Swift OpenAPI Generator |
+| Android | OpenAPI Generator for Kotlin, or Fabrikt; to be tried in stage 3 |
+
+- `openapi-fetch` rather than `got`, which is for Node and doesn't run in a browser. It's under 3 kB, and knows which addresses there are and what they take. It'll be the app's fourth package.
+- Tried 29 Dec with our versions, from the server to a typed call: works.
+- **Done first in this stage,** not last: the new addresses are then written the right way from the start. The ones we have are moved at the same time.
+- **Addresses for the apps' versions:** a phone can have an old app for months. So fields may be added under `/v1`, but not removed or given a new meaning.
+
+## Texts and translation
+
+Not in this stage, but two things here make it easier later (`docs/plan.md`, "Translations"):
+- **The server answers with codes and numbers,** not sentences, wherever it can: `{ "limit": "careful", "joint": "shoulder" }`. The app has the words.
+- **Dates and numbers are sent plain** (`2026-12-29`, `52.5`), and the app writes them as the person is used to.
 
 ## Asking for programs gets simpler
 
@@ -99,7 +130,7 @@ This is a bigger step than asking for programs. Limits, "Hurts" and notes can sa
 - **Every request only reaches your own records.** The server takes who you are from the login and never from the request, and there are tests that try to get at someone else's.
 - Still true: a proper legal check of the text before anyone else uses it.
 
-## Where it's stored: Firestore or Postgres
+## Where it's stored: Firestore, later Postgres
 
 Since the server does the work, Firestore's big advantage, that phones can use it offline by themselves, doesn't matter any more. What's left:
 
@@ -111,11 +142,9 @@ Since the server does the work, Firestore's big advantage, that phones can use i
 | Tests | Google's emulator, already in our workflow | An ordinary Postgres |
 | When it grows | Paid per read, so think before reading a lot | A bigger machine |
 
-**Suggestion: Firestore.** Everything we do is about one person at a time, and a person's whole log fits in memory, so the server can read it and count in TypeScript. Postgres starts to pay off with running and Garmin, which give thousands of measurements, or with statistics over many people.
+**Firestore now.** Everything in this stage is about one person at a time, and a person's whole log fits in memory, so the server can read it and count in TypeScript. **Postgres when running and Garmin come** (stages 4 and 5): they give thousands of measurements, and questions across them.
 
 The server only knows a `Store`, so changing later means writing a new one and moving the records. All `Store` tests run against every kind.
-
-**If you want to use the credit for Postgres:** it can be a separate experiment in January. A third `Store`, same tests, and we compare. It has to be removed by 2 February, or it costs money every month. Good for the experience, but nothing in this plan needs it.
 
 **Backups:** turn on Firestore's point-in-time recovery, so the last seven days can be restored to the minute. It costs per stored GB, which for us is next to nothing.
 
@@ -123,24 +152,29 @@ The server only knows a `Store`, so changing later means writing a new one and m
 
 Each is released by itself, and the app works after each one.
 
-1. **Records on the server:** saving, reading, versions, deleting; what the records may look like; tests, also for getting at someone else's. Nothing shows in the app. *Terraform: point-in-time recovery.*
-2. **The web app saves with the account:** the first time, the queue, "3 changes waiting" and "Saved with your account" on the App page, logging out. All logic still in the app. **From here on your log is safe.**
-3. **The new notice, download everything, delete the account.** Released together with 2, or before it.
+1. **The API's description,** for the addresses there are. Nothing shows in the app.
+2. **Records on the server:** saving, reading, versions, deleting; what the records may look like; tests, also for getting at someone else's. Nothing shows in the app. *Terraform: point-in-time recovery.*
+3. **The web app saves with the account:** random ids for workouts, the first time, the queue, "3 changes waiting" and "Saved with your account" on the App page, logging out. All logic still in the app. **From here on your log is safe.**
+   **The new notice, download everything, delete the account.** Released at the same time, since nothing may be stored before it.
 4. **Asking for programs reads from the account.**
 5. **Logic moves,** one area at a time: history and progress, then muscles and the finish summary, then the prepared workouts, and last programs, exercises and limits. The app gets smaller each time.
-6. **The description for Kotlin and Swift** (OpenAPI), checked against the server in the tests.
 
-Steps 1–4 are the ones that give you something. 5 and 6 are for the native apps, and could wait until just before stage 3, but new features (running, session time) should be built the new way from the start.
+Steps 1–4 make your log safe. Step 5 is for the native apps, and so that new features are built the new way from the start.
 
 ## What it means for the web app
 
 It's written so that everything can be done offline, and it can go on like that through step 4: the queue takes any record, not only sessions. In step 5 it changes to the same way as the native apps, and editing programs then needs a connection.
 
-## Decisions
+## Decided (Greger, 29 Dec)
 
-1. **Only logging a workout works offline;** everything else needs a connection. OK?
-2. **An account is required in the end.** Until now the rule has been that the app works without one (`docs/cloud.md`). That can't be kept if the logic is on the server. Suggestion: optional through step 4, required from step 5.
-3. **Firestore,** and Postgres as an experiment only if you feel like it.
-4. **Logging out removes the data** from the phone.
-5. **The finish summary without a muscle map** when there's no connection.
-6. **Order:** step 5 directly after, or first something new in between?
+1. **Only logging a workout has to work offline.** What needs a connection says so when there isn't one.
+2. **An account is optional through step 4 and required from step 5.**
+3. **Firestore now, Postgres when running and Garmin come.** The cost isn't a problem.
+4. **Logging out removes the data from the phone; logging in brings it back** from the server.
+5. **No muscle map in the finish summary without a connection,** for now. Look at it again when the native apps are in place.
+6. **Step 5 comes straight after step 4.** New features after that.
+7. **Two workouts are always two workouts,** also when two phones logged them without a connection.
+8. **The API is described in OpenAPI,** and the apps' code for it is generated from that.
+9. What belongs in the apps is talked through as it comes up. Timers do: the rest timer, and the one for timed exercises.
+
+His existing log isn't crucial to keep, but the first time is still done carefully: it's the same step for anyone who comes later.

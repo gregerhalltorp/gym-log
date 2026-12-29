@@ -1,6 +1,6 @@
 # Cloud: start page, accounts and what comes after
 
-Status: **agreed 27 Dec; stage 1 is done** (28 Dec). Stage 2 is proposed in `docs/account.md`.
+Status: **agreed 27 Dec; stage 1 is done** (28 Dec). Stage 2 is planned in `docs/account.md`.
 
 Google Cloud is chosen (27 Dec). The load will be small for a long time, but it's built as if it could grow: that's part of the point.
 
@@ -16,7 +16,7 @@ Google Cloud is chosen (27 Dec). The load will be small for a long time, but it'
 
 Each stage is useful by itself, and gets its own plan before it's built. This document plans stage 1 and says enough about the others to avoid painting ourselves into a corner.
 
-**One rule for all of it:** the app keeps working without an account and without a connection, as today. Logging a set in a gym basement can't depend on a server.
+**One rule for all of it:** logging a workout works without a connection. Logging a set in a gym basement can't depend on a server. (Until 29 Dec the rule was that everything works without an account and a connection. Now logic lives on the server, and an account is required once it has moved there: `docs/account.md`.)
 
 ## Stage 1: server and start page
 
@@ -87,8 +87,8 @@ Steps 1 and 2 need nothing from Google.
 
 ## What the later stages mean for stage 1
 
-**2. Account and sync.** Proposed plan: `docs/account.md`. The app's data already has the right shape: programs, sessions and exercises each have an id, and sessions know when they were saved. Each becomes a record of its own under the account.
-- Firestore has offline support for web, Android and iPhone built in, which is most of what sync needs. The alternative is Postgres and our own sync: more work and about $11–35 a month, but better for statistics and easier to move. Decided in that stage's plan; stage 1 only stores counts and results, so it doesn't tie us down.
+**2. Account and sync.** Agreed plan: `docs/account.md`. The app's data already has the right shape: programs, sessions and exercises each have an id, and sessions know when they were saved. Each becomes a record of its own under the account.
+- **Where:** Firestore now, Postgres when running and Garmin come (decided 29 Dec, see `docs/account.md`).
 - To solve then: the same session changed on two phones, deleting (a deleted thing mustn't come back from the other phone), and deleting your whole account.
 - **Which logic moves to the server,** and what has to stay in the app because it's needed offline: logging a set, last time's weights, the rest timer and today's program at least.
 
@@ -113,7 +113,7 @@ Sources: [Garmin's levels](https://developerportal.garmin.com/developer-programs
 4. **Terraform** for everything in Google Cloud.
 5. **If it goes public, asking for programs has to cost something.** So the server keeps how many tokens each person uses, per month and model, from the start. Tokens and not money, since prices change. How to charge is for later.
 6. **Gym log gets its own Google Cloud project** (28 Dec), and no API keys.
-7. **The Google account is already a paid one,** so nothing stops when the credit runs out on **2 February**. What stage 1 uses is nearly free anyway. The credit is best spent on trying what isn't: Postgres (Cloud SQL) next to Firestore, before stage 2's choice. Remove it before 2 February if it isn't chosen.
+7. **The Google account is already a paid one,** so nothing stops when the credit runs out on **2 February**. What stage 1 uses is nearly free anyway. No Postgres experiment in January after all: it comes with running and Garmin.
 
 ## The server so far
 
