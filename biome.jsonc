@@ -17,8 +17,8 @@
     "rules": {
       "style": {
         "useSingleVarDeclarator": "warn",
-        // TypeScript makes us say "!" for every look-up in a list or record (noUncheckedIndexedAccess).
-        "noNonNullAssertion": "off",
+        // "!" switches off a check for something that can happen. Fine in tests, where we made the data.
+        "noNonNullAssertion": "error",
         "noDescendingSpecificity": "off"
       },
       "complexity": {
@@ -38,8 +38,13 @@
   },
   "overrides": [
     {
-      "includes": ["**/tests/**", "**/test/**"],
-      "linter": { "rules": { "suspicious": { "noExplicitAny": "off" } } }
+      "includes": ["**/tests/**", "**/test/**", "**/testing/**"],
+      "linter": {
+        "rules": {
+          "style": { "noNonNullAssertion": "off" },
+          "suspicious": { "noExplicitAny": "off" }
+        }
+      }
     }
   ]
 }

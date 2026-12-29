@@ -36,3 +36,13 @@ test('names that are taken get another id, and new programs come last', () => {
 test('the rest timer reads back what was meant', () => {
   for (const s of [30, 60, 90, 120, 150, 180]) expect(restSeconds(restText(s, undefined))).toBe(s);
 });
+test('exercises deleted since are left out, also as the next one', () => {
+  const d = newData();
+  delete d.exercises['bench-press'];
+  const slots = [slot('side-plank', 2, 30, 30, 0), slot('bench-press'), slot('plank', 3, 30)];
+  const [p] = toPrograms(d, answer(['A', slots]));
+  expect(p!.slots.map((s) => [s.id, s.exercise, s.rest])).toEqual([
+    ['s1', 'side-plank', 'Straight into plank'],
+    ['s2', 'plank', '90 s'],
+  ]);
+});

@@ -41,6 +41,9 @@ export const START: Form = {
 };
 
 type Choices<T> = readonly (readonly [value: T, label: string])[];
+/** What a choice is called on screen. */
+export const labelOf = <T>(choices: Choices<T>, value: T): string =>
+  choices.find(([v]) => v === value)?.[1] ?? '';
 export const DAYS: Choices<number> = [1, 2, 3, 4, 5, 6].map((n) => [n, String(n)] as const);
 export const MINUTES: Choices<number> = [30, 45, 60, 75, 90].map((n) => [n, String(n)] as const);
 export const WHAT: Choices<What> = [
@@ -97,6 +100,6 @@ export function toRequest(f: Form): ProgramRequest {
 export function inShort(r: ProgramRequest): string {
   const what = r.purpose
     ? `for ${PROFILES[r.purpose.activity].name}`
-    : WHAT.find(([w]) => w === r.goal)![1].toLowerCase();
+    : labelOf<What>(WHAT, r.goal).toLowerCase();
   return `${r.days} ${r.days === 1 ? 'day' : 'days'} of about ${r.minutes} minutes, ${what}.`;
 }

@@ -16,7 +16,7 @@ import { exampleData } from '@trana/core/testing';
 import { type Ask, type Attempt, changeProgram, generate, type Result } from '../src/generate';
 import { claudeCode, EFFORTS, type Effort } from './claude-code';
 import { changePage, overviewPage, type Row, reportPage } from './report';
-import { CHANGES, REQUESTS } from './requests';
+import { CHANGES, numbered, REQUESTS } from './requests';
 
 /** How many to ask at the same time. */
 const AT_ONCE = 3;
@@ -31,15 +31,21 @@ export interface Options {
 
 export function readOptions(args: readonly string[]): Options {
   const out: Options = { numbers: [], changes: [], model: 'sonnet', show: false };
-  for (let i = 0; i < args.length; i++) {
-    const a = args[i]!;
+  const left = [...args];
+  for (let a = left.shift(); a !== undefined; a = left.shift()) {
+    /** What an option like --model is followed by. */
+    const value = left[0] ?? '';
+    const effort = EFFORTS.find((e) => e === value);
     const n = Number(a);
     const c = Number(/^c(\d+)$/.exec(a)?.[1]);
     if (a === '--show') out.show = true;
-    else if (a === '--model' && /^[\w.-]+$/.test(args[i + 1] ?? '')) out.model = args[++i]!;
-    else if (a === '--effort' && EFFORTS.includes(args[i + 1] as Effort))
-      out.effort = args[++i] as Effort;
-    else if (a === 'changes') out.changes = CHANGES.map((_, k) => k + 1);
+    else if (a === '--model' && /^[\w.-]+$/.test(value)) {
+      out.model = value;
+      left.shift();
+    } else if (a === '--effort' && effort) {
+      out.effort = effort;
+      left.shift();
+    } else if (a === 'changes') out.changes = CHANGES.map((_, k) => k + 1);
     else if (CHANGES[c - 1]) out.changes.push(c);
     else if (Number.isInteger(n) && REQUESTS[n - 1]) out.numbers.push(n);
     else
@@ -58,7 +64,7 @@ interface Task {
 }
 
 const newPrograms = (n: number): Task => {
-  const test = REQUESTS[n - 1]!;
+  const test = numbered(REQUESTS, n);
   const data = { ...newData(), limits: test.limits ?? [] };
   return {
     key: String(n),
@@ -70,7 +76,7 @@ const newPrograms = (n: number): Task => {
   };
 };
 const aChange = (n: number): Task => {
-  const test = CHANGES[n - 1]!;
+  const test = numbered(CHANGES, n);
   const data = { ...exampleData(), limits: test.limits ?? [] };
   const key = `c${n}`;
   return {
@@ -111,7 +117,7 @@ async function run({ numbers, changes, model, effort, show }: Options): Promise<
         written++;
         if (!key.startsWith('c'))
           rows.push({ n: Number(key), name, file, result, seconds, tokens });
-        const { errors, warnings } = result.attempts[result.attempts.length - 1]!.report;
+        const { errors, warnings } = result.last.report;
         console.log(
           `${key}. ${name}: ${result.ok ? 'usable' : 'NOT usable'}, ${result.attempts.length} ${result.attempts.length > 1 ? 'tries' : 'try'}, ${errors.length} errors, ${warnings.length} warnings (${seconds} s, ${tokens} tokens)`,
         );

@@ -24,11 +24,11 @@ export function importSummary(incoming: Data): ImportSummary {
   const dates = Object.values(incoming.sessions)
     .map((s) => s.date)
     .sort();
+  const first = dates[0];
+  const last = dates.at(-1);
   return {
     sessions: plural(dates.length, 'session'),
-    range: dates.length
-      ? ` (${dateLabel(dates[0]!)} – ${dateLabel(dates[dates.length - 1]!)})`
-      : '',
+    range: first && last ? ` (${dateLabel(first)} – ${dateLabel(last)})` : '',
     rest: `${plural(Object.keys(incoming.programs).length, 'program')} and ${plural(Object.keys(incoming.exercises).length, 'exercise')}`,
   };
 }

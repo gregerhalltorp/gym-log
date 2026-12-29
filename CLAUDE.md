@@ -21,6 +21,7 @@
 - TypeScript (strict), built with Vite, run and tested with Bun. See `docs/stack.md`.
   - From the top folder: `bun install`, then `bun run dev`, `bun run server`, `bun run test`, `bun run typecheck`, `bun run build` (into `apps/web/dist/`), or `bun run check` for lint, types, tests and build. Plain `bun test` works inside a part.
   - **Biome** decides how the code looks: run `bun run format` before committing; `test.yml` fails otherwise. Rules that are off have their reason in `biome.jsonc`. One `const` per variable.
+  - No non-null assertions (`x!`) in running code: check for it, or change the types so it can't be missing. Tests may use them.
   - Dependencies are pinned to exact versions and listed in the part that uses them; `bun.lock` is committed. The app's only runtime dependencies are `solid-js`, `@solidjs/web` and `@solidjs/router`.
 - The app is being renamed from Gym log to Träna (`trana` where ä causes trouble). New things get the new name; see `docs/plan.md` for what needs care in the app.
 - No keys or secrets, in the repo or anywhere else: see `docs/google-cloud.md`. Changes in `infra/` are applied by Greger.

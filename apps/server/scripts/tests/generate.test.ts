@@ -73,10 +73,12 @@ test('the report shows programs, numbers and what was wrong', () => {
     answer,
     report: { errors: ['Upper 1: about 90 minutes; asked for 60.'], warnings: [] },
   };
+  const last = { answer, report: { errors: [], warnings: ['w'] } };
   const result: Result = {
     ok: true,
     offered: offer(data, t.request),
-    attempts: [bad, { answer, report: { errors: [], warnings: ['w'] } }],
+    attempts: [bad, last],
+    last,
   };
   const page = reportPage(15, t, data, result, 'sonnet');
   expect(page).toContain('**Usable**, on the second try');

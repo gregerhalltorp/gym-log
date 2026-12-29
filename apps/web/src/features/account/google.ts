@@ -43,8 +43,9 @@ export function readAnswer(hash: string): Answer | null {
 /** The nonce inside a token. Only to see that it answers our question; Firebase checks that it's real. */
 export function nonceOf(idToken: string): string | null {
   try {
-    const part = idToken.split('.')[1]!.replace(/-/g, '+').replace(/_/g, '/');
-    return (JSON.parse(atob(part)) as { nonce?: string }).nonce ?? null;
+    const part = idToken.split('.')[1] ?? '';
+    const json = atob(part.replace(/-/g, '+').replace(/_/g, '/'));
+    return (JSON.parse(json) as { nonce?: string }).nonce ?? null;
   } catch {
     return null;
   }

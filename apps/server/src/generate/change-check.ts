@@ -1,6 +1,7 @@
 // Is a changed program one we can suggest? Only what the change itself brings counts: a
 // program that was too long or uneven before isn't sent back for that.
 
+import { programIn } from '@trana/core/data';
 import { nice } from '@trana/core/format';
 import { muscleLoads, plannedWork } from '@trana/core/muscle-load';
 import {
@@ -36,7 +37,7 @@ export function checkChange(
   offered: Offer,
   answer: ChangeAnswer,
 ): Report & { after: Program } {
-  const before = data.programs[request.program]!;
+  const before = programIn(data, request.program);
   const made = applyChanges(data, before, answer);
   const after = made.program;
   const errors = [...made.errors];
@@ -50,10 +51,10 @@ export function checkChange(
   if (!after.slots.length) errors.push('Nothing is left of the program.');
   for (const c of answer.changes) {
     if (c.do !== 'add' && c.do !== 'replace') continue;
+    const x = data.exercises[c.exercise];
     // The exercise that's already there may stay, also when it wouldn't be offered today.
-    const stays =
-      c.do === 'replace' && old.get(c.slot)?.exercise === c.exercise && data.exercises[c.exercise];
-    if (stays || ids.has(c.exercise)) errors.push(...slotErrors(after.name, c, data));
+    const stays = c.do === 'replace' && old.get(c.slot)?.exercise === c.exercise;
+    if (x && (stays || ids.has(c.exercise))) errors.push(...slotErrors(after.name, c, x));
     else errors.push(`"${c.exercise}" isn't in the list of exercises.`);
   }
   const twice = (p: Program) =>
@@ -85,9 +86,10 @@ export function checkChange(
 
   const areas = (p: Program) =>
     new Set(
-      p.slots.flatMap((s) =>
-        data.exercises[s.exercise] ? [area(data.exercises[s.exercise]!)] : [],
-      ),
+      p.slots.flatMap((s) => {
+        const x = data.exercises[s.exercise];
+        return x ? [area(x)] : [];
+      }),
     );
   const left = areas(after);
   for (const a of areas(before))

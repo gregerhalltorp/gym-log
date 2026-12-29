@@ -99,10 +99,8 @@ export function applyCatalogue(data: Data): Data {
   const has = data.catalogue ?? 0;
   if (has >= CATALOGUE_VERSION) return data;
   const out = clone(data);
-  const all = catalogue();
-  LINES.forEach((l, i) => {
-    if ((l.since ?? 0) > has && !out.exercises[l.id]) out.exercises[l.id] = all[i]!;
-  });
+  for (const l of LINES)
+    if ((l.since ?? 0) > has && !out.exercises[l.id]) out.exercises[l.id] = clone(toExercise(l));
   fillFields(out.exercises);
   out.catalogue = CATALOGUE_VERSION;
   return out;

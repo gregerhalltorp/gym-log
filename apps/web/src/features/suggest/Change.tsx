@@ -9,7 +9,7 @@ import { createSignal, For, Match, onSettled, Show, Switch } from 'solid-js';
 import type { SuggestedChange } from './asking';
 import { Consent } from './Consent';
 import { Kit, Pick } from './FormView';
-import { formProblem, KIT, LEVELS } from './form';
+import { formProblem, KIT, LEVELS, labelOf } from './form';
 import type { Parts } from './parts';
 import { before, changeQuestion, makeChange, stillFits } from './use';
 import { Waiting } from './Waiting';
@@ -137,8 +137,8 @@ export function createChange(parts: Parts): Slice<ChangeProps> {
                     when={kit()}
                     fallback={
                       <p class="mute">
-                        {KIT.find(([k]) => k === form().kit)![1]}. Experience:{' '}
-                        {LEVELS.find(([l]) => l === form().level)![1].toLowerCase()}.
+                        {labelOf(KIT, form().kit)}. Experience:{' '}
+                        {labelOf(LEVELS, form().level).toLowerCase()}.
                       </p>
                     }
                   >
@@ -206,8 +206,8 @@ export function createChange(parts: Parts): Slice<ChangeProps> {
         </Match>
         <Match when={changing.suggestion()}>
           {(s) => {
-            const was = () => before(s());
             const after = () => s().answer.after;
+            const was = () => before(s()) ?? after();
             const answer = () => s().answer.answer;
             const list = () => describeChanges(ctx.data(), was(), after(), answer());
             const fits = () => stillFits(ctx.data(), s());

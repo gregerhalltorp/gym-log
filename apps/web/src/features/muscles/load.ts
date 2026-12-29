@@ -26,6 +26,6 @@ export const step = (score: number, { from }: Scale = WORKOUT): number =>
 
 /** The muscles worth naming: from the third step, five at most; the top one if none get there. */
 export function mainly(loads: Loads, scale: Scale = WORKOUT): MuscleLoad[] {
-  const top = loads.muscles.filter((m) => m.score >= scale.from[2]!).slice(0, 5);
+  const top = loads.muscles.filter((m) => step(m.score, scale) >= 3).slice(0, 5);
   return top.length ? top : loads.muscles.slice(0, 1);
 }

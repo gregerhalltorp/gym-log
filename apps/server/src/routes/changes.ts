@@ -17,8 +17,7 @@ export function changes(setup: Setup) {
     async function makeChange(ask: Ask): Promise<Answered> {
       const data = dataOf(body.person);
       for (const p of body.programs) data.programs[p.id] = p;
-      const { ok, attempts } = await changeProgram(data, body.request, ask);
-      const last = attempts[attempts.length - 1]!;
+      const { ok, attempts, last } = await changeProgram(data, body.request, ask);
       if (!ok || !last.answer || !last.after)
         return { tries: attempts.length, reply: { status: 'failed', reason: 'unusable' } };
       return {

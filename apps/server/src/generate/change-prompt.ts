@@ -1,5 +1,6 @@
 // What the LLM is told when it changes a program, and the form it answers in.
 
+import { programIn } from '@trana/core/data';
 import { nice } from '@trana/core/format';
 import { verdict, verdictText } from '@trana/core/limits';
 import { muscleLoads, plannedWork } from '@trana/core/muscle-load';
@@ -60,7 +61,7 @@ export function changeMessage(
   request: ChangeRequest,
   { exercises }: Offer,
 ): string {
-  const own = data.programs[request.program]!;
+  const own = programIn(data, request.program);
   const all = week(data);
   const others = all.filter((p) => p.id !== own.id);
   const { muscles } = muscleLoads(

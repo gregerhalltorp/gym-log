@@ -159,7 +159,8 @@ export function create(ctx: AppContext): Slice<TrainProps> {
     const i = form.entries.indexOf(entry);
     if (i < 0) return;
     setForm((f) => {
-      change(f.entries[i]!);
+      const e = f.entries[i];
+      if (e) change(e);
     });
     changed();
   }

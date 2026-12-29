@@ -15,8 +15,7 @@ export function programs(setup: Setup) {
     const body = readMake(await bodyOf(c.req), 'body');
 
     async function makePrograms(ask: Ask): Promise<Answered> {
-      const { ok, attempts } = await generate(dataOf(body.person), body.request, ask);
-      const last = attempts[attempts.length - 1]!;
+      const { ok, attempts, last } = await generate(dataOf(body.person), body.request, ask);
       if (!ok || !last.answer)
         return { tries: attempts.length, reply: { status: 'failed', reason: 'unusable' } };
       return {

@@ -142,6 +142,13 @@ export function programList<P extends Pick<Program, 'order' | 'name' | 'archived
     .sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || a.name.localeCompare(b.name));
 }
 
+/** A program that has to be there; throws if it isn't. */
+export function programIn(data: Pick<Data, 'programs'>, id: string): Program {
+  const p = data.programs[id];
+  if (!p) throw new Error(`There is no program "${id}".`);
+  return p;
+}
+
 export function exerciseList(
   data: Pick<Data, 'exercises'>,
   { includeArchived = false } = {},

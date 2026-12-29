@@ -32,19 +32,25 @@ export function ProgressChart(props: { progress: Progress }) {
       ticks: l.ticks.map((value, i) => ({ value, y: y(i / (l.ticks.length - 1)) })),
       // Each session answers to taps halfway to its neighbours, over the graph's full height.
       areas: at.map((p, i) => {
-        const from = i ? (at[i - 1]!.x + p.x) / 2 : 0;
-        const to = i < at.length - 1 ? (p.x + at[i + 1]!.x) / 2 : W;
+        const before = at[i - 1];
+        const after = at[i + 1];
+        const from = before ? (before.x + p.x) / 2 : 0;
+        const to = after ? (p.x + after.x) / 2 : W;
         return { from, width: to - from };
       }),
     };
   });
+  /** The date of a point; -1 is the last. */
+  const dateOf = (i: number) => {
+    const p = points().at(i);
+    return p ? dateLabel(p.date) : '';
+  };
   const change = () => {
-    const p = points();
-    const by = p[p.length - 1]!.value - p[0]!.value;
+    const by = (points().at(-1)?.value ?? 0) - (points()[0]?.value ?? 0);
     const amount = by
       ? `${by > 0 ? '+' : '−'}${fmtNum(Math.round(Math.abs(by) * 100) / 100)} ${props.progress.unit}`
       : 'same as';
-    return `${amount} ${by ? 'since' : 'on'} ${dateLabel(p[0]!.date)}`;
+    return `${amount} ${by ? 'since' : 'on'} ${dateOf(0)}`;
   };
   const best = () => Math.max(...points().map((p) => p.value));
 
@@ -80,18 +86,18 @@ export function ProgressChart(props: { progress: Progress }) {
               )}
             </For>
             <text x={LEFT} y={H - 8}>
-              {dateLabel(points()[0]!.date)}
+              {dateOf(0)}
             </text>
             <text x={RIGHT} y={H - 8} text-anchor="end">
-              {dateLabel(points()[points().length - 1]!.date)}
+              {dateOf(-1)}
             </text>
             <path class="pline" d={drawn().line} />
             <For each={points()} keyed={(p) => p.sessionId}>
               {(p, i) => (
                 <circle
                   class={['dot', { on: shown()?.sessionId === p().sessionId }]}
-                  cx={drawn().at[i()]!.x}
-                  cy={drawn().at[i()]!.y}
+                  cx={drawn().at[i()]?.x}
+                  cy={drawn().at[i()]?.y}
                   r={shown()?.sessionId === p().sessionId ? 7 : 4.5}
                 />
               )}
@@ -101,8 +107,8 @@ export function ProgressChart(props: { progress: Progress }) {
                 <rect
                   class="area"
                   data-s={p().sessionId}
-                  x={drawn().areas[i()]!.from}
-                  width={drawn().areas[i()]!.width}
+                  x={drawn().areas[i()]?.from}
+                  width={drawn().areas[i()]?.width}
                   y="0"
                   height={H}
                   onPointerEnter={() => setPicked(p().sessionId)}

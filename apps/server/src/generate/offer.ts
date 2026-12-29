@@ -52,7 +52,9 @@ export function offer(data: Pick<Data, 'exercises' | 'limits'>, request: Asked):
   }
   const gaps: Gap[] = [];
   for (const { movement, patterns } of MOVEMENTS) {
-    const left = exercises.filter((o) => patterns.includes(o.exercise.pattern!)).length;
+    const left = exercises.filter(
+      ({ exercise: x }) => x.pattern && patterns.includes(x.pattern),
+    ).length;
     if (left === 0 || left === 1) gaps.push({ movement, left });
   }
   return { exercises, gaps };

@@ -1,7 +1,7 @@
 // The form. Shows a Form and reports changes; the rules are in form.ts.
 
 import { EQUIPMENT, MUSCLES } from '@trana/core/data';
-import { nice } from '@trana/core/format';
+import { capital, nice } from '@trana/core/format';
 import { createSignal, For, Show } from 'solid-js';
 import {
   DAYS,
@@ -67,7 +67,7 @@ function PickMany<T extends string>(props: {
               )
             }
           >
-            {nice(v)[0]!.toUpperCase() + nice(v).slice(1)}
+            {capital(nice(v))}
           </button>
         )}
       </For>

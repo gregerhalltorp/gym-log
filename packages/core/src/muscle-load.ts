@@ -62,13 +62,17 @@ export function muscleLoads(data: Bank, work: readonly Work[]): Loads {
       parts.set(m.muscle, by);
     }
   }
-  const muscles = MUSCLES.filter((m) => parts.has(m)).map((muscle) => {
-    const from = [...parts.get(muscle)!].sort((a, b) => b[1] - a[1]);
-    return {
-      muscle,
-      score: from.reduce((sum, [, v]) => sum + v, 0) / 5,
-      from: from.map(([name, v]) => ({ name, score: v / 5 })),
-    };
+  const muscles = MUSCLES.flatMap((muscle) => {
+    const by = parts.get(muscle);
+    if (!by) return [];
+    const from = [...by].sort((a, b) => b[1] - a[1]);
+    return [
+      {
+        muscle,
+        score: from.reduce((sum, [, v]) => sum + v, 0) / 5,
+        from: from.map(([name, v]) => ({ name, score: v / 5 })),
+      },
+    ];
   });
   return { muscles: muscles.sort((a, b) => b.score - a.score), unknown: [...unknown] };
 }

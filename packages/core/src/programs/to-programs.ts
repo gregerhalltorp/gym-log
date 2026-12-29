@@ -19,11 +19,14 @@ export function repsText({ from, to }: Pick<GeneratedSlot, 'from' | 'to'>, x: Ex
 /** "90 s", "2 min", "Straight into plank". The rest timer reads the first number, so no "2,5 min". */
 export function restText(seconds: number, next: Exercise | undefined): string {
   if (!seconds)
-    return next ? `Straight into ${next.name[0]!.toLowerCase()}${next.name.slice(1)}` : '';
+    return next ? `Straight into ${next.name.charAt(0).toLowerCase()}${next.name.slice(1)}` : '';
   return seconds >= 120 && seconds % 60 === 0 ? `${seconds / 60} min` : `${seconds} s`;
 }
 
-/** New programs, placed after the ones in `data`; `data` isn't changed. */
+/**
+ * New programs, placed after the ones in `data`; `data` isn't changed. Exercises that aren't
+ * there are left out: one may have been deleted since the suggestion was made.
+ */
 export function toPrograms(
   data: Pick<Data, 'exercises' | 'programs'>,
   answer: Generated,
@@ -33,18 +36,22 @@ export function toPrograms(
   return answer.programs.map((p, n) => {
     const id = uniqueId(p.name, taken);
     taken.add(id);
+    const slots = p.slots.flatMap((s) => {
+      const exercise = data.exercises[s.exercise];
+      return exercise ? [{ ...s, exercise }] : [];
+    });
     return {
       id,
       name: p.name,
       order: first + n,
       archived: false,
-      slots: p.slots.map((s, i) => ({
+      slots: slots.map((s, i) => ({
         id: `s${i + 1}`,
-        exercise: s.exercise,
+        exercise: s.exercise.id,
         sets: s.sets,
         hint: '',
-        reps: repsText(s, data.exercises[s.exercise]!),
-        rest: restText(s.rest, data.exercises[p.slots[i + 1]?.exercise ?? '']),
+        reps: repsText(s, s.exercise),
+        rest: restText(s.rest, slots[i + 1]?.exercise),
       })),
     };
   });

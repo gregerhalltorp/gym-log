@@ -3,14 +3,14 @@
 // worked out in load.ts; the shapes are in body.ts.
 
 import './muscles.css';
-import { fmtNum } from '@trana/core/format';
+import { capital, fmtNum } from '@trana/core/format';
 import type { Loads } from '@trana/core/muscle-load';
 import type { Muscle } from '@trana/core/types';
 import { createMemo, createSignal, For, Show } from 'solid-js';
 import { BACK, FRONT, HEIGHT, OUTLINE, type Shape, WIDTH } from './body';
 import { mainly, step, WEEK, WORKOUT } from './load';
 
-const nice = (m: Muscle) => (m[0]!.toUpperCase() + m.slice(1)).replace(/-/g, ' ');
+const nice = (m: Muscle) => capital(m).replace(/-/g, ' ');
 const sets = (score: number) => fmtNum(Math.round(score * 10) / 10);
 
 /** `week`: the loads are for a whole week, which has its own scale. */

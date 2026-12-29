@@ -76,7 +76,10 @@ export function create(ctx: AppContext): Slice {
 
   function LimitCard(props: { limit: Limit }) {
     const l = () => props.limit;
-    const over = () => !!l().until && l().until! < today();
+    const over = () => {
+      const until = l().until;
+      return !!until && until < today();
+    };
     return (
       <div class="pex" data-limit={limitKey(l().on)}>
         <div class="lhead">

@@ -17,7 +17,7 @@ import {
   type Split,
   warmupMinutes,
 } from '@trana/core/programs';
-import type { Data, Measure, Muscle } from '@trana/core/types';
+import type { Data, Exercise, Measure, Muscle } from '@trana/core/types';
 import type { Offer } from './offer';
 
 export interface Report {
@@ -114,9 +114,8 @@ function setsByArea(
   return out;
 }
 
-/** Sets, reps or rest that make no sense. The exercise has to be in the bank. */
-export function slotErrors(where: string, s: GeneratedSlot, data: Bank): string[] {
-  const x = data.exercises[s.exercise]!;
+/** Sets, reps or rest that make no sense for the exercise. */
+export function slotErrors(where: string, s: GeneratedSlot, x: Exercise): string[] {
   const [lo, hi] = AMOUNT[x.measure];
   const out: string[] = [];
   const whole = (n: number, [min, max]: readonly [number, number]) =>
@@ -162,7 +161,7 @@ function splitErrors(
     const parts: Record<string, number> = upperLower
       ? { upper: s.push + s.pull, lower: s.legs }
       : s;
-    const kind = kinds.find((k) => all && parts[k]! / all >= MOSTLY);
+    const kind = kinds.find((k) => all && (parts[k] ?? 0) / all >= MOSTLY);
     if (kind) count[kind] = (count[kind] ?? 0) + 1;
     else
       out.push(
@@ -198,10 +197,14 @@ function checkPurpose(
   if (!purpose) return { errors, warnings };
   const { name, needs, phases } = PROFILES[purpose.activity];
   const { legSets, landings: land, reps } = phases[purpose.phase];
-  const of = (s: GeneratedSlot) => data.exercises[s.exercise]!;
-  const all = programs.flatMap((p) => p.slots);
+  const withExercise = (p: GeneratedProgram) =>
+    p.slots.flatMap((s) => {
+      const x = data.exercises[s.exercise];
+      return x ? [{ s, x }] : [];
+    });
+  const all = programs.flatMap(withExercise);
 
-  const sets = total(all.filter((s) => isLegWork(of(s))).map((s) => s.sets));
+  const sets = total(all.filter(({ x }) => isLegWork(x)).map(({ s }) => s.sets));
   if (sets > legSets[1])
     errors.push(
       `${sets} sets for the legs in the week, calves included; at most ${legSets[1]} next to ${name}.`,
@@ -211,17 +214,18 @@ function checkPurpose(
       `Only ${sets} sets for the legs in the week; ${legSets[0]}–${legSets[1]} is better for ${name}.`,
     );
   for (const p of programs) {
-    const n = total(p.slots.map((s) => landings(of(s), s.sets, s.to)));
+    const slots = withExercise(p);
+    const n = total(slots.map(({ s, x }) => landings(x, s.sets, s.to)));
     if (n > land[1]) errors.push(`${p.name}: ${n} landings from jumps; at most ${land[1]}.`);
-    const first = p.slots.find((s) => of(s).pattern !== 'jump');
-    if (first && of(first).measure === 'reps' && first.to > reps[1])
+    const first = slots.find(({ x }) => x.pattern !== 'jump');
+    if (first && first.x.measure === 'reps' && first.s.to > reps[1])
       warnings.push(
-        `${p.name}: the first lift, ${of(first).name}, has ${first.from}–${first.to} reps; heavy work with ${reps[0]}–${reps[1]} is better for ${name}.`,
+        `${p.name}: the first lift, ${first.x.name}, has ${first.s.from}–${first.s.to} reps; heavy work with ${reps[0]}–${reps[1]} is better for ${name}.`,
       );
   }
   for (const need of needs) {
     if (need.only && need.only !== purpose.phase) continue;
-    if (offered.exercises.some((o) => need.fits(o.exercise)) && !all.some((s) => need.fits(of(s))))
+    if (offered.exercises.some((o) => need.fits(o.exercise)) && !all.some(({ x }) => need.fits(x)))
       warnings.push(`The week lacks ${need.what}, which ${name} calls for.`);
   }
   return { errors, warnings };
@@ -244,14 +248,14 @@ export function check(
     if (!p.slots.length) errors.push(`${p.name}: no exercises.`);
     const seen = new Set<string>();
     for (const s of p.slots) {
-      if (!ids.has(s.exercise)) {
+      const x = ids.get(s.exercise)?.exercise;
+      if (!x) {
         errors.push(`${p.name}: "${s.exercise}" isn't in the list of exercises.`);
         continue;
       }
-      if (seen.has(s.exercise))
-        errors.push(`${p.name}: ${data.exercises[s.exercise]!.name} is there twice.`);
+      if (seen.has(s.exercise)) errors.push(`${p.name}: ${x.name} is there twice.`);
       seen.add(s.exercise);
-      errors.push(...slotErrors(p.name, s, data));
+      errors.push(...slotErrors(p.name, s, x));
     }
   }
   // The rest is only worth working out from programs that hold together.
@@ -273,10 +277,10 @@ export function check(
       );
     const half = Math.floor(p.slots.length / 2);
     p.slots.forEach((s, i) => {
-      const { careful, late } = ids.get(s.exercise)!;
-      if (late && i < half)
+      const o = ids.get(s.exercise);
+      if (o?.late && i < half)
         errors.push(
-          `${p.name}: ${data.exercises[s.exercise]!.name} needs care (${careful}) and is number ${i + 1}; put it after the first ${half}, or use something else.`,
+          `${p.name}: ${o.exercise.name} needs care (${o.careful}) and is number ${i + 1}; put it after the first ${half}, or use something else.`,
         );
     });
   }

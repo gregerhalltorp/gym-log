@@ -61,8 +61,9 @@ export interface AskingDeps<Q> {
   onAnswer: (request: Q) => void;
 }
 
+const LOGGED_OUT = 'You’ve been logged out. Log in and try again.';
 const PROBLEMS: Partial<Record<Problem['error'], string>> = {
-  login: 'You’ve been logged out. Log in and try again.',
+  login: LOGGED_OUT,
   'not-invited': 'This account isn’t invited to make programs yet.',
   'too-many-today': 'That was today’s last one for you. Try again tomorrow.',
   'busy-today': 'Everybody’s share for today is used up. Try again tomorrow.',
@@ -111,7 +112,7 @@ export function createAsking<Q, A, F>(d: AskingDeps<Q>, kind: Kind<Q, A>) {
           ...kind.body(q.request),
         });
         if (turn !== mine) return;
-        if (!r) return stop(PROBLEMS.login!);
+        if (!r) return stop(LOGGED_OUT);
         if (r.status !== 200) return stop(PROBLEMS[(r.answer as Problem).error] ?? OTHER);
         const reply = r.answer as Reply;
         const answer = kind.read(reply);

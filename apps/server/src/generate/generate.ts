@@ -2,6 +2,7 @@
 // something was wrong. Who answers is up to the caller: `ask` is Claude's API on the server
 // in the cloud, and Claude Code in the script.
 
+import { programIn } from '@trana/core/data';
 import type { ChangeAnswer, ChangeRequest, Generated, ProgramRequest } from '@trana/core/programs';
 import type { Data, Program } from '@trana/core/types';
 import { checkChange } from './change-check';
@@ -26,8 +27,10 @@ export interface Result<T extends Attempt<unknown> = Attempt> {
   /** The answer can be used: the last attempt has no errors. */
   ok: boolean;
   offered: Offer;
-  /** One or two; the last one counts. */
+  /** One or two. */
   attempts: T[];
+  /** The one that counts. */
+  last: T;
 }
 export interface ChangeAttempt extends Attempt<ChangeAnswer> {
   /** The program as it would be. Undo is putting the old one back. */
@@ -48,14 +51,14 @@ async function askUntilRight<T extends Attempt<unknown>>(
 ): Promise<Result<T>> {
   const attempts: T[] = [];
   let message = question.message;
-  while (attempts.length < ATTEMPTS) {
+  for (;;) {
     const raw = await ask({ ...question, message });
-    const attempt = judge(raw);
-    attempts.push(attempt);
-    if (!attempt.report.errors.length) return { ok: true, offered, attempts };
-    message = retryMessage(question.message, raw, attempt.report.errors);
+    const last = judge(raw);
+    attempts.push(last);
+    const ok = !last.report.errors.length;
+    if (ok || attempts.length >= ATTEMPTS) return { ok, offered, attempts, last };
+    message = retryMessage(question.message, raw, last.report.errors);
   }
-  return { ok: false, offered, attempts };
 }
 
 /** New programs for a request. */
@@ -83,7 +86,7 @@ export function changeProgram(
   ask: Ask,
 ): Promise<Result<ChangeAttempt>> {
   const offered = offer(data, request);
-  const program = data.programs[request.program]!;
+  const program = programIn(data, request.program);
   return askUntilRight(
     ask,
     {

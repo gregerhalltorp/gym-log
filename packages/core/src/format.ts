@@ -44,9 +44,9 @@ export const mmss = (s: number): string =>
  * left out once any set has reps: their weight was filled in, but they weren't done.
  */
 export function doneSets(sets: LoggedSet[]): LoggedSet[] {
-  const out = sets.filter((s) => s.w != null || s.r != null);
-  if (out.some((s) => s.r != null)) while (out[out.length - 1]!.r == null) out.pop();
-  return out;
+  const logged = sets.filter((s) => s.w != null || s.r != null);
+  const lastDone = logged.findLastIndex((s) => s.r != null);
+  return lastDone < 0 ? logged : logged.slice(0, lastDone + 1);
 }
 
 /** "55 kg × 9 / 7 / 6 / 6", "24 kg/hand × 30 / 35 m", "10 / 10 / 10". */
@@ -67,10 +67,13 @@ export function summarize(entry: { sets?: LoggedSet[] }, ex: Units): string {
 
 /** Seconds to rest, read from free text like "2–3 min" or "60–90 s"; 0 if none. */
 export function restSeconds(text: string | undefined): number {
-  const m = String(text || '').match(/(\d+)/);
-  if (!m) return 0;
-  return /min/.test(String(text)) ? +m[1]! * 60 : +m[1]!;
+  const s = String(text || '');
+  const n = Number(/\d+/.exec(s)?.[0] ?? 0);
+  return /min/.test(s) ? n * 60 : n;
 }
 
 /** "upper-back" → "upper back". */
 export const nice = (s: string): string => s.replace(/-/g, ' ');
+
+/** "upper back" → "Upper back". */
+export const capital = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);

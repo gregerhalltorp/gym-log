@@ -85,7 +85,7 @@ export function create(ctx: AppContext): Slice {
     setPicking(null);
     change((ps) => {
       const p = savedOf(id);
-      if (p) ps[id] = E.toForm({ [id]: p })[id]!;
+      if (p) ps[id] = E.toProgramForm(p);
       else delete ps[id];
     });
   }
@@ -98,8 +98,9 @@ export function create(ctx: AppContext): Slice {
     if (was) {
       if (
         !ctx.update((d) => {
+          const p = d.programs[id];
           if (how === 'delete') delete d.programs[id];
-          else d.programs[id]!.archived = how === 'archive';
+          else if (p) p.archived = how === 'archive';
         })
       ) {
         setStatus('Couldn’t save on this device');
@@ -210,10 +211,9 @@ export function create(ctx: AppContext): Slice {
       const d = data();
       const x = d.exercises[id];
       if (!x || verdict(x, d.limits).level !== 'avoid') return null;
-      const alts = alternatives(d, id);
-      const best =
-        alts.find((a) => verdict(d.exercises[a.id]!, d.limits).level === 'ok') ?? alts[0];
-      return best ? { id: best.id, name: d.exercises[best.id]!.name } : null;
+      const alts = alternatives(d, id).flatMap((a) => d.exercises[a.id] ?? []);
+      const best = alts.find((a) => verdict(a, d.limits).level === 'ok') ?? alts[0];
+      return best ? { id: best.id, name: best.name } : null;
     }
     /** Open the list for a slot, on the same kind of movement; or close it. */
     function pick(slot: E.SlotForm): void {
@@ -228,8 +228,7 @@ export function create(ctx: AppContext): Slice {
     function addSlot(programId: string): void {
       let id: string | null = null;
       changeProgram(programId, (x) => {
-        E.addSlot(x, E.firstExercise(data()));
-        id = x.slots[x.slots.length - 1]!.id;
+        id = E.addSlot(x, E.firstExercise(data()));
       });
       setQuery(emptyQuery());
       setPicking(id);

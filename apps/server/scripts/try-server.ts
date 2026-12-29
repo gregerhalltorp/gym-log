@@ -12,7 +12,7 @@ import {
 } from '@trana/core/programs';
 import { exampleData } from '@trana/core/testing';
 import { readOptions } from './generate';
-import { CHANGES, REQUESTS } from './requests';
+import { CHANGES, numbered, REQUESTS } from './requests';
 
 const url = process.env.SERVER ?? 'http://localhost:8080';
 
@@ -45,7 +45,7 @@ async function send(name: string, path: string, body: MakeBody | ChangeBody): Pr
 const args = process.argv.slice(2);
 const { numbers, changes } = readOptions(args.length ? args : ['1']);
 for (const n of numbers) {
-  const t = REQUESTS[n - 1]!;
+  const t = numbered(REQUESTS, n);
   await send(`${n}. ${t.name}`, '/v1/programs', {
     id: crypto.randomUUID(),
     privacy: PRIVACY,
@@ -54,7 +54,7 @@ for (const n of numbers) {
   });
 }
 for (const n of changes) {
-  const t = CHANGES[n - 1]!;
+  const t = numbered(CHANGES, n);
   const data = { ...exampleData(), limits: t.limits ?? [] };
   await send(`c${n}. ${t.name}`, '/v1/changes', {
     id: crypto.randomUUID(),

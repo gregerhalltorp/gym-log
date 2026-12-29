@@ -15,10 +15,13 @@ export interface ProgramForm extends Omit<Program, 'slots'> {
 }
 export type ProgramsForm = Record<string, ProgramForm>;
 
+export const toProgramForm = (p: Program): ProgramForm => ({
+  ...p,
+  slots: p.slots.map((s) => ({ ...s, sets: String(s.sets) })),
+});
 export function toForm(programs: Record<string, Program>): ProgramsForm {
   const out: ProgramsForm = {};
-  for (const [id, p] of Object.entries(programs))
-    out[id] = { ...p, slots: p.slots.map((s) => ({ ...s, sets: String(s.sets) })) };
+  for (const [id, p] of Object.entries(programs)) out[id] = toProgramForm(p);
   return out;
 }
 
@@ -75,17 +78,20 @@ export function addProgram(form: ProgramsForm): string {
 }
 
 /** Add a slot at the end with the first exercise in the bank and everyday defaults. */
-export function addSlot(p: ProgramForm, firstExercise: string): void {
+/** Returns the new slot's id. */
+export function addSlot(p: ProgramForm, firstExercise: string): string {
   let n = 1;
   while (p.slots.some((s) => s.id === `s${n}`)) n++;
+  const id = `s${n}`;
   p.slots.push({
-    id: `s${n}`,
+    id,
     exercise: firstExercise,
     sets: '3',
     reps: '10',
     rest: '60–90 s',
     hint: '',
   });
+  return id;
 }
 
 /** Move slot `i` one step up (-1) or down (+1); does nothing at the ends. */

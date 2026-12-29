@@ -1,7 +1,7 @@
 // What someone should be careful with or avoid, for any kind of injury. The one rule every
 // slice uses is verdict(). Pure functions only. See docs/limits.md.
 
-import { nice } from './format';
+import { capital, nice } from './format';
 import type { Data, Exercise, Joint, Limit, LimitLevel, Position } from './types';
 
 export interface Verdict {
@@ -21,8 +21,7 @@ export const positionLabel = (p: Position): string => LABELS[p] ?? nice(p);
 /** "Hanging", "Strain on the lower back". */
 export function limitLabel(on: Limit['on']): string {
   if ('joint' in on) return `Strain on the ${nice(on.joint)}`;
-  const s = positionLabel(on.position);
-  return s[0]!.toUpperCase() + s.slice(1);
+  return capital(positionLabel(on.position));
 }
 
 /** Identifies what a limit is on; a person has at most one limit per thing. */

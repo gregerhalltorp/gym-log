@@ -1,5 +1,6 @@
 // A result as a page to read: would you do this? Pure; scripts/generate.ts writes the files.
 
+import { programIn } from '@trana/core/data';
 import { nice } from '@trana/core/format';
 import { limitLabel } from '@trana/core/limits';
 import { muscleLoads, plannedWork } from '@trana/core/muscle-load';
@@ -44,8 +45,8 @@ export function reportPage(
   result: Result,
   model: string,
 ): string {
-  const { answer, report } = result.attempts[result.attempts.length - 1]!;
-  const first = result.attempts[0]!;
+  const { answer, report } = result.last;
+  const first = result.attempts[0] ?? result.last;
   const bank = data.exercises;
   const out = [
     `# ${n}. ${test.name}`,
@@ -107,8 +108,8 @@ export function changePage(
   result: Result<ChangeAttempt>,
   model: string,
 ): string {
-  const { answer, report, after } = result.attempts[result.attempts.length - 1]!;
-  const before = data.programs[test.request.program]!;
+  const { answer, report, after } = result.last;
+  const before = programIn(data, test.request.program);
   const { minutes, equipment } = test.request;
   const out = [
     `# ${key}. ${test.name}`,
@@ -162,8 +163,8 @@ export function changePage(
     '**Warnings:**',
     list(report.warnings, 'None.'),
   );
-  if (result.attempts.length > 1)
-    out.push('**Wrong the first time:**', list(result.attempts[0]!.report.errors, ''));
+  const [first, second] = result.attempts;
+  if (first && second) out.push('**Wrong the first time:**', list(first.report.errors, ''));
   return `${out.join('\n\n')}\n`;
 }
 
@@ -178,7 +179,7 @@ export interface Row {
 
 export function overviewPage(model: string, rows: readonly Row[]): string {
   const line = ({ n, name, file, result, seconds, tokens }: Row) => {
-    const last = result.attempts[result.attempts.length - 1]!.report;
+    const last = result.last.report;
     return `| [${n}. ${name}](${file}) | ${result.ok ? 'yes' : '**no**'} | ${result.attempts.length} | ${last.errors.length} | ${last.warnings.length} | ${seconds} | ${tokens} |`;
   };
   return `# Test requests with ${model}\n\nWritten by \`bun run generate\`. All requests are made up.\n\n| Request | Usable | Tries | Errors | Warnings | Seconds | Tokens written |\n|---|---|---|---|---|---|---|\n${rows.map(line).join('\n')}\n`;

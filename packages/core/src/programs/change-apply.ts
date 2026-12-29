@@ -30,8 +30,8 @@ const straightInto = (rest: string) => /^straight into/i.test(rest);
 
 /** "8–10 per leg" → [8, 10]; "2–3 min" → [2, 3]; no number → null. */
 function numbers(text: string): [number, number] | null {
-  const n = (text.match(/\d+(?:[.,]\d+)?/g) ?? []).map((t) => Number(t.replace(',', '.')));
-  return n.length ? [n[0]!, n[1] ?? n[0]!] : null;
+  const [a, b] = (text.match(/\d+(?:[.,]\d+)?/g) ?? []).map((t) => Number(t.replace(',', '.')));
+  return a === undefined ? null : [a, b ?? a];
 }
 
 /** A slot's texts as numbers: rest is the middle of its range. Text without numbers counts as 10 reps, or no rest. */
@@ -82,15 +82,17 @@ export function applyChanges(
   };
   const insert = (s: Slot, after: string): void => {
     let i = after ? slots.findIndex((o) => o.id === after) + 1 : 0;
-    while (slots[i] && added.get(slots[i]!.id) === after) i++;
+    const cameBefore = (o: Slot | undefined) => !!o && added.get(o.id) === after;
+    while (cameBefore(slots[i])) i++;
     added.set(s.id, after);
     slots.splice(i, 0, s);
   };
 
   for (const c of changes) {
     const i = slots.findIndex((s) => s.id === c.slot);
-    const here = slots[i];
-    if (c.do !== 'add' && !here) {
+    const here: Slot | undefined =
+      c.do === 'add' ? { id: '', exercise: '', sets: 0, reps: '', rest: '', hint: '' } : slots[i];
+    if (!here) {
       errors.push(`There is no slot "${c.slot}" to ${c.do}.`);
       continue;
     }
@@ -102,15 +104,15 @@ export function applyChanges(
       errors.push(`Can't put anything after "${c.after}".`);
       continue;
     }
-    if (c.do === 'replace') text(here!, c, data.exercises[c.exercise]);
+    if (c.do === 'replace') text(here, c, data.exercises[c.exercise]);
     else if (c.do === 'remove') slots.splice(i, 1);
     else if (c.do === 'move') {
       slots.splice(i, 1);
-      insert(here!, c.after);
+      insert(here, c.after);
     } else {
-      const s: Slot = { id: `s${++last}`, exercise: '', sets: 0, reps: '', rest: '', hint: '' };
-      text(s, c, data.exercises[c.exercise]);
-      insert(s, c.after);
+      here.id = `s${++last}`;
+      text(here, c, data.exercises[c.exercise]);
+      insert(here, c.after);
     }
   }
 
@@ -121,7 +123,7 @@ export function applyChanges(
     if (paired.has(s.id)) s.rest = restText(0, nextExercise);
     // A pair from before: still together, together with something else in the same slot, or split up.
     else if (straightInto(s.rest) && was && next?.id !== was.id) s.rest = next ? EVERYDAY_REST : '';
-    else if (straightInto(s.rest) && was && next!.exercise !== was.exercise)
+    else if (straightInto(s.rest) && was && next && next.exercise !== was.exercise)
       s.rest = restText(0, nextExercise);
   });
   return { program: { ...program, name: name.trim() || program.name, slots }, errors };
@@ -147,8 +149,8 @@ export function describeChanges(
     if (c.do === 'remove' && was) text = `Remove ${title(was.exercise)}`;
     else if (c.do === 'add' && is) text = `Add ${title(is.exercise)}, ${amount(is)}`;
     else if (c.do === 'move' && is) {
-      const i = after.slots.indexOf(is);
-      text = `Move ${title(is.exercise)} ${i ? `to after ${title(after.slots[i - 1]!.exercise)}` : 'to the start'}`;
+      const above = after.slots[after.slots.indexOf(is) - 1];
+      text = `Move ${title(is.exercise)} ${above ? `to after ${title(above.exercise)}` : 'to the start'}`;
     } else if (was && is) {
       const parts = [
         ...(amount(was) !== amount(is) ? [`${amount(was)} → ${amount(is)}`] : []),
