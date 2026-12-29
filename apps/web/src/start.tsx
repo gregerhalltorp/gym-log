@@ -2,21 +2,21 @@
 // with the App root around them. main.tsx calls it for the real page; test/app.test.tsx
 // calls it with a memory history and made-up data. See docs/architecture.md and docs/routing.md.
 
-import { render } from '@solidjs/web';
-import { hashHistory, type Navigator, type RouterHistory } from '@solidjs/router';
-import { toast } from '@shared/toast';
-import * as store from '@shared/store';
+import * as backup from '@features/backup';
+import * as exercises from '@features/exercises';
+import * as history from '@features/history';
+import * as limits from '@features/limits';
+import * as programs from '@features/programs';
+import * as suggest from '@features/suggest';
+import * as train from '@features/train';
+import * as updates from '@features/updates';
 import { createAppData } from '@shared/app-data';
 import type { AppContext } from '@shared/context';
+import * as store from '@shared/store';
+import { toast } from '@shared/toast';
+import { hashHistory, type Navigator, type RouterHistory } from '@solidjs/router';
+import { render } from '@solidjs/web';
 import type { Data } from '@trana/core/types';
-import * as train from '@features/train';
-import * as history from '@features/history';
-import * as programs from '@features/programs';
-import * as exercises from '@features/exercises';
-import * as limits from '@features/limits';
-import * as suggest from '@features/suggest';
-import * as backup from '@features/backup';
-import * as updates from '@features/updates';
 import { App } from './App';
 import { createAppRouter, pathFor, type Screens } from './routes';
 
@@ -39,7 +39,7 @@ export function startApp(opts: StartOptions): { ctx: AppContext; dispose: () => 
 
   const ctx: AppContext = {
     data: () => appData.data,
-    update: change => appData.update(change),
+    update: (change) => appData.update(change),
     replaceData(next, { external = false } = {}) {
       const ok = appData.replace(next, { persist: !external });
       for (const s of Object.values(screens)) s.reset?.({ external });
@@ -47,7 +47,9 @@ export function startApp(opts: StartOptions): { ctx: AppContext; dispose: () => 
     },
     navigate: (view, params, o) => navigate?.(pathFor(view, params), { replace: o?.replace }),
     toast,
-    flush: () => { for (const s of Object.values(screens)) s.leave?.(); },
+    flush: () => {
+      for (const s of Object.values(screens)) s.leave?.();
+    },
   };
 
   const screens: Screens = {
@@ -62,8 +64,21 @@ export function startApp(opts: StartOptions): { ctx: AppContext; dispose: () => 
   if (opts.updates !== false) updates.mount(ctx);
 
   const Router = createAppRouter(screens, opts.history ?? hashHistory());
-  const dispose = render(() => (
-    <Router>{layout => <App onNavigator={n => { navigate = n; }}>{layout.children}</App>}</Router>
-  ), opts.root);
+  const dispose = render(
+    () => (
+      <Router>
+        {(layout) => (
+          <App
+            onNavigator={(n) => {
+              navigate = n;
+            }}
+          >
+            {layout.children}
+          </App>
+        )}
+      </Router>
+    ),
+    opts.root,
+  );
   return { ctx, dispose };
 }

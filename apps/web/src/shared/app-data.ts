@@ -2,9 +2,9 @@
 // changes. All writes go through update() or replace(), which also save it.
 // See docs/architecture.md, "The data store".
 
-import { createStore, flush, snapshot } from 'solid-js';
 import { clone } from '@trana/core/data';
 import type { Data } from '@trana/core/types';
+import { createStore, flush, snapshot } from 'solid-js';
 
 export interface AppData {
   /** The current data. Read-only: reading it in a component or memo tracks the parts read. */
@@ -22,7 +22,9 @@ export function createAppData(initial: Data, save: (d: Data) => boolean): AppDat
   return {
     data,
     update(change) {
-      setData(d => { change(d); });
+      setData((d) => {
+        change(d);
+      });
       flush(); // apply now, so what's saved (and read next) includes the change
       return saveNow();
     },

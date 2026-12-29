@@ -22,24 +22,24 @@ Nothing.
 
 ### Squat and springs (about 45 min with warm-up)
 
-| Exercise | Sets | Rest | Why |
-|---|---|---|---|
-| Pogo jumps | 3 × 12 | 45 s | Low, stiff-ankle bounces first to build spring while you are fresh. |
-| Leg press | 3 × 5 | 2 min | Heavy, low-rep leg strength for a stronger push-off. |
-| Bench press | 2 × 6 | 90 s | Just enough chest and arm work for the upper body. |
-| Chin-ups | 3 × 6 | 60 s | Pulling strength for posture and arm drive. |
-| Seated calf raise | 3 × 12 | 45 s | Bent-knee calf work for the deeper calf muscle. |
-| Hollow hold | 3 × 20 s | 15 s | Core stiffness to hold your running posture. |
+| Exercise          | Sets     | Rest  | Why                                                                 |
+| ----------------- | -------- | ----- | ------------------------------------------------------------------- |
+| Pogo jumps        | 3 × 12   | 45 s  | Low, stiff-ankle bounces first to build spring while you are fresh. |
+| Leg press         | 3 × 5    | 2 min | Heavy, low-rep leg strength for a stronger push-off.                |
+| Bench press       | 2 × 6    | 90 s  | Just enough chest and arm work for the upper body.                  |
+| Chin-ups          | 3 × 6    | 60 s  | Pulling strength for posture and arm drive.                         |
+| Seated calf raise | 3 × 12   | 45 s  | Bent-knee calf work for the deeper calf muscle.                     |
+| Hollow hold       | 3 × 20 s | 15 s  | Core stiffness to hold your running posture.                        |
 
 ### Hinge and hops (about 45 min with warm-up)
 
-| Exercise | Sets | Rest | Why |
-|---|---|---|---|
-| Single-leg hops | 3 × 6 per leg | 30 s | One-leg hops build running-specific spring. |
-| Romanian deadlift | 4 × 5 | 150 s | Heavy hinge for strong hamstrings and glutes. |
-| Step-ups | 3 × 6 per leg | 90 s | Single-leg strength that matches the running stride. |
-| Standing machine calf raise | 2 × 10 | 45 s | Straight-leg calf strength for push-off. |
-| Seated cable row | 2 × 8 | 60 s | Balances the pressing and supports upright posture. |
+| Exercise                    | Sets          | Rest  | Why                                                  |
+| --------------------------- | ------------- | ----- | ---------------------------------------------------- |
+| Single-leg hops             | 3 × 6 per leg | 30 s  | One-leg hops build running-specific spring.          |
+| Romanian deadlift           | 4 × 5         | 150 s | Heavy hinge for strong hamstrings and glutes.        |
+| Step-ups                    | 3 × 6 per leg | 90 s  | Single-leg strength that matches the running stride. |
+| Standing machine calf raise | 2 × 10        | 45 s  | Straight-leg calf strength for push-off.             |
+| Seated cable row            | 2 × 8         | 60 s  | Balances the pressing and supports upright posture.  |
 
 ## Hard sets in the week
 

@@ -1,14 +1,15 @@
-import { test, describe } from 'bun:test';
+import { describe, test } from 'bun:test';
 import assert from 'node:assert/strict';
+import { catalogue, newData } from '../catalogue';
 import * as D from '../data';
 import { exampleData } from '../testing';
-import { catalogue, newData } from '../catalogue';
 
 describe('the exercises that come with the app', () => {
   test('every exercise is valid', () => {
     const ids = new Set();
     for (const e of catalogue()) {
-      assert.ok(!ids.has(e.id), `duplicate id ${e.id}`); ids.add(e.id);
+      assert.ok(!ids.has(e.id), `duplicate id ${e.id}`);
+      ids.add(e.id);
       assert.equal(e.id, D.slugify(e.name), `${e.id} matches its name`);
       assert.ok(e.pattern !== null && D.PATTERNS.includes(e.pattern), `${e.id} pattern`);
       assert.ok(D.MEASURES.includes(e.measure), `${e.id} measure`);
@@ -21,9 +22,21 @@ describe('the exercises that come with the app', () => {
   });
   test('programs are listed in order', () => {
     const d = exampleData();
-    assert.deepEqual(D.programList(d).map(p => p.id), ['squat-focus', 'hinge-focus', 'strength-and-carries']);
-    assert.deepEqual(d.programs['squat-focus']!.slots.map(s => s.exercise),
-      ['hack-squat', 'bench-press', 'barbell-row', 'walking-lunges', 'captains-chair-knee-raises', 'plank']);
+    assert.deepEqual(
+      D.programList(d).map((p) => p.id),
+      ['squat-focus', 'hinge-focus', 'strength-and-carries'],
+    );
+    assert.deepEqual(
+      d.programs['squat-focus']!.slots.map((s) => s.exercise),
+      [
+        'hack-squat',
+        'bench-press',
+        'barbell-row',
+        'walking-lunges',
+        'captains-chair-knee-raises',
+        'plank',
+      ],
+    );
   });
 });
 
@@ -50,8 +63,14 @@ describe('ids', () => {
 describe('entries', () => {
   test('are shown in slot order, then extras', () => {
     const d = exampleData();
-    const s: { program: string; entries: { slot: string | null }[] } = { program: 'squat-focus', entries: d.programs['squat-focus']!.slots.map(sl => ({ slot: sl.id })).reverse() };
+    const s: { program: string; entries: { slot: string | null }[] } = {
+      program: 'squat-focus',
+      entries: d.programs['squat-focus']!.slots.map((sl) => ({ slot: sl.id })).reverse(),
+    };
     s.entries.push({ slot: null });
-    assert.deepEqual(D.orderedEntries(d, s).map(e => e.slot), ['s1', 's2', 's3', 's4', 's5', 's6', null]);
+    assert.deepEqual(
+      D.orderedEntries(d, s).map((e) => e.slot),
+      ['s1', 's2', 's3', 's4', 's5', 's6', null],
+    );
   });
 });

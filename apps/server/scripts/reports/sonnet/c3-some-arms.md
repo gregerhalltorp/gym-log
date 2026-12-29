@@ -24,18 +24,18 @@ Nothing.
 
 ### Strength and carries afterwards (about 76 min with warm-up, 65 before)
 
-| Exercise | Sets | Rest | |
-|---|---|---|---|
-| Deadlift | 3 × 5 | 2–3 min |  |
-| Incline dumbbell press | 3 × 10 | 60–90 s |  |
-| Seated cable row | 3 × 10 | 60–90 s |  |
-| Leg press | 3 × 12 | 60–90 s |  |
-| Calf raises | 3 × 15 | 60 s |  |
-| Cable curl | 2 × 10–12 | 60 s | new |
-| Triceps pushdown | 2 × 10–12 | 60 s | new |
-| Ab wheel | 3 × 8–10 | Straight into carry |  |
-| Farmer's carry | 3 × 30–40 m | Straight into side plank |  |
-| Side plank | 2 × 30 s per side | 60 s after each round |  |
+| Exercise               | Sets              | Rest                     |     |
+| ---------------------- | ----------------- | ------------------------ | --- |
+| Deadlift               | 3 × 5             | 2–3 min                  |     |
+| Incline dumbbell press | 3 × 10            | 60–90 s                  |     |
+| Seated cable row       | 3 × 10            | 60–90 s                  |     |
+| Leg press              | 3 × 12            | 60–90 s                  |     |
+| Calf raises            | 3 × 15            | 60 s                     |     |
+| Cable curl             | 2 × 10–12         | 60 s                     | new |
+| Triceps pushdown       | 2 × 10–12         | 60 s                     | new |
+| Ab wheel               | 3 × 8–10          | Straight into carry      |     |
+| Farmer's carry         | 3 × 30–40 m       | Straight into side plank |     |
+| Side plank             | 2 × 30 s per side | 60 s after each round    |     |
 
 ## Checks
 

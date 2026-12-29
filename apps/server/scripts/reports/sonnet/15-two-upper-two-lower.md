@@ -20,47 +20,47 @@ Nothing.
 
 ### Upper push and pull A (about 59 min with warm-up)
 
-| Exercise | Sets | Rest | Why |
-|---|---|---|---|
-| Bench press | 3 × 6–8 | 2 min | Main chest lift to start while fresh. |
-| Barbell row | 3 × 6–8 | 2 min | Heavy pull to balance the press. |
-| Chin-ups | 3 × 6–8 | 90 s | Builds lats and biceps. |
-| Incline dumbbell press | 3 × 8–12 | 90 s | Adds upper chest and shoulder work. |
-| Triceps pushdown | 3 × 10–12 | 60 s | Direct triceps work. |
-| Cable curl | 3 × 10–12 | 60 s | Direct biceps work. |
+| Exercise               | Sets      | Rest  | Why                                   |
+| ---------------------- | --------- | ----- | ------------------------------------- |
+| Bench press            | 3 × 6–8   | 2 min | Main chest lift to start while fresh. |
+| Barbell row            | 3 × 6–8   | 2 min | Heavy pull to balance the press.      |
+| Chin-ups               | 3 × 6–8   | 90 s  | Builds lats and biceps.               |
+| Incline dumbbell press | 3 × 8–12  | 90 s  | Adds upper chest and shoulder work.   |
+| Triceps pushdown       | 3 × 10–12 | 60 s  | Direct triceps work.                  |
+| Cable curl             | 3 × 10–12 | 60 s  | Direct biceps work.                   |
 
 ### Upper shoulders and back (about 59 min with warm-up)
 
-| Exercise | Sets | Rest | Why |
-|---|---|---|---|
-| Overhead press | 3 × 6–8 | 2 min | Main shoulder strength lift. |
-| Neutral-grip pulldown | 3 × 8–12 | 90 s | Lat work with a different angle. |
-| Seated cable row | 3 × 8–12 | 90 s | Mid-back thickness. |
-| Dips | 3 × 8–10 | 90 s | Chest and triceps pressing. |
-| Face pull | 3 × 12–15 | 60 s | Upper back and rear shoulders. |
-| Dumbbell overhead triceps extension | 3 × 10–12 | 60 s | Finishes the triceps. |
+| Exercise                            | Sets      | Rest  | Why                              |
+| ----------------------------------- | --------- | ----- | -------------------------------- |
+| Overhead press                      | 3 × 6–8   | 2 min | Main shoulder strength lift.     |
+| Neutral-grip pulldown               | 3 × 8–12  | 90 s  | Lat work with a different angle. |
+| Seated cable row                    | 3 × 8–12  | 90 s  | Mid-back thickness.              |
+| Dips                                | 3 × 8–10  | 90 s  | Chest and triceps pressing.      |
+| Face pull                           | 3 × 12–15 | 60 s  | Upper back and rear shoulders.   |
+| Dumbbell overhead triceps extension | 3 × 10–12 | 60 s  | Finishes the triceps.            |
 
 ### Lower squat focus (about 61 min with warm-up)
 
-| Exercise | Sets | Rest | Why |
-|---|---|---|---|
-| Back squat | 4 × 5–6 | 2 min | Main leg strength lift. |
-| Romanian deadlift | 3 × 8–10 | 2 min | Hamstrings and glutes through the hinge. |
-| Barbell hip thrust | 3 × 8–12 | 90 s | Direct glute work. |
-| Lying leg curl | 3 × 10–12 | 60 s | Isolates hamstrings. |
-| Standing machine calf raise | 3 × 10–12 | 60 s | Lower-leg strength. |
-| Cable crunch | 3 × 10–12 | 60 s | Loaded core work. |
+| Exercise                    | Sets      | Rest  | Why                                      |
+| --------------------------- | --------- | ----- | ---------------------------------------- |
+| Back squat                  | 4 × 5–6   | 2 min | Main leg strength lift.                  |
+| Romanian deadlift           | 3 × 8–10  | 2 min | Hamstrings and glutes through the hinge. |
+| Barbell hip thrust          | 3 × 8–12  | 90 s  | Direct glute work.                       |
+| Lying leg curl              | 3 × 10–12 | 60 s  | Isolates hamstrings.                     |
+| Standing machine calf raise | 3 × 10–12 | 60 s  | Lower-leg strength.                      |
+| Cable crunch                | 3 × 10–12 | 60 s  | Loaded core work.                        |
 
 ### Lower deadlift focus (about 58 min with warm-up)
 
-| Exercise | Sets | Rest | Why |
-|---|---|---|---|
-| Trap bar deadlift | 3 × 5–6 | 2 min | Heavy full-leg and back lift. |
-| Hack squat | 3 × 8–10 | 90 s | Quad-focused squat pattern. |
-| Bulgarian split squat | 3 × 8–10 per leg | 90 s | Single-leg strength and balance. |
-| Seated leg curl | 3 × 10–12 | 60 s | More hamstring work. |
-| Leg extension | 3 × 10–12 | 60 s | Quad finisher. |
-| Hanging knee raises | 3 × 10–12 | 60 s | Core strength. |
+| Exercise              | Sets             | Rest  | Why                              |
+| --------------------- | ---------------- | ----- | -------------------------------- |
+| Trap bar deadlift     | 3 × 5–6          | 2 min | Heavy full-leg and back lift.    |
+| Hack squat            | 3 × 8–10         | 90 s  | Quad-focused squat pattern.      |
+| Bulgarian split squat | 3 × 8–10 per leg | 90 s  | Single-leg strength and balance. |
+| Seated leg curl       | 3 × 10–12        | 60 s  | More hamstring work.             |
+| Leg extension         | 3 × 10–12        | 60 s  | Quad finisher.                   |
+| Hanging knee raises   | 3 × 10–12        | 60 s  | Core strength.                   |
 
 ## Hard sets in the week
 

@@ -19,21 +19,21 @@ Both sessions are full body, so you can do them on any days and in either order.
 
 ### Push and legs (about 30 min with warm-up)
 
-| Exercise | Sets | Rest | Why |
-|---|---|---|---|
-| Leg press | 2 × 8 | 90 s | A big compound lift that works the thighs and glutes. |
-| Machine chest press | 2 × 8 | 90 s | A big pressing lift for the chest, with the triceps and front shoulders helping. |
-| Lat pulldown | 2 × 8 | 90 s | A big vertical pull that builds the back and biceps. |
-| Cable crunch | 2 × 12 | 60 s | A simple core exercise to finish. |
+| Exercise            | Sets   | Rest | Why                                                                              |
+| ------------------- | ------ | ---- | -------------------------------------------------------------------------------- |
+| Leg press           | 2 × 8  | 90 s | A big compound lift that works the thighs and glutes.                            |
+| Machine chest press | 2 × 8  | 90 s | A big pressing lift for the chest, with the triceps and front shoulders helping. |
+| Lat pulldown        | 2 × 8  | 90 s | A big vertical pull that builds the back and biceps.                             |
+| Cable crunch        | 2 × 12 | 60 s | A simple core exercise to finish.                                                |
 
 ### Pull and hinge (about 30 min with warm-up)
 
-| Exercise | Sets | Rest | Why |
-|---|---|---|---|
-| Dumbbell Romanian deadlift | 2 × 8 | 90 s | A big hinge that works the hamstrings and glutes, done with dumbbells to keep it simple. |
-| Seated cable row | 2 × 8 | 90 s | A big rowing pull for the upper back and lats. |
-| Dumbbell shoulder press | 2 × 8 | 90 s | A big overhead press for the shoulders, with the triceps helping. |
-| Face pull | 2 × 12 | 60 s | A small cable pull for the rear shoulders and upper back, which balances the pressing. |
+| Exercise                   | Sets   | Rest | Why                                                                                      |
+| -------------------------- | ------ | ---- | ---------------------------------------------------------------------------------------- |
+| Dumbbell Romanian deadlift | 2 × 8  | 90 s | A big hinge that works the hamstrings and glutes, done with dumbbells to keep it simple. |
+| Seated cable row           | 2 × 8  | 90 s | A big rowing pull for the upper back and lats.                                           |
+| Dumbbell shoulder press    | 2 × 8  | 90 s | A big overhead press for the shoulders, with the triceps helping.                        |
+| Face pull                  | 2 × 12 | 60 s | A small cable pull for the rear shoulders and upper back, which balances the pressing.   |
 
 ## Hard sets in the week
 

@@ -22,15 +22,15 @@ This single session is built to fit around your five weekly runs, so it can be d
 
 ### Race-season strength (about 40 min with warm-up)
 
-| Exercise | Sets | Rest | Why |
-|---|---|---|---|
-| Pogo jumps | 2 × 10 | 2 min | Springy ground contacts, done first while fresh. |
-| Leg press | 2 × 5 | 2 min | Heavy, low-rep leg work for strength. |
-| Back extension | 2 × 10 | Straight into lat pulldown | Hinge work for hamstrings and glutes, paired with the pulldown. |
-| Lat pulldown | 2 × 10 | 45 s | Keeps the back strong and covers lats and biceps. |
-| Seated calf raise | 1 × 15 | Straight into push-ups | Bent-knee calf work for a springier ankle. |
-| Push-ups | 1 × 12 | Straight into crunches | Light chest, shoulder and triceps work. |
-| Crunches | 2 × 12 | 30 s | Core work to finish the session. |
+| Exercise          | Sets   | Rest                       | Why                                                             |
+| ----------------- | ------ | -------------------------- | --------------------------------------------------------------- |
+| Pogo jumps        | 2 × 10 | 2 min                      | Springy ground contacts, done first while fresh.                |
+| Leg press         | 2 × 5  | 2 min                      | Heavy, low-rep leg work for strength.                           |
+| Back extension    | 2 × 10 | Straight into lat pulldown | Hinge work for hamstrings and glutes, paired with the pulldown. |
+| Lat pulldown      | 2 × 10 | 45 s                       | Keeps the back strong and covers lats and biceps.               |
+| Seated calf raise | 1 × 15 | Straight into push-ups     | Bent-knee calf work for a springier ankle.                      |
+| Push-ups          | 1 × 12 | Straight into crunches     | Light chest, shoulder and triceps work.                         |
+| Crunches          | 2 × 12 | 30 s                       | Core work to finish the session.                                |
 
 ## Hard sets in the week
 

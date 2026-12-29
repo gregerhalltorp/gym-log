@@ -20,19 +20,19 @@ Two full-body days, each built around three simple lifts that fit the time. One 
 
 ### Legs, push and row (about 31 min with warm-up)
 
-| Exercise | Sets | Rest | Why |
-|---|---|---|---|
-| Leg press | 3 × 8–12 | 90 s | A big, stable leg lift for quads and glutes. |
+| Exercise             | Sets     | Rest | Why                                                    |
+| -------------------- | -------- | ---- | ------------------------------------------------------ |
+| Leg press            | 3 × 8–12 | 90 s | A big, stable leg lift for quads and glutes.           |
 | Dumbbell bench press | 3 × 8–12 | 90 s | Main pressing move for chest, front delts and triceps. |
-| Seated cable row | 3 × 8–12 | 60 s | Works upper back and lats to balance the pressing. |
+| Seated cable row     | 3 × 8–12 | 60 s | Works upper back and lats to balance the pressing.     |
 
 ### Hinge, pull and abs (about 31 min with warm-up)
 
-| Exercise | Sets | Rest | Why |
-|---|---|---|---|
-| Dumbbell Romanian deadlift | 3 × 8–12 | 90 s | Builds hamstrings and glutes with an easy-to-learn hinge. |
-| Lat pulldown | 3 × 8–12 | 90 s | Main vertical pull for lats and biceps. |
-| Cable crunch | 3 × 10–15 | 45 s | Direct work for the abs. |
+| Exercise                   | Sets      | Rest | Why                                                       |
+| -------------------------- | --------- | ---- | --------------------------------------------------------- |
+| Dumbbell Romanian deadlift | 3 × 8–12  | 90 s | Builds hamstrings and glutes with an easy-to-learn hinge. |
+| Lat pulldown               | 3 × 8–12  | 90 s | Main vertical pull for lats and biceps.                   |
+| Cable crunch               | 3 × 10–15 | 45 s | Direct work for the abs.                                  |
 
 ## Hard sets in the week
 

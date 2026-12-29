@@ -1,37 +1,66 @@
-import { test, describe, expect } from 'bun:test';
-import { JOINT_POSITIONS, limitLabel, removeLimit, setLimit, suggestion, verdict, verdictText } from '../limits';
+import { describe, expect, test } from 'bun:test';
 import { JOINTS, POSITIONS } from '../data';
+import {
+  JOINT_POSITIONS,
+  limitLabel,
+  removeLimit,
+  setLimit,
+  suggestion,
+  verdict,
+  verdictText,
+} from '../limits';
 import { exampleData } from '../testing';
 import type { Limit, LimitLevel, Position } from '../types';
 
 const bank = () => exampleData().exercises;
-const position = (p: Position, level: LimitLevel, note = ''): Limit => ({ on: { position: p }, level, note });
+const position = (p: Position, level: LimitLevel, note = ''): Limit => ({
+  on: { position: p },
+  level,
+  note,
+});
 
 describe('verdict', () => {
   test('without limits everything is ok', () => {
     for (const x of Object.values(bank())) expect(verdict(x).level).toBe('ok');
   });
   test('a position, with its note', () => {
-    const b = bank(), v = verdict(b['kettlebell-swing']!, [position('bent-forward', 'careful', 'fine once warm')]);
+    const b = bank();
+    const v = verdict(b['kettlebell-swing']!, [
+      position('bent-forward', 'careful', 'fine once warm'),
+    ]);
     expect(verdictText(v)).toBe('Careful: bent forward (fine once warm)');
     expect(verdict(b['leg-press']!, [position('bent-forward', 'avoid')]).level).toBe('ok');
   });
   test('the strictest limit wins', () => {
-    const v = verdict(bank()['pistol-squat']!, [position('deep-knee-bend', 'careful'), { on: { joint: 'knee' }, level: 'avoid', note: '' }]);
+    const v = verdict(bank()['pistol-squat']!, [
+      position('deep-knee-bend', 'careful'),
+      { on: { joint: 'knee' }, level: 'avoid', note: '' },
+    ]);
     expect(verdictText(v)).toBe('Avoid: strain on the knee');
   });
   test('joints: only heavy strain counts in full; avoiding also marks moderate strain, to try out', () => {
-    const b = bank(), knee = (level: LimitLevel): Limit[] => [{ on: { joint: 'knee' }, level, note: '' }];
+    const b = bank();
+    const knee = (level: LimitLevel): Limit[] => [{ on: { joint: 'knee' }, level, note: '' }];
     expect(b['leg-press']!.joints!.knee).toBe(2);
-    expect(verdict(b['leg-press']!, knee('avoid'))).toEqual({ level: 'careful', reason: 'some strain on the knee', moderate: true });
+    expect(verdict(b['leg-press']!, knee('avoid'))).toEqual({
+      level: 'careful',
+      reason: 'some strain on the knee',
+      moderate: true,
+    });
     expect(verdict(b['leg-press']!, knee('careful')).level).toBe('ok');
     expect(b['leg-extension']!.joints!.knee).toBe(3);
-    expect([verdict(b['leg-extension']!, knee('avoid')).level, verdict(b['leg-extension']!, knee('careful')).level]).toEqual(['avoid', 'careful']);
+    expect([
+      verdict(b['leg-extension']!, knee('avoid')).level,
+      verdict(b['leg-extension']!, knee('careful')).level,
+    ]).toEqual(['avoid', 'careful']);
     // A stricter reason hides the moderate one.
-    expect(verdict(b['leg-press']!, [...knee('avoid'), position('deep-knee-bend', 'careful')]).moderate).toBe(b['leg-press']!.positions!.includes('deep-knee-bend') ? undefined : true);
+    expect(
+      verdict(b['leg-press']!, [...knee('avoid'), position('deep-knee-bend', 'careful')]).moderate,
+    ).toBe(b['leg-press']!.positions!.includes('deep-knee-bend') ? undefined : true);
   });
   test('the person’s own verdict beats limits, both ways', () => {
-    const b = bank(), x = b['pull-ups']!;
+    const b = bank();
+    const x = b['pull-ups']!;
     expect(verdict({ ...x, feels: 'works' }, [position('hanging', 'avoid')]).level).toBe('ok');
     expect(verdict({ ...x, feels: 'hurts' }, []).level).toBe('avoid');
   });
@@ -49,13 +78,18 @@ describe('limits', () => {
     d.limits![0]!.note = 'fine when slow';
     setLimit(d, { position: 'twisting' }, 'avoid');
     setLimit(d, { joint: 'hip' }, 'careful');
-    expect(d.limits!.map(l => [limitLabel(l.on), l.level, l.note])).toEqual([['Twisting', 'avoid', 'fine when slow'], ['Strain on the hip', 'careful', '']]);
+    expect(d.limits!.map((l) => [limitLabel(l.on), l.level, l.note])).toEqual([
+      ['Twisting', 'avoid', 'fine when slow'],
+      ['Strain on the hip', 'careful', ''],
+    ]);
     removeLimit(d, { position: 'twisting' });
     expect(d.limits!.length).toBe(1);
   });
   test('every joint has something to ask, and every position belongs to a joint', () => {
     for (const j of JOINTS) expect(JOINT_POSITIONS[j].length).toBeGreaterThan(0);
-    expect(POSITIONS.filter(p => !JOINTS.some(j => JOINT_POSITIONS[j].includes(p)))).toEqual([]);
+    expect(POSITIONS.filter((p) => !JOINTS.some((j) => JOINT_POSITIONS[j].includes(p)))).toEqual(
+      [],
+    );
   });
   test('suggests what hurting exercises share, until answered', () => {
     const d = exampleData();

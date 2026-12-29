@@ -1,9 +1,9 @@
 // Shown above the cards of a finished session: a short summary, the muscles worked,
 // what's up next, and starting another session of the same program. Display only.
 
-import { Show } from 'solid-js';
 import { MuscleMap } from '@features/muscles';
 import type { Loads } from '@trana/core/muscle-load';
+import { Show } from 'solid-js';
 
 export interface FinishedPanelProps {
   summary: string;
@@ -23,10 +23,20 @@ export function FinishedPanel(props: FinishedPanelProps) {
       <h2>Session finished</h2>
       <p id="fsummary">{props.summary}</p>
       <MuscleMap loads={props.loads} />
-      <Show when={props.next}>{next => <p class="mute" id="fnext">Up next: {next()}</p>}</Show>
+      <Show when={props.next}>
+        {(next) => (
+          <p class="mute" id="fnext">
+            Up next: {next()}
+          </p>
+        )}
+      </Show>
       <div class="acts">
-        <button class="btn" id="again" onClick={() => props.onAgain()}>{props.againLabel}</button>
-        <button class="btn" id="unfinish" onClick={() => props.onUndo()}>Not finished</button>
+        <button class="btn" id="again" onClick={() => props.onAgain()}>
+          {props.againLabel}
+        </button>
+        <button class="btn" id="unfinish" onClick={() => props.onUndo()}>
+          Not finished
+        </button>
       </div>
     </div>
   );

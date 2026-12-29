@@ -4,14 +4,24 @@
 // an installed app. Google puts its answer after the # in our address.
 
 /** `back`: where in the app to return to. */
-export interface Question { state: string; nonce: string; back?: string }
+export interface Question {
+  state: string;
+  nonce: string;
+  back?: string;
+}
 
 /** The address Google sends people back to; it has to be on the list in Google Cloud, exactly. */
-export const returnAddress = (origin: string, path: string): string => origin + path.replace(/[^/]*$/, '');
+export const returnAddress = (origin: string, path: string): string =>
+  origin + path.replace(/[^/]*$/, '');
 
 export function loginPage(client: string, back: string, { state, nonce }: Question): string {
   const q = new URLSearchParams({
-    client_id: client, redirect_uri: back, response_type: 'id_token', scope: 'openid email', state, nonce,
+    client_id: client,
+    redirect_uri: back,
+    response_type: 'id_token',
+    scope: 'openid email',
+    state,
+    nonce,
     prompt: 'select_account', // so another account can be chosen after logging out
   });
   return `https://accounts.google.com/o/oauth2/v2/auth?${q}`;
@@ -22,7 +32,10 @@ export type Answer = { state: string; idToken: string } | { state: string; error
 /** Google's answer in the part after the #, or null if it's one of our own addresses. */
 export function readAnswer(hash: string): Answer | null {
   if (hash.startsWith('#/')) return null;
-  const q = new URLSearchParams(hash.replace(/^#/, '')), state = q.get('state'), idToken = q.get('id_token'), error = q.get('error');
+  const q = new URLSearchParams(hash.replace(/^#/, ''));
+  const state = q.get('state');
+  const idToken = q.get('id_token');
+  const error = q.get('error');
   if (!state) return null;
   return idToken ? { state, idToken } : error ? { state, error } : null;
 }
@@ -32,5 +45,7 @@ export function nonceOf(idToken: string): string | null {
   try {
     const part = idToken.split('.')[1]!.replace(/-/g, '+').replace(/_/g, '/');
     return (JSON.parse(atob(part)) as { nonce?: string }).nonce ?? null;
-  } catch { return null; }
+  } catch {
+    return null;
+  }
 }

@@ -29,13 +29,13 @@ Nothing.
 
 ### Hinge focus afterwards (about 44 min with warm-up, 61 before)
 
-| Exercise | Sets | Rest | |
-|---|---|---|---|
-| Romanian deadlift | 3 × 8 | 2 min | changed |
-| Overhead press | 3 × 8 | 60 s | changed |
-| Pull-ups | 3 × 8–10 | 60 s | changed |
-| Bulgarian split squat | 2 × 8 per leg | 60 s | changed |
-| Dead bug | 2 × 10 per side | 45 s | changed |
+| Exercise              | Sets            | Rest  |         |
+| --------------------- | --------------- | ----- | ------- |
+| Romanian deadlift     | 3 × 8           | 2 min | changed |
+| Overhead press        | 3 × 8           | 60 s  | changed |
+| Pull-ups              | 3 × 8–10        | 60 s  | changed |
+| Bulgarian split squat | 2 × 8 per leg   | 60 s  | changed |
+| Dead bug              | 2 × 10 per side | 45 s  | changed |
 
 ## Checks
 

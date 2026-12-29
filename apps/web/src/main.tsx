@@ -2,10 +2,10 @@
 
 import './styles/base.css';
 import './styles/components.css';
+import { account } from '@features/account';
 import { $ } from '@shared/dom';
 import * as store from '@shared/store';
 import { startApp } from './start';
-import { account } from '@features/account';
 
 // Before the router: coming back from Google's login, its answer is in our address.
 void account.start();
@@ -13,10 +13,12 @@ void account.start();
 const { ctx } = startApp({ root: $('root') });
 
 // Another tab or window saved: take its data. Train keeps a session that's being typed here.
-window.addEventListener('storage', ev => {
+window.addEventListener('storage', (ev) => {
   if (ev.key !== store.KEY || !ev.newValue) return;
   try {
     const next = store.parse(ev.newValue);
     if (next) ctx.replaceData(next, { external: true });
-  } catch { /* not ours */ }
+  } catch {
+    /* not ours */
+  }
 });

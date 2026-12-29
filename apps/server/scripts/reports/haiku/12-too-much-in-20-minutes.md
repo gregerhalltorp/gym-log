@@ -22,11 +22,11 @@ This week is a single session covering the whole body, so the order is only a su
 
 ### Full body strength (about 20 min with warm-up)
 
-| Exercise | Sets | Rest | Why |
-|---|---|---|---|
-| Trap bar deadlift | 2 × 8–10 | 90 s | Works quads, glutes and hamstrings together, and goes first while you are fresh. |
-| Bench press | 2 × 8–10 | Straight into chin-ups | Main chest and triceps lift, paired with chin-ups to save time. |
-| Chin-ups | 2 × 6–8 | 90 s | Main lat and biceps builder, done straight after the bench press. |
+| Exercise          | Sets     | Rest                   | Why                                                                              |
+| ----------------- | -------- | ---------------------- | -------------------------------------------------------------------------------- |
+| Trap bar deadlift | 2 × 8–10 | 90 s                   | Works quads, glutes and hamstrings together, and goes first while you are fresh. |
+| Bench press       | 2 × 8–10 | Straight into chin-ups | Main chest and triceps lift, paired with chin-ups to save time.                  |
+| Chin-ups          | 2 × 6–8  | 90 s                   | Main lat and biceps builder, done straight after the bench press.                |
 
 ## Hard sets in the week
 

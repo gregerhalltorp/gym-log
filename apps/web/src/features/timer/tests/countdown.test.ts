@@ -1,4 +1,4 @@
-import { test, describe, expect } from 'bun:test';
+import { describe, expect, test } from 'bun:test';
 import { plus30, secondsLeft } from '../countdown';
 
 describe('countdown', () => {

@@ -2,8 +2,8 @@
 // the phone allows) when the rest is over. Arithmetic in countdown.ts.
 
 import './timer.css';
-import { createSignal } from 'solid-js';
 import { mmss } from '@trana/core/format';
+import { createSignal } from 'solid-js';
 import { plus30, secondsLeft } from './countdown';
 
 type State = 'off' | 'on' | 'done';
@@ -18,9 +18,16 @@ let audio: AudioContext | null = null;
 /** Start (or restart) the rest timer. Call from a tap, so the beep is allowed to play. */
 export function start(seconds: number): void {
   try {
-    const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (Ctx) { audio = audio || new Ctx(); void audio.resume(); }
-  } catch { /* no sound */ }
+    const Ctx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (Ctx) {
+      audio = audio || new Ctx();
+      void audio.resume();
+    }
+  } catch {
+    /* no sound */
+  }
   run(Date.now() + seconds * 1000);
 }
 
@@ -40,9 +47,23 @@ function tick(): void {
   clearInterval(interval);
   setState('done');
   try {
-    if (audio) { const o = audio.createOscillator(), g = audio.createGain(); o.frequency.value = 880; g.gain.value = 0.2; o.connect(g).connect(audio.destination); o.start(); o.stop(audio.currentTime + 0.4); }
-  } catch { /* no sound */ }
-  try { navigator.vibrate?.(300); } catch { /* no vibration */ }
+    if (audio) {
+      const o = audio.createOscillator();
+      const g = audio.createGain();
+      o.frequency.value = 880;
+      g.gain.value = 0.2;
+      o.connect(g).connect(audio.destination);
+      o.start();
+      o.stop(audio.currentTime + 0.4);
+    }
+  } catch {
+    /* no sound */
+  }
+  try {
+    navigator.vibrate?.(300);
+  } catch {
+    /* no vibration */
+  }
 }
 
 function stop(): void {
@@ -61,9 +82,15 @@ export function TimerBar() {
   return (
     <div id="timer" class={{ on: state() !== 'off', done: state() === 'done' }}>
       <div class="wrap">
-        <span id="tleft" role="timer">{state() === 'done' ? 'Rest done' : mmss(left())}</span>
-        <button id="tplus" onClick={more}>+30 s</button>
-        <button id="tstop" onClick={stop}>Stop</button>
+        <span id="tleft" role="timer">
+          {state() === 'done' ? 'Rest done' : mmss(left())}
+        </span>
+        <button id="tplus" onClick={more}>
+          +30 s
+        </button>
+        <button id="tstop" onClick={stop}>
+          Stop
+        </button>
       </div>
     </div>
   );

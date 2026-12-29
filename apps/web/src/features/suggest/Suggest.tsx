@@ -2,12 +2,12 @@
 // Which one shows follows from the state in asking.ts. Rules in form.ts, asking.ts and use.ts.
 
 import './suggest.css';
-import { createSignal, Match, onSettled, Switch } from 'solid-js';
 import type { Slice } from '@shared/context';
+import { createSignal, Match, onSettled, Switch } from 'solid-js';
 import { again } from './asking';
 import { Consent } from './Consent';
-import { formProblem, inShort, toRequest, type Form } from './form';
 import { FormView } from './FormView';
+import { type Form, formProblem, inShort, toRequest } from './form';
 import type { Parts } from './parts';
 import { SuggestionView } from './SuggestionView';
 import { useSuggestion } from './use';
@@ -16,7 +16,10 @@ import { Waiting } from './Waiting';
 export function createSuggest(parts: Parts): Slice {
   const { ctx, account, asking, form, consent } = parts;
   const [wrong, setWrong] = createSignal('');
-  const change = (part: Partial<Form>): void => { setWrong(''); parts.change(part); };
+  const change = (part: Partial<Form>): void => {
+    setWrong('');
+    parts.change(part);
+  };
 
   function submit(): void {
     const problem = formProblem(form());
@@ -26,30 +29,78 @@ export function createSuggest(parts: Parts): Slice {
   function use(keepOld: boolean): void {
     const s = asking.suggestion();
     if (!s) return;
-    if (!ctx.update(d => { useSuggestion(d, s.answer, keepOld); })) { ctx.toast('Couldn’t save on this device.'); return; }
+    if (
+      !ctx.update((d) => {
+        useSuggestion(d, s.answer, keepOld);
+      })
+    ) {
+      ctx.toast('Couldn’t save on this device.');
+      return;
+    }
     asking.discard();
-    ctx.toast(s.answer.programs.length === 1 ? 'Your new program is ready.' : 'Your new programs are ready.', 5000);
+    ctx.toast(
+      s.answer.programs.length === 1
+        ? 'Your new program is ready.'
+        : 'Your new programs are ready.',
+      5000,
+    );
     ctx.navigate('train');
   }
 
   function SuggestView() {
-    onSettled(() => { parts.shown.suggest = true; return () => { parts.shown.suggest = false; consent.no(); }; });
+    onSettled(() => {
+      parts.shown.suggest = true;
+      return () => {
+        parts.shown.suggest = false;
+        consent.no();
+      };
+    });
     return (
-      <Switch fallback={
-        <FormView form={form()} onChange={change} onSubmit={submit} loggedIn={!!account.email()} busy={account.busy()} limits={ctx.data().limits?.length ?? 0}
-          onLimits={() => ctx.navigate('limits')} problem={wrong() || asking.problem() || account.problem()} />
-      }>
+      <Switch
+        fallback={
+          <FormView
+            form={form()}
+            onChange={change}
+            onSubmit={submit}
+            loggedIn={!!account.email()}
+            busy={account.busy()}
+            limits={ctx.data().limits?.length ?? 0}
+            onLimits={() => ctx.navigate('limits')}
+            problem={wrong() || asking.problem() || account.problem()}
+          />
+        }
+      >
         <Match when={asking.waiting()}>
-          {w => <Waiting title="Putting your week together" about={inShort(w().request)} usually="20 seconds" onCancel={() => asking.cancel()} />}
-        </Match>
-        <Match when={asking.suggestion()}>
-          {s => (
-            <SuggestionView data={ctx.data()} suggestion={s()} problem={asking.problem()} onUse={use}
-              onAgain={comment => { window.scrollTo(0, 0); void asking.ask(again(s(), comment)); }}
-              onDiscard={() => { asking.discard(); window.scrollTo(0, 0); }} />
+          {(w) => (
+            <Waiting
+              title="Putting your week together"
+              about={inShort(w().request)}
+              usually="20 seconds"
+              onCancel={() => asking.cancel()}
+            />
           )}
         </Match>
-        <Match when={consent.shown()}><Consent parts={parts} /></Match>
+        <Match when={asking.suggestion()}>
+          {(s) => (
+            <SuggestionView
+              data={ctx.data()}
+              suggestion={s()}
+              problem={asking.problem()}
+              onUse={use}
+              onAgain={(comment) => {
+                window.scrollTo(0, 0);
+                void asking.ask(again(s(), comment));
+              }}
+              onDiscard={() => {
+                asking.discard();
+                window.scrollTo(0, 0);
+              }}
+            />
+          )}
+        </Match>
+        <Match when={consent.shown()}>
+          <Consent parts={parts} />
+        </Match>
       </Switch>
     );
   }

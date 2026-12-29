@@ -20,36 +20,36 @@ Three full-body days that you can do in any order. Each has a different main foc
 
 ### Squat and bench (about 59 min with warm-up)
 
-| Exercise | Sets | Rest | Why |
-|---|---|---|---|
-| Hack squat | 3 × 6–8 | 2 min | Heavy quad-focused squat while you're fresh. |
-| Bench press | 4 × 6–8 | 2 min | Main chest and triceps lift. |
-| Seated cable row | 3 × 8–12 | 90 s | Balances the pressing with back work. |
-| Lying leg curl | 3 × 8–12 | 60 s | Direct hamstring work. |
-| Triceps pushdown | 3 × 10–12 | 60 s | Extra triceps volume. |
-| Cable crunch | 2 × 10–12 | 60 s | Loaded core work. |
+| Exercise         | Sets      | Rest  | Why                                          |
+| ---------------- | --------- | ----- | -------------------------------------------- |
+| Hack squat       | 3 × 6–8   | 2 min | Heavy quad-focused squat while you're fresh. |
+| Bench press      | 4 × 6–8   | 2 min | Main chest and triceps lift.                 |
+| Seated cable row | 3 × 8–12  | 90 s  | Balances the pressing with back work.        |
+| Lying leg curl   | 3 × 8–12  | 60 s  | Direct hamstring work.                       |
+| Triceps pushdown | 3 × 10–12 | 60 s  | Extra triceps volume.                        |
+| Cable crunch     | 2 × 10–12 | 60 s  | Loaded core work.                            |
 
 ### Hinge and overhead (about 61 min with warm-up)
 
-| Exercise | Sets | Rest | Why |
-|---|---|---|---|
-| Romanian deadlift | 4 × 6–8 | 2 min | Main hamstring and glute lift. |
-| Neutral-grip pulldown | 3 × 8–12 | 90 s | Vertical pull for lats. |
-| Landmine press | 3 × 8–10 per side | 90 s | Closest vertical press available. |
-| Incline dumbbell press | 3 × 8–12 | 90 s | Upper chest and front delts. |
-| Dumbbell curl | 3 × 10–12 | 60 s | Direct biceps work. |
-| Plank | 2 × 40 s | 45 s | Core stability. |
+| Exercise               | Sets              | Rest  | Why                               |
+| ---------------------- | ----------------- | ----- | --------------------------------- |
+| Romanian deadlift      | 4 × 6–8           | 2 min | Main hamstring and glute lift.    |
+| Neutral-grip pulldown  | 3 × 8–12          | 90 s  | Vertical pull for lats.           |
+| Landmine press         | 3 × 8–10 per side | 90 s  | Closest vertical press available. |
+| Incline dumbbell press | 3 × 8–12          | 90 s  | Upper chest and front delts.      |
+| Dumbbell curl          | 3 × 10–12         | 60 s  | Direct biceps work.               |
+| Plank                  | 2 × 40 s          | 45 s  | Core stability.                   |
 
 ### Row and press (about 60 min with warm-up)
 
-| Exercise | Sets | Rest | Why |
-|---|---|---|---|
-| Leg press | 3 × 8–12 | 2 min | Quad and glute volume. |
-| Barbell row | 4 × 6–8 | 2 min | Main back thickness lift. |
-| Close-grip bench press | 3 × 8–10 | 90 s | Triceps and chest with a different press. |
-| Barbell hip thrust | 3 × 8–12 | 90 s | Direct glute work. |
-| Face pull | 2 × 12–15 | 60 s | Upper back and rear delts. |
-| Hollow hold | 3 × 30 s | 45 s | Tough core finisher. |
+| Exercise               | Sets      | Rest  | Why                                       |
+| ---------------------- | --------- | ----- | ----------------------------------------- |
+| Leg press              | 3 × 8–12  | 2 min | Quad and glute volume.                    |
+| Barbell row            | 4 × 6–8   | 2 min | Main back thickness lift.                 |
+| Close-grip bench press | 3 × 8–10  | 90 s  | Triceps and chest with a different press. |
+| Barbell hip thrust     | 3 × 8–12  | 90 s  | Direct glute work.                        |
+| Face pull              | 2 × 12–15 | 60 s  | Upper back and rear delts.                |
+| Hollow hold            | 3 × 30 s  | 45 s  | Tough core finisher.                      |
 
 ## Hard sets in the week
 

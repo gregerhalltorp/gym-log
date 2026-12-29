@@ -23,27 +23,27 @@ Three full-body days that you can do in any order. One day leans on shoulders an
 
 ### Shoulders and legs (about 29 min with warm-up)
 
-| Exercise | Sets | Rest | Why |
-|---|---|---|---|
-| Pike push-ups | 3 × 6–10 | 2 min | Your only overhead-style press, to build shoulders and triceps. |
-| Bodyweight walking lunges | 2 × 8–10 per leg | 90 s | Works quads and glutes one leg at a time. |
-| Reverse snow angels | 2 × 10–12 | 60 s | Gives your upper back and rear shoulders some pulling work. |
+| Exercise                  | Sets             | Rest  | Why                                                             |
+| ------------------------- | ---------------- | ----- | --------------------------------------------------------------- |
+| Pike push-ups             | 3 × 6–10         | 2 min | Your only overhead-style press, to build shoulders and triceps. |
+| Bodyweight walking lunges | 2 × 8–10 per leg | 90 s  | Works quads and glutes one leg at a time.                       |
+| Reverse snow angels       | 2 × 10–12        | 60 s  | Gives your upper back and rear shoulders some pulling work.     |
 
 ### Chest and hamstrings (about 30 min with warm-up)
 
-| Exercise | Sets | Rest | Why |
-|---|---|---|---|
-| Push-ups | 3 × 8–12 | 90 s | The main chest and triceps lift of the week. |
+| Exercise                | Sets             | Rest | Why                                                         |
+| ----------------------- | ---------------- | ---- | ----------------------------------------------------------- |
+| Push-ups                | 3 × 8–12         | 90 s | The main chest and triceps lift of the week.                |
 | Single-leg glute bridge | 3 × 8–12 per leg | 60 s | Strengthens glutes and hamstrings with a hip-hinge pattern. |
-| Sliding leg curl | 2 × 6–9 | 60 s | Adds direct hamstring work. |
+| Sliding leg curl        | 2 × 6–9          | 60 s | Adds direct hamstring work.                                 |
 
 ### Squat, push and core (about 29 min with warm-up)
 
-| Exercise | Sets | Rest | Why |
-|---|---|---|---|
-| Bodyweight squat | 3 × 10–12 | 90 s | Builds quads and glutes with a basic squat. |
-| Close-grip push-ups | 3 × 8–12 | 90 s | A different push that hits triceps and chest harder. |
-| Hollow hold | 2 × 20–30 s | 60 s | Strong core work to finish the week. |
+| Exercise            | Sets        | Rest | Why                                                  |
+| ------------------- | ----------- | ---- | ---------------------------------------------------- |
+| Bodyweight squat    | 3 × 10–12   | 90 s | Builds quads and glutes with a basic squat.          |
+| Close-grip push-ups | 3 × 8–12    | 90 s | A different push that hits triceps and chest harder. |
+| Hollow hold         | 2 × 20–30 s | 60 s | Strong core work to finish the week.                 |
 
 ## Hard sets in the week
 

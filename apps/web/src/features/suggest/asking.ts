@@ -3,9 +3,18 @@
 // device, so it survives a lost connection, a locked phone or the app being closed: asking
 // again with the same id gives the same answer, and isn't counted twice (docs/cloud.md).
 
-import { createSignal } from 'solid-js';
-import { PRIVACY, type ChangeAnswer, type ChangeRequest, type Generated, type Person, type Problem, type ProgramRequest, type Reply } from '@trana/core/programs';
+import {
+  type ChangeAnswer,
+  type ChangeRequest,
+  type Generated,
+  type Person,
+  PRIVACY,
+  type Problem,
+  type ProgramRequest,
+  type Reply,
+} from '@trana/core/programs';
 import type { Program } from '@trana/core/types';
+import { createSignal } from 'solid-js';
 import type { Form } from './form';
 
 const AGAIN = 3000;
@@ -13,10 +22,21 @@ const AGAIN = 3000;
 export const PATIENCE = 5 * 60_000;
 
 /** An answer, and what it's an answer to. */
-export interface Suggested<Q, A> { request: Q; answer: A }
-interface Question<Q> { id: string; request: Q; since: number }
+export interface Suggested<Q, A> {
+  request: Q;
+  answer: A;
+}
+interface Question<Q> {
+  id: string;
+  request: Q;
+  since: number;
+}
 /** What's kept on the device. */
-interface Box<Q, A, F> { form?: F; asked?: Question<Q>; suggestion?: Suggested<Q, A> }
+interface Box<Q, A, F> {
+  form?: F;
+  asked?: Question<Q>;
+  suggestion?: Suggested<Q, A>;
+}
 
 /** Something that can be asked for: Q is the question, A the answer, F what's filled in on screen. */
 export interface Kind<Q, A> {
@@ -51,7 +71,13 @@ const OTHER = 'Something went wrong. Try again in a while.';
 
 export function createAsking<Q, A, F>(d: AskingDeps<Q>, kind: Kind<Q, A>) {
   type Kept = Box<Q, A, F>;
-  const box: Kept = (() => { try { return (JSON.parse(d.storage.getItem(kind.key) ?? 'null') as Kept | null) ?? {}; } catch { return {}; } })();
+  const box: Kept = (() => {
+    try {
+      return (JSON.parse(d.storage.getItem(kind.key) ?? 'null') as Kept | null) ?? {};
+    } catch {
+      return {};
+    }
+  })();
   const [suggestion, setSuggestion] = createSignal<Suggested<Q, A> | null>(box.suggestion ?? null);
   const [waiting, setWaiting] = createSignal<{ request: Q } | null>(null);
   const [problem, setProblem] = createSignal('');
@@ -60,9 +86,17 @@ export function createAsking<Q, A, F>(d: AskingDeps<Q>, kind: Kind<Q, A>) {
 
   function keep(change: Partial<Kept>): void {
     Object.assign(box, change);
-    try { d.storage.setItem(kind.key, JSON.stringify(box)); } catch { /* this visit only */ }
+    try {
+      d.storage.setItem(kind.key, JSON.stringify(box));
+    } catch {
+      /* this visit only */
+    }
   }
-  function stop(text: string): void { keep({ asked: undefined }); setWaiting(null); setProblem(text); }
+  function stop(text: string): void {
+    keep({ asked: undefined });
+    setWaiting(null);
+    setProblem(text);
+  }
 
   async function run(q: Question<Q>): Promise<void> {
     const mine = ++turn;
@@ -70,11 +104,17 @@ export function createAsking<Q, A, F>(d: AskingDeps<Q>, kind: Kind<Q, A>) {
     setProblem('');
     while (d.now() - q.since < PATIENCE) {
       try {
-        const r = await d.send(kind.path, { id: q.id, privacy: PRIVACY, person: d.person(), ...kind.body(q.request) });
+        const r = await d.send(kind.path, {
+          id: q.id,
+          privacy: PRIVACY,
+          person: d.person(),
+          ...kind.body(q.request),
+        });
         if (turn !== mine) return;
         if (!r) return stop(PROBLEMS.login!);
         if (r.status !== 200) return stop(PROBLEMS[(r.answer as Problem).error] ?? OTHER);
-        const reply = r.answer as Reply, answer = kind.read(reply);
+        const reply = r.answer as Reply;
+        const answer = kind.read(reply);
         if (answer) {
           const s = { request: q.request, answer };
           keep({ asked: undefined, suggestion: s });
@@ -82,8 +122,15 @@ export function createAsking<Q, A, F>(d: AskingDeps<Q>, kind: Kind<Q, A>) {
           setSuggestion(() => s);
           return d.onAnswer(q.request);
         }
-        if (reply.status === 'failed') return stop(reply.reason === 'unusable' ? kind.unusable : 'Claude didn’t answer. Try again in a while.');
-      } catch { if (turn !== mine) return; /* no connection: try again below */ }
+        if (reply.status === 'failed')
+          return stop(
+            reply.reason === 'unusable'
+              ? kind.unusable
+              : 'Claude didn’t answer. Try again in a while.',
+          );
+      } catch {
+        if (turn !== mine) return; /* no connection: try again below */
+      }
       await d.wait(AGAIN);
       if (turn !== mine) return;
     }
@@ -97,7 +144,9 @@ export function createAsking<Q, A, F>(d: AskingDeps<Q>, kind: Kind<Q, A>) {
   }
 
   return {
-    suggestion, waiting, problem,
+    suggestion,
+    waiting,
+    problem,
     form: (): F | undefined => box.form,
     keepForm: (form: F) => keep({ form }),
     ask,
@@ -109,8 +158,14 @@ export function createAsking<Q, A, F>(d: AskingDeps<Q>, kind: Kind<Q, A>) {
       // It has been a while. The answer is most likely ready, so ask once more before giving up.
       return run({ ...q, since: d.now() - PATIENCE + 4 * AGAIN });
     },
-    cancel(): void { turn++; stop(''); },
-    discard(): void { keep({ suggestion: undefined }); setSuggestion(null); },
+    cancel(): void {
+      turn++;
+      stop('');
+    },
+    discard(): void {
+      keep({ suggestion: undefined });
+      setSuggestion(null);
+    },
   };
 }
 type Asking<Q, A, F> = ReturnType<typeof createAsking<Q, A, F>>;
@@ -119,23 +174,45 @@ type Asking<Q, A, F> = ReturnType<typeof createAsking<Q, A, F>>;
 
 export type Suggestion = Suggested<ProgramRequest, Generated>;
 export type ProgramAsking = Asking<ProgramRequest, Generated, Form>;
-export const askForPrograms = (d: AskingDeps<ProgramRequest>): ProgramAsking => createAsking(d, {
-  key: 'trana.suggest', path: '/v1/programs', body: request => ({ request }),
-  read: r => (r.status === 'done' && r.kind === 'programs' ? r.answer : null),
-  unusable: 'Claude didn’t manage to put together a week that fits. Change something and try again.',
-});
+export const askForPrograms = (d: AskingDeps<ProgramRequest>): ProgramAsking =>
+  createAsking(d, {
+    key: 'trana.suggest',
+    path: '/v1/programs',
+    body: (request) => ({ request }),
+    read: (r) => (r.status === 'done' && r.kind === 'programs' ? r.answer : null),
+    unusable:
+      'Claude didn’t manage to put together a week that fits. Change something and try again.',
+  });
 /** The same question again, with what should be different. */
-export const again = ({ request, answer }: Suggestion, comment: string): ProgramRequest => ({ ...request, again: { programs: answer.programs, comment } });
+export const again = ({ request, answer }: Suggestion, comment: string): ProgramRequest => ({
+  ...request,
+  again: { programs: answer.programs, comment },
+});
 
 // A change to one program
 
 /** `programs`: the ones in use when it was asked, with the one to change among them. */
-export interface ChangeQuestion { request: ChangeRequest; programs: Program[] }
+export interface ChangeQuestion {
+  request: ChangeRequest;
+  programs: Program[];
+}
 export type SuggestedChange = Suggested<ChangeQuestion, { answer: ChangeAnswer; after: Program }>;
-export interface WishForm { program: string; wish: string }
-export type ChangeAsking = Asking<ChangeQuestion, { answer: ChangeAnswer; after: Program }, WishForm>;
-export const askForChange = (d: AskingDeps<ChangeQuestion>): ChangeAsking => createAsking(d, {
-  key: 'trana.change', path: '/v1/changes', body: q => q,
-  read: r => (r.status === 'done' && r.kind === 'change' ? { answer: r.answer, after: r.after } : null),
-  unusable: 'Claude didn’t manage to make a change that fits. Say it in another way and try again.',
-});
+export interface WishForm {
+  program: string;
+  wish: string;
+}
+export type ChangeAsking = Asking<
+  ChangeQuestion,
+  { answer: ChangeAnswer; after: Program },
+  WishForm
+>;
+export const askForChange = (d: AskingDeps<ChangeQuestion>): ChangeAsking =>
+  createAsking(d, {
+    key: 'trana.change',
+    path: '/v1/changes',
+    body: (q) => q,
+    read: (r) =>
+      r.status === 'done' && r.kind === 'change' ? { answer: r.answer, after: r.after } : null,
+    unusable:
+      'Claude didn’t manage to make a change that fits. Say it in another way and try again.',
+  });

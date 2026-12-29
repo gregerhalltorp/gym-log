@@ -22,15 +22,15 @@ This one session is built around the poling motion, starting with a short skater
 
 ### Poling and trunk (about 44 min with warm-up)
 
-| Exercise | Sets | Rest | Why |
-|---|---|---|---|
-| Skater jumps | 1 × 6 per leg | 2 min | Mimics the sideways push of skating, done first while fresh. |
-| Trap bar deadlift | 2 × 5 | 2 min | Builds leg and back strength for the push-off, kept to two sets. |
-| Pull-ups | 2 × 5 | 2 min | Main pulling strength for the poling motion. |
-| Seated cable row | 2 × 10 | 60 s | Pulls the back, the other half of the poling pull. |
-| Straight-arm pulldown | 2 × 10 | 30 s | The closest exercise to the poling motion itself. |
-| Close-grip push-ups | 2 × 10 | 30 s | Pressing and triceps work for the downward push, with a little chest and front delts. |
-| Ab wheel | 2 × 8 | 30 s | Builds a strong trunk to hold your position while poling. |
+| Exercise              | Sets          | Rest  | Why                                                                                   |
+| --------------------- | ------------- | ----- | ------------------------------------------------------------------------------------- |
+| Skater jumps          | 1 × 6 per leg | 2 min | Mimics the sideways push of skating, done first while fresh.                          |
+| Trap bar deadlift     | 2 × 5         | 2 min | Builds leg and back strength for the push-off, kept to two sets.                      |
+| Pull-ups              | 2 × 5         | 2 min | Main pulling strength for the poling motion.                                          |
+| Seated cable row      | 2 × 10        | 60 s  | Pulls the back, the other half of the poling pull.                                    |
+| Straight-arm pulldown | 2 × 10        | 30 s  | The closest exercise to the poling motion itself.                                     |
+| Close-grip push-ups   | 2 × 10        | 30 s  | Pressing and triceps work for the downward push, with a little chest and front delts. |
+| Ab wheel              | 2 × 8         | 30 s  | Builds a strong trunk to hold your position while poling.                             |
 
 ## Hard sets in the week
 

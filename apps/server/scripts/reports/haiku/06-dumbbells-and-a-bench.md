@@ -20,30 +20,30 @@ Each of your three sessions is full body: a squat or hinge, a press, a row, and 
 
 ### Squat and bench (about 45 min with warm-up)
 
-| Exercise | Sets | Rest | Why |
-|---|---|---|---|
-| Goblet squat | 3 × 10 | 2 min | Builds the legs and glutes with a simple, low-skill squat. |
-| Dumbbell bench press | 4 × 8 | 2 min | Main chest press that also works the triceps and front shoulders. |
-| Chest-supported dumbbell row | 3 × 10 | 90 s | Main pulling lift for the lats and upper back, with the chest supported. |
-| Hollow hold | 3 × 20 s | 60 s | Trains the abs under steady tension. |
+| Exercise                     | Sets     | Rest  | Why                                                                      |
+| ---------------------------- | -------- | ----- | ------------------------------------------------------------------------ |
+| Goblet squat                 | 3 × 10   | 2 min | Builds the legs and glutes with a simple, low-skill squat.               |
+| Dumbbell bench press         | 4 × 8    | 2 min | Main chest press that also works the triceps and front shoulders.        |
+| Chest-supported dumbbell row | 3 × 10   | 90 s  | Main pulling lift for the lats and upper back, with the chest supported. |
+| Hollow hold                  | 3 × 20 s | 60 s  | Trains the abs under steady tension.                                     |
 
 ### Hinge and press (about 45 min with warm-up)
 
-| Exercise | Sets | Rest | Why |
-|---|---|---|---|
-| Dumbbell Romanian deadlift | 3 × 10 | 2 min | Main hinge for the hamstrings and glutes. |
-| Dumbbell shoulder press | 4 × 8 | 90 s | Main overhead press for the front and side shoulders. |
-| Dumbbell row | 3 × 8 per side | 90 s | A second row, one arm at a time, for the lats and upper back. |
-| Sliding leg curl | 3 × 10 | 60 s | Adds hamstring work after the hinge. |
+| Exercise                   | Sets           | Rest  | Why                                                           |
+| -------------------------- | -------------- | ----- | ------------------------------------------------------------- |
+| Dumbbell Romanian deadlift | 3 × 10         | 2 min | Main hinge for the hamstrings and glutes.                     |
+| Dumbbell shoulder press    | 4 × 8          | 90 s  | Main overhead press for the front and side shoulders.         |
+| Dumbbell row               | 3 × 8 per side | 90 s  | A second row, one arm at a time, for the lats and upper back. |
+| Sliding leg curl           | 3 × 10         | 60 s  | Adds hamstring work after the hinge.                          |
 
 ### Split squat and arms (about 45 min with warm-up)
 
-| Exercise | Sets | Rest | Why |
-|---|---|---|---|
-| Bulgarian split squat | 3 × 8 per leg | 2 min | Single-leg work for the quads and glutes. |
-| Dumbbell floor press | 3 × 10 | 90 s | A chest and triceps press from a different angle than the bench. |
-| Dumbbell curl | 3 × 10 | 60 s | Direct biceps work to add to the rows. |
-| Crunches | 4 × 15 | 60 s | Core work to finish the week's abs training. |
+| Exercise              | Sets          | Rest  | Why                                                              |
+| --------------------- | ------------- | ----- | ---------------------------------------------------------------- |
+| Bulgarian split squat | 3 × 8 per leg | 2 min | Single-leg work for the quads and glutes.                        |
+| Dumbbell floor press  | 3 × 10        | 90 s  | A chest and triceps press from a different angle than the bench. |
+| Dumbbell curl         | 3 × 10        | 60 s  | Direct biceps work to add to the rows.                           |
+| Crunches              | 4 × 15        | 60 s  | Core work to finish the week's abs training.                     |
 
 ## Hard sets in the week
 

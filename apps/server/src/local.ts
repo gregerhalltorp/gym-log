@@ -12,28 +12,42 @@ import { createServer } from './server';
 import type { Setup } from './setup';
 import { MemoryStore } from './store';
 
-if (process.env.K_SERVICE) throw new Error('This starts the version for your own computer, where anyone gets in. It must not run in the cloud.');
+if (process.env.K_SERVICE)
+  throw new Error(
+    'This starts the version for your own computer, where anyone gets in. It must not run in the cloud.',
+  );
 
-const { ANTHROPIC_API_KEY: key, MODEL: model, EFFORT } = process.env, port = Number(process.env.PORT) || 8080;
-const effort = (['low', 'medium', 'high'] as const).find(e => e === EFFORT);
+const { ANTHROPIC_API_KEY: key, MODEL: model, EFFORT } = process.env;
+const port = Number(process.env.PORT) || 8080;
+const effort = (['low', 'medium', 'high'] as const).find((e) => e === EFFORT);
 if (EFFORT && !effort) throw new Error('EFFORT has to be low, medium or high.');
 const loggedIn = firebaseAuth(process.env.PROJECT ?? 'trana-geggas');
 let ask: Setup['ask'];
 if (key) ({ ask } = claudeApi({ apiKey: key }, model ?? 'claude-sonnet-5-6', effort));
 else {
   const { claudeCode } = await import('../scripts/claude-code');
-  ask = used => claudeCode(model ?? 'sonnet', effort, u => { used({ model: model ?? 'sonnet', ...u }); });
+  ask = (used) =>
+    claudeCode(model ?? 'sonnet', effort, (u) => {
+      used({ model: model ?? 'sonnet', ...u });
+    });
 }
 
 Bun.serve({
-  port, hostname: '127.0.0.1', // only this computer
+  port,
+  hostname: '127.0.0.1', // only this computer
   idleTimeout: 255, // an answer can take minutes
   fetch: createServer({
     // The token "dev" is you, and so is anyone logged in to the app: only this computer gets here.
-    auth: async token => (token === 'dev' || await loggedIn(token) ? { id: 'dev', email: 'dev@localhost' } : null), invited: ['dev@localhost'],
-    store: new MemoryStore(), ask, limits: { perPerson: 50, everybody: 50 },
+    auth: async (token) =>
+      token === 'dev' || (await loggedIn(token)) ? { id: 'dev', email: 'dev@localhost' } : null,
+    invited: ['dev@localhost'],
+    store: new MemoryStore(),
+    ask,
+    limits: { perPerson: 50, everybody: 50 },
     origins: ['http://localhost:5173', 'http://localhost:4173'],
-    log: line => console.log(JSON.stringify(line)),
+    log: (line) => console.log(JSON.stringify(line)),
   }),
 });
-console.log(`http://localhost:${port}, asking ${key ? 'the Claude API' : 'Claude Code'}. Try it with: bun run try-server 1`);
+console.log(
+  `http://localhost:${port}, asking ${key ? 'the Claude API' : 'Claude Code'}. Try it with: bun run try-server 1`,
+);

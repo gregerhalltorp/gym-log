@@ -21,36 +21,36 @@ Nothing.
 
 ### Squat & bench (about 58 min with warm-up)
 
-| Exercise | Sets | Rest | Why |
-|---|---|---|---|
-| Back squat | 3 × 6–8 | 2 min | Main lower-body lift for quads and glutes. |
-| Bench press | 3 × 6–8 | 2 min | Main chest lift, also working triceps and front delts. |
-| Chest-supported dumbbell row | 3 × 8–10 | 90 s | Builds the mid back with the chest supported, easy on the lower back. |
-| Seated leg curl | 3 × 10–12 | 60 s | Isolates the hamstrings. |
-| Cable crunch | 3 × 10–12 | 60 s | Direct abs work. |
-| Cable overhead triceps extension | 3 × 10–12 | 60 s | Finishes the triceps. |
+| Exercise                         | Sets      | Rest  | Why                                                                   |
+| -------------------------------- | --------- | ----- | --------------------------------------------------------------------- |
+| Back squat                       | 3 × 6–8   | 2 min | Main lower-body lift for quads and glutes.                            |
+| Bench press                      | 3 × 6–8   | 2 min | Main chest lift, also working triceps and front delts.                |
+| Chest-supported dumbbell row     | 3 × 8–10  | 90 s  | Builds the mid back with the chest supported, easy on the lower back. |
+| Seated leg curl                  | 3 × 10–12 | 60 s  | Isolates the hamstrings.                                              |
+| Cable crunch                     | 3 × 10–12 | 60 s  | Direct abs work.                                                      |
+| Cable overhead triceps extension | 3 × 10–12 | 60 s  | Finishes the triceps.                                                 |
 
 ### Hip thrust & press (about 59 min with warm-up)
 
-| Exercise | Sets | Rest | Why |
-|---|---|---|---|
-| Barbell hip thrust | 3 × 6–8 | 2 min | Main glute lift, with the hamstrings helping. |
-| Overhead press | 3 × 6–8 | 2 min | Main shoulder press, working front delts and triceps. |
-| Leg press | 3 × 8–10 | 90 s | Extra quad and glute work without spinal load. |
-| Lat pulldown | 3 × 8–10 | 90 s | Vertical pull for the lats. |
-| Dumbbell lateral raise | 3 × 10–12 | 60 s | Side delts for shoulder width. |
-| Exercise ball rollout | 3 × 8–10 | 60 s | Core work for abs and obliques. |
+| Exercise               | Sets      | Rest  | Why                                                   |
+| ---------------------- | --------- | ----- | ----------------------------------------------------- |
+| Barbell hip thrust     | 3 × 6–8   | 2 min | Main glute lift, with the hamstrings helping.         |
+| Overhead press         | 3 × 6–8   | 2 min | Main shoulder press, working front delts and triceps. |
+| Leg press              | 3 × 8–10  | 90 s  | Extra quad and glute work without spinal load.        |
+| Lat pulldown           | 3 × 8–10  | 90 s  | Vertical pull for the lats.                           |
+| Dumbbell lateral raise | 3 × 10–12 | 60 s  | Side delts for shoulder width.                        |
+| Exercise ball rollout  | 3 × 8–10  | 60 s  | Core work for abs and obliques.                       |
 
 ### Incline & row (about 57 min with warm-up)
 
-| Exercise | Sets | Rest | Why |
-|---|---|---|---|
-| Incline bench press | 3 × 6–8 | 2 min | Upper-chest press for chest and front delts. |
-| Seated cable row | 3 × 8–10 | 90 s | Rows for the mid back and lats. |
-| Arnold press | 3 × 8–10 | 90 s | A different shoulder press path for front and side delts. |
-| Lying leg curl | 3 × 10–12 | 60 s | Hamstring curl for the back of the legs. |
-| Reverse crunch | 3 × 10–12 | 60 s | Lower-ab work. |
-| Cable curl | 3 × 10–12 | 60 s | Biceps finish. |
+| Exercise            | Sets      | Rest  | Why                                                       |
+| ------------------- | --------- | ----- | --------------------------------------------------------- |
+| Incline bench press | 3 × 6–8   | 2 min | Upper-chest press for chest and front delts.              |
+| Seated cable row    | 3 × 8–10  | 90 s  | Rows for the mid back and lats.                           |
+| Arnold press        | 3 × 8–10  | 90 s  | A different shoulder press path for front and side delts. |
+| Lying leg curl      | 3 × 10–12 | 60 s  | Hamstring curl for the back of the legs.                  |
+| Reverse crunch      | 3 × 10–12 | 60 s  | Lower-ab work.                                            |
+| Cable curl          | 3 × 10–12 | 60 s  | Biceps finish.                                            |
 
 ## Hard sets in the week
 

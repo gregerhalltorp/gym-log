@@ -27,14 +27,14 @@ Nothing.
 
 ### Hinge focus afterwards (about 61 min with warm-up, 61 before)
 
-| Exercise | Sets | Rest | |
-|---|---|---|---|
-| Dumbbell Romanian deadlift | 4 × 8 | 150 s | changed |
-| Dumbbell shoulder press | 3 × 8 | 75 s | changed |
-| Chest-supported dumbbell row | 3 × 8–10 | 75 s | changed |
-| Bulgarian split squat | 3 × 8 per leg | 60–90 s |  |
-| Plank shoulder taps | 3 × 10 per side | Straight into dead bug | changed |
-| Dead bug | 3 × 10 per side | 60 s after each round |  |
+| Exercise                     | Sets            | Rest                   |         |
+| ---------------------------- | --------------- | ---------------------- | ------- |
+| Dumbbell Romanian deadlift   | 4 × 8           | 150 s                  | changed |
+| Dumbbell shoulder press      | 3 × 8           | 75 s                   | changed |
+| Chest-supported dumbbell row | 3 × 8–10        | 75 s                   | changed |
+| Bulgarian split squat        | 3 × 8 per leg   | 60–90 s                |         |
+| Plank shoulder taps          | 3 × 10 per side | Straight into dead bug | changed |
+| Dead bug                     | 3 × 10 per side | 60 s after each round  |         |
 
 ## Checks
 

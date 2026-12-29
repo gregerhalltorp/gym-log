@@ -22,15 +22,15 @@ Nothing.
 
 ### Run strength (about 40 min with warm-up)
 
-| Exercise | Sets | Rest | Why |
-|---|---|---|---|
-| Pogo jumps | 2 × 8 | 30 s | Low-level springy contacts to wake up the calves and tendons while fresh. |
-| Single-leg hops | 1 × 5 per leg | 30 s | One-leg hops build the stiffness and spring your stride needs. |
-| Leg press | 2 × 5 | 2 min | Heavy low-rep leg work for stride power without much fatigue. |
-| Romanian deadlift | 2 × 5 | 2 min | Strong hamstrings and glutes for push-off and injury protection. |
-| Push-ups | 2 × 8 | Straight into chin-ups | Just enough chest, shoulder and triceps work, with some core. |
-| Chin-ups | 2 × 5 | 45 s | Pulling strength for back and biceps, with some core work. |
-| Seated calf raise | 2 × 10 | 45 s | Bent-knee calf work for the lower calf and Achilles. |
+| Exercise          | Sets          | Rest                   | Why                                                                       |
+| ----------------- | ------------- | ---------------------- | ------------------------------------------------------------------------- |
+| Pogo jumps        | 2 × 8         | 30 s                   | Low-level springy contacts to wake up the calves and tendons while fresh. |
+| Single-leg hops   | 1 × 5 per leg | 30 s                   | One-leg hops build the stiffness and spring your stride needs.            |
+| Leg press         | 2 × 5         | 2 min                  | Heavy low-rep leg work for stride power without much fatigue.             |
+| Romanian deadlift | 2 × 5         | 2 min                  | Strong hamstrings and glutes for push-off and injury protection.          |
+| Push-ups          | 2 × 8         | Straight into chin-ups | Just enough chest, shoulder and triceps work, with some core.             |
+| Chin-ups          | 2 × 5         | 45 s                   | Pulling strength for back and biceps, with some core work.                |
+| Seated calf raise | 2 × 10        | 45 s                   | Bent-knee calf work for the lower calf and Achilles.                      |
 
 ## Hard sets in the week
 

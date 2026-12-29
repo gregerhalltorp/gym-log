@@ -12,7 +12,10 @@ export interface Verdict {
   moderate?: boolean;
 }
 
-const LABELS: Partial<Record<Position, string>> = { 'arms-back': 'arms turned or pulled back', jumping: 'jumping and landing' };
+const LABELS: Partial<Record<Position, string>> = {
+  'arms-back': 'arms turned or pulled back',
+  jumping: 'jumping and landing',
+};
 export const positionLabel = (p: Position): string => LABELS[p] ?? nice(p);
 
 /** "Hanging", "Strain on the lower back". */
@@ -23,13 +26,15 @@ export function limitLabel(on: Limit['on']): string {
 }
 
 /** Identifies what a limit is on; a person has at most one limit per thing. */
-export const limitKey = (on: Limit['on']): string => ('joint' in on ? 'joint:' + on.joint : 'position:' + on.position);
+export const limitKey = (on: Limit['on']): string =>
+  'joint' in on ? `joint:${on.joint}` : `position:${on.position}`;
 
 type Hit = 'ok' | 'moderate' | LimitLevel;
 
 /** What a limit means for an exercise; null when the exercise doesn't say. */
 function apply(x: Exercise, { on, level }: Limit): Hit | null {
-  if ('position' in on) return x.positions ? (x.positions.includes(on.position) ? level : 'ok') : null;
+  if ('position' in on)
+    return x.positions ? (x.positions.includes(on.position) ? level : 'ok') : null;
   if (!x.joints) return null;
   const strain = x.joints[on.joint] ?? 0;
   if (strain >= 3) return level;
@@ -46,14 +51,26 @@ function apply(x: Exercise, { on, level }: Limit): Hit | null {
 export function verdict(x: Exercise, limits: readonly Limit[] = []): Verdict {
   if (x.feels === 'hurts') return { level: 'avoid', reason: 'you’ve marked it as hurting' };
   if (x.feels === 'works') return { level: 'ok', reason: '' };
-  const hits = limits.map(limit => ({ limit, hit: apply(x, limit) }));
-  const worst = (['avoid', 'careful', 'moderate'] as const).find(h => hits.some(({ hit }) => hit === h));
+  const hits = limits.map((limit) => ({ limit, hit: apply(x, limit) }));
+  const worst = (['avoid', 'careful', 'moderate'] as const).find((h) =>
+    hits.some(({ hit }) => hit === h),
+  );
   if (worst) {
-    const why = hits.filter(({ hit }) => hit === worst).map(({ limit: { on, note } }) =>
-      (worst === 'moderate' ? 'some ' : '') + limitLabel(on).toLowerCase() + (note.trim() ? ` (${note.trim()})` : '')).join(', ');
-    return worst === 'moderate' ? { level: 'careful', reason: why, moderate: true } : { level: worst, reason: why };
+    const why = hits
+      .filter(({ hit }) => hit === worst)
+      .map(
+        ({ limit: { on, note } }) =>
+          (worst === 'moderate' ? 'some ' : '') +
+          limitLabel(on).toLowerCase() +
+          (note.trim() ? ` (${note.trim()})` : ''),
+      )
+      .join(', ');
+    return worst === 'moderate'
+      ? { level: 'careful', reason: why, moderate: true }
+      : { level: worst, reason: why };
   }
-  if (hits.some(({ hit }) => hit === null)) return { level: 'careful', reason: 'its joints or positions aren’t filled in' };
+  if (hits.some(({ hit }) => hit === null))
+    return { level: 'careful', reason: 'its joints or positions aren’t filled in' };
   return { level: 'ok', reason: '' };
 }
 
@@ -75,13 +92,14 @@ export const JOINT_POSITIONS: Record<Joint, readonly Position[]> = {
 
 /** Set what applies to something: replaces an earlier limit on it, keeping its note. Changes `data` in place. */
 export function setLimit(data: Data, on: Limit['on'], level: LimitLevel): void {
-  const key = limitKey(on), old = data.limits?.find(l => limitKey(l.on) === key);
+  const key = limitKey(on);
+  const old = data.limits?.find((l) => limitKey(l.on) === key);
   if (old) old.level = level;
   else data.limits = [...(data.limits ?? []), { on, level, note: '' }];
 }
 
 export function removeLimit(data: Data, on: Limit['on']): void {
-  data.limits = (data.limits ?? []).filter(l => limitKey(l.on) !== limitKey(on));
+  data.limits = (data.limits ?? []).filter((l) => limitKey(l.on) !== limitKey(on));
 }
 
 /**
@@ -89,14 +107,27 @@ export function removeLimit(data: Data, on: Limit['on']): void {
  * them have it, more than the ones marked as working, there's no limit on it yet, and it
  * hasn't been turned down. The one most of them share.
  */
-export function suggestion(data: Pick<Data, 'exercises' | 'limits' | 'settings'>): { position: Position; names: string[] } | null {
-  const known = new Set([...(data.limits ?? []).map(l => limitKey(l.on)), ...(data.settings.notLimits ?? []).map(p => limitKey({ position: p }))]);
-  const hurts = new Map<Position, string[]>(), works = new Map<Position, number>();
-  for (const x of Object.values(data.exercises)) for (const p of x.positions ?? []) {
-    if (x.feels === 'hurts') hurts.set(p, [...(hurts.get(p) ?? []), x.name]);
-    if (x.feels === 'works') works.set(p, (works.get(p) ?? 0) + 1);
-  }
-  const found = [...hurts].filter(([p, names]) => names.length >= 2 && names.length > (works.get(p) ?? 0) && !known.has(limitKey({ position: p })))
+export function suggestion(
+  data: Pick<Data, 'exercises' | 'limits' | 'settings'>,
+): { position: Position; names: string[] } | null {
+  const known = new Set([
+    ...(data.limits ?? []).map((l) => limitKey(l.on)),
+    ...(data.settings.notLimits ?? []).map((p) => limitKey({ position: p })),
+  ]);
+  const hurts = new Map<Position, string[]>();
+  const works = new Map<Position, number>();
+  for (const x of Object.values(data.exercises))
+    for (const p of x.positions ?? []) {
+      if (x.feels === 'hurts') hurts.set(p, [...(hurts.get(p) ?? []), x.name]);
+      if (x.feels === 'works') works.set(p, (works.get(p) ?? 0) + 1);
+    }
+  const found = [...hurts]
+    .filter(
+      ([p, names]) =>
+        names.length >= 2 &&
+        names.length > (works.get(p) ?? 0) &&
+        !known.has(limitKey({ position: p })),
+    )
     .sort((a, b) => b[1].length - a[1].length)[0];
   return found ? { position: found[0], names: found[1].sort() } : null;
 }

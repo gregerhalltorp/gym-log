@@ -1,8 +1,8 @@
 // The shared notice, in happy-dom (see test/solid-setup.ts).
 
-import { test, describe, expect, beforeAll } from 'bun:test';
-import { flush } from 'solid-js';
+import { beforeAll, describe, expect, test } from 'bun:test';
 import { render } from '@solidjs/web';
+import { flush } from 'solid-js';
 import { hideToast, Toast, toast } from '../toast';
 
 beforeAll(() => {
@@ -25,7 +25,14 @@ describe('toast', () => {
   test('JSX content keeps its click handlers; a new notice replaces the old', () => {
     let clicked = 0;
     toast('First');
-    toast(<><span>Ready.</span><button id="go" onClick={() => clicked++}>Go</button></>);
+    toast(
+      <>
+        <span>Ready.</span>
+        <button id="go" onClick={() => clicked++}>
+          Go
+        </button>
+      </>,
+    );
     flush();
     expect(box()!.textContent).not.toContain('First');
     document.querySelector<HTMLElement>('#go')!.click();
@@ -39,7 +46,7 @@ describe('toast', () => {
     toast('Brief', 30);
     flush();
     expect(box()).not.toBeNull();
-    await new Promise(r => setTimeout(r, 60));
+    await new Promise((r) => setTimeout(r, 60));
     flush();
     expect(box()).toBeNull();
   });

@@ -1,7 +1,7 @@
 // Suggest slice: ask for programs or for a change to one, see the suggestion, use it.
 // Public API: two screens that share who's logged in and what's being asked.
 import type { AppContext, Slice } from '@shared/context';
-import { createChange, type ChangeProps } from './Change';
+import { type ChangeProps, createChange } from './Change';
 import { createParts } from './parts';
 import { createSuggest } from './Suggest';
 

@@ -24,26 +24,26 @@ Two full-body days that can be done in any order, each about 60 minutes with war
 
 ### Squat and push (about 60 min with warm-up)
 
-| Exercise | Sets | Rest | Why |
-|---|---|---|---|
-| Pogo jumps | 3 × 15 | 30 s | Low-level springy jumps first, while you are fresh. |
-| Leg press | 3 × 5 | 150 s | Heavy low-rep leg drive for a stronger stride. |
-| Romanian deadlift | 4 × 6 | 150 s | Heavy hinge for strong hamstrings and glutes. |
-| Dumbbell bench press | 4 × 8 | 90 s | Chest work for looks, with some triceps and front delts. |
-| Neutral-grip pulldown | 3 × 10 | 60 s | Lats and biceps to balance the pressing. |
-| Seated calf raise | 2 × 12 | 60 s | Bent-knee calf work for the lower leg. |
+| Exercise              | Sets   | Rest  | Why                                                      |
+| --------------------- | ------ | ----- | -------------------------------------------------------- |
+| Pogo jumps            | 3 × 15 | 30 s  | Low-level springy jumps first, while you are fresh.      |
+| Leg press             | 3 × 5  | 150 s | Heavy low-rep leg drive for a stronger stride.           |
+| Romanian deadlift     | 4 × 6  | 150 s | Heavy hinge for strong hamstrings and glutes.            |
+| Dumbbell bench press  | 4 × 8  | 90 s  | Chest work for looks, with some triceps and front delts. |
+| Neutral-grip pulldown | 3 × 10 | 60 s  | Lats and biceps to balance the pressing.                 |
+| Seated calf raise     | 2 × 12 | 60 s  | Bent-knee calf work for the lower leg.                   |
 
 ### Single leg and pull (about 60 min with warm-up)
 
-| Exercise | Sets | Rest | Why |
-|---|---|---|---|
-| Single-leg hops | 3 × 8 per leg | 30 s | One-leg hops build spring after the pogo work. |
-| Split squat | 4 × 6 per leg | 2 min | Heavy single-leg strength that matches running. |
-| Single-leg Romanian deadlift | 3 × 6 per leg | 2 min | Single-leg hinge for hamstrings and balance. |
-| Machine row | 3 × 10 | 45 s | Upper back and biceps for posture and balance. |
-| Cable lateral raise | 3 × 12 per side | 30 s | Side delts for a broader look. |
-| Standing machine calf raise | 2 × 8 | 90 s | Heavy straight-knee calf work for push-off. |
-| Plank | 1 × 40 s |  | Core stability for running. |
+| Exercise                     | Sets            | Rest  | Why                                             |
+| ---------------------------- | --------------- | ----- | ----------------------------------------------- |
+| Single-leg hops              | 3 × 8 per leg   | 30 s  | One-leg hops build spring after the pogo work.  |
+| Split squat                  | 4 × 6 per leg   | 2 min | Heavy single-leg strength that matches running. |
+| Single-leg Romanian deadlift | 3 × 6 per leg   | 2 min | Single-leg hinge for hamstrings and balance.    |
+| Machine row                  | 3 × 10          | 45 s  | Upper back and biceps for posture and balance.  |
+| Cable lateral raise          | 3 × 12 per side | 30 s  | Side delts for a broader look.                  |
+| Standing machine calf raise  | 2 × 8           | 90 s  | Heavy straight-knee calf work for push-off.     |
+| Plank                        | 1 × 40 s        |       | Core stability for running.                     |
 
 ## Hard sets in the week
 

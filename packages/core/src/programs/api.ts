@@ -33,12 +33,19 @@ interface Body {
   privacy: number;
   person: Person;
 }
-export interface MakeBody extends Body { request: ProgramRequest }
+export interface MakeBody extends Body {
+  request: ProgramRequest;
+}
 /** `programs`: the ones in use, with the one to change among them. */
-export interface ChangeBody extends Body { request: ChangeRequest; programs: Program[] }
+export interface ChangeBody extends Body {
+  request: ChangeRequest;
+  programs: Program[];
+}
 
 /** 403 'not-invited' instead, for someone who isn't. */
-export interface Me { email: string }
+export interface Me {
+  email: string;
+}
 
 export type Reply =
   | { status: 'working' }
@@ -48,7 +55,15 @@ export type Reply =
   | { status: 'failed'; reason: 'unusable' | 'unavailable' };
 
 export interface Problem {
-  error: 'login' | 'not-invited' | 'privacy' | 'bad-request' | 'too-many-today' | 'busy-today' | 'not-found' | 'broken';
+  error:
+    | 'login'
+    | 'not-invited'
+    | 'privacy'
+    | 'bad-request'
+    | 'too-many-today'
+    | 'busy-today'
+    | 'not-found'
+    | 'broken';
   /** For developers; the app has its own texts. */
   detail?: string;
 }

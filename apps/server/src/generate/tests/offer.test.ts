@@ -1,14 +1,16 @@
-import { test, describe, expect } from 'bun:test';
-import { offer } from '../offer';
-import { dataOf, personOf } from '@trana/core/programs';
+import { describe, expect, test } from 'bun:test';
 import { newData } from '@trana/core/catalogue';
+import { dataOf, personOf } from '@trana/core/programs';
 import type { Data, Equipment } from '@trana/core/types';
+import { offer } from '../offer';
 
-const ids = (d: Data, equipment: 'gym' | Equipment[] = 'gym', level: 1 | 2 | 3 = 3) => offer(d, { equipment, level }).exercises.map(o => o.exercise.id);
+const ids = (d: Data, equipment: 'gym' | Equipment[] = 'gym', level: 1 | 2 | 3 = 3) =>
+  offer(d, { equipment, level }).exercises.map((o) => o.exercise.id);
 
 describe('offer', () => {
   test('a full gym and no limits: everything that comes with the app', () => {
-    const d = newData(), o = offer(d, { equipment: 'gym', level: 3 });
+    const d = newData();
+    const o = offer(d, { equipment: 'gym', level: 3 });
     expect(o.exercises.length).toBe(Object.keys(d.exercises).length);
     expect(o.gaps).toEqual([]);
   });
@@ -20,10 +22,14 @@ describe('offer', () => {
   });
   test('says which movements are missing without equipment', () => {
     const { gaps } = offer(newData(), { equipment: [], level: 3 });
-    expect(gaps.filter(g => g.left === 0).map(g => g.movement)).toEqual(['horizontal pulls (rows)', 'vertical pulls (pull-ups, pulldowns)']);
+    expect(gaps.filter((g) => g.left === 0).map((g) => g.movement)).toEqual([
+      'horizontal pulls (rows)',
+      'vertical pulls (pull-ups, pulldowns)',
+    ]);
   });
   test('advanced exercises aren’t for beginners, except what the person says works', () => {
-    const d = newData(), hard = Object.values(d.exercises).find(x => x.level === 3)!.id;
+    const d = newData();
+    const hard = Object.values(d.exercises).find((x) => x.level === 3)!.id;
     expect(ids(d, 'gym', 1)).not.toContain(hard);
     expect(ids(d, 'gym', 2)).toContain(hard); // one step above is allowed
     d.exercises[hard]!.feels = 'works';
@@ -31,9 +37,13 @@ describe('offer', () => {
   });
   test('limits: avoid is left out, careful is marked with the reason', () => {
     const d = newData();
-    d.limits = [{ on: { position: 'hanging' }, level: 'avoid', note: '' }, { on: { position: 'bent-forward' }, level: 'careful', note: '' }];
+    d.limits = [
+      { on: { position: 'hanging' }, level: 'avoid', note: '' },
+      { on: { position: 'bent-forward' }, level: 'careful', note: '' },
+    ];
     d.exercises['bench-press']!.feels = 'hurts';
-    const o = offer(d, { equipment: 'gym', level: 3 }), of = (id: string) => o.exercises.find(x => x.exercise.id === id);
+    const o = offer(d, { equipment: 'gym', level: 3 });
+    const of = (id: string) => o.exercises.find((x) => x.exercise.id === id);
     expect(of('pull-ups')).toBeUndefined();
     expect(of('bench-press')).toBeUndefined();
     expect(of('barbell-row')!.careful).toBe('bent forward');
@@ -44,8 +54,11 @@ describe('offer', () => {
     const d = newData();
     d.limits = [{ on: { joint: 'shoulder' }, level: 'avoid', note: '' }];
     const o = offer(d, { equipment: 'gym', level: 3 });
-    expect(o.exercises.find(x => x.exercise.id === 'seated-cable-row')).toMatchObject({ careful: 'some strain on the shoulder', late: false });
-    expect(o.exercises.some(x => x.exercise.joints!.shoulder === 3)).toBe(false);
+    expect(o.exercises.find((x) => x.exercise.id === 'seated-cable-row')).toMatchObject({
+      careful: 'some strain on the shoulder',
+      late: false,
+    });
+    expect(o.exercises.some((x) => x.exercise.joints!.shoulder === 3)).toBe(false);
   });
   test('archived exercises and ones without muscles aren’t offered', () => {
     const d = newData();
@@ -61,6 +74,9 @@ test('what the app sends is enough to offer the same', () => {
   d.exercises['hack-squat']!.feels = 'hurts';
   delete d.exercises['deadlift'];
   d.limits = [{ on: { joint: 'knee' }, level: 'avoid', note: '' }];
-  const ids = (x: typeof d) => offer(x, { equipment: 'gym', level: 2 }).exercises.map(o => o.exercise.id).sort();
+  const ids = (x: typeof d) =>
+    offer(x, { equipment: 'gym', level: 2 })
+      .exercises.map((o) => o.exercise.id)
+      .sort();
   expect(ids(dataOf(JSON.parse(JSON.stringify(personOf(d)))))).toEqual(ids(d));
 });

@@ -1,14 +1,15 @@
 // Component tests for the Exercises screen, in happy-dom (see test/solid-setup.ts).
 
-import { test, describe, expect, beforeEach } from 'bun:test';
-import { flush } from 'solid-js';
-import { exampleData } from '@trana/core/testing';
+import { beforeEach, describe, expect, test } from 'bun:test';
 import { clone } from '@trana/core/data';
+import { exampleData } from '@trana/core/testing';
+import { flush } from 'solid-js';
+import { type FakeContext, fakeContext } from '../../../../test/fake-context';
+import { type Screen, screen } from '../../../../test/screen';
 import { create } from '../Exercises';
-import { screen, type Screen } from '../../../../test/screen';
-import { fakeContext, type FakeContext } from '../../../../test/fake-context';
 
-let fake: FakeContext, view: Screen | undefined;
+let fake: FakeContext;
+let view: Screen | undefined;
 const data = () => fake.ctx.data();
 
 beforeEach(() => {
@@ -25,7 +26,10 @@ const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySe
 const value = (sel: string) => $<HTMLInputElement>(sel).value;
 const alts = () => $('.alts').textContent;
 const status = () => $('#exstat').textContent;
-function click(sel: string): void { $(sel).click(); flush(); }
+function click(sel: string): void {
+  $(sel).click();
+  flush();
+}
 function type(sel: string, text: string): void {
   const el = $<HTMLInputElement>(sel);
   el.value = text;
@@ -54,7 +58,8 @@ function open(id: string): void {
 
 describe('Exercises screen', () => {
   test('search and filter, then open an exercise and go back to the same list', () => {
-    const list = () => [...document.querySelectorAll<HTMLElement>('.flist button')].map(b => b.dataset.x);
+    const list = () =>
+      [...document.querySelectorAll<HTMLElement>('.flist button')].map((b) => b.dataset.x);
     expect(list().length).toBe(Object.keys(data().exercises).length);
     choose('.fpattern', 'horizontal-pull');
     type('.ftext', 'cable');
@@ -74,7 +79,12 @@ describe('Exercises screen', () => {
     choose('#exj-shoulder', '3');
     choose('#ex-feels', 'hurts');
     click('#exsave');
-    expect(clone(data().exercises['bench-press'])).toMatchObject({ equipment: ['barbell', 'bench'], positions: ['arms-back'], joints: { shoulder: 3 }, feels: 'hurts' });
+    expect(clone(data().exercises['bench-press'])).toMatchObject({
+      equipment: ['barbell', 'bench'],
+      positions: ['arms-back'],
+      joints: { shoulder: 3 },
+      feels: 'hurts',
+    });
     open('incline-dumbbell-press');
     expect(alts()).not.toContain('Bench press (');
   });
@@ -83,10 +93,15 @@ describe('Exercises screen', () => {
     open('plank');
     type('#ex-notes', 'Squeeze glutes');
     view!.hide(); // to Train…
-    fake.ctx.update(d => { d.exercises['bench-press']!.feels = 'hurts'; });
+    fake.ctx.update((d) => {
+      d.exercises['bench-press']!.feels = 'hurts';
+    });
     view!.show(); // …and back
     click('#exsave');
-    expect([data().exercises['plank']!.notes, data().exercises['bench-press']!.feels]).toEqual(['Squeeze glutes', 'hurts']);
+    expect([data().exercises['plank']!.notes, data().exercises['bench-press']!.feels]).toEqual([
+      'Squeeze glutes',
+      'hurts',
+    ]);
   });
 
   test('alternatives follow the draft as you edit', () => {
@@ -108,7 +123,12 @@ describe('Exercises screen', () => {
     expect(data().exercises['plank']!.notes).not.toBe('Squeeze glutes');
     click('#exsave');
     const x = data().exercises['plank']!;
-    expect([x.notes, x.measure, x.weighted, x.muscles[0]!.activation]).toEqual(['Squeeze glutes', 'time', false, 2]);
+    expect([x.notes, x.measure, x.weighted, x.muscles[0]!.activation]).toEqual([
+      'Squeeze glutes',
+      'time',
+      false,
+      2,
+    ]);
     expect(fake.saves()).toBe(1);
     expect(status()).toBe('Saved');
   });
@@ -122,7 +142,11 @@ describe('Exercises screen', () => {
     choose('#exm-0', 'abs');
     choose('#exa-0', '4');
     click('#exsave');
-    expect(clone(data().exercises['belt-squat'])).toMatchObject({ name: 'Belt squat', pattern: 'trunk-flexion', muscles: [{ muscle: 'abs', activation: 4 }] });
+    expect(clone(data().exercises['belt-squat'])).toMatchObject({
+      name: 'Belt squat',
+      pattern: 'trunk-flexion',
+      muscles: [{ muscle: 'abs', activation: 4 }],
+    });
     expect(value('#ex-name')).toBe('Belt squat'); // still showing it under its new id
   });
 

@@ -3,28 +3,65 @@
 // Rules: session.ts (what to show), form.ts (editing) and finish.ts (the summary).
 
 import './train.css';
-import { createEffect, createMemo, createSignal, createStore, flush, For, onSettled, Show, snapshot } from 'solid-js';
-import { clone, orderedEntries, programList, sessionHasData, sessionId, sessionNumber, sessionsNewestFirst } from '@trana/core/data';
-import { dateLabel, today } from '@trana/core/format';
-import * as store from '@shared/store';
-import type { AppContext, Slice } from '@shared/context';
-import type { Data, Exercise } from '@trana/core/types';
-import { verdict, verdictText } from '@trana/core/limits';
 import { alternatives } from '@features/exercises';
-import { doneWork, muscleLoads } from '@trana/core/muscle-load';
 import { progress } from '@features/progress';
 import { start as startTimer } from '@features/timer';
-import { inProgress, isNewDay, latestNumber, upNext, lastFor, openSession, pickExercise } from './session';
-import { toForm, fromForm, addSet, removeSet, useLastWeights, carryWeight, type EntryForm, type SessionForm } from './form';
-import { sessionSummary, summaryLine } from './finish';
-import { FinishedPanel } from './FinishedPanel';
-import { ProgramTiles, type Tile } from './ProgramTiles';
+import type { AppContext, Slice } from '@shared/context';
+import * as store from '@shared/store';
+import {
+  clone,
+  orderedEntries,
+  programList,
+  sessionHasData,
+  sessionId,
+  sessionNumber,
+  sessionsNewestFirst,
+} from '@trana/core/data';
+import { dateLabel, today } from '@trana/core/format';
+import { verdict, verdictText } from '@trana/core/limits';
+import { doneWork, muscleLoads } from '@trana/core/muscle-load';
+import type { Data, Exercise } from '@trana/core/types';
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  createStore,
+  For,
+  flush,
+  onSettled,
+  Show,
+  snapshot,
+} from 'solid-js';
 import { EntryCard, type PickerOption } from './EntryCard';
+import { FinishedPanel } from './FinishedPanel';
+import { sessionSummary, summaryLine } from './finish';
+import {
+  addSet,
+  carryWeight,
+  type EntryForm,
+  fromForm,
+  removeSet,
+  type SessionForm,
+  toForm,
+  useLastWeights,
+} from './form';
+import { ProgramTiles, type Tile } from './ProgramTiles';
+import {
+  inProgress,
+  isNewDay,
+  lastFor,
+  latestNumber,
+  openSession,
+  pickExercise,
+  upNext,
+} from './session';
 
 const blank = (): SessionForm => ({ id: '', date: '', program: '', programName: '', entries: [] });
 
 /** Route params: the session to open (from History's Edit), or none for the one in progress or up next. */
-export interface TrainProps extends Record<string, unknown> { params?: { program?: string; date?: string; n?: string } }
+export interface TrainProps extends Record<string, unknown> {
+  params?: { program?: string; date?: string; n?: string };
+}
 
 export function create(ctx: AppContext): Slice<TrainProps> {
   const data = (): Data => ctx.data();
@@ -48,8 +85,13 @@ export function create(ctx: AppContext): Slice<TrainProps> {
    */
   function open(program: string | null, sessionDate: string, n?: number): void {
     const d = snapshot(ctx.data()) as Data;
-    const pid = program && d.programs[program] ? program : inProgress(d, today())?.program ?? upNext(d, today());
-    const session = pid ? openSession(d, sessionDate, pid, n ?? (latestNumber(d, sessionDate, pid) || 1)) : null;
+    const pid =
+      program && d.programs[program]
+        ? program
+        : (inProgress(d, today())?.program ?? upNext(d, today()));
+    const session = pid
+      ? openSession(d, sessionDate, pid, n ?? (latestNumber(d, sessionDate, pid) || 1))
+      : null;
     setProgramId(pid);
     setDate(sessionDate);
     setForm(() => (session ? toForm(session) : blank()));
@@ -60,14 +102,23 @@ export function create(ctx: AppContext): Slice<TrainProps> {
   const shownNumber = () => (form.id ? sessionNumber(form.id) : undefined);
 
   /** The app stayed open overnight: the date on screen is no longer today. */
-  const newDay = () => isNewDay({ shown: date(), followed, today: today(), lastEdit, now: Date.now() });
+  const newDay = () =>
+    isNewDay({ shown: date(), followed, today: today(), lastEdit, now: Date.now() });
 
   /** What the URL asks Train to show; see TrainView. */
-  function openFromUrl(program: string | undefined, sessionDate: string | undefined, n: string | undefined): void {
+  function openFromUrl(
+    program: string | undefined,
+    sessionDate: string | undefined,
+    n: string | undefined,
+  ): void {
     if (program) {
-      const day = sessionDate || today(), number = Math.max(1, Math.floor(Number(n)) || 1);
+      const day = sessionDate || today();
+      const number = Math.max(1, Math.floor(Number(n)) || 1);
       followed = today();
-      if (form.id !== sessionId(day, program, number)) { saveNow(); open(program, day, number); }
+      if (form.id !== sessionId(day, program, number)) {
+        saveNow();
+        open(program, day, number);
+      }
     } else if (newDay()) {
       saveNow();
       followed = today();
@@ -80,13 +131,19 @@ export function create(ctx: AppContext): Slice<TrainProps> {
   /** Save the draft if it has unsaved changes. */
   function saveNow(): void {
     if (saveTimer === undefined) return;
-    clearTimeout(saveTimer); saveTimer = undefined;
+    clearTimeout(saveTimer);
+    saveTimer = undefined;
     flush(); // apply pending edits before reading the form
     const s = fromForm(snapshot(form) as SessionForm);
     if (!s.id) return;
     if (!sessionHasData(s) && !ctx.data().sessions[s.id]) return;
-    const ok = ctx.update(d => { d.sessions[s.id] = clone({ ...s, updated: Date.now() }); });
-    if (!ok) { ctx.toast('Couldn’t save on this device.'); return; }
+    const ok = ctx.update((d) => {
+      d.sessions[s.id] = clone({ ...s, updated: Date.now() });
+    });
+    if (!ok) {
+      ctx.toast('Couldn’t save on this device.');
+      return;
+    }
     setSaved(true);
     clearTimeout(savedTimer);
     savedTimer = setTimeout(() => setSaved(false), 1500);
@@ -101,35 +158,47 @@ export function create(ctx: AppContext): Slice<TrainProps> {
   function edit(entry: EntryForm, change: (e: EntryForm) => void): void {
     const i = form.entries.indexOf(entry);
     if (i < 0) return;
-    setForm(f => { change(f.entries[i]!); });
+    setForm((f) => {
+      change(f.entries[i]!);
+    });
     changed();
   }
   /** Mark the session finished and show the summary; "Up next" moves on. */
   function finish(): void {
-    setForm(f => { f.finished = Date.now(); });
+    setForm((f) => {
+      f.finished = Date.now();
+    });
     changed();
     lastEdit = 0; // the workout is over: a new day may start (isNewDay)
     saveNow();
     window.scrollTo(0, 0);
   }
   function unfinish(): void {
-    setForm(f => { delete f.finished; });
+    setForm((f) => {
+      delete f.finished;
+    });
     changed();
     saveNow();
   }
   /** What exercises were marked as before "This hurt", for Undo. */
   const before: Record<string, Exercise['feels']> = {};
   function markHurt(id: string, hurts: boolean): void {
-    ctx.update(d => {
+    ctx.update((d) => {
       const x = d.exercises[id];
       if (!x) return;
-      if (hurts) { before[id] = x.feels; x.feels = 'hurts'; }
-      else if (before[id]) x.feels = before[id];
+      if (hurts) {
+        before[id] = x.feels;
+        x.feels = 'hurts';
+      } else if (before[id]) x.feels = before[id];
       else delete x.feels;
     });
   }
-  addEventListener('pagehide', () => { if (saveTimer) saveNow(); });
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && saveTimer) saveNow(); });
+  addEventListener('pagehide', () => {
+    if (saveTimer) saveNow();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden' && saveTimer) saveNow();
+  });
 
   /* ---------- Screen ---------- */
 
@@ -140,7 +209,9 @@ export function create(ctx: AppContext): Slice<TrainProps> {
     // saves, reads the data and fills the draft) runs as its own task just after.
     createEffect(
       () => [props.params?.program, props.params?.date, props.params?.n] as const,
-      ([program, sessionDate, n]) => { queueMicrotask(() => openFromUrl(program, sessionDate, n)); },
+      ([program, sessionDate, n]) => {
+        queueMicrotask(() => openFromUrl(program, sessionDate, n));
+      },
     );
     /** Picking another program or date here: the URL no longer names what's on screen. */
     function choose(program: string | null, sessionDate: string, n?: number): void {
@@ -158,56 +229,116 @@ export function create(ctx: AppContext): Slice<TrainProps> {
       window.scrollTo(0, 0);
     }
     const hasData = createMemo(() => sessionHasData(fromForm(form)));
-    const nextName = () => { const d = data(), id = upNext(d, today()); return id ? d.programs[id]?.name ?? null : null; };
+    const nextName = () => {
+      const d = data();
+      const id = upNext(d, today());
+      return id ? (d.programs[id]?.name ?? null) : null;
+    };
 
     // Back in the app on a new day: show today, with the program up next.
     onSettled(() => {
-      const check = () => { if (document.visibilityState === 'visible' && newDay()) choose(null, today()); };
+      const check = () => {
+        if (document.visibilityState === 'visible' && newDay()) choose(null, today());
+      };
       document.addEventListener('visibilitychange', check);
       return () => document.removeEventListener('visibilitychange', check);
     });
 
     const tiles = createMemo<Tile[]>(() => {
-      const d = data(), next = upNext(d, today()), going = inProgress(d, today())?.program, sessions = sessionsNewestFirst(d);
-      return programList(d).map(p => ({ id: p.id, name: p.name, inProgress: p.id === going, upNext: p.id === next, lastDate: sessions.find(s => s.program === p.id)?.date ?? null }));
+      const d = data();
+      const next = upNext(d, today());
+      const going = inProgress(d, today())?.program;
+      const sessions = sessionsNewestFirst(d);
+      return programList(d).map((p) => ({
+        id: p.id,
+        name: p.name,
+        inProgress: p.id === going,
+        upNext: p.id === next,
+        lastDate: sessions.find((s) => s.program === p.id)?.date ?? null,
+      }));
     });
     const entries = createMemo(() => orderedEntries(data(), form));
-    const slotOf = (e: EntryForm) => data().programs[form.program]?.slots.find(s => s.id === e.slot);
-    const warning = (id: string) => { const x = data().exercises[id]; return x ? verdictText(verdict(x, data().limits)) : ''; };
-    const careful = (id: string) => { const x = data().exercises[id]; return !!x && verdict(x, data().limits).level === 'careful'; };
+    const slotOf = (e: EntryForm) =>
+      data().programs[form.program]?.slots.find((s) => s.id === e.slot);
+    const warning = (id: string) => {
+      const x = data().exercises[id];
+      return x ? verdictText(verdict(x, data().limits)) : '';
+    };
+    const careful = (id: string) => {
+      const x = data().exercises[id];
+      return !!x && verdict(x, data().limits).level === 'careful';
+    };
     const options = (e: EntryForm): PickerOption[] => {
-      const d = data(), planned = slotOf(e)?.exercise ?? e.exercise, alts = alternatives(d, planned);
-      const ids = [planned, ...alts.map(a => a.id)];
+      const d = data();
+      const planned = slotOf(e)?.exercise ?? e.exercise;
+      const alts = alternatives(d, planned);
+      const ids = [planned, ...alts.map((a) => a.id)];
       if (!ids.includes(e.exercise)) ids.push(e.exercise);
-      return ids.map(id => {
-        const a = alts.find(x => x.id === id);
-        return { id, label: (d.exercises[id]?.name ?? id) + (id === planned ? ' (planned)' : a && a.direction !== 'similar' ? ` · ${a.direction}` : '') + (careful(id) ? ' · careful' : '') };
+      return ids.map((id) => {
+        const a = alts.find((x) => x.id === id);
+        return {
+          id,
+          label:
+            (d.exercises[id]?.name ?? id) +
+            (id === planned
+              ? ' (planned)'
+              : a && a.direction !== 'similar'
+                ? ` · ${a.direction}`
+                : '') +
+            (careful(id) ? ' · careful' : ''),
+        };
       });
     };
 
     return (
       <>
         <Show when={tiles().length}>
-          <ProgramTiles tiles={tiles()} selected={programId()} onSelect={id => choose(id, date())} />
+          <ProgramTiles
+            tiles={tiles()}
+            selected={programId()}
+            onSelect={(id) => choose(id, date())}
+          />
           <div class="bar">
-            <input type="date" id="date" aria-label="Session date" value={date()}
-              onChange={e => choose(programId(), e.currentTarget.value || today())} />
+            <input
+              type="date"
+              id="date"
+              aria-label="Session date"
+              value={date()}
+              onChange={(e) => choose(programId(), e.currentTarget.value || today())}
+            />
           </div>
         </Show>
         {/* Always there, so screen readers announce it; visible while it has text. */}
-        <div id="saved" role="status">{saved() ? 'Saved' : ''}</div>
+        <div id="saved" role="status">
+          {saved() ? 'Saved' : ''}
+        </div>
         <div id="cards">
           <Show when={!store.available}>
-            <div class="panel notice"><p>This browser won’t let the app save data. Open it from your Home Screen, or turn off private browsing.</p></div>
+            <div class="panel notice">
+              <p>
+                This browser won’t let the app save data. Open it from your Home Screen, or turn off
+                private browsing.
+              </p>
+            </div>
           </Show>
           <Show when={!tiles().length}>
             <div class="panel notice" id="start">
               <h2>No programs yet</h2>
-              <p>A program is one workout: which exercises, and how many sets. Say how often you want to train and what for, and get a suggestion from Claude, an AI. Or pick the exercises yourself.</p>
+              <p>
+                A program is one workout: which exercises, and how many sets. Say how often you want
+                to train and what for, and get a suggestion from Claude, an AI. Or pick the
+                exercises yourself.
+              </p>
               <div class="acts">
-                <button class="btn pri" data-a="suggest" onClick={() => ctx.navigate('suggest')}>Get a suggestion</button>
-                <button class="btn" data-a="programs" onClick={() => ctx.navigate('programs')}>Make my own</button>
-                <button class="btn" data-a="import" onClick={() => ctx.navigate('app')}>Import a backup</button>
+                <button class="btn pri" data-a="suggest" onClick={() => ctx.navigate('suggest')}>
+                  Get a suggestion
+                </button>
+                <button class="btn" data-a="programs" onClick={() => ctx.navigate('programs')}>
+                  Make my own
+                </button>
+                <button class="btn" data-a="import" onClick={() => ctx.navigate('app')}>
+                  Import a backup
+                </button>
               </div>
             </div>
           </Show>
@@ -216,14 +347,21 @@ export function create(ctx: AppContext): Slice<TrainProps> {
               summary={summaryLine(sessionSummary(data(), fromForm(form)))}
               loads={muscleLoads(data(), doneWork(fromForm(form).entries))}
               next={nextName()}
-              againLabel={date() === today() ? 'Start a new session' : `Add another on ${dateLabel(date())}`}
+              againLabel={
+                date() === today() ? 'Start a new session' : `Add another on ${dateLabel(date())}`
+              }
               onAgain={again}
               onUndo={unfinish}
             />
           </Show>
           <Show when={programId()}>
-            <For each={entries()} fallback={<p class="empty">This program has no exercises yet. Add some under Program.</p>}>
-              {e => (
+            <For
+              each={entries()}
+              fallback={
+                <p class="empty">This program has no exercises yet. Add some under Program.</p>
+              }
+            >
+              {(e) => (
                 <EntryCard
                   index={form.entries.indexOf(e)}
                   entry={e}
@@ -232,22 +370,43 @@ export function create(ctx: AppContext): Slice<TrainProps> {
                   last={lastFor(data(), e.exercise, form.id)}
                   progress={() => progress(data(), e.exercise)}
                   options={options(e)}
-                  onSet={(i, field, text) => edit(e, x => { const s = x.sets[i]; if (s) s[field] = text; })}
-                  onWeightDone={i => edit(e, x => carryWeight(x, i))}
+                  onSet={(i, field, text) =>
+                    edit(e, (x) => {
+                      const s = x.sets[i];
+                      if (s) s[field] = text;
+                    })
+                  }
+                  onWeightDone={(i) => edit(e, (x) => carryWeight(x, i))}
                   warning={warning(e.exercise)}
-                  onHurt={hurts => markHurt(e.exercise, hurts)}
-                  onNote={text => edit(e, x => { x.note = text; })}
-                  onPick={id => edit(e, x => { pickExercise(ctx.data(), x, id); })}
+                  onHurt={(hurts) => markHurt(e.exercise, hurts)}
+                  onNote={(text) =>
+                    edit(e, (x) => {
+                      x.note = text;
+                    })
+                  }
+                  onPick={(id) =>
+                    edit(e, (x) => {
+                      pickExercise(ctx.data(), x, id);
+                    })
+                  }
                   onAddSet={() => edit(e, addSet)}
                   onRemoveSet={() => edit(e, removeSet)}
-                  onSkip={skipped => edit(e, x => { x.skipped = skipped; })}
-                  onUseLast={() => edit(e, x => useLastWeights(x, lastFor(ctx.data(), x.exercise, form.id)))}
+                  onSkip={(skipped) =>
+                    edit(e, (x) => {
+                      x.skipped = skipped;
+                    })
+                  }
+                  onUseLast={() =>
+                    edit(e, (x) => useLastWeights(x, lastFor(ctx.data(), x.exercise, form.id)))
+                  }
                   onRest={startTimer}
                 />
               )}
             </For>
             <Show when={entries().length && !form.finished}>
-              <button class="btn pri" id="finish" disabled={!hasData()} onClick={finish}>Finish session</button>
+              <button class="btn pri" id="finish" disabled={!hasData()} onClick={finish}>
+                Finish session
+              </button>
             </Show>
           </Show>
         </div>
@@ -257,7 +416,9 @@ export function create(ctx: AppContext): Slice<TrainProps> {
 
   return {
     View: TrainView,
-    leave() { if (saveTimer) saveNow(); },
+    leave() {
+      if (saveTimer) saveNow();
+    },
     reset({ external = false } = {}) {
       if (external && touched) return; // another tab saved: keep what's being typed here
       if (external) open(programId(), date(), shownNumber());

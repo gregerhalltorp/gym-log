@@ -1,8 +1,8 @@
 // One slot of a program: exercise, sets, reps, rest, hint, and move/remove buttons.
 // Display only; every change goes out through a callback.
 
-import { Show } from 'solid-js';
 import type { JSX } from '@solidjs/web';
+import { Show } from 'solid-js';
 import type { SlotForm } from './editor';
 
 export type SlotField = 'sets' | 'reps' | 'rest' | 'hint';
@@ -34,25 +34,66 @@ export function SlotEditor(props: SlotEditorProps) {
     <div class="pex">
       <div class="slotex">
         <b id={`pn-${props.slot.id}`}>{props.name}</b>
-        <button class="btn" data-a="pick" aria-expanded={props.picker ? 'true' : 'false'} onClick={() => props.onPicking()}>{props.picker ? 'Cancel' : 'Change'}</button>
+        <button
+          class="btn"
+          data-a="pick"
+          aria-expanded={props.picker ? 'true' : 'false'}
+          onClick={() => props.onPicking()}
+        >
+          {props.picker ? 'Cancel' : 'Change'}
+        </button>
       </div>
       <Show when={props.warning}>
         <div class="warn">{props.warning}</div>
-        <Show when={props.swap}>{s => <div><button class="btn" data-a="swap" onClick={() => props.onSwap(s().id)}>Swap to {s().name}</button></div>}</Show>
+        <Show when={props.swap}>
+          {(s) => (
+            <div>
+              <button class="btn" data-a="swap" onClick={() => props.onSwap(s().id)}>
+                Swap to {s().name}
+              </button>
+            </div>
+          )}
+        </Show>
       </Show>
       {props.picker}
       <div class="pg">
-        <label class="lab">Sets<input id={`ps-${props.slot.id}`} inputmode="numeric" value={props.slot.sets} onInput={field('sets')} /></label>
-        <label class="lab">Reps or time<input id={`pr-${props.slot.id}`} value={props.slot.reps} onInput={field('reps')} /></label>
-        <label class="lab">Rest<input id={`pt-${props.slot.id}`} value={props.slot.rest} onInput={field('rest')} /></label>
+        <label class="lab">
+          Sets
+          <input
+            id={`ps-${props.slot.id}`}
+            inputmode="numeric"
+            value={props.slot.sets}
+            onInput={field('sets')}
+          />
+        </label>
+        <label class="lab">
+          Reps or time
+          <input id={`pr-${props.slot.id}`} value={props.slot.reps} onInput={field('reps')} />
+        </label>
+        <label class="lab">
+          Rest
+          <input id={`pt-${props.slot.id}`} value={props.slot.rest} onInput={field('rest')} />
+        </label>
       </div>
-      <label class="lab">Hint
-        <input id={`ph-${props.slot.id}`} value={props.slot.hint} placeholder="Optional, e.g. move up when 3 × 12 is easy" onInput={field('hint')} />
+      <label class="lab">
+        Hint
+        <input
+          id={`ph-${props.slot.id}`}
+          value={props.slot.hint}
+          placeholder="Optional, e.g. move up when 3 × 12 is easy"
+          onInput={field('hint')}
+        />
       </label>
       <div class="acts">
-        <button class="btn" data-a="up" disabled={props.first} onClick={() => props.onMove(-1)}>Move up</button>
-        <button class="btn" data-a="down" disabled={props.last} onClick={() => props.onMove(1)}>Move down</button>
-        <button class="btn" data-a="rm" onClick={() => props.onRemove()}>Remove</button>
+        <button class="btn" data-a="up" disabled={props.first} onClick={() => props.onMove(-1)}>
+          Move up
+        </button>
+        <button class="btn" data-a="down" disabled={props.last} onClick={() => props.onMove(1)}>
+          Move down
+        </button>
+        <button class="btn" data-a="rm" onClick={() => props.onRemove()}>
+          Remove
+        </button>
       </div>
     </div>
   );

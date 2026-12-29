@@ -22,25 +22,25 @@ Nothing.
 
 ### Pull and hinge (about 59 min with warm-up)
 
-| Exercise | Sets | Rest | Why |
-|---|---|---|---|
-| Skater jumps | 3 × 5 per leg | 60 s | Sideways push-off that mimics the skating push, done first while fresh. |
-| Trap bar deadlift | 3 × 5 | 150 s | Big lift for legs and back to build a strong base for long races. |
-| Chin-ups | 4 × 5–6 | 2 min | Main pulling strength for the poling motion. |
-| Straight-arm pulldown | 3 × 10–12 | 60 s | Closest movement to the poling pattern. |
-| Triceps pushdown | 4 × 10–12 | 45 s | Triceps drive the finish of every pole push. |
-| Cable crunch | 4 × 10–12 | 30 s | Trunk strength to transfer force from poles to legs. |
+| Exercise              | Sets          | Rest  | Why                                                                     |
+| --------------------- | ------------- | ----- | ----------------------------------------------------------------------- |
+| Skater jumps          | 3 × 5 per leg | 60 s  | Sideways push-off that mimics the skating push, done first while fresh. |
+| Trap bar deadlift     | 3 × 5         | 150 s | Big lift for legs and back to build a strong base for long races.       |
+| Chin-ups              | 4 × 5–6       | 2 min | Main pulling strength for the poling motion.                            |
+| Straight-arm pulldown | 3 × 10–12     | 60 s  | Closest movement to the poling pattern.                                 |
+| Triceps pushdown      | 4 × 10–12     | 45 s  | Triceps drive the finish of every pole push.                            |
+| Cable crunch          | 4 × 10–12     | 30 s  | Trunk strength to transfer force from poles to legs.                    |
 
 ### Row and single leg (about 62 min with warm-up)
 
-| Exercise | Sets | Rest | Why |
-|---|---|---|---|
-| Squat jumps | 4 × 6 | 90 s | Explosive leg drive with full rest, done while fresh. |
-| Split squat | 3 × 6–8 per leg | 2 min | Single-leg strength like the gliding leg in skiing. |
-| Single-leg Romanian deadlift | 2 × 8–10 per leg | 90 s | One-leg hinge for hamstrings, glutes and balance. |
-| Landmine press | 3 × 8–10 per side | 60 s | Pressing work to balance the shoulders after all the pulling. |
-| Chest-supported dumbbell row | 4 × 8–10 | 90 s | Builds the upper back that holds your posture in long races. |
-| Hanging knee raises | 3 × 8–10 | 45 s | Trunk flexion strength for the poling crunch. |
+| Exercise                     | Sets              | Rest  | Why                                                           |
+| ---------------------------- | ----------------- | ----- | ------------------------------------------------------------- |
+| Squat jumps                  | 4 × 6             | 90 s  | Explosive leg drive with full rest, done while fresh.         |
+| Split squat                  | 3 × 6–8 per leg   | 2 min | Single-leg strength like the gliding leg in skiing.           |
+| Single-leg Romanian deadlift | 2 × 8–10 per leg  | 90 s  | One-leg hinge for hamstrings, glutes and balance.             |
+| Landmine press               | 3 × 8–10 per side | 60 s  | Pressing work to balance the shoulders after all the pulling. |
+| Chest-supported dumbbell row | 4 × 8–10          | 90 s  | Builds the upper back that holds your posture in long races.  |
+| Hanging knee raises          | 3 × 8–10          | 45 s  | Trunk flexion strength for the poling crunch.                 |
 
 ## Hard sets in the week
 

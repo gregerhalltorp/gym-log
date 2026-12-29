@@ -7,16 +7,23 @@ import type { Data, Exercise } from '../types';
 import type { Person } from './api';
 
 /** The same content, whatever order the fields were written in. */
-const text = (o: unknown): string => JSON.stringify(o, (_, v: unknown) =>
-  (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1))) : v));
+const text = (o: unknown): string =>
+  JSON.stringify(o, (_, v: unknown) =>
+    v && typeof v === 'object' && !Array.isArray(v)
+      ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1)))
+      : v,
+  );
 
 export function personOf(data: Pick<Data, 'exercises' | 'limits' | 'catalogue'>): Person {
-  const version = data.catalogue ?? 0, theirs = new Map(catalogueOf(version).map(e => [e.id, text(e)]));
+  const version = data.catalogue ?? 0;
+  const theirs = new Map(catalogueOf(version).map((e) => [e.id, text(e)]));
   const bare = (e: Exercise): Exercise => ({ ...e, notes: '' });
   return {
     catalogue: version,
-    exercises: Object.values(data.exercises).map(bare).filter(e => theirs.get(e.id) !== text(e)),
-    removed: [...theirs.keys()].filter(id => !data.exercises[id]),
+    exercises: Object.values(data.exercises)
+      .map(bare)
+      .filter((e) => theirs.get(e.id) !== text(e)),
+    removed: [...theirs.keys()].filter((id) => !data.exercises[id]),
     limits: clone(data.limits ?? []),
   };
 }

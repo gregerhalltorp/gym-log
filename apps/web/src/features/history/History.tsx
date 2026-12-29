@@ -2,10 +2,10 @@
 // in Train; Delete asks once more. What each card shows is worked out in list.ts.
 
 import './history.css';
-import { createMemo, createSignal, For, Show } from 'solid-js';
 import type { AppContext, Slice } from '@shared/context';
 import type { Data } from '@trana/core/types';
-import { cards, filterOptions, type Card, type Filter } from './list';
+import { createMemo, createSignal, For, Show } from 'solid-js';
+import { type Card, cards, type Filter, filterOptions } from './list';
 
 export function create(ctx: AppContext): Slice {
   const data = (): Data => ctx.data();
@@ -15,19 +15,29 @@ export function create(ctx: AppContext): Slice {
 
   function remove(id: string): void {
     setArmed(null);
-    ctx.update(d => { delete d.sessions[id]; });
+    ctx.update((d) => {
+      delete d.sessions[id];
+    });
   }
 
   function SessionCard(props: { card: Card }) {
     return (
       <article class="ses" data-id={props.card.id}>
-        <div class="sh"><h3>{props.card.title}</h3><span>{props.card.programName}</span></div>
+        <div class="sh">
+          <h3>{props.card.title}</h3>
+          <span>{props.card.programName}</span>
+        </div>
         <table class="rows">
           <tbody>
             <For each={props.card.rows}>
-              {row => (
+              {(row) => (
                 <tr>
-                  <td>{row.name}<Show when={row.note}><small>{row.note}</small></Show></td>
+                  <td>
+                    {row.name}
+                    <Show when={row.note}>
+                      <small>{row.note}</small>
+                    </Show>
+                  </td>
                   <td>{row.result}</td>
                 </tr>
               )}
@@ -35,13 +45,33 @@ export function create(ctx: AppContext): Slice {
           </tbody>
         </table>
         <div class="acts">
-          <button class="btn" data-a="open" onClick={() => ctx.navigate('train', { program: props.card.program, date: props.card.date, n: props.card.n })}>Edit</button>
+          <button
+            class="btn"
+            data-a="open"
+            onClick={() =>
+              ctx.navigate('train', {
+                program: props.card.program,
+                date: props.card.date,
+                n: props.card.n,
+              })
+            }
+          >
+            Edit
+          </button>
           <Show
             when={armed() === props.card.id}
-            fallback={<button class="btn" data-a="del" onClick={() => setArmed(props.card.id)}>Delete</button>}
+            fallback={
+              <button class="btn" data-a="del" onClick={() => setArmed(props.card.id)}>
+                Delete
+              </button>
+            }
           >
-            <button class="btn pri" data-a="del2" onClick={() => remove(props.card.id)}>Delete for good</button>
-            <button class="btn" data-a="cancel" onClick={() => setArmed(null)}>Keep</button>
+            <button class="btn pri" data-a="del2" onClick={() => remove(props.card.id)}>
+              Delete for good
+            </button>
+            <button class="btn" data-a="cancel" onClick={() => setArmed(null)}>
+              Keep
+            </button>
           </Show>
         </div>
       </article>
@@ -55,8 +85,12 @@ export function create(ctx: AppContext): Slice {
       <>
         <div class="filt" id="hfilt">
           <For each={options()}>
-            {o => (
-              <button data-f={o.id} aria-pressed={o.id === filter() ? 'true' : 'false'} onClick={() => setFilter(o.id)}>
+            {(o) => (
+              <button
+                data-f={o.id}
+                aria-pressed={o.id === filter() ? 'true' : 'false'}
+                onClick={() => setFilter(o.id)}
+              >
                 {o.label}
               </button>
             )}
@@ -64,8 +98,12 @@ export function create(ctx: AppContext): Slice {
         </div>
         <div id="hlist">
           {/* Keyed by session id, so a card is only rebuilt when its session is new. */}
-          <For each={list()} keyed={c => c.id} fallback={<p class="empty">No sessions logged yet.</p>}>
-            {card => <SessionCard card={card()} />}
+          <For
+            each={list()}
+            keyed={(c) => c.id}
+            fallback={<p class="empty">No sessions logged yet.</p>}
+          >
+            {(card) => <SessionCard card={card()} />}
           </For>
         </div>
       </>
@@ -74,6 +112,8 @@ export function create(ctx: AppContext): Slice {
 
   return {
     View: HistoryView,
-    reset() { setArmed(null); },
+    reset() {
+      setArmed(null);
+    },
   };
 }

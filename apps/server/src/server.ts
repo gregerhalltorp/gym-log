@@ -3,9 +3,9 @@
 // packages/core/src/programs/api.ts.
 
 import { Hono } from 'hono';
-import { cors } from 'hono/cors';
 import { bodyLimit } from 'hono/body-limit';
-import { login, type LoggedIn } from './http/login';
+import { cors } from 'hono/cors';
+import { type LoggedIn, login } from './http/login';
 import { problemReply, stop } from './http/problem';
 import { changes } from './routes/changes';
 import { health } from './routes/health';
@@ -19,13 +19,25 @@ export const MAX_BODY = 300_000;
 
 type Optional = 'log' | 'checks' | 'now';
 
-export function createServer(given: Omit<Setup, Optional> & Partial<Pick<Setup, Optional>>): (req: Request) => Promise<Response> {
+export function createServer(
+  given: Omit<Setup, Optional> & Partial<Pick<Setup, Optional>>,
+): (req: Request) => Promise<Response> {
   const setup: Setup = { log: () => {}, checks: {}, now: Date.now, ...given };
   const app = new Hono();
 
   // Every request
-  app.use(cors({ origin: [...setup.origins], allowMethods: ['GET', 'POST'], allowHeaders: ['authorization', 'content-type'], maxAge: 86_400 }));
-  app.use(async (c, next) => { await next(); c.header('cache-control', 'no-store'); });
+  app.use(
+    cors({
+      origin: [...setup.origins],
+      allowMethods: ['GET', 'POST'],
+      allowHeaders: ['authorization', 'content-type'],
+      maxAge: 86_400,
+    }),
+  );
+  app.use(async (c, next) => {
+    await next();
+    c.header('cache-control', 'no-store');
+  });
   app.onError(problemReply);
   app.notFound(() => stop('not-found'));
 
@@ -41,5 +53,5 @@ export function createServer(given: Omit<Setup, Optional> & Partial<Pick<Setup, 
   v1.route('/results', results(setup));
   app.route('/v1', v1);
 
-  return async req => app.fetch(req);
+  return async (req) => app.fetch(req);
 }

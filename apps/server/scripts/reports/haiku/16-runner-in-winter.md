@@ -22,23 +22,23 @@ Both sessions cover the same goal, so either one can be done on any day, in any 
 
 ### Jumps and squats (about 44 min with warm-up)
 
-| Exercise | Sets | Rest | Why |
-|---|---|---|---|
-| Pogo jumps | 3 × 10 | 2 min | Springy, low-load jump work done first while fresh. |
-| Back squat | 3 × 5 | 2 min | Heavy squat for leg strength in the quads and glutes. |
-| Seated cable row | 3 × 10 | 60 s | Pulling work for the back and lats, which supports posture while running. |
-| Standing machine calf raise | 2 × 10 | 60 s | Calf strength for a stronger push-off. |
-| Cable crunch | 3 × 12 | 30 s | Core work for a steady, stable trunk through the stride. |
+| Exercise                    | Sets   | Rest  | Why                                                                       |
+| --------------------------- | ------ | ----- | ------------------------------------------------------------------------- |
+| Pogo jumps                  | 3 × 10 | 2 min | Springy, low-load jump work done first while fresh.                       |
+| Back squat                  | 3 × 5  | 2 min | Heavy squat for leg strength in the quads and glutes.                     |
+| Seated cable row            | 3 × 10 | 60 s  | Pulling work for the back and lats, which supports posture while running. |
+| Standing machine calf raise | 2 × 10 | 60 s  | Calf strength for a stronger push-off.                                    |
+| Cable crunch                | 3 × 12 | 30 s  | Core work for a steady, stable trunk through the stride.                  |
 
 ### Hinge and single leg (about 44 min with warm-up)
 
-| Exercise | Sets | Rest | Why |
-|---|---|---|---|
-| Romanian deadlift | 3 × 6 | 2 min | Heavy hinge for the hamstrings and glutes, which drive each stride. |
-| Bulgarian split squat | 3 × 6 per leg | 90 s | One-leg strength on each side, like the load on each stride. |
-| Dumbbell bench press | 2 × 10 | 60 s | A little pressing for the chest, front shoulders and triceps. |
-| Seated calf raise | 3 × 12 | 60 s | Bent-knee calf work for springy ankles. |
-| Lying leg curl | 2 × 12 | 60 s | Extra hamstring work to balance the hinge. |
+| Exercise              | Sets          | Rest  | Why                                                                 |
+| --------------------- | ------------- | ----- | ------------------------------------------------------------------- |
+| Romanian deadlift     | 3 × 6         | 2 min | Heavy hinge for the hamstrings and glutes, which drive each stride. |
+| Bulgarian split squat | 3 × 6 per leg | 90 s  | One-leg strength on each side, like the load on each stride.        |
+| Dumbbell bench press  | 2 × 10        | 60 s  | A little pressing for the chest, front shoulders and triceps.       |
+| Seated calf raise     | 3 × 12        | 60 s  | Bent-knee calf work for springy ankles.                             |
+| Lying leg curl        | 2 × 12        | 60 s  | Extra hamstring work to balance the hinge.                          |
 
 ## Hard sets in the week
 

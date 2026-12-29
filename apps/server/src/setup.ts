@@ -4,12 +4,24 @@
 import type { Ask } from './generate';
 import type { Limits, Store, Usage } from './store';
 
-export interface User { id: string; email: string }
+export interface User {
+  id: string;
+  email: string;
+}
 /** Who a token belongs to; null if it isn't valid. */
 export type Auth = (token: string) => Promise<User | null>;
 
 /** What's logged. Never what someone asked for or answered: that can be about their health. */
-export interface LogLine { kind: 'programs' | 'change'; status: string; tries: number; warnings: number; seconds: number; input: number; output: number; problem?: string }
+export interface LogLine {
+  kind: 'programs' | 'change';
+  status: string;
+  tries: number;
+  warnings: number;
+  seconds: number;
+  input: number;
+  output: number;
+  problem?: string;
+}
 
 export interface Setup {
   auth: Auth;

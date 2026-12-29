@@ -50,7 +50,10 @@ export interface GeneratedSlot {
   /** One short sentence. */
   why: string;
 }
-export interface GeneratedProgram { name: string; slots: GeneratedSlot[] }
+export interface GeneratedProgram {
+  name: string;
+  slots: GeneratedSlot[];
+}
 
 /** The LLM's answer: numbers rather than text, so it can be checked. */
 export interface Generated {

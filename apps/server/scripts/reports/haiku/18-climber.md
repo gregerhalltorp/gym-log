@@ -21,25 +21,25 @@ Your two programs are full-body sessions that can be done on any day, in either 
 
 ### Heavier full body (about 59 min with warm-up)
 
-| Exercise | Sets | Rest | Why |
-|---|---|---|---|
-| Back squat | 3 × 6–8 | 2 min | Main leg lift for strength, and it works the core as well. |
-| Bench press | 3 × 6–8 | 2 min | Main pushing lift for the chest, triceps and front shoulders. |
-| Romanian deadlift | 3 × 6–8 | 2 min | Builds the back of the legs and hips, which climbing relies on. |
-| Chest-supported dumbbell row | 3 × 8–10 | 90 s | Builds the upper back and lats without loading the lower back. |
-| Lat pulldown | 2 × 10–12 | 60 s | Adds more pulling for the lats and biceps. |
-| Cable crunch | 3 × 12–15 | 60 s | Focused core work to finish the session. |
+| Exercise                     | Sets      | Rest  | Why                                                             |
+| ---------------------------- | --------- | ----- | --------------------------------------------------------------- |
+| Back squat                   | 3 × 6–8   | 2 min | Main leg lift for strength, and it works the core as well.      |
+| Bench press                  | 3 × 6–8   | 2 min | Main pushing lift for the chest, triceps and front shoulders.   |
+| Romanian deadlift            | 3 × 6–8   | 2 min | Builds the back of the legs and hips, which climbing relies on. |
+| Chest-supported dumbbell row | 3 × 8–10  | 90 s  | Builds the upper back and lats without loading the lower back.  |
+| Lat pulldown                 | 2 × 10–12 | 60 s  | Adds more pulling for the lats and biceps.                      |
+| Cable crunch                 | 3 × 12–15 | 60 s  | Focused core work to finish the session.                        |
 
 ### Higher-rep full body (about 59 min with warm-up)
 
-| Exercise | Sets | Rest | Why |
-|---|---|---|---|
-| Overhead press | 3 × 10–12 | 2 min | Main vertical push for the shoulders and triceps. |
-| Barbell hip thrust | 3 × 10–12 | 90 s | Heavy glute work that supports the hips and legs. |
-| Leg press | 3 × 10–12 | 90 s | Builds leg strength with less strain on the lower back. |
-| Seated cable row | 3 × 10–12 | 90 s | Pulls the upper back and lats from a different angle than the first program. |
-| Cable fly | 2 × 12–15 | 60 s | Adds chest work with a controlled movement. |
-| Seated leg curl | 3 × 12–15 | 60 s | Isolates the hamstrings after the big lifts. |
+| Exercise           | Sets      | Rest  | Why                                                                          |
+| ------------------ | --------- | ----- | ---------------------------------------------------------------------------- |
+| Overhead press     | 3 × 10–12 | 2 min | Main vertical push for the shoulders and triceps.                            |
+| Barbell hip thrust | 3 × 10–12 | 90 s  | Heavy glute work that supports the hips and legs.                            |
+| Leg press          | 3 × 10–12 | 90 s  | Builds leg strength with less strain on the lower back.                      |
+| Seated cable row   | 3 × 10–12 | 90 s  | Pulls the upper back and lats from a different angle than the first program. |
+| Cable fly          | 2 × 12–15 | 60 s  | Adds chest work with a controlled movement.                                  |
+| Seated leg curl    | 3 × 12–15 | 60 s  | Isolates the hamstrings after the big lifts.                                 |
 
 ## Hard sets in the week
 

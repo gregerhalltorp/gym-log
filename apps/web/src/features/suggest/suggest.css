@@ -1,43 +1,205 @@
 /* Asking for programs: the form, waiting, and the suggestion. */
-.ask,.consent{display:grid;gap:14px;padding:18px 0 28px}
-#sform{gap:24px}
-.ask>div>h2,.consent>h2{font-size:32px;margin-bottom:6px}
-.ask p,.consent p{margin:0}
-.ask>div>p+p,.ask>div>.panel{margin-top:10px}
-.ask h3{font-size:21px}
-.ask .mute{font-size:14px}
-.ask textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);color:inherit;font:inherit;resize:vertical}
-.ask ul{margin:0;padding-left:20px;font-size:15px}
-.q{display:grid;gap:8px}
-.big{min-height:52px;font-size:17px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.inl{padding:0;border:0;background:none;text-decoration:underline;text-underline-offset:3px}
-.pick{display:flex;flex-wrap:wrap;gap:6px}
-.pick button{min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-weight:600;font-size:15px}
-.pick button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.pick.even{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
-.pick.even button{padding:8px 0}
+.ask,
+.consent {
+  display: grid;
+  gap: 14px;
+  padding: 18px 0 28px;
+}
+#sform {
+  gap: 24px;
+}
+.ask > div > h2,
+.consent > h2 {
+  font-size: 32px;
+  margin-bottom: 6px;
+}
+.ask p,
+.consent p {
+  margin: 0;
+}
+.ask > div > p + p,
+.ask > div > .panel {
+  margin-top: 10px;
+}
+.ask h3 {
+  font-size: 21px;
+}
+.ask .mute {
+  font-size: 14px;
+}
+.ask textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: inherit;
+  font: inherit;
+  resize: vertical;
+}
+.ask ul {
+  margin: 0;
+  padding-left: 20px;
+  font-size: 15px;
+}
+.q {
+  display: grid;
+  gap: 8px;
+}
+.big {
+  min-height: 52px;
+  font-size: 17px;
+}
+.two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.inl {
+  padding: 0;
+  border: 0;
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pick button {
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  font-weight: 600;
+  font-size: 15px;
+}
+.pick button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+}
+.pick.even {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+}
+.pick.even button {
+  padding: 8px 0;
+}
 /* Rows that open: more choices, and a program */
-.more>button,.sprog>button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0;border:0;background:none;text-align:left;font-weight:600}
-.more i,.sprog i{margin-left:auto;font-style:normal;font-size:22px;line-height:1}
-.sprog>button b{flex:1;font:700 23px/1.1 var(--display)}
-.sprog i{margin-left:0;width:16px;text-align:center}
-.sprog p{color:var(--mute)}
-.sprog ol{margin:0;padding:0;list-style:none}
-.sprog li{display:grid;grid-template-columns:1fr auto;column-gap:12px;padding:9px 0;border-top:1px solid var(--line)}
-.sprog li b{font-weight:600}
-.sprog li span,.sprog li small:last-child{text-align:right}
-.sprog li small{font-size:14px;color:var(--mute)}
+.more > button,
+.sprog > button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  font-weight: 600;
+}
+.more i,
+.sprog i {
+  margin-left: auto;
+  font-style: normal;
+  font-size: 22px;
+  line-height: 1;
+}
+.sprog > button b {
+  flex: 1;
+  font: 700 23px / 1.1 var(--display);
+}
+.sprog i {
+  margin-left: 0;
+  width: 16px;
+  text-align: center;
+}
+.sprog p {
+  color: var(--mute);
+}
+.sprog ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sprog li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 12px;
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+}
+.sprog li b {
+  font-weight: 600;
+}
+.sprog li span,
+.sprog li small:last-child {
+  text-align: right;
+}
+.sprog li small {
+  font-size: 14px;
+  color: var(--mute);
+}
 /* Waiting: nobody knows how far it has come, so the bar only shows the usual time */
-.waiting{display:grid;gap:18px;padding:18vh 8px 0;text-align:center;justify-items:center}
-.waiting h2{font-size:38px}
-.waiting p{margin:0}
-.waiting .bar{width:100%;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
-.waiting .bar i{display:block;height:100%;width:92%;background:var(--acc);animation:usual 35s cubic-bezier(.2,.7,.4,1)}
-@keyframes usual{from{width:2%}}
-.consent .privacy{border:0;padding:0}
-.waiting.quick .bar i{animation-duration:14s}
-.changes ul{list-style:none;padding:0;display:grid}
-.changes li{display:grid;gap:2px;padding:9px 0;border-bottom:1px solid var(--line)}
-.changes li b{font-weight:600}
-.changes li small{font-size:14px;color:var(--mute)}
+.waiting {
+  display: grid;
+  gap: 18px;
+  padding: 18vh 8px 0;
+  text-align: center;
+  justify-items: center;
+}
+.waiting h2 {
+  font-size: 38px;
+}
+.waiting p {
+  margin: 0;
+}
+.waiting .bar {
+  width: 100%;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--line);
+  overflow: hidden;
+}
+.waiting .bar i {
+  display: block;
+  height: 100%;
+  width: 92%;
+  background: var(--acc);
+  animation: usual 35s cubic-bezier(0.2, 0.7, 0.4, 1);
+}
+@keyframes usual {
+  from {
+    width: 2%;
+  }
+}
+.consent .privacy {
+  border: 0;
+  padding: 0;
+}
+.waiting.quick .bar i {
+  animation-duration: 14s;
+}
+.changes ul {
+  list-style: none;
+  padding: 0;
+  display: grid;
+}
+.changes li {
+  display: grid;
+  gap: 2px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+}
+.changes li b {
+  font-weight: 600;
+}
+.changes li small {
+  font-size: 14px;
+  color: var(--mute);
+}

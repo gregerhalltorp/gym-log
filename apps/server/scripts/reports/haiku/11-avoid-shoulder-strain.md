@@ -20,36 +20,36 @@ Each day is a complete full-body session, so you can do them on any day and in a
 
 ### Legs and press (about 59 min with warm-up)
 
-| Exercise | Sets | Rest | Why |
-|---|---|---|---|
-| Leg press | 4 × 8 | 2 min | A machine squat pattern that works the quads and glutes safely. |
-| Bench press | 3 × 8 | 2 min | Main chest press that also works the triceps and front delts. |
-| Lying leg curl | 3 × 12 | 60 s | Isolates the hamstrings on a machine. |
-| Barbell curl | 3 × 12 | 60 s | Direct biceps work with a barbell. |
-| Triceps pushdown | 3 × 12 | 60 s | Targets the triceps on a cable. |
-| Cable crunch | 3 × 12 | 60 s | Direct abs work with steady cable tension. |
+| Exercise         | Sets   | Rest  | Why                                                             |
+| ---------------- | ------ | ----- | --------------------------------------------------------------- |
+| Leg press        | 4 × 8  | 2 min | A machine squat pattern that works the quads and glutes safely. |
+| Bench press      | 3 × 8  | 2 min | Main chest press that also works the triceps and front delts.   |
+| Lying leg curl   | 3 × 12 | 60 s  | Isolates the hamstrings on a machine.                           |
+| Barbell curl     | 3 × 12 | 60 s  | Direct biceps work with a barbell.                              |
+| Triceps pushdown | 3 × 12 | 60 s  | Targets the triceps on a cable.                                 |
+| Cable crunch     | 3 × 12 | 60 s  | Direct abs work with steady cable tension.                      |
 
 ### Hinge and row (about 58 min with warm-up)
 
-| Exercise | Sets | Rest | Why |
-|---|---|---|---|
-| Romanian deadlift | 3 × 8 | 2 min | Main hinge for the hamstrings and glutes. |
-| Barbell row | 3 × 8 | 2 min | Main pulling lift for the back and lats. |
-| Barbell hip thrust | 3 × 10 | 90 s | Glute-focused hip extension with a bench for support. |
-| Dumbbell floor press | 3 × 10 | 60 s | Chest and triceps press with a shorter range of motion. |
-| Leg extension | 4 × 12 | 60 s | Isolates the quads on a machine. |
-| Hollow hold | 3 × 30 s | 60 s | Core bracing for the abs and hip flexors. |
+| Exercise             | Sets     | Rest  | Why                                                     |
+| -------------------- | -------- | ----- | ------------------------------------------------------- |
+| Romanian deadlift    | 3 × 8    | 2 min | Main hinge for the hamstrings and glutes.               |
+| Barbell row          | 3 × 8    | 2 min | Main pulling lift for the back and lats.                |
+| Barbell hip thrust   | 3 × 10   | 90 s  | Glute-focused hip extension with a bench for support.   |
+| Dumbbell floor press | 3 × 10   | 60 s  | Chest and triceps press with a shorter range of motion. |
+| Leg extension        | 4 × 12   | 60 s  | Isolates the quads on a machine.                        |
+| Hollow hold          | 3 × 30 s | 60 s  | Core bracing for the abs and hip flexors.               |
 
 ### Lunge and pull (about 60 min with warm-up)
 
-| Exercise | Sets | Rest | Why |
-|---|---|---|---|
-| Bulgarian split squat | 4 × 8 per leg | 90 s | Single-leg squat for the quads and glutes, one side at a time. |
-| Neutral-grip pulldown | 3 × 10 | 90 s | Vertical pull for the lats and biceps. |
-| Landmine press | 3 × 10 per side | 60 s | The only vertical press in the list, working the front delts and triceps. |
-| Seated leg curl | 3 × 12 | 60 s | Hamstring curl on a machine. |
-| Band pull-apart | 3 × 12 | 60 s | Rear delts and upper back for posture and balance. |
-| Lying leg raises | 3 × 12 | 60 s | Lower abs and hip flexors. |
+| Exercise              | Sets            | Rest | Why                                                                       |
+| --------------------- | --------------- | ---- | ------------------------------------------------------------------------- |
+| Bulgarian split squat | 4 × 8 per leg   | 90 s | Single-leg squat for the quads and glutes, one side at a time.            |
+| Neutral-grip pulldown | 3 × 10          | 90 s | Vertical pull for the lats and biceps.                                    |
+| Landmine press        | 3 × 10 per side | 60 s | The only vertical press in the list, working the front delts and triceps. |
+| Seated leg curl       | 3 × 12          | 60 s | Hamstring curl on a machine.                                              |
+| Band pull-apart       | 3 × 12          | 60 s | Rear delts and upper back for posture and balance.                        |
+| Lying leg raises      | 3 × 12          | 60 s | Lower abs and hip flexors.                                                |
 
 ## Hard sets in the week
 

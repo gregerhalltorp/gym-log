@@ -19,36 +19,36 @@ Nothing.
 
 ### Squat & bench (about 59 min with warm-up)
 
-| Exercise | Sets | Rest | Why |
-|---|---|---|---|
-| Back squat | 4 × 8 | 2 min | A heavy squat builds the quads and works the glutes while you are fresh. |
-| Bench press | 3 × 10 | 2 min | A main pressing lift for the chest, with the triceps and front delts helping. |
-| Lat pulldown | 3 × 12 | 60 s | Builds the lats and upper back with a controlled pull. |
-| Seated cable row | 3 × 12 | 60 s | Adds rowing work for the upper back and mid-back. |
-| Triceps pushdown | 3 × 12 | 60 s | Targets the triceps directly after the pressing work. |
-| Cable crunch | 3 × 10 | 60 s | Loads the abs with a weighted crunch to finish. |
+| Exercise         | Sets   | Rest  | Why                                                                           |
+| ---------------- | ------ | ----- | ----------------------------------------------------------------------------- |
+| Back squat       | 4 × 8  | 2 min | A heavy squat builds the quads and works the glutes while you are fresh.      |
+| Bench press      | 3 × 10 | 2 min | A main pressing lift for the chest, with the triceps and front delts helping. |
+| Lat pulldown     | 3 × 12 | 60 s  | Builds the lats and upper back with a controlled pull.                        |
+| Seated cable row | 3 × 12 | 60 s  | Adds rowing work for the upper back and mid-back.                             |
+| Triceps pushdown | 3 × 12 | 60 s  | Targets the triceps directly after the pressing work.                         |
+| Cable crunch     | 3 × 10 | 60 s  | Loads the abs with a weighted crunch to finish.                               |
 
 ### Hinge & press (about 60 min with warm-up)
 
-| Exercise | Sets | Rest | Why |
-|---|---|---|---|
-| Romanian deadlift | 4 × 8 | 2 min | A heavy hip hinge that builds the hamstrings and glutes while you are fresh. |
-| Overhead press | 3 × 10 | 2 min | A standing press for the front delts, shoulders and triceps. |
-| Chest-supported dumbbell row | 3 × 12 | 60 s | A supported row that works the upper back and lats without strain on the lower back. |
-| Lying leg curl | 3 × 12 | 60 s | Isolates the hamstrings after the hinge work. |
-| Dumbbell curl | 3 × 12 | 60 s | Direct biceps work to build the arms. |
-| Hanging knee raises | 3 × 12 | 60 s | Trains the abs and hip flexors from a hanging position. |
+| Exercise                     | Sets   | Rest  | Why                                                                                  |
+| ---------------------------- | ------ | ----- | ------------------------------------------------------------------------------------ |
+| Romanian deadlift            | 4 × 8  | 2 min | A heavy hip hinge that builds the hamstrings and glutes while you are fresh.         |
+| Overhead press               | 3 × 10 | 2 min | A standing press for the front delts, shoulders and triceps.                         |
+| Chest-supported dumbbell row | 3 × 12 | 60 s  | A supported row that works the upper back and lats without strain on the lower back. |
+| Lying leg curl               | 3 × 12 | 60 s  | Isolates the hamstrings after the hinge work.                                        |
+| Dumbbell curl                | 3 × 12 | 60 s  | Direct biceps work to build the arms.                                                |
+| Hanging knee raises          | 3 × 12 | 60 s  | Trains the abs and hip flexors from a hanging position.                              |
 
 ### Leg press & chins (about 62 min with warm-up)
 
-| Exercise | Sets | Rest | Why |
-|---|---|---|---|
-| Leg press | 3 × 10 | 2 min | A heavy leg press that builds the quads and glutes with less lower-back load. |
-| Chin-ups | 3 × 8 | 2 min | A bodyweight pull that works the lats, biceps and upper back. |
-| Incline dumbbell press | 3 × 10 | 2 min | An incline press that works the upper chest, front delts and triceps. |
-| Face pull | 3 × 12 | 60 s | Strengthens the rear delts and upper back to balance the pressing. |
-| Cable lateral raise | 3 × 12 per side | 60 s | Builds the side delts for shoulder width. |
-| Crunches | 3 × 12 | 60 s | Finishes the abs with simple, controlled crunches. |
+| Exercise               | Sets            | Rest  | Why                                                                           |
+| ---------------------- | --------------- | ----- | ----------------------------------------------------------------------------- |
+| Leg press              | 3 × 10          | 2 min | A heavy leg press that builds the quads and glutes with less lower-back load. |
+| Chin-ups               | 3 × 8           | 2 min | A bodyweight pull that works the lats, biceps and upper back.                 |
+| Incline dumbbell press | 3 × 10          | 2 min | An incline press that works the upper chest, front delts and triceps.         |
+| Face pull              | 3 × 12          | 60 s  | Strengthens the rear delts and upper back to balance the pressing.            |
+| Cable lateral raise    | 3 × 12 per side | 60 s  | Builds the side delts for shoulder width.                                     |
+| Crunches               | 3 × 12          | 60 s  | Finishes the abs with simple, controlled crunches.                            |
 
 ## Hard sets in the week
 

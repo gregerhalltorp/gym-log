@@ -19,36 +19,36 @@ Nothing.
 
 ### Squat and bench (about 74 min with warm-up)
 
-| Exercise | Sets | Rest | Why |
-|---|---|---|---|
-| Back squat | 4 × 5 | 3 min | Heaviest lower-body lift, building quads and glutes. |
-| Bench press | 4 × 5 | 3 min | Main pressing lift for chest and triceps. |
-| Pull-ups | 3 × 6 | 150 s | Main vertical pull for the lats and biceps. |
-| Cable lateral raise | 3 × 12 per side | 60 s | Builds the side of the shoulders. |
-| Triceps pushdown | 3 × 12 | 60 s | Finishes the triceps after pressing. |
-| Hanging leg raises | 3 × 10 | 60 s | Trains the lower abs and hip flexors. |
+| Exercise            | Sets            | Rest  | Why                                                  |
+| ------------------- | --------------- | ----- | ---------------------------------------------------- |
+| Back squat          | 4 × 5           | 3 min | Heaviest lower-body lift, building quads and glutes. |
+| Bench press         | 4 × 5           | 3 min | Main pressing lift for chest and triceps.            |
+| Pull-ups            | 3 × 6           | 150 s | Main vertical pull for the lats and biceps.          |
+| Cable lateral raise | 3 × 12 per side | 60 s  | Builds the side of the shoulders.                    |
+| Triceps pushdown    | 3 × 12          | 60 s  | Finishes the triceps after pressing.                 |
+| Hanging leg raises  | 3 × 10          | 60 s  | Trains the lower abs and hip flexors.                |
 
 ### Deadlift and press (about 74 min with warm-up)
 
-| Exercise | Sets | Rest | Why |
-|---|---|---|---|
-| Deadlift | 4 × 4 | 210 s | Main hinge lift for hamstrings, glutes and lower back. |
-| Overhead press | 4 × 5 | 3 min | Main overhead press for the front of the shoulders. |
-| Barbell row | 3 × 6 | 150 s | Heavy row for the upper back and lats. |
-| Leg press | 3 × 10 | 90 s | Adds quad and glute work after the heavy lifts. |
-| Barbell curl | 3 × 8 | 60 s | Direct biceps work. |
-| Face pull | 3 × 15 | 60 s | Rear shoulders and upper back, to balance the pressing. |
+| Exercise       | Sets   | Rest  | Why                                                     |
+| -------------- | ------ | ----- | ------------------------------------------------------- |
+| Deadlift       | 4 × 4  | 210 s | Main hinge lift for hamstrings, glutes and lower back.  |
+| Overhead press | 4 × 5  | 3 min | Main overhead press for the front of the shoulders.     |
+| Barbell row    | 3 × 6  | 150 s | Heavy row for the upper back and lats.                  |
+| Leg press      | 3 × 10 | 90 s  | Adds quad and glute work after the heavy lifts.         |
+| Barbell curl   | 3 × 8  | 60 s  | Direct biceps work.                                     |
+| Face pull      | 3 × 15 | 60 s  | Rear shoulders and upper back, to balance the pressing. |
 
 ### Front squat and hips (about 75 min with warm-up)
 
-| Exercise | Sets | Rest | Why |
-|---|---|---|---|
-| Front squat | 5 × 6 | 3 min | Heavy squat variation that loads the quads and upper back. |
-| Incline bench press | 3 × 6 | 150 s | Upper chest and front shoulders from a different angle than flat bench. |
-| Romanian deadlift | 3 × 8 | 150 s | Hamstring and glute lift with a long lowering phase. |
-| Single-arm cable row | 3 × 10 per side | 60 s | One-arm back work for the lats and upper back. |
-| Barbell hip thrust | 3 × 8 | 2 min | Heavy glute work. |
-| Cable crunch | 3 × 12 | 60 s | Finishes the abs. |
+| Exercise             | Sets            | Rest  | Why                                                                     |
+| -------------------- | --------------- | ----- | ----------------------------------------------------------------------- |
+| Front squat          | 5 × 6           | 3 min | Heavy squat variation that loads the quads and upper back.              |
+| Incline bench press  | 3 × 6           | 150 s | Upper chest and front shoulders from a different angle than flat bench. |
+| Romanian deadlift    | 3 × 8           | 150 s | Hamstring and glute lift with a long lowering phase.                    |
+| Single-arm cable row | 3 × 10 per side | 60 s  | One-arm back work for the lats and upper back.                          |
+| Barbell hip thrust   | 3 × 8           | 2 min | Heavy glute work.                                                       |
+| Cable crunch         | 3 × 12          | 60 s  | Finishes the abs.                                                       |
 
 ## Hard sets in the week
 

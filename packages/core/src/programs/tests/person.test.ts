@@ -1,6 +1,6 @@
-import { test, describe, expect } from 'bun:test';
-import { dataOf, personOf } from '../person';
+import { describe, expect, test } from 'bun:test';
 import { applyCatalogue, newData } from '../../catalogue';
+import { dataOf, personOf } from '../person';
 
 describe('what the server gets to know', () => {
   test('nothing but the version for someone who has changed nothing', () => {
@@ -10,11 +10,16 @@ describe('what the server gets to know', () => {
     const d = newData();
     d.exercises['hack-squat']!.feels = 'hurts';
     d.exercises['bench-press']!.notes = 'private';
-    d.exercises['my-own'] = { ...d.exercises['plank']!, id: 'my-own', name: 'My own', notes: 'private too' };
+    d.exercises['my-own'] = {
+      ...d.exercises['plank']!,
+      id: 'my-own',
+      name: 'My own',
+      notes: 'private too',
+    };
     delete d.exercises['burpees'];
     delete d.exercises['deadlift'];
     const p = personOf(d);
-    expect(p.exercises.map(e => e.id)).toEqual(['hack-squat', 'my-own']);
+    expect(p.exercises.map((e) => e.id)).toEqual(['hack-squat', 'my-own']);
     expect(p.removed).toEqual(['deadlift']);
     expect(JSON.stringify(p)).not.toContain('private');
   });

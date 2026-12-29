@@ -4,31 +4,66 @@
 
 import raw from './catalogue.json';
 import { clone, emptyData } from './data';
-import type { Data, Equipment, Exercise, Joint, Level, Load, Measure, Muscle, Pattern, Position, Strain } from './types';
+import type {
+  Data,
+  Equipment,
+  Exercise,
+  Joint,
+  Level,
+  Load,
+  Measure,
+  Muscle,
+  Pattern,
+  Position,
+  Strain,
+} from './types';
 
 export const CATALOGUE_VERSION = 2;
 
 interface Line {
-  id: string; name: string; pattern: Pattern; muscles: Partial<Record<Muscle, number>>;
-  measure: Measure; weighted: boolean; load: Load;
-  joints: Partial<Record<Joint, Strain>>; positions: Position[]; equipment: Equipment[]; unilateral: boolean; level: Level;
+  id: string;
+  name: string;
+  pattern: Pattern;
+  muscles: Partial<Record<Muscle, number>>;
+  measure: Measure;
+  weighted: boolean;
+  load: Load;
+  joints: Partial<Record<Joint, Strain>>;
+  positions: Position[];
+  equipment: Equipment[];
+  unilateral: boolean;
+  level: Level;
   /** The catalogue version it came with; none for the exercises from before there was a catalogue. */
   since?: number;
 }
 const LINES = raw as unknown as Line[]; // checked by catalogue.test.ts
 
 const toExercise = (l: Line): Exercise => ({
-  id: l.id, name: l.name, measure: l.measure, weighted: l.weighted, load: l.load, pattern: l.pattern,
-  muscles: (Object.entries(l.muscles) as [Muscle, number][]).map(([muscle, activation]) => ({ muscle, activation })),
-  joints: l.joints, positions: l.positions, equipment: l.equipment, unilateral: l.unilateral, level: l.level,
-  notes: '', archived: false,
+  id: l.id,
+  name: l.name,
+  measure: l.measure,
+  weighted: l.weighted,
+  load: l.load,
+  pattern: l.pattern,
+  muscles: (Object.entries(l.muscles) as [Muscle, number][]).map(([muscle, activation]) => ({
+    muscle,
+    activation,
+  })),
+  joints: l.joints,
+  positions: l.positions,
+  equipment: l.equipment,
+  unilateral: l.unilateral,
+  level: l.level,
+  notes: '',
+  archived: false,
 });
 
 /** Every exercise that comes with the app; a fresh copy each time. */
-export const catalogue = (): Exercise[] => LINES.map(l => clone(toExercise(l)));
+export const catalogue = (): Exercise[] => LINES.map((l) => clone(toExercise(l)));
 
 /** The exercises that had come with the app at a catalogue version. */
-export const catalogueOf = (version: number): Exercise[] => LINES.filter(l => (l.since ?? 0) <= version).map(l => clone(toExercise(l)));
+export const catalogueOf = (version: number): Exercise[] =>
+  LINES.filter((l) => (l.since ?? 0) <= version).map((l) => clone(toExercise(l)));
 
 /** Starting data for a new install: these exercises, and no programs. */
 export function newData(): Data {
@@ -49,7 +84,8 @@ export function fillFields(exercises: Record<string, Exercise>): void {
   for (const c of catalogue()) {
     const mine = exercises[c.id];
     if (!mine) continue;
-    if (!mine.pattern && !mine.muscles.length) Object.assign(mine, { pattern: c.pattern, muscles: c.muscles, archived: false });
+    if (!mine.pattern && !mine.muscles.length)
+      Object.assign(mine, { pattern: c.pattern, muscles: c.muscles, archived: false });
     for (const f of FIELDS) if (mine[f] === undefined) Object.assign(mine, { [f]: c[f] });
   }
 }
@@ -62,8 +98,11 @@ export function fillFields(exercises: Record<string, Exercise>): void {
 export function applyCatalogue(data: Data): Data {
   const has = data.catalogue ?? 0;
   if (has >= CATALOGUE_VERSION) return data;
-  const out = clone(data), all = catalogue();
-  LINES.forEach((l, i) => { if ((l.since ?? 0) > has && !out.exercises[l.id]) out.exercises[l.id] = all[i]!; });
+  const out = clone(data);
+  const all = catalogue();
+  LINES.forEach((l, i) => {
+    if ((l.since ?? 0) > has && !out.exercises[l.id]) out.exercises[l.id] = all[i]!;
+  });
   fillFields(out.exercises);
   out.catalogue = CATALOGUE_VERSION;
   return out;

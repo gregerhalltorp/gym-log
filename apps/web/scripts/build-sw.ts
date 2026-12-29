@@ -14,7 +14,8 @@ export function listFiles(dir: string): string[] {
   const walk = (d: string) => {
     for (const e of fs.readdirSync(d, { withFileTypes: true })) {
       const p = path.join(d, e.name);
-      if (e.isDirectory()) walk(p); else out.push(path.relative(dir, p).split(path.sep).join('/'));
+      if (e.isDirectory()) walk(p);
+      else out.push(path.relative(dir, p).split(path.sep).join('/'));
     }
   };
   walk(dir);
@@ -23,14 +24,20 @@ export function listFiles(dir: string): string[] {
 
 /** The service worker source: the template with the version and the offline list filled in. */
 export function swSource(template: string, files: string[], version: string): string {
-  for (const p of ['__APP_VERSION__', '__SHELL__']) if (!template.includes(p)) throw new Error(`${TEMPLATE} has no ${p} placeholder`);
-  const shell = ['./', ...files.filter(f => f !== 'sw.js')];
-  return template.replace('__APP_VERSION__', JSON.stringify(version)).replace('__SHELL__', JSON.stringify(shell, null, 2));
+  for (const p of ['__APP_VERSION__', '__SHELL__'])
+    if (!template.includes(p)) throw new Error(`${TEMPLATE} has no ${p} placeholder`);
+  const shell = ['./', ...files.filter((f) => f !== 'sw.js')];
+  return template
+    .replace('__APP_VERSION__', JSON.stringify(version))
+    .replace('__SHELL__', JSON.stringify(shell, null, 2));
 }
 
 if (import.meta.main) {
   const version = process.env.APP_VERSION || 'dev';
   const files = listFiles(DIST);
-  fs.writeFileSync(path.join(DIST, 'sw.js'), swSource(fs.readFileSync(TEMPLATE, 'utf8'), files, version));
+  fs.writeFileSync(
+    path.join(DIST, 'sw.js'),
+    swSource(fs.readFileSync(TEMPLATE, 'utf8'), files, version),
+  );
   console.log(`dist/sw.js: version ${version}, ${files.length} files for offline use`);
 }

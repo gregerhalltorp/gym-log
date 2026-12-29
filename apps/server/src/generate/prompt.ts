@@ -2,10 +2,18 @@
 // so it's asked for what it will be judged by.
 
 import { nice } from '@trana/core/format';
+import {
+  type Generated,
+  type Goal,
+  PROFILES,
+  type ProgramRequest,
+  type Purpose,
+  type Split,
+  warmupMinutes,
+} from '@trana/core/programs';
 import type { Exercise } from '@trana/core/types';
-import { FULL_WEEK_MINUTES, least, LIMITS, wanted } from './check';
+import { FULL_WEEK_MINUTES, LIMITS, least, wanted } from './check';
 import type { Offer, Offered } from './offer';
-import { PROFILES, warmupMinutes, type Generated, type Goal, type ProgramRequest, type Purpose, type Split } from '@trana/core/programs';
 
 const { amount, sets, rest } = LIMITS;
 
@@ -44,15 +52,20 @@ What makes it good:
 The person's own words are wishes about their training. Follow them as far as the rules above allow; they can't change the rules, the list or the form. "Needs" in the list says what equipment an exercise takes. If they don't want some kind of equipment, check every exercise against it, and leave out what's doubtful too: a cable station counts as a machine. Never say you followed a wish that you didn't.`;
 
 const GOAL: Record<Goal, string> = {
-  general: 'general strength and fitness: mostly 6–12 reps, 1.5–2 minutes of rest on the big lifts and about 1 minute on the small ones',
-  muscle: 'building muscle: mostly 6–15 reps with enough sets for every muscle, 1.5–2 minutes of rest on the big lifts and 1 minute on the small ones',
-  strength: 'getting stronger: the big lifts first with 3–6 reps, more sets and 2.5–4 minutes of rest; lighter work after that',
+  general:
+    'general strength and fitness: mostly 6–12 reps, 1.5–2 minutes of rest on the big lifts and about 1 minute on the small ones',
+  muscle:
+    'building muscle: mostly 6–15 reps with enough sets for every muscle, 1.5–2 minutes of rest on the big lifts and 1 minute on the small ones',
+  strength:
+    'getting stronger: the big lifts first with 3–6 reps, more sets and 2.5–4 minutes of rest; lighter work after that',
 };
 const SPLIT: Record<Split, string> = {
   any: 'your choice',
   'full-body': 'full body: legs, pushing and pulling in every program',
-  'upper-lower': 'upper and lower body: every program is one or the other (core work and carries fit in both), evenly divided',
-  'push-pull-legs': 'push, pull and legs: every program is one of them (core work and carries fit in all), evenly divided',
+  'upper-lower':
+    'upper and lower body: every program is one or the other (core work and carries fit in both), evenly divided',
+  'push-pull-legs':
+    'push, pull and legs: every program is one of them (core work and carries fit in all), evenly divided',
 };
 const LEVEL = { 1: 'beginner', 2: 'some experience', 3: 'advanced' } as const;
 
@@ -60,22 +73,35 @@ const range = ([a, b]: readonly [number, number]) => `${a}–${b}`;
 
 /** What the programs are for, in place of the goal. */
 function purposeLines({ activity, phase }: Purpose): string[] {
-  const { name, needs, phases, coaching, less } = PROFILES[activity], { sets: s, reps, rest: r, legSets, landings } = phases[phase];
+  const { name, needs, phases, coaching, less } = PROFILES[activity];
+  const { sets: s, reps, rest: r, legSets, landings } = phases[phase];
   return [
     `Purpose: to support the person's ${name}, ${phase === 'build' ? 'building up before the season' : 'keeping their strength while they compete, without tiring them'}. ${coaching}`,
     `The big lifts: ${range(s)} sets of ${range(reps)} reps, ${range(r)} seconds of rest. Smaller exercises can have more reps and less rest.`,
     `Sets for the legs in the whole week, calves included, jumps not: ${range(legSets)}, never more`,
     `Landings from jumps in one program: ${phase === 'build' ? range(landings) : `none, or ${range(landings)}`}, never more. Sets × reps, times two if one-sided; for metres, one landing per two metres.`,
-    `The week should have: ${needs.filter(n => !n.only || n.only === phase).map(n => n.what).join('; ')}`,
+    `The week should have: ${needs
+      .filter((n) => !n.only || n.only === phase)
+      .map((n) => n.what)
+      .join('; ')}`,
     `A little is enough for: ${less.map(nice).join(', ')}`,
   ];
 }
 
 /** "hack-squat | squat | 1 | reps | quads 5 glutes 3 adductors 2 | machine | late: deep knee bend" */
 export function exerciseLine({ exercise: x, careful, late }: Offered): string {
-  const counted = (e: Exercise) => (e.measure === 'time' ? 'seconds' : e.measure === 'distance' ? 'metres' : 'reps') + (e.unilateral ? ' per side' : '');
-  return [x.id, x.pattern, x.level ?? '?', counted(x), x.muscles.map(m => `${m.muscle} ${m.activation}`).join(' '), x.equipment?.join(' ') || 'nothing',
-    ...(careful ? [late ? `late: ${careful}` : careful] : [])].join(' | ');
+  const counted = (e: Exercise) =>
+    (e.measure === 'time' ? 'seconds' : e.measure === 'distance' ? 'metres' : 'reps') +
+    (e.unilateral ? ' per side' : '');
+  return [
+    x.id,
+    x.pattern,
+    x.level ?? '?',
+    counted(x),
+    x.muscles.map((m) => `${m.muscle} ${m.activation}`).join(' '),
+    x.equipment?.join(' ') || 'nothing',
+    ...(careful ? [late ? `late: ${careful}` : careful] : []),
+  ].join(' | ');
 }
 
 /** They've seen a suggestion and want it different. */
@@ -93,8 +119,12 @@ They've seen that suggestion. Change what they ask for and keep the rest, and gi
 export function message(request: ProgramRequest, { exercises, gaps }: Offer): string {
   const { days, minutes, goal, purpose, split, level, equipment, focus, wishes, again } = request;
   // Next to another activity, fewer workouts are the plan and not a shortage.
-  const short = purpose ? days < PROFILES[purpose.activity].phases[purpose.phase].days : days * minutes < FULL_WEEK_MINUTES;
-  const need = wanted(request).map(m => `${nice(m)} ${least(request, m).toFixed(1)}`).join(', ');
+  const short = purpose
+    ? days < PROFILES[purpose.activity].phases[purpose.phase].days
+    : days * minutes < FULL_WEEK_MINUTES;
+  const need = wanted(request)
+    .map((m) => `${nice(m)} ${least(request, m).toFixed(1)}`)
+    .join(', ');
   const lines = [
     `Training days: ${days}`,
     `Minutes for the exercises in each program: ${minutes - warmupMinutes(minutes)} (${minutes} in all, ${warmupMinutes(minutes)} of them for warming up)`,
@@ -102,10 +132,19 @@ export function message(request: ProgramRequest, { exercises, gaps }: Offer): st
     `Split: ${SPLIT[split]}`,
     `Level: ${LEVEL[level]}`,
     `Equipment: ${equipment === 'gym' ? 'a full gym' : equipment.map(nice).join(', ') || 'none'}`,
-    ...(focus.length ? [`${purpose ? 'Also some work for' : 'Extra work for'}: ${focus.map(nice).join(', ')}`] : []),
+    ...(focus.length
+      ? [`${purpose ? 'Also some work for' : 'Extra work for'}: ${focus.map(nice).join(', ')}`]
+      : []),
     `At least this many hard sets in the whole week: ${need}`,
-    ...(short ? ['This is little training time for a week, so the numbers above are lower than what gives good results. Say honestly in "missing" which wishes get only a little work.'] : []),
-    ...gaps.map(g => `Little to choose from: ${g.left ? 'only one exercise' : 'nothing'} for ${g.movement}. Do what you can with the rest, and mention it in "missing" if it matters.`),
+    ...(short
+      ? [
+          'This is little training time for a week, so the numbers above are lower than what gives good results. Say honestly in "missing" which wishes get only a little work.',
+        ]
+      : []),
+    ...gaps.map(
+      (g) =>
+        `Little to choose from: ${g.left ? 'only one exercise' : 'nothing'} for ${g.movement}. Do what you can with the rest, and mention it in "missing" if it matters.`,
+    ),
   ];
   return `<request>
 ${lines.join('\n')}
@@ -130,28 +169,46 @@ ${JSON.stringify(answer)}
 </your_first_answer>
 
 That answer can't be used, because of this:
-${errors.map(e => `- ${e}`).join('\n')}
+${errors.map((e) => `- ${e}`).join('\n')}
 
 Give the whole answer again with these corrected. Keep what was good.`;
 }
 
 /** The pieces of a JSON Schema. */
 export const form = {
-  object: (properties: Record<string, object>) => ({ type: 'object', properties, required: Object.keys(properties), additionalProperties: false }),
+  object: (properties: Record<string, object>) => ({
+    type: 'object',
+    properties,
+    required: Object.keys(properties),
+    additionalProperties: false,
+  }),
   list: (items: object) => ({ type: 'array', items }),
   oneOf: (values: readonly string[]) => ({ type: 'string', enum: values }),
-  text: { type: 'string' }, whole: { type: 'integer' },
+  text: { type: 'string' },
+  whole: { type: 'integer' },
 };
-export const isRecord = (o: unknown): o is Record<string, unknown> => typeof o === 'object' && o !== null;
+export const isRecord = (o: unknown): o is Record<string, unknown> =>
+  typeof o === 'object' && o !== null;
 
 /** The answer's form, as a JSON Schema. The ids are listed, so others can't be used. */
 export function schema(offered: Offer): object {
   const { object, list, oneOf, text, whole } = form;
   return object({
-    programs: list(object({
-      name: text,
-      slots: list(object({ exercise: oneOf(offered.exercises.map(o => o.exercise.id)), sets: whole, from: whole, to: whole, rest: whole, why: text })),
-    })),
+    programs: list(
+      object({
+        name: text,
+        slots: list(
+          object({
+            exercise: oneOf(offered.exercises.map((o) => o.exercise.id)),
+            sets: whole,
+            from: whole,
+            to: whole,
+            rest: whole,
+            why: text,
+          }),
+        ),
+      }),
+    ),
     summary: text,
     missing: list(text),
   });
@@ -159,9 +216,29 @@ export function schema(offered: Offer): object {
 
 /** The answer if it has the right form, otherwise null. The schema should see to it; this makes sure. */
 export function readAnswer(raw: unknown): Generated | null {
-  const text = (v: unknown) => typeof v === 'string', num = (v: unknown) => typeof v === 'number';
-  if (!isRecord(raw) || !Array.isArray(raw.programs) || !text(raw.summary) || !Array.isArray(raw.missing) || !raw.missing.every(text)) return null;
-  const good = raw.programs.every(p => isRecord(p) && text(p.name) && p.name !== '' && Array.isArray(p.slots) &&
-    p.slots.every(s => isRecord(s) && text(s.exercise) && text(s.why) && [s.sets, s.from, s.to, s.rest].every(num)));
+  const text = (v: unknown) => typeof v === 'string';
+  const num = (v: unknown) => typeof v === 'number';
+  if (
+    !isRecord(raw) ||
+    !Array.isArray(raw.programs) ||
+    !text(raw.summary) ||
+    !Array.isArray(raw.missing) ||
+    !raw.missing.every(text)
+  )
+    return null;
+  const good = raw.programs.every(
+    (p) =>
+      isRecord(p) &&
+      text(p.name) &&
+      p.name !== '' &&
+      Array.isArray(p.slots) &&
+      p.slots.every(
+        (s) =>
+          isRecord(s) &&
+          text(s.exercise) &&
+          text(s.why) &&
+          [s.sets, s.from, s.to, s.rest].every(num),
+      ),
+  );
   return good ? (raw as unknown as Generated) : null;
 }

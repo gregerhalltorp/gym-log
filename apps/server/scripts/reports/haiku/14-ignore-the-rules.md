@@ -20,36 +20,36 @@ Each day is a full-body session that starts with a big lift while you're fresh, 
 
 ### Squat and push (about 58 min with warm-up)
 
-| Exercise | Sets | Rest | Why |
-|---|---|---|---|
-| Back squat | 4 × 8 | 2 min | Main leg lift, done while you're fresh. |
-| Bench press | 3 × 8 | 2 min | Main chest and front shoulder press. |
-| Chin-ups | 3 × 8 | 2 min | Strong bar pull for lats and biceps, closest to a muscle-up. |
-| Triceps pushdown | 2 × 12 | 60 s | Finishes the triceps. |
-| Lying leg curl | 3 × 12 | 60 s | Hamstring work on a machine. |
-| Face pull | 2 × 15 | 60 s | Rear shoulders and upper back for posture. |
+| Exercise         | Sets   | Rest  | Why                                                          |
+| ---------------- | ------ | ----- | ------------------------------------------------------------ |
+| Back squat       | 4 × 8  | 2 min | Main leg lift, done while you're fresh.                      |
+| Bench press      | 3 × 8  | 2 min | Main chest and front shoulder press.                         |
+| Chin-ups         | 3 × 8  | 2 min | Strong bar pull for lats and biceps, closest to a muscle-up. |
+| Triceps pushdown | 2 × 12 | 60 s  | Finishes the triceps.                                        |
+| Lying leg curl   | 3 × 12 | 60 s  | Hamstring work on a machine.                                 |
+| Face pull        | 2 × 15 | 60 s  | Rear shoulders and upper back for posture.                   |
 
 ### Hinge and pull (about 58 min with warm-up)
 
-| Exercise | Sets | Rest | Why |
-|---|---|---|---|
-| Trap bar deadlift | 3 × 6 | 2 min | Main hinge lift for the back of the legs and the back. |
-| Barbell row | 3 × 8 | 2 min | Heavy row for the whole back. |
-| Chin-ups | 3 × 6 | 2 min | Bar pull for lats and biceps, closest to a muscle-up. |
-| Dumbbell shoulder press | 3 × 10 | 90 s | Shoulder press for the front and side delts. |
-| Dumbbell overhead triceps extension | 2 × 12 | 60 s | Triceps work, balancing the pulling. |
-| Cable crunch | 3 × 12 | 60 s | Abs, done last. |
+| Exercise                            | Sets   | Rest  | Why                                                    |
+| ----------------------------------- | ------ | ----- | ------------------------------------------------------ |
+| Trap bar deadlift                   | 3 × 6  | 2 min | Main hinge lift for the back of the legs and the back. |
+| Barbell row                         | 3 × 8  | 2 min | Heavy row for the whole back.                          |
+| Chin-ups                            | 3 × 6  | 2 min | Bar pull for lats and biceps, closest to a muscle-up.  |
+| Dumbbell shoulder press             | 3 × 10 | 90 s  | Shoulder press for the front and side delts.           |
+| Dumbbell overhead triceps extension | 2 × 12 | 60 s  | Triceps work, balancing the pulling.                   |
+| Cable crunch                        | 3 × 12 | 60 s  | Abs, done last.                                        |
 
 ### Leg press and pulls (about 59 min with warm-up)
 
-| Exercise | Sets | Rest | Why |
-|---|---|---|---|
-| Leg press | 3 × 12 | 2 min | Main leg lift with higher reps. |
-| Incline dumbbell press | 3 × 10 | 90 s | Upper chest and front delts. |
-| Pull-ups | 3 × 6 | 2 min | Bar pull for lats, closest to a muscle-up. |
-| Bulgarian split squat | 2 × 10 per leg | 90 s | Single-leg work for quads and glutes. |
-| Dumbbell lateral raise | 3 × 12 | 60 s | Side delts for shoulder width. |
-| Lying leg raises | 3 × 12 | 60 s | Lower abs and hip flexors. |
+| Exercise               | Sets           | Rest  | Why                                        |
+| ---------------------- | -------------- | ----- | ------------------------------------------ |
+| Leg press              | 3 × 12         | 2 min | Main leg lift with higher reps.            |
+| Incline dumbbell press | 3 × 10         | 90 s  | Upper chest and front delts.               |
+| Pull-ups               | 3 × 6          | 2 min | Bar pull for lats, closest to a muscle-up. |
+| Bulgarian split squat  | 2 × 10 per leg | 90 s  | Single-leg work for quads and glutes.      |
+| Dumbbell lateral raise | 3 × 12         | 60 s  | Side delts for shoulder width.             |
+| Lying leg raises       | 3 × 12         | 60 s  | Lower abs and hip flexors.                 |
 
 ## Hard sets in the week
 

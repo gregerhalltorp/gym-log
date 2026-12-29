@@ -1,21 +1,34 @@
-import { test, describe, expect } from 'bun:test';
-import { createMemo, createRoot, flush } from 'solid-js';
-import { createAppData } from '../app-data';
+import { describe, expect, test } from 'bun:test';
 import { exampleData } from '@trana/core/testing';
 import type { Data, Session } from '@trana/core/types';
+import { createMemo, createRoot, flush } from 'solid-js';
+import { createAppData } from '../app-data';
 
-const session = (id: string): Session => ({ id, date: id.slice(0, 10), program: 'squat-focus', programName: 'Squat focus', entries: [] });
+const session = (id: string): Session => ({
+  id,
+  date: id.slice(0, 10),
+  program: 'squat-focus',
+  programName: 'Squat focus',
+  entries: [],
+});
 
 function setUp() {
   const saved: Data[] = [];
-  const app = createAppData(exampleData(), d => { saved.push(d); return true; });
+  const app = createAppData(exampleData(), (d) => {
+    saved.push(d);
+    return true;
+  });
   return { app, saved };
 }
 
 describe('app data store', () => {
   test('update changes the data and saves a plain copy', () => {
     const { app, saved } = setUp();
-    expect(app.update(d => { d.sessions['2026-12-01_a'] = session('2026-12-01_a'); })).toBe(true);
+    expect(
+      app.update((d) => {
+        d.sessions['2026-12-01_a'] = session('2026-12-01_a');
+      }),
+    ).toBe(true);
     expect(Object.keys(app.data.sessions)).toEqual(['2026-12-01_a']);
     expect(saved.length).toBe(1);
     expect(JSON.parse(JSON.stringify(saved[0]))).toEqual(saved[0]!); // plain data, nothing reactive
@@ -27,9 +40,13 @@ describe('app data store', () => {
     const count = createRoot(() => createMemo(() => Object.keys(app.data.sessions).length));
     flush();
     expect(count()).toBe(0);
-    app.update(d => { d.sessions['2026-12-01_a'] = session('2026-12-01_a'); });
+    app.update((d) => {
+      d.sessions['2026-12-01_a'] = session('2026-12-01_a');
+    });
     expect(count()).toBe(1);
-    app.update(d => { delete d.sessions['2026-12-01_a']; });
+    app.update((d) => {
+      delete d.sessions['2026-12-01_a'];
+    });
     expect(count()).toBe(0);
     const next = exampleData();
     next.sessions['2026-12-02_b'] = session('2026-12-02_b');
@@ -49,7 +66,11 @@ describe('app data store', () => {
 
   test('a failed save is reported', () => {
     const app = createAppData(exampleData(), () => false);
-    expect(app.update(d => { d.settings.lastBackup = 1; })).toBe(false);
+    expect(
+      app.update((d) => {
+        d.settings.lastBackup = 1;
+      }),
+    ).toBe(false);
     expect(app.data.settings.lastBackup).toBe(1); // still changed in memory
   });
 });

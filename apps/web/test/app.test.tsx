@@ -1,37 +1,62 @@
 // The whole app with its routes, in happy-dom: tabs, URLs, back, and screens keeping their
 // state when you leave them. Uses a memory history in place of the address bar.
 
-import { test, describe, expect, beforeEach, afterEach } from 'bun:test';
-import { flush } from 'solid-js';
-import { memoryHistory, type MemoryHistoryAdapter } from '@solidjs/router';
+import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
+import { type MemoryHistoryAdapter, memoryHistory } from '@solidjs/router';
 import { newData } from '@trana/core/catalogue';
 import { exampleData } from '@trana/core/testing';
 import type { Data } from '@trana/core/types';
+import { flush } from 'solid-js';
 import { startApp } from '../src/start';
 
-let history: MemoryHistoryAdapter, dispose: () => void, saved: Data[];
+let history: MemoryHistoryAdapter;
+let dispose: () => void;
+let saved: Data[];
 
 /** Let the router and the screens catch up (navigation and Train's URL handling are async). */
 async function settle(): Promise<void> {
-  for (let i = 0; i < 5; i++) { flush(); await new Promise(r => setTimeout(r, 0)); }
+  for (let i = 0; i < 5; i++) {
+    flush();
+    await new Promise((r) => setTimeout(r, 0));
+  }
   flush();
 }
 
-async function start(url = '/', prepare: (d: Data) => void = () => {}, initial = exampleData()): Promise<void> {
+async function start(
+  url = '/',
+  prepare: (d: Data) => void = () => {},
+  initial = exampleData(),
+): Promise<void> {
   document.body.innerHTML = '<div id="root"></div>';
   prepare(initial);
   saved = [];
   history = memoryHistory(url);
-  ({ dispose } = startApp({ root: document.getElementById('root')!, history, initial, save: d => { saved.push(d); return true; }, updates: false }));
+  ({ dispose } = startApp({
+    root: document.getElementById('root')!,
+    history,
+    initial,
+    save: (d) => {
+      saved.push(d);
+      return true;
+    },
+    updates: false,
+  }));
   await settle();
 }
 afterEach(() => dispose());
 
 const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector<T>(sel);
 const url = () => history.get();
-const activeTab = () => [...document.querySelectorAll<HTMLElement>('#nav a[data-active]')].map(a => a.dataset.v);
-async function tap(sel: string): Promise<void> { $(sel)!.click(); await settle(); }
-async function back(): Promise<void> { history.back(); await settle(); }
+const activeTab = () =>
+  [...document.querySelectorAll<HTMLElement>('#nav a[data-active]')].map((a) => a.dataset.v);
+async function tap(sel: string): Promise<void> {
+  $(sel)!.click();
+  await settle();
+}
+async function back(): Promise<void> {
+  history.back();
+  await settle();
+}
 async function type(sel: string, text: string): Promise<void> {
   const el = $<HTMLInputElement>(sel)!;
   el.value = text;
@@ -108,8 +133,21 @@ describe('app routes', () => {
 describe('app routes with history', () => {
   const withSession = (d: Data) => {
     d.sessions['2026-12-01_squat-focus'] = {
-      id: '2026-12-01_squat-focus', date: '2026-12-01', program: 'squat-focus', programName: 'Squat focus', updated: 1,
-      entries: [{ slot: 's1', exercise: 'hack-squat', name: 'Hack squat', note: '', skipped: false, sets: [{ w: 30, r: 8 }] }],
+      id: '2026-12-01_squat-focus',
+      date: '2026-12-01',
+      program: 'squat-focus',
+      programName: 'Squat focus',
+      updated: 1,
+      entries: [
+        {
+          slot: 's1',
+          exercise: 'hack-squat',
+          name: 'Hack squat',
+          note: '',
+          skipped: false,
+          sets: [{ w: 30, r: 8 }],
+        },
+      ],
     };
   };
   beforeEach(() => start('/', withSession));
@@ -144,9 +182,10 @@ describe('app routes with history', () => {
 
   test('History’s Edit opens the second session of a day at its own URL', async () => {
     dispose();
-    await start('/history', d => {
+    await start('/history', (d) => {
       withSession(d);
-      const s = d.sessions['2026-12-01_squat-focus']!, id = '2026-12-01_squat-focus_2';
+      const s = d.sessions['2026-12-01_squat-focus']!;
+      const id = '2026-12-01_squat-focus_2';
       d.sessions[id] = { ...s, id, entries: [{ ...s.entries[0]!, sets: [{ w: 35, r: 8 }] }] };
     });
     expect($('.ses .sh span')!.textContent).toBe('Squat focus · session 2');

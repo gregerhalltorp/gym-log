@@ -24,10 +24,10 @@ With one 16-minute session, I built a short full-body workout around three lifts
 
 ### Full body express (about 21 min with warm-up)
 
-| Exercise | Sets | Rest | Why |
-|---|---|---|---|
-| Leg press | 2 × 8–12 | 90 s | A big lower-body lift that builds your quads and glutes. |
-| Chin-ups | 2 × 6–10 | 90 s | Works your lats and biceps together in one lift. |
+| Exercise             | Sets     | Rest | Why                                                                  |
+| -------------------- | -------- | ---- | -------------------------------------------------------------------- |
+| Leg press            | 2 × 8–12 | 90 s | A big lower-body lift that builds your quads and glutes.             |
+| Chin-ups             | 2 × 6–10 | 90 s | Works your lats and biceps together in one lift.                     |
 | Dumbbell bench press | 1 × 8–12 | 50 s | A single hard set to keep your chest, shoulders and triceps working. |
 
 ## Hard sets in the week

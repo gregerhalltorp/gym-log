@@ -22,27 +22,27 @@ Each of the three sessions is complete on its own, so you can do them on any day
 
 ### Push and lunges (about 29 min with warm-up)
 
-| Exercise | Sets | Rest | Why |
-|---|---|---|---|
-| Decline push-ups | 3 × 10 | 90 s | Works chest, front shoulders and triceps together, so it covers pushing in one move. |
-| Bodyweight walking lunges | 2 × 10 per leg | 90 s | Trains quads and glutes on each leg. |
-| Plank | 3 × 40 s | 60 s | Works the abs and obliques without loading the back. |
+| Exercise                  | Sets           | Rest | Why                                                                                  |
+| ------------------------- | -------------- | ---- | ------------------------------------------------------------------------------------ |
+| Decline push-ups          | 3 × 10         | 90 s | Works chest, front shoulders and triceps together, so it covers pushing in one move. |
+| Bodyweight walking lunges | 2 × 10 per leg | 90 s | Trains quads and glutes on each leg.                                                 |
+| Plank                     | 3 × 40 s       | 60 s | Works the abs and obliques without loading the back.                                 |
 
 ### Hamstrings and pike (about 30 min with warm-up)
 
-| Exercise | Sets | Rest | Why |
-|---|---|---|---|
-| Pike push-ups | 3 × 6 | 90 s | The closest thing to an overhead press here, hitting the shoulders and triceps. |
-| Sliding leg curl | 4 × 12 | 60 s | Works the hamstrings with the knees bending. |
-| Reverse snow angels | 3 × 10 | 60 s | Works the upper back and rear shoulders, the only real pulling here. |
+| Exercise            | Sets   | Rest | Why                                                                             |
+| ------------------- | ------ | ---- | ------------------------------------------------------------------------------- |
+| Pike push-ups       | 3 × 6  | 90 s | The closest thing to an overhead press here, hitting the shoulders and triceps. |
+| Sliding leg curl    | 4 × 12 | 60 s | Works the hamstrings with the knees bending.                                    |
+| Reverse snow angels | 3 × 10 | 60 s | Works the upper back and rear shoulders, the only real pulling here.            |
 
 ### Squats and core (about 30 min with warm-up)
 
-| Exercise | Sets | Rest | Why |
-|---|---|---|---|
-| Bodyweight squat | 3 × 12 | 90 s | Builds the quads and glutes with a controlled squat. |
-| Glute bridge | 3 × 12 | 60 s | Works the glutes and hamstrings after the squats. |
-| Dead bug | 3 × 6 per side | 60 s | Works the deep abs while keeping the lower back steady. |
+| Exercise         | Sets           | Rest | Why                                                     |
+| ---------------- | -------------- | ---- | ------------------------------------------------------- |
+| Bodyweight squat | 3 × 12         | 90 s | Builds the quads and glutes with a controlled squat.    |
+| Glute bridge     | 3 × 12         | 60 s | Works the glutes and hamstrings after the squats.       |
+| Dead bug         | 3 × 6 per side | 60 s | Works the deep abs while keeping the lower back steady. |
 
 ## Hard sets in the week
 

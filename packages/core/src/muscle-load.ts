@@ -6,7 +6,11 @@ import { doneSets } from './format';
 import type { Data, Entry, Exercise, Muscle } from './types';
 
 /** Some sets of an exercise, planned or done. */
-export interface Work { exercise: string; name: string; sets: number }
+export interface Work {
+  exercise: string;
+  name: string;
+  sets: number;
+}
 
 export interface MuscleLoad {
   muscle: Muscle;
@@ -26,20 +30,29 @@ export interface Loads {
 type Bank = Pick<Data, 'exercises'>;
 
 /** What a program plans. */
-export function plannedWork(data: Bank, slots: readonly { exercise: string; sets: number }[]): Work[] {
-  return slots.map(s => ({ exercise: s.exercise, name: data.exercises[s.exercise]?.name ?? s.exercise, sets: s.sets }));
+export function plannedWork(
+  data: Bank,
+  slots: readonly { exercise: string; sets: number }[],
+): Work[] {
+  return slots.map((s) => ({
+    exercise: s.exercise,
+    name: data.exercises[s.exercise]?.name ?? s.exercise,
+    sets: s.sets,
+  }));
 }
 
 /** What was done in a session: skipped exercises and sets not done are left out. */
 export function doneWork(entries: readonly Entry[]): Work[] {
-  return entries.filter(e => !e.skipped)
-    .map(e => ({ exercise: e.exercise, name: e.name, sets: doneSets(e.sets).length }))
-    .filter(w => w.sets > 0);
+  return entries
+    .filter((e) => !e.skipped)
+    .map((e) => ({ exercise: e.exercise, name: e.name, sets: doneSets(e.sets).length }))
+    .filter((w) => w.sets > 0);
 }
 
 export function muscleLoads(data: Bank, work: readonly Work[]): Loads {
   // Added up as whole numbers (sets × activation) and divided last, so 3 stays exactly 3.
-  const parts = new Map<Muscle, Map<string, number>>(), unknown = new Set<string>();
+  const parts = new Map<Muscle, Map<string, number>>();
+  const unknown = new Set<string>();
   for (const w of work) {
     const muscles = data.exercises[w.exercise]?.muscles ?? [];
     if (!muscles.length) unknown.add(w.name);
@@ -49,15 +62,20 @@ export function muscleLoads(data: Bank, work: readonly Work[]): Loads {
       parts.set(m.muscle, by);
     }
   }
-  const muscles = MUSCLES.filter(m => parts.has(m)).map(muscle => {
+  const muscles = MUSCLES.filter((m) => parts.has(m)).map((muscle) => {
     const from = [...parts.get(muscle)!].sort((a, b) => b[1] - a[1]);
-    return { muscle, score: from.reduce((sum, [, v]) => sum + v, 0) / 5, from: from.map(([name, v]) => ({ name, score: v / 5 })) };
+    return {
+      muscle,
+      score: from.reduce((sum, [, v]) => sum + v, 0) / 5,
+      from: from.map(([name, v]) => ({ name, score: v / 5 })),
+    };
   });
   return { muscles: muscles.sort((a, b) => b.score - a.score), unknown: [...unknown] };
 }
 
 /** Muscles an exercise works at 4 or 5; if none, the ones it works hardest. */
 export function mainMuscles({ muscles }: Pick<Exercise, 'muscles'>): Muscle[] {
-  const worked = muscles.filter(m => m.activation > 0), top = Math.max(...worked.map(m => m.activation));
-  return worked.filter(m => m.activation >= Math.min(4, top)).map(m => m.muscle);
+  const worked = muscles.filter((m) => m.activation > 0);
+  const top = Math.max(...worked.map((m) => m.activation));
+  return worked.filter((m) => m.activation >= Math.min(4, top)).map((m) => m.muscle);
 }

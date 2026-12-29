@@ -18,18 +18,18 @@ bun run check      # types, tests and build
 
 ## Files
 
-| Folder | What it is |
-| --- | --- |
-| `apps/web/` | The app. `src/features/` has one folder per feature, with its screen, rules, tests and styles |
-| `apps/server/` | The server, which makes programs by asking Claude. `scripts/` tries the prompts out |
+| Folder           | What it is                                                                                      |
+| ---------------- | ----------------------------------------------------------------------------------------------- |
+| `apps/web/`      | The app. `src/features/` has one folder per feature, with its screen, rules, tests and styles   |
+| `apps/server/`   | The server, which makes programs by asking Claude. `scripts/` tries the prompts out             |
 | `packages/core/` | What both use: data types, the exercises, limits, and what the app and server say to each other |
-| `infra/` | What's in Google Cloud, as Terraform |
-| `test/` | Checks that the parts keep to the rules in `docs/architecture.md` |
-| `docs/` | Design notes and plans; start with `architecture.md` |
+| `infra/`         | What's in Google Cloud, as Terraform                                                            |
+| `test/`          | Checks that the parts keep to the rules in `docs/architecture.md`                               |
+| `docs/`          | Design notes and plans; start with `architecture.md`                                            |
 
 ## Releases and GitHub Pages
 
-Work goes to `dev`; merging `dev` into `main` releases. The release workflow type checks, tests, builds with the next version number and deploys `apps/web/dist/` to GitHub Pages (Settings → Pages → Source: *GitHub Actions*). See `CLAUDE.md` for how version numbers are chosen.
+Work goes to `dev`; merging `dev` into `main` releases. The release workflow type checks, tests, builds with the next version number and deploys `apps/web/dist/` to GitHub Pages (Settings → Pages → Source: _GitHub Actions_). See `CLAUDE.md` for how version numbers are chosen.
 
 GitHub Pages on a private repo needs a paid GitHub plan. On the free plan, make the repo public. The repo holds no workout data: that stays on your phone.
 

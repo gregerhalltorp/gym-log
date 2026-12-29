@@ -1,12 +1,21 @@
 // The contract between the shell (src/main.tsx, src/App.tsx, src/routes.tsx) and the slices.
 // See docs/architecture.md.
 
-import type { Component } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import type { Data } from '@trana/core/types';
+import type { Component } from 'solid-js';
 
 /** The views the shell can show. 'program' means whichever of programs/exercises was used last. */
-export type View = 'train' | 'history' | 'program' | 'programs' | 'exercises' | 'limits' | 'suggest' | 'change' | 'app';
+export type View =
+  | 'train'
+  | 'history'
+  | 'program'
+  | 'programs'
+  | 'exercises'
+  | 'limits'
+  | 'suggest'
+  | 'change'
+  | 'app';
 
 /** Params a view can be opened with. Train takes the session to open (from History), 'change' the program. */
 export interface ViewParams {

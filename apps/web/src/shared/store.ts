@@ -1,7 +1,7 @@
 // Reading and writing the log in this device's local storage.
 
-import { SCHEMA } from '@trana/core/data';
 import { applyCatalogue, newData } from '@trana/core/catalogue';
+import { SCHEMA } from '@trana/core/data';
 import type { Data } from '@trana/core/types';
 
 export const KEY = 'gymlog';

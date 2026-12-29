@@ -1,14 +1,15 @@
 // Component tests for the Programs screen, in happy-dom (see test/solid-setup.ts).
 
-import { test, describe, expect, beforeEach } from 'bun:test';
-import { flush } from 'solid-js';
-import { render, type JSX } from '@solidjs/web';
+import { beforeEach, describe, expect, test } from 'bun:test';
+import { type JSX, render } from '@solidjs/web';
 import { exampleData } from '@trana/core/testing';
+import { flush } from 'solid-js';
+import { type FakeContext, fakeContext } from '../../../../test/fake-context';
+import { type Screen, screen } from '../../../../test/screen';
 import { create } from '../Programs';
-import { screen, type Screen } from '../../../../test/screen';
-import { fakeContext, type FakeContext } from '../../../../test/fake-context';
 
-let fake: FakeContext, view: Screen | undefined;
+let fake: FakeContext;
+let view: Screen | undefined;
 const data = () => fake.ctx.data();
 
 beforeEach(() => {
@@ -16,8 +17,20 @@ beforeEach(() => {
   document.body.innerHTML = '';
   const initial = exampleData();
   initial.sessions['2026-12-01_squat-focus'] = {
-    id: '2026-12-01_squat-focus', date: '2026-12-01', program: 'squat-focus', programName: 'Squat focus',
-    entries: [{ slot: 's1', exercise: 'hack-squat', name: 'Hack squat', note: '', skipped: false, sets: [{ w: 30, r: 8 }] }],
+    id: '2026-12-01_squat-focus',
+    date: '2026-12-01',
+    program: 'squat-focus',
+    programName: 'Squat focus',
+    entries: [
+      {
+        slot: 's1',
+        exercise: 'hack-squat',
+        name: 'Hack squat',
+        note: '',
+        skipped: false,
+        sets: [{ w: 30, r: 8 }],
+      },
+    ],
   };
   fake = fakeContext(initial);
   view = screen(create(fake.ctx));
@@ -27,17 +40,23 @@ beforeEach(() => {
 
 const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
 const all = (sel: string) => [...document.querySelectorAll<HTMLElement>(sel)];
-const tabs = () => all('#prpick [data-p]').map(b => b.textContent);
-const pressed = () => all('#prpick [aria-pressed="true"]').map(b => b.dataset.p);
-const exercises = () => all('#predit .pex .slotex b').map(b => b.textContent);
+const tabs = () => all('#prpick [data-p]').map((b) => b.textContent);
+const pressed = () => all('#prpick [aria-pressed="true"]').map((b) => b.dataset.p);
+const exercises = () => all('#predit .pex .slotex b').map((b) => b.textContent);
 /** Change a slot's exercise through the list. */
 function pick(slot: string, exercise: string): void {
-  all('#predit .pex').find(p => p.querySelector(`#pn-${slot}`))!.querySelector<HTMLElement>('[data-a="pick"]')!.click();
+  all('#predit .pex')
+    .find((p) => p.querySelector(`#pn-${slot}`))!
+    .querySelector<HTMLElement>('[data-a="pick"]')!
+    .click();
   flush();
   click(`.flist [data-x="${exercise}"]`);
 }
 const status = () => $('#prstat').textContent;
-function click(sel: string): void { $(sel).click(); flush(); }
+function click(sel: string): void {
+  $(sel).click();
+  flush();
+}
 function type(sel: string, text: string): void {
   const el = $<HTMLInputElement>(sel);
   el.value = text;
@@ -87,7 +106,14 @@ describe('Programs screen', () => {
     click('.flist [data-x="push-ups"]'); // the list opens by itself for a new slot
     expect(exercises().at(-1)).toBe('Push-ups');
     click('#prsave');
-    expect(data().programs['squat-focus']!.slots.map(s => s.id)).toEqual(['s1', 's3', 's4', 's5', 's6', 's2']);
+    expect(data().programs['squat-focus']!.slots.map((s) => s.id)).toEqual([
+      's1',
+      's3',
+      's4',
+      's5',
+      's6',
+      's2',
+    ]);
   });
 
   test('a new program is picked and can be named', () => {
@@ -99,7 +125,7 @@ describe('Programs screen', () => {
   });
 
   test('Save and Discard can only be used when there’s something to save', () => {
-    const off = () => ['#prsave', '#prundo'].map(b => $<HTMLButtonElement>(b).disabled);
+    const off = () => ['#prsave', '#prundo'].map((b) => $<HTMLButtonElement>(b).disabled);
     expect(off()).toEqual([true, true]);
     type('#prname', 'Legs');
     expect(off()).toEqual([false, false]);
@@ -108,7 +134,7 @@ describe('Programs screen', () => {
     type('#prname', 'Legs');
     click('#prpick [data-p="hinge-focus"]'); // another program: nothing to save there
     expect(off()).toEqual([true, true]);
-    expect(all('#prpick [data-unsaved]').map(b => b.dataset.p)).toEqual(['squat-focus']);
+    expect(all('#prpick [data-unsaved]').map((b) => b.dataset.p)).toEqual(['squat-focus']);
     click('#prpick [data-p="squat-focus"]');
     click('#prsave');
     expect([off(), status()]).toEqual([[true, true], 'Saved']);
@@ -116,10 +142,13 @@ describe('Programs screen', () => {
 
   /** Tap the button in the last notice. */
   function tapNotice(): void {
-    const root = document.body.appendChild(document.createElement('div')), stop = render(() => fake.toasts.at(-1) as JSX.Element, root);
+    const root = document.body.appendChild(document.createElement('div'));
+    const stop = render(() => fake.toasts.at(-1) as JSX.Element, root);
     flush();
     root.querySelector('button')!.click();
-    flush(); stop(); root.remove();
+    flush();
+    stop();
+    root.remove();
   }
 
   test('a program with history is archived, at once; restored or undone', () => {
@@ -144,13 +173,21 @@ describe('Programs screen', () => {
     expect(tabs()).toEqual(['Squat focus', 'Strength and carries']);
     tapNotice();
     expect(data().programs['hinge-focus']!.name).toBe('Hinge focus');
-    expect([pressed(), $<HTMLInputElement>('#prname').value, status()]).toEqual([['hinge-focus'], 'Hinge', 'Unsaved changes']);
+    expect([pressed(), $<HTMLInputElement>('#prname').value, status()]).toEqual([
+      ['hinge-focus'],
+      'Hinge',
+      'Unsaved changes',
+    ]);
   });
 
   test('archived programs are folded away', () => {
     view!.hide();
-    fake.ctx.update(d => { d.programs['squat-focus']!.archived = true; d.programs['hinge-focus']!.archived = true; });
-    view!.show(); flush();
+    fake.ctx.update((d) => {
+      d.programs['squat-focus']!.archived = true;
+      d.programs['hinge-focus']!.archived = true;
+    });
+    view!.show();
+    flush();
     expect(tabs()).toEqual(['Strength and carries']);
     expect($('#prpick [data-a="archived"]').textContent).toBe('Archived (2)');
     click('#prpick [data-a="archived"]');
@@ -165,7 +202,8 @@ describe('Programs screen', () => {
     view!.hide();
     tapNotice();
     expect(data().programs['squat-focus']!.name).toBe('Legs');
-    view!.show(); view!.hide();
+    view!.show();
+    view!.hide();
     expect(fake.toasts.length).toBe(1);
   });
 
@@ -176,13 +214,17 @@ describe('Programs screen', () => {
     expect(quads()).toBe('Quads: 6,4 hard sets · Hack squat 4, Walking lunges 2,4');
     type('#ps-s1', '1');
     expect(quads()).toBe('Quads: 3,4 hard sets · Walking lunges 2,4, Hack squat 1');
-    expect(document.querySelector('#prmuscles [data-muscle="quads"]')!.classList.contains('m3')).toBe(true);
+    expect(
+      document.querySelector('#prmuscles [data-muscle="quads"]')!.classList.contains('m3'),
+    ).toBe(true);
     click('#predit [data-a="muscles"]');
     expect($('#prmuscles')).toBeNull();
   });
 
   test('a planned exercise to avoid is marked, with a swap that fits', () => {
-    fake.ctx.update(d => { d.exercises['hack-squat']!.feels = 'hurts'; });
+    fake.ctx.update((d) => {
+      d.exercises['hack-squat']!.feels = 'hurts';
+    });
     const slot = () => all('#predit .pex')[0]!;
     expect(slot().querySelector('.warn')!.textContent).toBe('Avoid: you’ve marked it as hurting');
     expect(slot().querySelector('[data-a="swap"]')!.textContent).toBe('Swap to Leg press');
@@ -195,7 +237,13 @@ describe('Programs screen', () => {
   test('unsaved changes survive leaving and coming back; new exercises show up', () => {
     type('#prname', 'Legs');
     view!.hide(); // to another tab…
-    fake.ctx.update(d => { d.exercises['belt-squat'] = { ...d.exercises['plank']!, id: 'belt-squat', name: 'Belt squat' }; });
+    fake.ctx.update((d) => {
+      d.exercises['belt-squat'] = {
+        ...d.exercises['plank']!,
+        id: 'belt-squat',
+        name: 'Belt squat',
+      };
+    });
     view!.show(); // …and back
     expect($<HTMLInputElement>('#prname').value).toBe('Legs');
     click('#predit [data-a="newslot"]');
@@ -207,11 +255,12 @@ describe('programs that change elsewhere while there are unsaved changes here', 
   test('are shown, and saving doesn’t remove them', () => {
     type('#prname', 'Legs');
     view!.hide();
-    fake.ctx.update(d => {
+    fake.ctx.update((d) => {
       for (const p of Object.values(d.programs)) p.archived = true;
       d.programs['upper'] = { id: 'upper', name: 'Upper', order: 9, archived: false, slots: [] };
     });
-    view!.show(); flush();
+    view!.show();
+    flush();
     expect(tabs()).toEqual(['Legs (archived)', 'Upper']);
     click('#prpick [data-p="squat-focus"]');
     click('#prsave');
@@ -223,13 +272,19 @@ describe('programs that change elsewhere while there are unsaved changes here', 
 describe('after a change that was asked for', () => {
   beforeEach(() => {
     view!.hide();
-    fake.ctx.update(d => {
+    fake.ctx.update((d) => {
       const p = d.programs['squat-focus']!;
-      p.previous = { name: p.name, slots: p.slots.map(s => ({ ...s })), wish: 'shorter', at: Date.UTC(2026, 11, 28, 12) };
+      p.previous = {
+        name: p.name,
+        slots: p.slots.map((s) => ({ ...s })),
+        wish: 'shorter',
+        at: Date.UTC(2026, 11, 28, 12),
+      };
       p.name = 'Short squats';
       p.slots = p.slots.slice(0, 3);
     });
-    view!.show(); flush();
+    view!.show();
+    flush();
   });
   test('it can go back to how it was, saved at once', () => {
     expect($('#prprev').textContent).toContain('28 Dec: “shorter”');
@@ -245,7 +300,11 @@ describe('after a change that was asked for', () => {
     click('#prsave');
     expect(data().programs['squat-focus']!.previous!.name).toBe('Squat focus');
     click('[data-a="keep"]');
-    expect([data().programs['squat-focus']!.name, 'previous' in data().programs['squat-focus']!, !!$('#prprev')]).toEqual(['Quick squats', false, false]);
+    expect([
+      data().programs['squat-focus']!.name,
+      'previous' in data().programs['squat-focus']!,
+      !!$('#prprev'),
+    ]).toEqual(['Quick squats', false, false]);
   });
   test('asking for a change is for the program on screen', () => {
     click('#prpick [data-p="hinge-focus"]');

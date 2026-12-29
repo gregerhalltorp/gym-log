@@ -1,29 +1,68 @@
-import { test, expect, afterEach } from 'bun:test';
-import { createSignal, flush } from 'solid-js';
+import { afterEach, expect, test } from 'bun:test';
+import type { Account } from '@features/account';
 import { exampleData, upperLower } from '@trana/core/testing';
+import { createSignal, flush } from 'solid-js';
 import { fakeContext } from '../../../../test/fake-context';
-import { screen, type Screen } from '../../../../test/screen';
+import { type Screen, screen } from '../../../../test/screen';
 import { askForPrograms } from '../asking';
 import { createParts } from '../parts';
 import { createSuggest } from '../Suggest';
-import type { Account } from '@features/account';
 
 let view: Screen;
-afterEach(() => { view.hide(); document.body.innerHTML = ''; });
+afterEach(() => {
+  view.hide();
+  document.body.innerHTML = '';
+});
 const $ = (sel: string) => document.querySelector<HTMLElement>(sel);
-const click = (sel: string) => { $(sel)!.click(); flush(); };
-const settle = async () => { for (let i = 0; i < 4; i++) { await Bun.sleep(1); flush(); } };
+const click = (sel: string) => {
+  $(sel)!.click();
+  flush();
+};
+const settle = async () => {
+  for (let i = 0; i < 4; i++) {
+    await Bun.sleep(1);
+    flush();
+  }
+};
 
 function setUp(loggedIn = true) {
   window.scrollTo = () => {};
-  const [email, setEmail] = createSignal<string | null>(loggedIn ? 'me@example.com' : null), bodies: any[] = [], went: string[] = [], fake = fakeContext(exampleData());
+  const [email, setEmail] = createSignal<string | null>(loggedIn ? 'me@example.com' : null);
+  const bodies: any[] = [];
+  const went: string[] = [];
+  const fake = fakeContext(exampleData());
   let stored = '';
   const asking = askForPrograms({
-    storage: { getItem: () => stored, setItem: (_, v) => { stored = v; } }, person: () => ({ catalogue: 2, exercises: [], removed: [], limits: [] }),
-    async send(_, body) { bodies.push(body); return { status: 200, answer: { status: 'done', kind: 'programs', answer: { ...upperLower(), summary: 'Four days.', missing: ['No muscle-ups.'] }, warnings: [] } }; },
-    now: Date.now, newId: () => `q${bodies.length}`, wait: async () => {}, onAnswer: () => {},
+    storage: {
+      getItem: () => stored,
+      setItem: (_, v) => {
+        stored = v;
+      },
+    },
+    person: () => ({ catalogue: 2, exercises: [], removed: [], limits: [] }),
+    async send(_, body) {
+      bodies.push(body);
+      return {
+        status: 200,
+        answer: {
+          status: 'done',
+          kind: 'programs',
+          answer: { ...upperLower(), summary: 'Four days.', missing: ['No muscle-ups.'] },
+          warnings: [],
+        },
+      };
+    },
+    now: Date.now,
+    newId: () => `q${bodies.length}`,
+    wait: async () => {},
+    onAnswer: () => {},
   });
-  const account = { email, busy: createSignal(false)[0], problem: createSignal('')[0], logIn: (back: string) => went.push(back) } as unknown as Account;
+  const account = {
+    email,
+    busy: createSignal(false)[0],
+    problem: createSignal('')[0],
+    logIn: (back: string) => went.push(back),
+  } as unknown as Account;
   view = screen(createSuggest(createParts(fake.ctx, { account, asking })));
   view.show();
   return { fake, bodies, went, setEmail, stored: () => stored };
@@ -42,7 +81,8 @@ test('from the form to programs of your own', async () => {
   click('#sno');
   expect($('#sform')).not.toBeNull();
   expect(bodies).toEqual([]);
-  click('#ssubmit'); click('#syes');
+  click('#ssubmit');
+  click('#syes');
   expect(fake.ctx.data().settings.privacy!.version).toBe(1);
   await settle();
   expect(bodies[0].request).toMatchObject({ days: 4, goal: 'muscle' });
@@ -52,8 +92,13 @@ test('from the form to programs of your own', async () => {
   expect($('.sprog li')!.textContent).toContain('Bench press');
   click('#suse');
   const programs = Object.values(fake.ctx.data().programs);
-  expect(programs.filter(p => !p.archived).map(p => p.name)).toEqual(['Upper 1', 'Lower 1', 'Upper 2', 'Lower 2']);
-  expect(programs.filter(p => p.archived).length).toBe(3);
+  expect(programs.filter((p) => !p.archived).map((p) => p.name)).toEqual([
+    'Upper 1',
+    'Lower 1',
+    'Upper 2',
+    'Lower 2',
+  ]);
+  expect(programs.filter((p) => p.archived).length).toBe(3);
   expect(fake.went.at(-1)![0]).toBe('train');
   await settle();
   expect($('#sform')).not.toBeNull();
@@ -61,17 +106,22 @@ test('from the form to programs of your own', async () => {
 
 test('keeping the old programs; trying again; discarding', async () => {
   const { fake, bodies } = setUp();
-  click('#ssubmit'); click('#syes');
+  click('#ssubmit');
+  click('#syes');
   await settle();
   const box = $('#scomment') as HTMLTextAreaElement;
-  box.value = 'No dips'; box.dispatchEvent(new Event('input', { bubbles: true })); flush();
+  box.value = 'No dips';
+  box.dispatchEvent(new Event('input', { bubbles: true }));
+  flush();
   click('#sagain');
   await settle();
   expect(bodies[1].request.again.comment).toBe('No dips');
   const keep = $('#skeep') as HTMLInputElement;
-  keep.checked = true; keep.dispatchEvent(new Event('change', { bubbles: true })); flush();
+  keep.checked = true;
+  keep.dispatchEvent(new Event('change', { bubbles: true }));
+  flush();
   click('#suse');
-  expect(Object.values(fake.ctx.data().programs).filter(p => !p.archived).length).toBe(7);
+  expect(Object.values(fake.ctx.data().programs).filter((p) => !p.archived).length).toBe(7);
   await settle();
   click('#ssubmit'); // yes was said before
   await settle();

@@ -20,30 +20,30 @@ Three full-body days that you can do in any order. One leans on squats and bench
 
 ### Squat and bench (about 44 min with warm-up)
 
-| Exercise | Sets | Rest | Why |
-|---|---|---|---|
-| Goblet squat | 3 × 8–12 | 90 s | A big squat to start while you are fresh. |
-| Dumbbell bench press | 3 × 8–12 | 90 s | Main chest lift, also works triceps and shoulders. |
-| Dumbbell row | 3 × 10–12 per side | 60 s | Pulls to balance the pressing and train back and biceps. |
-| Crunches | 4 × 12–15 | 30 s | Direct work for the abs. |
+| Exercise             | Sets               | Rest | Why                                                      |
+| -------------------- | ------------------ | ---- | -------------------------------------------------------- |
+| Goblet squat         | 3 × 8–12           | 90 s | A big squat to start while you are fresh.                |
+| Dumbbell bench press | 3 × 8–12           | 90 s | Main chest lift, also works triceps and shoulders.       |
+| Dumbbell row         | 3 × 10–12 per side | 60 s | Pulls to balance the pressing and train back and biceps. |
+| Crunches             | 4 × 12–15          | 30 s | Direct work for the abs.                                 |
 
 ### Hinge and shoulders (about 44 min with warm-up)
 
-| Exercise | Sets | Rest | Why |
-|---|---|---|---|
-| Dumbbell Romanian deadlift | 4 × 8–10 | 90 s | Heavy hinge for hamstrings and glutes. |
-| Dumbbell shoulder press | 4 × 8–10 | 90 s | Main overhead press for shoulders and triceps. |
-| Chest-supported dumbbell row | 3 × 10–12 | 60 s | Strict row for upper back and lats. |
-| Dumbbell curl | 3 × 10–12 | 60 s | Extra work for the biceps. |
+| Exercise                     | Sets      | Rest | Why                                            |
+| ---------------------------- | --------- | ---- | ---------------------------------------------- |
+| Dumbbell Romanian deadlift   | 4 × 8–10  | 90 s | Heavy hinge for hamstrings and glutes.         |
+| Dumbbell shoulder press      | 4 × 8–10  | 90 s | Main overhead press for shoulders and triceps. |
+| Chest-supported dumbbell row | 3 × 10–12 | 60 s | Strict row for upper back and lats.            |
+| Dumbbell curl                | 3 × 10–12 | 60 s | Extra work for the biceps.                     |
 
 ### Lunge and incline (about 45 min with warm-up)
 
-| Exercise | Sets | Rest | Why |
-|---|---|---|---|
-| Bulgarian split squat | 3 × 8–10 per leg | 90 s | Single-leg lift for quads and glutes. |
-| Incline dumbbell press | 3 × 8–12 | 90 s | Upper chest and front shoulder press. |
-| Dumbbell row | 3 × 8–10 per side | 60 s | More back work with a heavier, lower-rep row. |
-| Single-leg glute bridge | 3 × 8–10 per leg | 45 s | Extra glute and hamstring work. |
+| Exercise                | Sets              | Rest | Why                                           |
+| ----------------------- | ----------------- | ---- | --------------------------------------------- |
+| Bulgarian split squat   | 3 × 8–10 per leg  | 90 s | Single-leg lift for quads and glutes.         |
+| Incline dumbbell press  | 3 × 8–12          | 90 s | Upper chest and front shoulder press.         |
+| Dumbbell row            | 3 × 8–10 per side | 60 s | More back work with a heavier, lower-rep row. |
+| Single-leg glute bridge | 3 × 8–10 per leg  | 45 s | Extra glute and hamstring work.               |
 
 ## Hard sets in the week
 

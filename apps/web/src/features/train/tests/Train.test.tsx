@@ -1,19 +1,20 @@
 // Component tests for the Train screen, in happy-dom (see test/solid-setup.ts).
 // The screen is shown with a fake shell; data is the example programs plus made-up sessions.
 
-import { test, describe, expect, beforeEach, afterEach, setSystemTime } from 'bun:test';
-import { flush } from 'solid-js';
-import { exampleData } from '@trana/core/testing';
+import { afterEach, beforeEach, describe, expect, setSystemTime, test } from 'bun:test';
+import type { Slice } from '@shared/context';
 import { sessionId } from '@trana/core/data';
 import { today } from '@trana/core/format';
+import { exampleData } from '@trana/core/testing';
 import type { Data } from '@trana/core/types';
-import { createSignal } from 'solid-js';
-import type { Slice } from '@shared/context';
+import { createSignal, flush } from 'solid-js';
+import { type FakeContext, fakeContext } from '../../../../test/fake-context';
+import { type Screen, screen } from '../../../../test/screen';
 import { create, type TrainProps } from '../Train';
-import { screen, type Screen } from '../../../../test/screen';
-import { fakeContext, type FakeContext } from '../../../../test/fake-context';
 
-let fake: FakeContext, view: Screen | undefined, train: Slice<TrainProps>;
+let fake: FakeContext;
+let view: Screen | undefined;
+let train: Slice<TrainProps>;
 /** The route params Train is shown with (#/train/:program/:date). */
 const [params, setParams] = createSignal<TrainProps['params']>({});
 const data = () => fake.ctx.data();
@@ -33,7 +34,10 @@ async function setUp(prepare: (d: Data) => void = () => {}, canSave = true): Pro
 
 const $ = <T extends Element = HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
 const all = (sel: string) => [...document.querySelectorAll<HTMLElement>(sel)];
-const pressed = () => all('.prog').filter(b => b.getAttribute('aria-pressed') === 'true').map(b => b.querySelector('b')!.textContent);
+const pressed = () =>
+  all('.prog')
+    .filter((b) => b.getAttribute('aria-pressed') === 'true')
+    .map((b) => b.querySelector('b')!.textContent);
 function type(sel: string, text: string): void {
   const el = $<HTMLInputElement>(sel);
   el.value = text;
@@ -41,17 +45,28 @@ function type(sel: string, text: string): void {
   flush();
 }
 /** Let a URL change be handled (it runs as its own task, like a tap). */
-async function settle(): Promise<void> { flush(); await Promise.resolve(); flush(); }
-function click(sel: string): void { $<HTMLButtonElement>(sel).click(); flush(); }
+async function settle(): Promise<void> {
+  flush();
+  await Promise.resolve();
+  flush();
+}
+function click(sel: string): void {
+  $<HTMLButtonElement>(sel).click();
+  flush();
+}
 
 describe('Train screen', () => {
   beforeEach(() => setUp());
 
   test('opens the program up next, marked, with a card per exercise', () => {
-    expect(all('.prog').map(b => b.querySelector('b')!.textContent)).toEqual(['Squat focus', 'Hinge focus', 'Strength and carries']);
+    expect(all('.prog').map((b) => b.querySelector('b')!.textContent)).toEqual([
+      'Squat focus',
+      'Hinge focus',
+      'Strength and carries',
+    ]);
     expect(pressed()).toEqual(['Squat focus']);
     expect($('.prog .nx').textContent).toBe('Up next');
-    expect(all('.card h3').map(h => h.textContent)).toContain('Hack squat');
+    expect(all('.card h3').map((h) => h.textContent)).toContain('Hack squat');
     expect($<HTMLInputElement>('#date').value).toBe(today());
   });
 
@@ -93,8 +108,10 @@ describe('Train screen', () => {
   });
 
   test('follows the data: a renamed program and the first save show at once', () => {
-    fake.ctx.update(d => { d.programs['hinge-focus']!.name = 'Hinge day'; });
-    expect(all('.prog b').map(b => b.textContent)).toContain('Hinge day');
+    fake.ctx.update((d) => {
+      d.programs['hinge-focus']!.name = 'Hinge day';
+    });
+    expect(all('.prog b').map((b) => b.textContent)).toContain('Hinge day');
     expect($('.prog[data-p="squat-focus"] .nx')).not.toBeNull();
     type('#w-0-0', '20');
     train.leave!();
@@ -111,13 +128,30 @@ describe('Train screen', () => {
 });
 
 describe('Train screen with history', () => {
-  beforeEach(() => setUp(d => {
-    d.sessions['2026-12-01_squat-focus'] = {
-      id: '2026-12-01_squat-focus', date: '2026-12-01', program: 'squat-focus', programName: 'Squat focus', updated: 1,
-      entries: [{ slot: 's1', exercise: 'hack-squat', name: 'Hack squat', note: 'Djupare', skipped: false,
-        sets: [{ w: 30, r: 8 }, { w: 32.5, r: 8 }] }],
-    };
-  }));
+  beforeEach(() =>
+    setUp((d) => {
+      d.sessions['2026-12-01_squat-focus'] = {
+        id: '2026-12-01_squat-focus',
+        date: '2026-12-01',
+        program: 'squat-focus',
+        programName: 'Squat focus',
+        updated: 1,
+        entries: [
+          {
+            slot: 's1',
+            exercise: 'hack-squat',
+            name: 'Hack squat',
+            note: 'Djupare',
+            skipped: false,
+            sets: [
+              { w: 30, r: 8 },
+              { w: 32.5, r: 8 },
+            ],
+          },
+        ],
+      };
+    }),
+  );
 
   test('the program done least recently is up next', () => {
     expect(pressed()).toEqual(['Hinge focus']);
@@ -129,7 +163,9 @@ describe('Train screen with history', () => {
     expect($<HTMLInputElement>('#w-0-0').placeholder).toBe('30');
     type('#w-0-1', '35');
     click('.card[data-e="0"] [data-a="copy"]');
-    const ws = all('.card[data-e="0"] .set input[id^="w-"]').map(i => (i as HTMLInputElement).value);
+    const ws = all('.card[data-e="0"] .set input[id^="w-"]').map(
+      (i) => (i as HTMLInputElement).value,
+    );
     expect(ws).toEqual(['30', '35', '32,5', '32,5']);
   });
 
@@ -150,8 +186,13 @@ describe('Train left open overnight', () => {
     document.dispatchEvent(new Event('visibilitychange'));
     await settle();
   }
-  beforeEach(async () => { setSystemTime(new Date(2026, 11, 22, 18)); await setUp(); });
-  afterEach(() => { setSystemTime(); });
+  beforeEach(async () => {
+    setSystemTime(new Date(2026, 11, 22, 18));
+    await setUp();
+  });
+  afterEach(() => {
+    setSystemTime();
+  });
 
   test('moves to today and the program up next; yesterday’s sets stay on yesterday', async () => {
     type('#w-0-0', '40');
@@ -278,14 +319,15 @@ describe('finishing, and a second session', () => {
     type('#w-0-0', '60');
     train.leave!();
     const saved = JSON.parse(JSON.stringify(data())) as Data;
-    await setUp(d => Object.assign(d, saved));
+    await setUp((d) => Object.assign(d, saved));
     expect(pressed()).toEqual(['Hinge focus']);
     expect($<HTMLInputElement>('#w-0-0').value).toBe('60');
   });
 });
 
 describe('saving and weights', () => {
-  const weights = () => all('.card[data-e="0"] .set input[id^="w-"]').map(i => (i as HTMLInputElement).value);
+  const weights = () =>
+    all('.card[data-e="0"] .set input[id^="w-"]').map((i) => (i as HTMLInputElement).value);
   /** Type in a field the way a person does: tap it, type, leave it. */
   function enter(sel: string, text: string): void {
     $(sel).dispatchEvent(new Event('focus'));
@@ -313,7 +355,7 @@ describe('saving and weights', () => {
     train.leave!();
     flush();
     expect($('#saved').textContent).toBe('Saved');
-    await new Promise(r => setTimeout(r, 1600));
+    await new Promise((r) => setTimeout(r, 1600));
     flush();
     expect($('#saved').textContent).toBe('');
   });
@@ -341,8 +383,9 @@ describe('saving and weights', () => {
 describe('long lists of alternatives', () => {
   test('show the closest eight first, and the rest on request', async () => {
     await setUp();
-    const card = all('.card').find(c => c.querySelector('h3')!.textContent === 'Bench press')!, select = card.querySelector('select')!;
-    const values = () => [...select.options].map(o => o.value);
+    const card = all('.card').find((c) => c.querySelector('h3')!.textContent === 'Bench press')!;
+    const select = card.querySelector('select')!;
+    const values = () => [...select.options].map((o) => o.value);
     expect(values().length).toBe(10); // planned, eight closest, "Show all"
     expect(values().at(-1)).toBe('all');
     select.value = 'all';
@@ -356,19 +399,29 @@ describe('long lists of alternatives', () => {
 
 describe('limits in Train', () => {
   test('"This hurt" marks the exercise at once; Undo puts back what it was', async () => {
-    await setUp(d => { d.exercises['hack-squat']!.feels = 'works'; });
+    await setUp((d) => {
+      d.exercises['hack-squat']!.feels = 'works';
+    });
     click('.card[data-e="0"] [data-a="hurt"]');
     expect(data().exercises['hack-squat']!.feels).toBe('hurts');
-    expect($('.card[data-e="0"] .warn').textContent).toContain('Avoid: you’ve marked it as hurting');
+    expect($('.card[data-e="0"] .warn').textContent).toContain(
+      'Avoid: you’ve marked it as hurting',
+    );
     click('.card[data-e="0"] [data-a="unhurt"]');
     expect(data().exercises['hack-squat']!.feels).toBe('works');
     expect(document.querySelector('.card[data-e="0"] .warn')).toBeNull();
   });
   test('limits mark the card and leave exercises to avoid out of the alternatives', async () => {
-    await setUp(d => { d.limits = [{ on: { joint: 'knee' }, level: 'careful', note: 'after warming up' }]; });
-    expect($('.card[data-e="0"] .warn').textContent).toBe('Careful: strain on the knee (after warming up)');
+    await setUp((d) => {
+      d.limits = [{ on: { joint: 'knee' }, level: 'careful', note: 'after warming up' }];
+    });
+    expect($('.card[data-e="0"] .warn').textContent).toBe(
+      'Careful: strain on the knee (after warming up)',
+    );
     expect($('#x-0').textContent).toContain('Smith machine squat · careful');
-    fake.ctx.update(d => { d.limits![0]!.level = 'avoid'; });
+    fake.ctx.update((d) => {
+      d.limits![0]!.level = 'avoid';
+    });
     expect($('#x-0').textContent).not.toContain('Smith machine squat'); // strains the knee most: left out
     expect($('#x-0').textContent).toContain('Leg press · careful'); // moderately: there to try
   });
@@ -376,10 +429,29 @@ describe('limits in Train', () => {
 
 describe('progress', () => {
   test('opens from the card; tapping a session shows what was done', async () => {
-    await setUp(d => {
-      for (const [date, w] of [['2026-12-01', 40], ['2026-12-08', 42.5], ['2026-12-15', 45]] as const) {
+    await setUp((d) => {
+      for (const [date, w] of [
+        ['2026-12-01', 40],
+        ['2026-12-08', 42.5],
+        ['2026-12-15', 45],
+      ] as const) {
         const id = `${date}_squat-focus`;
-        d.sessions[id] = { id, date, program: 'squat-focus', programName: 'Squat focus', entries: [{ slot: 's1', exercise: 'hack-squat', name: 'Hack squat', note: '', skipped: false, sets: [{ w, r: 8 }] }] };
+        d.sessions[id] = {
+          id,
+          date,
+          program: 'squat-focus',
+          programName: 'Squat focus',
+          entries: [
+            {
+              slot: 's1',
+              exercise: 'hack-squat',
+              name: 'Hack squat',
+              note: '',
+              skipped: false,
+              sets: [{ w, r: 8 }],
+            },
+          ],
+        };
       }
     });
     click('.prog[data-p="squat-focus"]');
@@ -388,7 +460,9 @@ describe('progress', () => {
     click(`${card} [data-a="progress"]`);
     expect($(`${card} .phead`).textContent).toContain('Best 45 · +5 kg since 1 Dec');
     expect($(`${card} .pdetail`).textContent).toBe('15 Dec 45 kg × 8');
-    $(`${card} [data-s="2026-12-08_squat-focus"]`).dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    $(`${card} [data-s="2026-12-08_squat-focus"]`).dispatchEvent(
+      new MouseEvent('click', { bubbles: true }),
+    );
     flush();
     expect($(`${card} .pdetail`).textContent).toBe('8 Dec 42,5 kg × 8');
   });

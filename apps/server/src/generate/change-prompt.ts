@@ -3,8 +3,8 @@
 import { nice } from '@trana/core/format';
 import { verdict, verdictText } from '@trana/core/limits';
 import { muscleLoads, plannedWork } from '@trana/core/muscle-load';
+import { type ChangeAnswer, type ChangeRequest, wholeMinutes } from '@trana/core/programs';
 import type { Data, Program } from '@trana/core/types';
-import { wholeMinutes, type ChangeAnswer, type ChangeRequest } from '@trana/core/programs';
 import { week } from './change-check';
 import type { Offer } from './offer';
 import { AMOUNTS, exerciseLine, form, isRecord, TIME, WORDS } from './prompt';
@@ -37,26 +37,49 @@ Resting 0 seconds means going straight into the next exercise. If you split up s
 If the wish has nothing to do with their training, make no changes and say so in "missing".`;
 
 function programLines(data: Pick<Data, 'exercises' | 'limits'>, p: Program, own: boolean): string {
-  return p.slots.map(s => {
-    const x = data.exercises[s.exercise], unsuited = x ? verdict(x, data.limits) : null;
-    return [...(own ? [s.id] : []), s.exercise, `${s.sets} × ${s.reps}`, `rest: ${s.rest || 'none'}`,
-      ...(own && s.hint ? [`note: ${s.hint}`] : []), ...(own && unsuited?.level === 'avoid' ? [`not suitable, ${verdictText(unsuited).toLowerCase()}`] : [])].join(' | ');
-  }).join('\n');
+  return p.slots
+    .map((s) => {
+      const x = data.exercises[s.exercise];
+      const unsuited = x ? verdict(x, data.limits) : null;
+      return [
+        ...(own ? [s.id] : []),
+        s.exercise,
+        `${s.sets} × ${s.reps}`,
+        `rest: ${s.rest || 'none'}`,
+        ...(own && s.hint ? [`note: ${s.hint}`] : []),
+        ...(own && unsuited?.level === 'avoid'
+          ? [`not suitable, ${verdictText(unsuited).toLowerCase()}`]
+          : []),
+      ].join(' | ');
+    })
+    .join('\n');
 }
 
-export function changeMessage(data: Pick<Data, 'exercises' | 'limits' | 'programs'>, request: ChangeRequest, { exercises }: Offer): string {
-  const own = data.programs[request.program]!, all = week(data), others = all.filter(p => p.id !== own.id);
-  const { muscles } = muscleLoads(data, plannedWork(data, all.flatMap(p => p.slots)));
+export function changeMessage(
+  data: Pick<Data, 'exercises' | 'limits' | 'programs'>,
+  request: ChangeRequest,
+  { exercises }: Offer,
+): string {
+  const own = data.programs[request.program]!;
+  const all = week(data);
+  const others = all.filter((p) => p.id !== own.id);
+  const { muscles } = muscleLoads(
+    data,
+    plannedWork(
+      data,
+      all.flatMap((p) => p.slots),
+    ),
+  );
   return `<program_to_change name="${own.name}" minutes="about ${wholeMinutes(data, own)} with warm-up">
 slot | exercise | sets × amount | rest
 ${programLines(data, own, true)}
 </program_to_change>
 
 <rest_of_the_week>
-${others.map(p => `${p.name}:\n${programLines(data, p, false)}`).join('\n\n') || '(no other programs)'}
+${others.map((p) => `${p.name}:\n${programLines(data, p, false)}`).join('\n\n') || '(no other programs)'}
 </rest_of_the_week>
 
-Work per muscle in the whole week now, in hard sets (sets × score ÷ 5): ${muscles.map(m => `${nice(m.muscle)} ${m.score.toFixed(1)}`).join(', ') || 'none'}
+Work per muscle in the whole week now, in hard sets (sets × score ÷ 5): ${muscles.map((m) => `${nice(m.muscle)} ${m.score.toFixed(1)}`).join(', ') || 'none'}
 ${request.minutes ? `Time the program may take: ${request.minutes} minutes with warm-up` : 'Time: no limit given; keep it about as long as it is, unless the wish says otherwise'}
 Equipment: ${request.equipment === 'gym' ? 'a full gym' : request.equipment.map(nice).join(', ') || 'none'}
 
@@ -72,23 +95,54 @@ ${exercises.map(exerciseLine).join('\n')}
 
 /** The answer's form, as a JSON Schema. */
 export function changeSchema(program: Program, offered: Offer): object {
-  const { object, list, text, whole, oneOf } = form, slots = program.slots.map(s => s.id);
+  const { object, list, text, whole, oneOf } = form;
+  const slots = program.slots.map((s) => s.id);
   // Exercises already in the program can keep their place with other sets or reps.
-  const exercises = [...new Set([...offered.exercises.map(o => o.exercise.id), ...program.slots.map(s => s.exercise)])];
+  const exercises = [
+    ...new Set([
+      ...offered.exercises.map((o) => o.exercise.id),
+      ...program.slots.map((s) => s.exercise),
+    ]),
+  ];
   return object({
-    changes: list(object({
-      do: oneOf(['replace', 'add', 'remove', 'move']), slot: oneOf(['', ...slots]), after: oneOf(['', ...slots]),
-      exercise: oneOf(['', ...exercises]), sets: whole, from: whole, to: whole, rest: whole, why: text,
-    })),
-    name: text, summary: text, missing: list(text),
+    changes: list(
+      object({
+        do: oneOf(['replace', 'add', 'remove', 'move']),
+        slot: oneOf(['', ...slots]),
+        after: oneOf(['', ...slots]),
+        exercise: oneOf(['', ...exercises]),
+        sets: whole,
+        from: whole,
+        to: whole,
+        rest: whole,
+        why: text,
+      }),
+    ),
+    name: text,
+    summary: text,
+    missing: list(text),
   });
 }
 
 /** The answer if it has the right form, otherwise null. */
 export function readChanges(raw: unknown): ChangeAnswer | null {
-  const text = (v: unknown) => typeof v === 'string', num = (v: unknown) => typeof v === 'number';
-  if (!isRecord(raw) || !Array.isArray(raw.changes) || !text(raw.name) || !text(raw.summary) || !Array.isArray(raw.missing) || !raw.missing.every(text)) return null;
-  const good = raw.changes.every(c => isRecord(c) && ['replace', 'add', 'remove', 'move'].includes(c.do as string) &&
-    [c.slot, c.after, c.exercise, c.why].every(text) && [c.sets, c.from, c.to, c.rest].every(num));
+  const text = (v: unknown) => typeof v === 'string';
+  const num = (v: unknown) => typeof v === 'number';
+  if (
+    !isRecord(raw) ||
+    !Array.isArray(raw.changes) ||
+    !text(raw.name) ||
+    !text(raw.summary) ||
+    !Array.isArray(raw.missing) ||
+    !raw.missing.every(text)
+  )
+    return null;
+  const good = raw.changes.every(
+    (c) =>
+      isRecord(c) &&
+      ['replace', 'add', 'remove', 'move'].includes(c.do as string) &&
+      [c.slot, c.after, c.exercise, c.why].every(text) &&
+      [c.sets, c.from, c.to, c.rest].every(num),
+  );
   return good ? (raw as unknown as ChangeAnswer) : null;
 }

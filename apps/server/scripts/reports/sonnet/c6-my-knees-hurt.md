@@ -26,14 +26,14 @@ Nothing.
 
 ### Glute strength focus afterwards (about 57 min with warm-up, 59 before)
 
-| Exercise | Sets | Rest | |
-|---|---|---|---|
-| Barbell hip thrust | 4 × 8–10 | 2 min | changed |
-| Bench press | 3 × 8 | 60–90 s |  |
-| Barbell row | 3 × 8–10 | 60–90 s |  |
-| Single-leg Romanian deadlift | 3 × 8–10 per leg | 75 s | changed |
-| Captain's chair knee raises | 3 × 12 | Straight into plank |  |
-| Plank | 3 × 45 s | 60 s after each round |  |
+| Exercise                     | Sets             | Rest                  |         |
+| ---------------------------- | ---------------- | --------------------- | ------- |
+| Barbell hip thrust           | 4 × 8–10         | 2 min                 | changed |
+| Bench press                  | 3 × 8            | 60–90 s               |         |
+| Barbell row                  | 3 × 8–10         | 60–90 s               |         |
+| Single-leg Romanian deadlift | 3 × 8–10 per leg | 75 s                  | changed |
+| Captain's chair knee raises  | 3 × 12           | Straight into plank   |         |
+| Plank                        | 3 × 45 s         | 60 s after each round |         |
 
 ## Checks
 

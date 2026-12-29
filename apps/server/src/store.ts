@@ -4,9 +4,16 @@
 
 import type { Reply } from '@trana/core/programs';
 
-export interface Limits { perPerson: number; everybody: number }
+export interface Limits {
+  perPerson: number;
+  everybody: number;
+}
 /** Tokens, not money: prices change. Per model, since they cost differently. */
-export interface Usage { model: string; input: number; output: number }
+export interface Usage {
+  model: string;
+  input: number;
+  output: number;
+}
 
 export interface Store {
   /**
@@ -14,7 +21,12 @@ export interface Store {
    * how it went. 'too-many-today' or 'busy-today': over a limit, nothing is counted.
    * Has to be done in one step, so two at the same time can't both take the last one.
    */
-  begin(user: string, id: string, limits: Limits, now: number): Promise<'new' | 'too-many-today' | 'busy-today' | Reply>;
+  begin(
+    user: string,
+    id: string,
+    limits: Limits,
+    now: number,
+  ): Promise<'new' | 'too-many-today' | 'busy-today' | Reply>;
   /** Keep how it went. A question that got no answer isn't counted against anyone. */
   finish(user: string, id: string, reply: Reply, now: number): Promise<void>;
   result(user: string, id: string, now: number): Promise<Reply | null>;
@@ -32,12 +44,18 @@ export const dayOf = (now: number): string => new Date(now).toISOString().slice(
 export const monthOf = (now: number): string => dayOf(now).slice(0, 7);
 
 /** A question as it's kept. `day`: the one it was counted on, in case it ends after midnight. */
-export interface Kept { reply: Reply; at: number; day: string }
+export interface Kept {
+  reply: Reply;
+  at: number;
+  day: string;
+}
 
 /** What to say about a kept question now. */
 export function replyNow(kept: Kept | null | undefined, now: number): Reply | null {
   if (!kept || now - kept.at > KEEP) return null;
-  return kept.reply.status === 'working' && now - kept.at > GIVE_UP ? { status: 'failed', reason: 'unavailable' } : kept.reply;
+  return kept.reply.status === 'working' && now - kept.at > GIVE_UP
+    ? { status: 'failed', reason: 'unavailable' }
+    : kept.reply;
 }
 /** Never asked, or no answer last time: asking is a new try. */
 export const isNew = (before: Reply | null): before is null => !before || noAnswer(before);
@@ -50,15 +68,22 @@ export class MemoryStore implements Store {
 
   private count = (key: string): number => this.counts.get(key) ?? 0;
   private add(user: string, day: string, n: 1 | -1): void {
-    for (const key of [`${day} ${user}`, day]) this.counts.set(key, Math.max(0, this.count(key) + n));
+    for (const key of [`${day} ${user}`, day])
+      this.counts.set(key, Math.max(0, this.count(key) + n));
   }
 
   async result(user: string, id: string, now: number): Promise<Reply | null> {
     return replyNow(this.results.get(`${user} ${id}`), now);
   }
 
-  async begin(user: string, id: string, limits: Limits, now: number): Promise<'new' | 'too-many-today' | 'busy-today' | Reply> {
-    const before = replyNow(this.results.get(`${user} ${id}`), now), day = dayOf(now);
+  async begin(
+    user: string,
+    id: string,
+    limits: Limits,
+    now: number,
+  ): Promise<'new' | 'too-many-today' | 'busy-today' | Reply> {
+    const before = replyNow(this.results.get(`${user} ${id}`), now);
+    const day = dayOf(now);
     if (!isNew(before)) return before;
     if (this.count(`${day} ${user}`) >= limits.perPerson) return 'too-many-today';
     if (this.count(day) >= limits.everybody) return 'busy-today';
@@ -68,13 +93,15 @@ export class MemoryStore implements Store {
   }
 
   async finish(user: string, id: string, reply: Reply, now: number): Promise<void> {
-    const key = `${user} ${id}`, day = this.results.get(key)?.day ?? dayOf(now);
+    const key = `${user} ${id}`;
+    const day = this.results.get(key)?.day ?? dayOf(now);
     this.results.set(key, { reply, at: now, day });
     if (noAnswer(reply)) this.add(user, day, -1);
   }
 
   async addUsage(user: string, { model, input, output }: Usage, now: number): Promise<void> {
-    const key = `${monthOf(now)} ${user} ${model}`, was = this.usage.get(key) ?? { input: 0, output: 0 };
+    const key = `${monthOf(now)} ${user} ${model}`;
+    const was = this.usage.get(key) ?? { input: 0, output: 0 };
     this.usage.set(key, { input: was.input + input, output: was.output + output });
   }
 }

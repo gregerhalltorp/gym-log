@@ -22,26 +22,26 @@ Nothing.
 
 ### Pull and squat (about 60 min with warm-up)
 
-| Exercise | Sets | Rest | Why |
-|---|---|---|---|
-| Skater jumps | 2 × 4 per leg | 3 min | Skating-style jumps build the sideways push, done fresh with full rest. |
-| Back squat | 3 × 6 | 2 min | Heavy leg strength for drive in both skiing and skating. |
-| Chin-ups | 3 × 6 | 2 min | Main pulling lift for the lats and arms. |
-| Barbell row | 3 × 6 | 2 min | Heavy rowing for the upper back that powers the poling pull. |
-| Straight-arm pulldown | 2 × 12 | 60 s | Closest copy of the poling motion for lats and triceps. |
-| Face pull | 3 × 10 | 30 s | Upper back and rear shoulders to keep posture strong. |
-| Cable crunch | 2 × 10 | 40 s | Trunk work for a strong, stable core. |
+| Exercise              | Sets          | Rest  | Why                                                                     |
+| --------------------- | ------------- | ----- | ----------------------------------------------------------------------- |
+| Skater jumps          | 2 × 4 per leg | 3 min | Skating-style jumps build the sideways push, done fresh with full rest. |
+| Back squat            | 3 × 6         | 2 min | Heavy leg strength for drive in both skiing and skating.                |
+| Chin-ups              | 3 × 6         | 2 min | Main pulling lift for the lats and arms.                                |
+| Barbell row           | 3 × 6         | 2 min | Heavy rowing for the upper back that powers the poling pull.            |
+| Straight-arm pulldown | 2 × 12        | 60 s  | Closest copy of the poling motion for lats and triceps.                 |
+| Face pull             | 3 × 10        | 30 s  | Upper back and rear shoulders to keep posture strong.                   |
+| Cable crunch          | 2 × 10        | 40 s  | Trunk work for a strong, stable core.                                   |
 
 ### Push and hinge (about 59 min with warm-up)
 
-| Exercise | Sets | Rest | Why |
-|---|---|---|---|
-| Romanian deadlift | 4 × 6 | 2 min | Hamstring and glute strength for the hip drive. |
-| Bulgarian split squat | 2 × 8 per leg | 90 s | Single-leg strength, like the one-sided push in skating. |
-| Bench press | 3 × 6 | 2 min | Main pushing lift for the chest and front shoulders. |
-| Overhead press | 3 × 6 | 2 min | Pressing for the shoulders to balance the pulling work. |
-| Triceps pushdown | 3 × 12 | 60 s | Triceps for the extension at the end of the pole push. |
-| Pallof press | 2 × 10 per side | 60 s | Anti-rotation trunk work that keeps you steady on skis. |
+| Exercise              | Sets            | Rest  | Why                                                      |
+| --------------------- | --------------- | ----- | -------------------------------------------------------- |
+| Romanian deadlift     | 4 × 6           | 2 min | Hamstring and glute strength for the hip drive.          |
+| Bulgarian split squat | 2 × 8 per leg   | 90 s  | Single-leg strength, like the one-sided push in skating. |
+| Bench press           | 3 × 6           | 2 min | Main pushing lift for the chest and front shoulders.     |
+| Overhead press        | 3 × 6           | 2 min | Pressing for the shoulders to balance the pulling work.  |
+| Triceps pushdown      | 3 × 12          | 60 s  | Triceps for the extension at the end of the pole push.   |
+| Pallof press          | 2 × 10 per side | 60 s  | Anti-rotation trunk work that keeps you steady on skis.  |
 
 ## Hard sets in the week
 

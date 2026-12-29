@@ -23,14 +23,14 @@ Nothing.
 
 ### Squat focus afterwards (about 59 min with warm-up, 59 before)
 
-| Exercise | Sets | Rest | |
-|---|---|---|---|
-| Hack squat | 4 × 6–8 | 2–3 min |  |
-| Bench press | 3 × 8 | 60–90 s |  |
-| Chest-supported dumbbell row | 3 × 8–10 | 75 s | changed |
-| Walking lunges | 3 × 10 per leg | 60–90 s |  |
-| Captain's chair knee raises | 3 × 12 | Straight into plank |  |
-| Plank | 3 × 45 s | 60 s after each round |  |
+| Exercise                     | Sets           | Rest                  |         |
+| ---------------------------- | -------------- | --------------------- | ------- |
+| Hack squat                   | 4 × 6–8        | 2–3 min               |         |
+| Bench press                  | 3 × 8          | 60–90 s               |         |
+| Chest-supported dumbbell row | 3 × 8–10       | 75 s                  | changed |
+| Walking lunges               | 3 × 10 per leg | 60–90 s               |         |
+| Captain's chair knee raises  | 3 × 12         | Straight into plank   |         |
+| Plank                        | 3 × 45 s       | 60 s after each round |         |
 
 ## Checks
 

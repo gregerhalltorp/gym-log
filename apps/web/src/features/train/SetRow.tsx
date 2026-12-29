@@ -1,9 +1,9 @@
 // One set: weight (if the exercise logs weight) × reps, seconds or metres.
 // Last time's numbers show as placeholders.
 
-import { Show } from 'solid-js';
 import { fmtNum, unitLabel, weightLabel } from '@trana/core/format';
 import type { Exercise, LoggedSet } from '@trana/core/types';
+import { Show } from 'solid-js';
 import type { SetText } from './form';
 
 export interface SetRowProps {
@@ -25,20 +25,24 @@ export function SetRow(props: SetRowProps) {
     <div class={['set', { nw: !weighted() }]}>
       <span class="n">{props.index + 1}</span>
       <Show when={weighted()}>
-          <label class="f">
-            <input
-              inputmode="decimal"
-              id={`w-${props.entryIndex}-${props.index}`}
-              aria-label={`Set ${props.index + 1} weight`}
-              placeholder={fmtNum(props.last?.w)}
-              value={props.set.w}
-              onFocus={e => { before = e.currentTarget.value; }}
-              onInput={e => props.onInput('w', e.currentTarget.value)}
-              onBlur={e => { if (e.currentTarget.value !== before) props.onWeightDone(); }}
-            />
-            <i>{weightLabel(props.exercise)}</i>
-          </label>
-          <span class="x">×</span>
+        <label class="f">
+          <input
+            inputmode="decimal"
+            id={`w-${props.entryIndex}-${props.index}`}
+            aria-label={`Set ${props.index + 1} weight`}
+            placeholder={fmtNum(props.last?.w)}
+            value={props.set.w}
+            onFocus={(e) => {
+              before = e.currentTarget.value;
+            }}
+            onInput={(e) => props.onInput('w', e.currentTarget.value)}
+            onBlur={(e) => {
+              if (e.currentTarget.value !== before) props.onWeightDone();
+            }}
+          />
+          <i>{weightLabel(props.exercise)}</i>
+        </label>
+        <span class="x">×</span>
       </Show>
       <label class="f">
         <input
@@ -47,7 +51,7 @@ export function SetRow(props: SetRowProps) {
           aria-label={`Set ${props.index + 1} ${unit()}`}
           placeholder={fmtNum(props.last?.r)}
           value={props.set.r}
-          onInput={e => props.onInput('r', e.currentTarget.value)}
+          onInput={(e) => props.onInput('r', e.currentTarget.value)}
         />
         <i>{unit()}</i>
       </label>

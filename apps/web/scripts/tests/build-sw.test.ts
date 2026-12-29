@@ -1,4 +1,4 @@
-import { test, expect } from 'bun:test';
+import { expect, test } from 'bun:test';
 import fs from 'node:fs';
 import { swSource } from '../build-sw';
 
@@ -6,7 +6,7 @@ const template = fs.readFileSync('src/service-worker/sw.js', 'utf8');
 
 test('fills in the version and the offline list', () => {
   const out = swSource(template, ['assets/index-abc.js', 'index.html', 'sw.js'], 'v2.1.0');
-  expect(out).toContain(`const VERSION = 'gym-log-' + "v2.1.0";`);
+  expect(out).toMatch(/^const VERSION = .*gym-log-.*"v2\.1\.0"/m);
   expect(out).toContain('"./"');
   expect(out).toContain('"assets/index-abc.js"');
   expect(out).not.toContain('"sw.js"');

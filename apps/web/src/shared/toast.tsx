@@ -1,8 +1,8 @@
 // The notice (toast) at the top of the screen: one at a time, with a close button.
 // Content is JSX, so buttons in it have their own click handlers.
 
-import { createSignal, Show } from 'solid-js';
 import type { JSX } from '@solidjs/web';
+import { createSignal, Show } from 'solid-js';
 
 const [content, setContent] = createSignal<JSX.Element | null>(null);
 let timer: ReturnType<typeof setTimeout> | undefined;
@@ -28,7 +28,9 @@ export function Toast() {
     <Show when={content()}>
       <div id="toast" role="status">
         {content()}
-        <button class="x" aria-label="Dismiss" onClick={hideToast}>×</button>
+        <button class="x" aria-label="Dismiss" onClick={hideToast}>
+          ×
+        </button>
       </div>
     </Show>
   );
