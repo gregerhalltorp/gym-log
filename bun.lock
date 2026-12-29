@@ -15,6 +15,7 @@
         "@anthropic-ai/sdk": "1.25.0",
         "@google-cloud/firestore": "9.4.1",
         "@trana/core": "workspace:*",
+        "hono": "5.0.6",
         "jose": "6.3.1",
       },
     },
@@ -281,6 +282,8 @@
     "google-logging-utils": ["google-logging-utils@2.4.0", "", {}, "sha512-4HXp/fPuY9ikEz1oCZeYe8fPGvOo0jF9uB2SSSWsDCzHRUeZhTjmpHOHxxeH4V2LnKUFDeHmjYnmvQo+94XpMg=="],
 
     "happy-dom": ["happy-dom@21.0.4", "", { "dependencies": { "@types/node": ">=20.0.0", "@types/whatwg-mimetype": "^3.0.2", "@types/ws": "^8.18.1", "buffer-image-size": "^0.6.4", "entities": "^7.0.1", "whatwg-mimetype": "^3.0.0", "ws": "^8.21.0" } }, "sha512-tFm+GaLBgo6o0awHnvHaNoraVo27qJ+2tZEtZ+cIa08hXbeitrxAJajLI05hsUy/2/YTKcUjQYzHe5mCcraLBw=="],
+
+    "hono": ["hono@5.0.6", "", {}, "sha512-1mYlei4WmYX7vg/+hN1Ok4MLmC2U6quQBOG4xBfwVIuAzmfWMckdF8N7oNqRNZrsGLF7iuhMvvxt660gf/C5SQ=="],
 
     "https-proxy-agent": ["https-proxy-agent@7.0.6", "", { "dependencies": { "agent-base": "^7.1.2", "debug": "4" } }, "sha512-vK9P5/iUfdl95AI+JVyUuIcVtd4ofvtrOr3HNtM2yxC9bnMbEdp3x01OhQNnjb8IJYi38VlTE3mBXwcfvywuSw=="],
 

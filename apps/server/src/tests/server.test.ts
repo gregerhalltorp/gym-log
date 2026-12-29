@@ -2,7 +2,8 @@ import { test, describe, expect } from 'bun:test';
 import { PRIVACY, personOf, type ChangeBody, type MakeBody } from '@trana/core/programs';
 import type { Ask } from '../generate';
 import { change, exampleData, request, upperLower } from '@trana/core/testing';
-import { createServer, type LogLine, type Setup } from '../server';
+import { createServer } from '../server';
+import type { LogLine, Setup } from '../setup';
 import { DAY, GIVE_UP, KEEP, MemoryStore } from '../store';
 
 const four = request({ days: 4, split: 'upper-lower' });
@@ -40,10 +41,24 @@ describe('getting in', () => {
     expect(asked()).toBe(0);
   });
   test('only the app’s own address may read answers in a browser', async () => {
-    // The test DOM's Request doesn't let anyone set Origin, just as in a browser.
-    const { server } = setUp(), preflight = (origin: string) => ({ url: 'https://server.example/v1/programs', method: 'OPTIONS', headers: new Map([['origin', origin]]) }) as unknown as Request;
-    const from = async (origin: string) => (await server(preflight(origin))).headers.get('access-control-allow-origin');
-    expect([await from('https://app.example'), await from('https://evil.example')]).toEqual(['https://app.example', null]);
+    const { server } = setUp(), url = 'https://server.example/v1/programs';
+    const preflight = (origin: string) => server(new Request(url, { method: 'OPTIONS', headers: { origin, 'access-control-request-method': 'POST', 'access-control-request-headers': 'authorization,content-type' } }));
+    const ok = await preflight('https://app.example');
+    expect([ok.status, ok.headers.get('access-control-allow-origin'), ok.headers.get('access-control-max-age')]).toEqual([204, 'https://app.example', '86400']);
+    expect(ok.headers.get('access-control-allow-headers')!.split(/, ?/).sort()).toEqual(['authorization', 'content-type']);
+    expect(ok.headers.get('access-control-allow-methods')).toContain('POST');
+    expect((await preflight('https://evil.example')).headers.get('access-control-allow-origin')).toBeNull();
+    const evil = await server(new Request('https://server.example/v1/me', { headers: { origin: 'https://evil.example', authorization: 'Bearer me' } }));
+    expect([evil.headers.get('access-control-allow-origin'), evil.headers.get('vary')]).toEqual([null, 'Origin']);
+  });
+  test('the app may read errors too, and nothing is kept on the way', async () => {
+    const res = await setUp().server(new Request('https://server.example/v1/me', { headers: { origin: 'https://app.example' } }));
+    expect([res.status, res.headers.get('access-control-allow-origin'), res.headers.get('cache-control'), res.headers.get('vary')]).toEqual([401, 'https://app.example', 'no-store', 'Origin']);
+  });
+  test('addresses that don’t exist, and the wrong method', async () => {
+    const { call } = setUp(), nothing = { status: 404, json: { error: 'not-found' } };
+    expect([await call('/v1/nope'), await call('/v1/programs'), await call('/v1/me', {})]).toEqual([nothing, nothing, nothing]);
+    expect((await call('/v1/nope', undefined, null)).status).toBe(401);
   });
   test('health says what it can reach, without looking every time', async () => {
     let looks = 0, up = false;
@@ -123,6 +138,16 @@ describe('limits', () => {
     const { call, store } = setUp(async () => ({ hello: 1 }));
     expect((await call('/v1/programs', make())).json).toEqual({ status: 'failed', reason: 'unusable' });
     expect([...store.usage]).toEqual([['2026-12 u1 m', { input: 200, output: 20 }]]);
+  });
+});
+
+describe('when it breaks', () => {
+  test('the app gets to know that, and nothing about why', async () => {
+    const quiet = console.error, said: unknown[] = []; console.error = (...a) => { said.push(...a); };
+    const store = Object.assign(new MemoryStore(), { result: async () => { throw new TypeError('secret'); } });
+    expect(await setUp(undefined, { store }).call('/v1/results/q1')).toEqual({ status: 500, json: { error: 'broken' } });
+    console.error = quiet;
+    expect([said.length > 0, JSON.stringify(said).includes('secret')]).toEqual([true, false]);
   });
 });
 

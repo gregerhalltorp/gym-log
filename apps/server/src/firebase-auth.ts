@@ -2,7 +2,7 @@
 // Checked against Google's public keys, so nothing secret is needed here.
 
 import { createRemoteJWKSet, errors, jwtVerify, type JWTVerifyGetKey } from 'jose';
-import type { Auth } from './server';
+import type { Auth } from './setup';
 
 const KEYS = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
 

@@ -105,3 +105,4 @@ Screens become Solid components, one slice at a time, starting with Train, which
 1. **Solid 2.0**, not 1.9. (The build plugin turned out to be stable already: `@solidjs/vite-plugin` 3.0.1.)
 2. **Tests on `bun:test`**, not `node:test`.
 3. **Vite** for dev server and build: Bun's own bundler can't compile Solid's JSX without extra plugins, while Vite is what Solid's own tooling is built around.
+4. **Hono for the server** (29 Dec), not Express: it uses the same `Request` and `Response` as Bun, has its types built in and needs no other packages. Only for addresses, login and errors; our own rules don't know about it.

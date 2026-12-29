@@ -8,6 +8,12 @@ import type { Exercise, Limit, Program, Slot } from '@trana/core/types';
 /** Something wrong with the request; the message says where. */
 export class BadBody extends Error {}
 
+/** The request's body as JSON, not yet checked. */
+export async function bodyOf(req: { text: () => Promise<string> }): Promise<unknown> {
+  const raw = await req.text();
+  try { return JSON.parse(raw); } catch { throw new BadBody('not JSON'); }
+}
+
 type Reader<T> = (v: unknown, at: string) => T;
 const wrong = (at: string, wanted: string): never => { throw new BadBody(`${at}: ${wanted}`); };
 

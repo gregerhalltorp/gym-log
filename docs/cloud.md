@@ -121,8 +121,13 @@ Sources: [Garmin's levels](https://developerportal.garmin.com/developer-programs
 
 | File | What |
 |---|---|
-| `server.ts` | Who's asking, limits, the endpoints, what's logged |
-| `read-body.ts` | Is the request in our form; known values and sizes only |
+| `server.ts` | Which addresses there are, and what every request passes through: the app's address, login, size. Built with [Hono](https://hono.dev) |
+| `routes/` | One file per address: `me`, `programs`, `changes`, `results`, `health` |
+| `answer.ts` | What all questions to Claude have in common: privacy notice, limits, keeping the result, usage, the log |
+| `http/login.ts`, `http/problem.ts` | Who's asking, as `c.get('user')`; `stop('…')`, which ends a request with an error |
+| `http/read-body.ts` | Is the request in our form; known values and sizes only |
+| `generate/` | Making programs: which exercises, the prompt, the checks (`docs/program-generation.md`) |
+| `setup.ts` | What it depends on: login, store, Claude, limits, clock |
 | `store.ts`, `firestore-store.ts` | Counts, results and usage: in memory on your computer, in Firestore in the cloud |
 | `firebase-auth.ts` | Is the login token real, and from our own app |
 | `claude-api.ts` | `ask` through the Claude API, with a key or with Google vouching |
@@ -131,16 +136,20 @@ Sources: [Garmin's levels](https://developerportal.garmin.com/developer-programs
 
 ### What happens when you ask for a program
 
-A change to a program goes the same way, with `askForChange`, `readChange` and `changeProgram` instead.
+A change to a program goes the same way, through `routes/changes.ts`.
 
 | Step | Where |
 |---|---|
 | 1. The app sends the form, the person's limits and own exercises, an id for the question and the login token. It keeps the question on the phone, and asks again until there's an answer | In the app: `suggest/Suggest.tsx` `submit`, `suggest/asking.ts` `run`, `account/account.ts` `send`; in core: `programs/person.ts` `personOf` |
-| 2. The server checks who's asking, that they're invited, the form of the request and the privacy notice | `server.ts` `route`, `whoIs`, `answer`; `firebase-auth.ts`; `read-body.ts` |
-| 3. It looks for the id. Known: that result is the reply, and nothing more happens. New: it checks the daily limits, counts the question and notes "working", all in one transaction | `firestore-store.ts` `begin` |
-| 4. It leaves out exercises that don't suit the person, writes the prompt and asks Claude | `server.ts` `make`; `generate/generate.ts`, `offer.ts`, `prompt.ts`; `claude-api.ts` |
+| 2. The server checks who's asking, that they're invited, the form of the request and the privacy notice | `server.ts`; `http/login.ts` and `firebase-auth.ts`; `routes/programs.ts` with `http/read-body.ts`; `answer.ts` |
+| 3. It looks for the id. Known: that result is the reply, and nothing more happens. New: it checks the daily limits, counts the question and notes "working", all in one transaction | `answer.ts`; `firestore-store.ts` `begin` |
+| 4. It leaves out exercises that don't suit the person, writes the prompt and asks Claude | `routes/programs.ts` `makePrograms`; `generate/generate.ts`, `offer.ts`, `prompt.ts`; `claude-api.ts` |
 | 5. It checks the answer. Errors give one more try, with what was wrong; warnings are only passed on | `generate.ts` `askUntilRight`, `check.ts` |
-| 6. It saves the result and the tokens used, and replies. The app keeps the suggestion until it's used or thrown away | `server.ts` `answer`; `firestore-store.ts` `finish`, `addUsage` |
+| 6. It saves the result and the tokens used, and replies. The app keeps the suggestion until it's used or thrown away | `answer.ts`; `firestore-store.ts` `finish`, `addUsage` |
+
+### Adding an address
+
+Write a file in `routes/` that returns its own small `Hono()`, and connect it in `server.ts`. Under `/v1` everything is behind login. A larger area can have several files and its own middleware; it's still one line in `server.ts`. Say what goes in and out in `packages/core/src/programs/api.ts`.
 
 ### Which code actually runs
 

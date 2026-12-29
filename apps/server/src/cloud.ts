@@ -19,7 +19,7 @@ const claude = claudeApi({ identity: googleIdentity, federation: {
 Bun.serve({
   port: Number(process.env.PORT) || 8080,
   idleTimeout: 255, // an answer can take minutes
-  maxRequestBodySize: 4 * MAX_BODY, // in bytes; the server counts characters
+  maxRequestBodySize: MAX_BODY * 2, // the server says no before this, with an answer the app understands
   fetch: createServer({
     auth: firebaseAuth(project), invited: list('INVITED').map(e => e.toLowerCase()), origins: list('ORIGINS'),
     limits: { perPerson: number('PER_PERSON'), everybody: number('EVERYBODY') },
