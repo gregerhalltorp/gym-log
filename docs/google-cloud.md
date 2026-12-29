@@ -94,7 +94,7 @@ Done by hand, once: the button that turns on Google login in Firebase also makes
 
 1. **[Firebase console](https://console.firebase.google.com):** create a project by adding Firebase to the existing Google Cloud project. No Analytics.
 2. **Authentication → Sign-in method → Google:** enable. Leave everything else off, email and password in particular.
-3. **Project settings → Your apps → `</>`:** register the app. Its `apiKey` goes in `src/features/account/config.ts`.
+3. **Project settings → Your apps → `</>`:** register the app. Its `apiKey` goes in `apps/web/src/features/account/config.ts`.
 4. **[Google Auth Platform → Clients](https://console.cloud.google.com/auth/clients):** in the web client that Firebase made, add the addresses people come back to under *Authorized redirect URIs*, exactly, with the slash at the end: the app's, and `http://localhost:5173/`. The client id goes in the same file.
 5. **Audience:** "In production". Anyone can log in; the server only lets in those in `invited`.
 

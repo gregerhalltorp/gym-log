@@ -3,7 +3,7 @@
 #   1. work out the next version from the last v* tag
 #   2. build with that version (shown on the App page, and the offline cache name)
 #   3. release the server on Cloud Run, if it's set up (docs/google-cloud.md); first, since the app needs it
-#   4. deploy dist/ to GitHub Pages
+#   4. deploy apps/web/dist to GitHub Pages
 #   5. create the tag and a GitHub release that lists the commits
 #
 # Versioning (semver): every release bumps the patch number.
@@ -43,7 +43,7 @@ jobs:
       - name: Type check and test
         run: |
           bun run typecheck
-          bun test
+          bun run test
 
       - name: Work out the version
         id: version
@@ -82,7 +82,7 @@ jobs:
 
       - uses: actions/upload-pages-artifact@v4
         with:
-          path: dist
+          path: apps/web/dist
 
   # Without a stored key: Google trusts GitHub's word that this is our main branch.
   # Skipped until the repository's variables are set.
@@ -113,7 +113,7 @@ jobs:
       - name: Pack and upload
         run: |
           gcloud auth configure-docker "$HOST" --quiet
-          docker build -f server/Dockerfile -t "$IMAGE" .
+          docker build -f apps/server/Dockerfile -t "$IMAGE" .
           docker push "$IMAGE"
 
       - name: Start it next to the one in use

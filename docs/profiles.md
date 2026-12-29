@@ -1,6 +1,6 @@
 # Activity profiles: running and cross-country skiing
 
-Status: **reviewed 27 Dec and built** in `src/features/generate/profiles.ts`, used by the script so far. Change the values here and there together.
+Status: **reviewed 27 Dec and built** in `packages/core/src/programs/profiles.ts`, used by the script so far. Change the values here and there together.
 
 Each value is marked: **R** comes from research or from how elite athletes train, **J** is our own judgement. Muscles and sets are in our own units (`docs/muscle-map.md`).
 

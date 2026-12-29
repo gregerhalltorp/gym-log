@@ -1,0 +1,14 @@
+{
+  "name": "@trana/core",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./programs": "./src/programs/index.ts",
+    "./testing": "./src/testing/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "bun test"
+  }
+}

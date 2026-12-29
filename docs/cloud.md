@@ -1,6 +1,6 @@
 # Cloud: start page, accounts and what comes after
 
-Status: **agreed 27 Dec; stage 1 is being built.** Step 2, the server on your own computer, is done.
+Status: **agreed 27 Dec; stage 1 is done** (28 Dec). Stage 2 is planned in `docs/account.md`.
 
 Google Cloud is chosen (27 Dec). The load will be small for a long time, but it's built as if it could grow: that's part of the point.
 
@@ -16,7 +16,7 @@ Google Cloud is chosen (27 Dec). The load will be small for a long time, but it'
 
 Each stage is useful by itself, and gets its own plan before it's built. This document plans stage 1 and says enough about the others to avoid painting ourselves into a corner.
 
-**One rule for all of it:** the app keeps working without an account and without a connection, as today. Logging a set in a gym basement can't depend on a server.
+**One rule for all of it:** logging a workout works without a connection. Logging a set in a gym basement can't depend on a server. (Until 29 Dec the rule was that everything works without an account and a connection. Now logic lives on the server, and an account is required once it has moved there: `docs/account.md`.)
 
 ## Stage 1: server and start page
 
@@ -41,7 +41,7 @@ app (GitHub Pages)                    server (Cloud Run)                Claude A
 ```
 
 - **The server makes the whole program, not just the call.** If the app sent finished prompts, anyone who logged in could use our key for anything. The server only accepts a request in our form.
-- **The same code.** `src/features/generate` already runs outside the browser and takes `ask` as a parameter. The server is a thin layer around it, in `server/`, in this repo, in TypeScript with Bun.
+- **The same code.** making programs ran outside the browser from the start and takes `ask` as a parameter. The server is a thin layer around it, in `apps/server/`, in TypeScript with Bun.
 - **What's sent:** the request, your limits, your own exercises and marks ("Hurts", "Works for me"), and your programs when changing one. Not your sessions.
 - **The result is saved for a while,** under an id the app chooses. If the phone locks or loses its connection, the app can fetch it again instead of paying for a new one.
 
@@ -80,18 +80,21 @@ app (GitHub Pages)                    server (Cloud Run)                Claude A
 2. ~~**Server on your computer:** the endpoints, limits and tests. `ask` through the Claude API.~~ Done.
 3. **Google Cloud:** the project and Terraform (`infra/`, created 28 Dec) and the server's cloud version are done, and released 28 Dec. The server answers only you.
 4. **Login and privacy notice** in the app: built 28 Dec, on the App page. Saying yes to the notice comes with the form in step 5, where it's needed. The text is a draft; have it checked before anyone but invited people use it.
-5. **The form and the suggestion:** released in 2.8.0, 28 Dec (`src/features/suggest/`), under Program → Get a suggestion. The first real one, on an iPhone, worked.
+5. **The form and the suggestion:** released in 2.8.0, 28 Dec (`apps/web/src/features/suggest/`), under Program → Get a suggestion. The first real one, on an iPhone, worked.
 6. **Changing a program:** built 28 Dec, under Programs → Ask for a change. The program remembers how it was before the last such change, so it can be tried in the gym and undone.
 
 Steps 1 and 2 need nothing from Google.
 
 ## What the later stages mean for stage 1
 
-**2. Account and sync.** The app's data already has the right shape: programs, sessions and exercises each have an id, and sessions know when they were saved. Each becomes a record of its own under the account.
-- Firestore has offline support for web, Android and iPhone built in, which is most of what sync needs. The alternative is Postgres and our own sync: more work and about $11–35 a month, but better for statistics and easier to move. Decided in that stage's plan; stage 1 only stores counts and results, so it doesn't tie us down.
+**2. Account and sync.** Agreed plan: `docs/account.md`. The app's data already has the right shape: programs, sessions and exercises each have an id, and sessions know when they were saved. Each becomes a record of its own under the account.
+- **Where:** Firestore now, Postgres when running and Garmin come (decided 29 Dec, see `docs/account.md`).
 - To solve then: the same session changed on two phones, deleting (a deleted thing mustn't come back from the other phone), and deleting your whole account.
+- **Which logic moves to the server,** and what has to stay in the app because it's needed offline: logging a set, last time's weights, the rest timer and today's program at least.
 
-**3. Native apps.** Two ways: wrap the web app (Capacitor), so there is one codebase, or write separate apps. Wrapping gives access to what the web can't do, such as health data and vibration on iPhone. Suggestion: wrap first.
+**3. Native apps.** Decided 29 Dec: two separate native apps, in Kotlin and in Swift. Not the web app wrapped, and no framework such as React Native.
+- They can't use our TypeScript. So logic belongs on the server as far as possible, and the apps show the result (`docs/architecture.md`). What has to work offline in the gym is written once per app, so keep that part small.
+- They need a description of the API that their code can be made from (OpenAPI). Today it's a TypeScript file, `packages/core/src/programs/api.ts`.
 
 **4. Running.** A run has distance, time, pace and heart rate, not sets. That needs another kind of session, and programs that can hold both. The activity profiles are a start: they already know that a runner's legs have other work to do.
 
@@ -110,23 +113,55 @@ Sources: [Garmin's levels](https://developerportal.garmin.com/developer-programs
 4. **Terraform** for everything in Google Cloud.
 5. **If it goes public, asking for programs has to cost something.** So the server keeps how many tokens each person uses, per month and model, from the start. Tokens and not money, since prices change. How to charge is for later.
 6. **Gym log gets its own Google Cloud project** (28 Dec), and no API keys.
-7. **The Google account is already a paid one,** so nothing stops when the credit runs out on **2 February**. What stage 1 uses is nearly free anyway. The credit is best spent on trying what isn't: Postgres (Cloud SQL) next to Firestore, before stage 2's choice. Remove it before 2 February if it isn't chosen.
+7. **The Google account is already a paid one,** so nothing stops when the credit runs out on **2 February**. What stage 1 uses is nearly free anyway. No Postgres experiment in January after all: it comes with running and Garmin.
 
 ## The server so far
 
-`server/` in this repo. It takes everything it depends on as parameters, so the same code runs in tests, on a computer and in the cloud.
+`apps/server/`, with the code in `src/`. It takes everything it depends on as parameters, so the same code runs in tests, on a computer and in the cloud.
 
 | File | What |
 |---|---|
-| `server.ts` | Who's asking, limits, the endpoints, what's logged |
-| `read-body.ts` | Is the request in our form; known values and sizes only |
+| `server.ts` | Which addresses there are, and what every request passes through: the app's address, login, size. Built with [Hono](https://hono.dev) |
+| `routes/` | One file per address: `me`, `programs`, `changes`, `results`, `health` |
+| `answer.ts` | What all questions to Claude have in common: privacy notice, limits, keeping the result, usage, the log |
+| `http/login.ts`, `http/problem.ts` | Who's asking, as `c.get('user')`; `stop('…')`, which ends a request with an error |
+| `http/read-body.ts` | Is the request in our form; known values and sizes only |
+| `generate/` | Making programs: which exercises, the prompt, the checks (`docs/program-generation.md`) |
+| `setup.ts` | What it depends on: login, store, Claude, limits, clock |
 | `store.ts`, `firestore-store.ts` | Counts, results and usage: in memory on your computer, in Firestore in the cloud |
 | `firebase-auth.ts` | Is the login token real, and from our own app |
 | `claude-api.ts` | `ask` through the Claude API, with a key or with Google vouching |
-| `main.ts` | Starts it on your own computer. Refuses to run in the cloud, since anyone gets in |
+| `local.ts` | Starts it on your own computer. Refuses to run in the cloud, since anyone gets in |
 | `cloud.ts`, `Dockerfile` | Starts it on Cloud Run |
 
-What the app and the server say to each other is in `src/features/generate/api.ts`, which both use. `person.ts` picks what's sent: your limits, your own exercises and marks. Not your notes or sessions.
+### What happens when you ask for a program
+
+A change to a program goes the same way, through `routes/changes.ts`.
+
+| Step | Where |
+|---|---|
+| 1. The app sends the form, the person's limits and own exercises, an id for the question and the login token. It keeps the question on the phone, and asks again until there's an answer | In the app: `suggest/Suggest.tsx` `submit`, `suggest/asking.ts` `run`, `account/account.ts` `send`; in core: `programs/person.ts` `personOf` |
+| 2. The server checks who's asking, that they're invited, the form of the request and the privacy notice | `server.ts`; `http/login.ts` and `firebase-auth.ts`; `routes/programs.ts` with `http/read-body.ts`; `answer.ts` |
+| 3. It looks for the id. Known: that result is the reply, and nothing more happens. New: it checks the daily limits, counts the question and notes "working", all in one transaction | `answer.ts`; `firestore-store.ts` `begin` |
+| 4. It leaves out exercises that don't suit the person, writes the prompt and asks Claude | `routes/programs.ts` `makePrograms`; `generate/generate.ts`, `offer.ts`, `prompt.ts`; `claude-api.ts` |
+| 5. It checks the answer. Errors give one more try, with what was wrong; warnings are only passed on | `generate.ts` `askUntilRight`, `check.ts` |
+| 6. It saves the result and the tokens used, and replies. The app keeps the suggestion until it's used or thrown away | `answer.ts`; `firestore-store.ts` `finish`, `addUsage` |
+
+### Adding an address
+
+Write a file in `routes/` that returns its own small `Hono()`, and connect it in `server.ts`. Under `/v1` everything is behind login. A larger area can have several files and its own middleware; it's still one line in `server.ts`. Say what goes in and out in `packages/core/src/programs/api.ts`.
+
+### Which code actually runs
+
+`createServer` in `server.ts` gets its parts as parameters, so "go to definition" on `ask` or `store` leads to a type. Look where the parts are put together instead:
+
+| Running | Put together in | `ask` | `store` |
+|---|---|---|---|
+| In the cloud | `cloud.ts` | `claude-api.ts` | `firestore-store.ts` |
+| On your computer | `local.ts` | `scripts/claude-code.ts`, or `claude-api.ts` with a key | `MemoryStore` in `store.ts` |
+| In the tests | `tests/server.test.ts` | a made-up answer | `MemoryStore` |
+
+What the app and the server say to each other is in `packages/core/src/programs/api.ts`, which both use. `person.ts` picks what's sent: your limits, your own exercises and marks. Not your notes or sessions.
 
 ```
 bun run server                 through Claude Code, no key needed

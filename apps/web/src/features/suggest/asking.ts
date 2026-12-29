@@ -1,0 +1,219 @@
+// Asking the server for something, and waiting for the answer. Two things can be asked for:
+// new programs, and a change to one. The question has an id and is kept on the
+// device, so it survives a lost connection, a locked phone or the app being closed: asking
+// again with the same id gives the same answer, and isn't counted twice (docs/cloud.md).
+
+import {
+  type ChangeAnswer,
+  type ChangeRequest,
+  type Generated,
+  type Person,
+  PRIVACY,
+  type Problem,
+  type ProgramRequest,
+  type Reply,
+} from '@trana/core/programs';
+import type { Program } from '@trana/core/types';
+import { createSignal } from 'solid-js';
+import type { Form } from './form';
+
+const AGAIN = 3000;
+/** Without an answer after this long, stop trying. */
+export const PATIENCE = 5 * 60_000;
+
+/** An answer, and what it's an answer to. */
+export interface Suggested<Q, A> {
+  request: Q;
+  answer: A;
+}
+interface Question<Q> {
+  id: string;
+  request: Q;
+  since: number;
+}
+/** What's kept on the device. */
+interface Box<Q, A, F> {
+  form?: F;
+  asked?: Question<Q>;
+  suggestion?: Suggested<Q, A>;
+}
+
+/** Something that can be asked for: Q is the question, A the answer, F what's filled in on screen. */
+export interface Kind<Q, A> {
+  /** Where it's kept on the device. */
+  key: string;
+  path: string;
+  /** What's sent, besides the id, the privacy notice and the person. */
+  body: (q: Q) => object;
+  read: (r: Reply) => A | null;
+  /** When Claude's answers couldn't be used. */
+  unusable: string;
+}
+
+export interface AskingDeps<Q> {
+  storage: Pick<Storage, 'getItem' | 'setItem'>;
+  send: (path: string, body: unknown) => Promise<{ status: number; answer: unknown } | null>;
+  person: () => Person;
+  now: () => number;
+  newId: () => string;
+  wait: (ms: number) => Promise<void>;
+  /** An answer came, to this question. */
+  onAnswer: (request: Q) => void;
+}
+
+const LOGGED_OUT = 'You’ve been logged out. Log in and try again.';
+const PROBLEMS: Partial<Record<Problem['error'], string>> = {
+  login: LOGGED_OUT,
+  'not-invited': 'This account isn’t invited to make programs yet.',
+  'too-many-today': 'That was today’s last one for you. Try again tomorrow.',
+  'busy-today': 'Everybody’s share for today is used up. Try again tomorrow.',
+};
+const OTHER = 'Something went wrong. Try again in a while.';
+
+export function createAsking<Q, A, F>(d: AskingDeps<Q>, kind: Kind<Q, A>) {
+  type Kept = Box<Q, A, F>;
+  const box: Kept = (() => {
+    try {
+      return (JSON.parse(d.storage.getItem(kind.key) ?? 'null') as Kept | null) ?? {};
+    } catch {
+      return {};
+    }
+  })();
+  const [suggestion, setSuggestion] = createSignal<Suggested<Q, A> | null>(box.suggestion ?? null);
+  const [waiting, setWaiting] = createSignal<{ request: Q } | null>(null);
+  const [problem, setProblem] = createSignal('');
+  /** Goes up when a question is cancelled or replaced, so an old answer isn't taken for the new one's. */
+  let turn = 0;
+
+  function keep(change: Partial<Kept>): void {
+    Object.assign(box, change);
+    try {
+      d.storage.setItem(kind.key, JSON.stringify(box));
+    } catch {
+      /* this visit only */
+    }
+  }
+  function stop(text: string): void {
+    keep({ asked: undefined });
+    setWaiting(null);
+    setProblem(text);
+  }
+
+  async function run(q: Question<Q>): Promise<void> {
+    const mine = ++turn;
+    setWaiting(() => ({ request: q.request }));
+    setProblem('');
+    while (d.now() - q.since < PATIENCE) {
+      try {
+        const r = await d.send(kind.path, {
+          id: q.id,
+          privacy: PRIVACY,
+          person: d.person(),
+          ...kind.body(q.request),
+        });
+        if (turn !== mine) return;
+        if (!r) return stop(LOGGED_OUT);
+        if (r.status !== 200) return stop(PROBLEMS[(r.answer as Problem).error] ?? OTHER);
+        const reply = r.answer as Reply;
+        const answer = kind.read(reply);
+        if (answer) {
+          const s = { request: q.request, answer };
+          keep({ asked: undefined, suggestion: s });
+          setWaiting(null);
+          setSuggestion(() => s);
+          return d.onAnswer(q.request);
+        }
+        if (reply.status === 'failed')
+          return stop(
+            reply.reason === 'unusable'
+              ? kind.unusable
+              : 'Claude didn’t answer. Try again in a while.',
+          );
+      } catch {
+        if (turn !== mine) return; /* no connection: try again below */
+      }
+      await d.wait(AGAIN);
+      if (turn !== mine) return;
+    }
+    stop('No answer. Check your connection and try again.');
+  }
+
+  function ask(request: Q): Promise<void> {
+    const asked = { id: d.newId(), request, since: d.now() };
+    keep({ asked });
+    return run(asked);
+  }
+
+  return {
+    suggestion,
+    waiting,
+    problem,
+    form: (): F | undefined => box.form,
+    keepForm: (form: F) => keep({ form }),
+    ask,
+    /** When the app starts: carry on waiting for an answer from before. */
+    resume(): Promise<void> {
+      const q = box.asked;
+      if (!q) return Promise.resolve();
+      if (d.now() - q.since < PATIENCE) return run(q);
+      // It has been a while. The answer is most likely ready, so ask once more before giving up.
+      return run({ ...q, since: d.now() - PATIENCE + 4 * AGAIN });
+    },
+    cancel(): void {
+      turn++;
+      stop('');
+    },
+    discard(): void {
+      keep({ suggestion: undefined });
+      setSuggestion(null);
+    },
+  };
+}
+type Asking<Q, A, F> = ReturnType<typeof createAsking<Q, A, F>>;
+
+// New programs
+
+export type Suggestion = Suggested<ProgramRequest, Generated>;
+export type ProgramAsking = Asking<ProgramRequest, Generated, Form>;
+export const askForPrograms = (d: AskingDeps<ProgramRequest>): ProgramAsking =>
+  createAsking(d, {
+    key: 'trana.suggest',
+    path: '/v1/programs',
+    body: (request) => ({ request }),
+    read: (r) => (r.status === 'done' && r.kind === 'programs' ? r.answer : null),
+    unusable:
+      'Claude didn’t manage to put together a week that fits. Change something and try again.',
+  });
+/** The same question again, with what should be different. */
+export const again = ({ request, answer }: Suggestion, comment: string): ProgramRequest => ({
+  ...request,
+  again: { programs: answer.programs, comment },
+});
+
+// A change to one program
+
+/** `programs`: the ones in use when it was asked, with the one to change among them. */
+export interface ChangeQuestion {
+  request: ChangeRequest;
+  programs: Program[];
+}
+export type SuggestedChange = Suggested<ChangeQuestion, { answer: ChangeAnswer; after: Program }>;
+export interface WishForm {
+  program: string;
+  wish: string;
+}
+export type ChangeAsking = Asking<
+  ChangeQuestion,
+  { answer: ChangeAnswer; after: Program },
+  WishForm
+>;
+export const askForChange = (d: AskingDeps<ChangeQuestion>): ChangeAsking =>
+  createAsking(d, {
+    key: 'trana.change',
+    path: '/v1/changes',
+    body: (q) => q,
+    read: (r) =>
+      r.status === 'done' && r.kind === 'change' ? { answer: r.answer, after: r.after } : null,
+    unusable:
+      'Claude didn’t manage to make a change that fits. Say it in another way and try again.',
+  });

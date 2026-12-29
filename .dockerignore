@@ -1,8 +1,13 @@
-# Only what server/Dockerfile copies.
+# Only what apps/server/Dockerfile copies.
 *
 !package.json
 !bun.lock
-!tsconfig.json
-!src
-!server
+!tsconfig.base.json
+!apps
+!packages
+apps/web/*
+!apps/web/package.json
+apps/server/scripts
+**/node_modules
 **/tests
+**/testing

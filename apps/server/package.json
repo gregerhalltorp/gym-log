@@ -1,0 +1,19 @@
+{
+  "name": "@trana/server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "bun src/local.ts",
+    "generate": "bun scripts/generate.ts",
+    "try": "bun scripts/try-server.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.25.0",
+    "@google-cloud/firestore": "9.4.1",
+    "@trana/core": "workspace:*",
+    "hono": "5.0.6",
+    "jose": "6.3.1"
+  }
+}
