@@ -1,9 +1,10 @@
 import { afterEach, expect, test } from 'bun:test';
 import type { Account } from '@features/account';
-import type { ChangeBody } from '@trana/core/programs';
 import { applyChanges, type ChangeAnswer } from '@trana/core/programs';
 import { change, exampleData } from '@trana/core/testing';
+import type { Program } from '@trana/core/types';
 import { createSignal, flush } from 'solid-js';
+import { fakeApi } from '../../../../test/fake-api';
 import { fakeContext } from '../../../../test/fake-context';
 import { type Screen, screen } from '../../../../test/screen';
 import { askForChange } from '../asking';
@@ -47,7 +48,7 @@ const legPress: ChangeAnswer = {
 
 function setUp(answer: ChangeAnswer = legPress) {
   window.scrollTo = () => {};
-  const bodies: ChangeBody[] = [];
+  const bodies: any[] = [];
   const fake = fakeContext(exampleData());
   fake.ctx.update((d) => {
     d.settings.privacy = { version: 1, at: 1 };
@@ -68,25 +69,13 @@ function setUp(answer: ChangeAnswer = legPress) {
       },
     },
     person: () => ({ catalogue: 2, exercises: [], removed: [], limits: [] }),
-    async send(path, body) {
+    api: fakeApi((path, b) => {
       expect(path).toBe('/v1/changes');
-      const b = body as ChangeBody;
       bodies.push(b);
-      return {
-        status: 200,
-        answer: {
-          status: 'done',
-          kind: 'change',
-          answer,
-          after: applyChanges(
-            fake.ctx.data(),
-            b.programs.find((p) => p.id === b.request.program)!,
-            answer,
-          ).program,
-          warnings: [],
-        },
-      };
-    },
+      const was = b.programs.find((p: Program) => p.id === b.request.program);
+      const after = applyChanges(fake.ctx.data(), was, answer).program;
+      return [200, { status: 'done', kind: 'change', answer, after, warnings: [] }];
+    }),
     now: Date.now,
     newId: () => `q${bodies.length}`,
     wait: async () => {},
@@ -125,7 +114,7 @@ test('ask, see what would change, make it; the program remembers how it was', as
     equipment: 'gym',
     level: 2,
   });
-  expect(bodies[0]!.programs.map((p) => p.id)).toEqual(['squat-focus', 'hinge-focus']); // only those in use
+  expect(bodies[0]!.programs.map((p: Program) => p.id)).toEqual(['squat-focus', 'hinge-focus']); // only those in use
   expect(JSON.stringify(bodies)).not.toContain('private');
   expect($('#clist li')!.textContent).toBe('Hack squat → Leg press, 4 × 8–10Easier on your knees.');
   expect(program().slots[0]!.exercise).toBe('hack-squat'); // not before a yes

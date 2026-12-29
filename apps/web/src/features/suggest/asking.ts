@@ -3,15 +3,15 @@
 // device, so it survives a lost connection, a locked phone or the app being closed: asking
 // again with the same id gives the same answer, and isn't counted twice (docs/cloud.md).
 
+import type { Api } from '@features/account';
+import type { Problem, Reply } from '@trana/api';
 import {
   type ChangeAnswer,
   type ChangeRequest,
   type Generated,
   type Person,
   PRIVACY,
-  type Problem,
   type ProgramRequest,
-  type Reply,
 } from '@trana/core/programs';
 import type { Program } from '@trana/core/types';
 import { createSignal } from 'solid-js';
@@ -38,13 +38,17 @@ interface Box<Q, A, F> {
   suggestion?: Suggested<Q, A>;
 }
 
+/** What goes with every question. */
+interface Asker {
+  id: string;
+  privacy: number;
+  person: Person;
+}
 /** Something that can be asked for: Q is the question, A the answer, F what's filled in on screen. */
 export interface Kind<Q, A> {
   /** Where it's kept on the device. */
   key: string;
-  path: string;
-  /** What's sent, besides the id, the privacy notice and the person. */
-  body: (q: Q) => object;
+  send: (api: Api, from: Asker, q: Q) => Promise<{ data?: Reply; error?: Problem }>;
   read: (r: Reply) => A | null;
   /** When Claude's answers couldn't be used. */
   unusable: string;
@@ -52,7 +56,7 @@ export interface Kind<Q, A> {
 
 export interface AskingDeps<Q> {
   storage: Pick<Storage, 'getItem' | 'setItem'>;
-  send: (path: string, body: unknown) => Promise<{ status: number; answer: unknown } | null>;
+  api: Api;
   person: () => Person;
   now: () => number;
   newId: () => string;
@@ -61,9 +65,8 @@ export interface AskingDeps<Q> {
   onAnswer: (request: Q) => void;
 }
 
-const LOGGED_OUT = 'You’ve been logged out. Log in and try again.';
 const PROBLEMS: Partial<Record<Problem['error'], string>> = {
-  login: LOGGED_OUT,
+  login: 'You’ve been logged out. Log in and try again.',
   'not-invited': 'This account isn’t invited to make programs yet.',
   'too-many-today': 'That was today’s last one for you. Try again tomorrow.',
   'busy-today': 'Everybody’s share for today is used up. Try again tomorrow.',
@@ -105,16 +108,10 @@ export function createAsking<Q, A, F>(d: AskingDeps<Q>, kind: Kind<Q, A>) {
     setProblem('');
     while (d.now() - q.since < PATIENCE) {
       try {
-        const r = await d.send(kind.path, {
-          id: q.id,
-          privacy: PRIVACY,
-          person: d.person(),
-          ...kind.body(q.request),
-        });
+        const from = { id: q.id, privacy: PRIVACY, person: d.person() };
+        const { data: reply, error } = await kind.send(d.api, from, q.request);
         if (turn !== mine) return;
-        if (!r) return stop(LOGGED_OUT);
-        if (r.status !== 200) return stop(PROBLEMS[(r.answer as Problem).error] ?? OTHER);
-        const reply = r.answer as Reply;
+        if (!reply) return stop((error && PROBLEMS[error.error]) ?? OTHER);
         const answer = kind.read(reply);
         if (answer) {
           const s = { request: q.request, answer };
@@ -178,8 +175,7 @@ export type ProgramAsking = Asking<ProgramRequest, Generated, Form>;
 export const askForPrograms = (d: AskingDeps<ProgramRequest>): ProgramAsking =>
   createAsking(d, {
     key: 'trana.suggest',
-    path: '/v1/programs',
-    body: (request) => ({ request }),
+    send: (api, from, request) => api.POST('/v1/programs', { body: { ...from, request } }),
     read: (r) => (r.status === 'done' && r.kind === 'programs' ? r.answer : null),
     unusable:
       'Claude didn’t manage to put together a week that fits. Change something and try again.',
@@ -210,8 +206,7 @@ export type ChangeAsking = Asking<
 export const askForChange = (d: AskingDeps<ChangeQuestion>): ChangeAsking =>
   createAsking(d, {
     key: 'trana.change',
-    path: '/v1/changes',
-    body: (q) => q,
+    send: (api, from, q) => api.POST('/v1/changes', { body: { ...from, ...q } }),
     read: (r) =>
       r.status === 'done' && r.kind === 'change' ? { answer: r.answer, after: r.after } : null,
     unusable:

@@ -7,7 +7,10 @@
       "**",
       "!docs",
       // One exercise per line: that's how it can be read and compared.
-      "!packages/core/src/catalogue.json"
+      "!packages/core/src/catalogue.json",
+      // Written by `bun run api`.
+      "!packages/api/openapi.json",
+      "!packages/api/types.ts"
     ]
   },
   "formatter": { "indentStyle": "space", "indentWidth": 2, "lineWidth": 100 },

@@ -1,11 +1,11 @@
 // The server: which addresses there are, and what every request passes through. Each address
-// has its own file in routes/. What the app and the server say to each other is described in
-// packages/core/src/programs/api.ts.
+// has its own file in routes/, and what's said to and fro is in api/schemas.ts.
 
-import { Hono } from 'hono';
+import { OpenAPIHono } from '@hono/zod-openapi';
 import { bodyLimit } from 'hono/body-limit';
 import { cors } from 'hono/cors';
-import { type LoggedIn, login } from './http/login';
+import { newRoutes } from './api/routes';
+import { login } from './http/login';
 import { problemReply, stop } from './http/problem';
 import { changes } from './routes/changes';
 import { health } from './routes/health';
@@ -19,11 +19,16 @@ export const MAX_BODY = 300_000;
 
 type Optional = 'log' | 'checks' | 'now';
 
-export function createServer(
-  given: Omit<Setup, Optional> & Partial<Pick<Setup, Optional>>,
-): (req: Request) => Promise<Response> {
+type Given = Omit<Setup, Optional> & Partial<Pick<Setup, Optional>>;
+
+export function createServer(given: Given): (req: Request) => Promise<Response> {
+  const app = createApp(given);
+  return async (req) => app.fetch(req);
+}
+
+export function createApp(given: Given): OpenAPIHono {
   const setup: Setup = { log: () => {}, checks: {}, now: Date.now, ...given };
-  const app = new Hono();
+  const app = new OpenAPIHono();
 
   // Every request
   app.use(
@@ -44,7 +49,7 @@ export function createServer(
   app.route('/health', health(setup));
 
   // From here on: only for those let in
-  const v1 = new Hono<LoggedIn>();
+  const v1 = newRoutes();
   v1.use(login(setup));
   v1.use(bodyLimit({ maxSize: MAX_BODY, onError: () => stop('bad-request', 'too large') }));
   v1.route('/me', me());
@@ -53,5 +58,5 @@ export function createServer(
   v1.route('/results', results(setup));
   app.route('/v1', v1);
 
-  return async (req) => app.fetch(req);
+  return app;
 }

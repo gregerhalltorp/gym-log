@@ -1,18 +1,27 @@
 // POST /v1/changes: changes to one program.
 
-import { dataOf, type Reply } from '@trana/core/programs';
-import { Hono } from 'hono';
+import { createRoute } from '@hono/zod-openapi';
+import { dataOf } from '@trana/core/programs';
 import { type Answered, answer } from '../answer';
+import { gives, LOGIN, newRoutes, takes } from '../api/routes';
+import { ChangeBody, Reply } from '../api/schemas';
 import { type Ask, changeProgram } from '../generate';
-import type { LoggedIn } from '../http/login';
-import { bodyOf, readChange } from '../http/read-body';
 import type { Setup } from '../setup';
 
-export function changes(setup: Setup) {
-  const routes = new Hono<LoggedIn>();
+const post = createRoute({
+  method: 'post',
+  path: '/',
+  operationId: 'changeProgram',
+  security: LOGIN,
+  request: takes(ChangeBody),
+  responses: gives(Reply, 'The change, or that it’s being worked on'),
+});
 
-  routes.post('/', async (c) => {
-    const body = readChange(await bodyOf(c.req), 'body');
+export function changes(setup: Setup) {
+  const routes = newRoutes();
+
+  routes.openapi(post, async (c) => {
+    const body = c.req.valid('json');
 
     async function makeChange(ask: Ask): Promise<Answered> {
       const data = dataOf(body.person);
@@ -31,7 +40,7 @@ export function changes(setup: Setup) {
         },
       };
     }
-    return c.json<Reply>(await answer(setup, c.get('user'), 'change', body, makeChange));
+    return c.json(await answer(setup, c.get('user'), 'change', body, makeChange), 200);
   });
 
   return routes;

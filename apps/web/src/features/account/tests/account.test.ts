@@ -19,7 +19,10 @@ function pretend(stored: Record<string, string> = {}) {
     n: 0,
   };
   const json = (body: unknown, status = 200) =>
-    ({ ok: status < 400, status, json: async () => body }) as Response;
+    new Response(JSON.stringify(body), {
+      status,
+      headers: { 'content-type': 'application/json' },
+    });
   const browser: Browser = {
     storage: {
       getItem: (k) => box.stored[k] ?? null,
@@ -39,7 +42,8 @@ function pretend(stored: Record<string, string> = {}) {
     },
     random: () => `r${++box.n}`,
     now: () => box.now,
-    async fetch(url, init) {
+    async fetch(to) {
+      const url = typeof to === 'string' ? to : to.url;
       box.calls.push(url.replace(/\?.*/, ''));
       if (box.offline) throw new TypeError('offline');
       if (url.includes('signInWithIdp'))
@@ -53,7 +57,7 @@ function pretend(stored: Record<string, string> = {}) {
         return box.over
           ? json({ error: { message: 'TOKEN_EXPIRED' } }, 400)
           : json({ id_token: 'pass2', refresh_token: 'keep2', expires_in: '3600' });
-      expect(new Headers(init.headers).get('authorization')).toStartWith('Bearer pass');
+      expect((to as Request).headers.get('authorization')).toStartWith('Bearer pass');
       return box.invited ? json({ email: 'me@example.com' }) : json({ error: 'not-invited' }, 403);
     },
   };

@@ -9,7 +9,8 @@ apps/
   web/            the web app: what you see, and what has to work offline
   server/         the server: makes programs by asking Claude (docs/cloud.md)
 packages/
-  core/           what both use: data types, the exercises, limits, and what they say to each other
+  core/           what both use: data types, the exercises, limits
+  api/            what the server and the apps say to each other: openapi.json, and types made from it
 infra/            what's in Google Cloud, as Terraform (docs/google-cloud.md)
 docs/
 test/             checks that the parts and slices keep to the rules below
@@ -17,12 +18,12 @@ test/             checks that the parts and slices keep to the rules below
 
 Later: `apps/android` (Kotlin) and `apps/ios` (Swift).
 
-1. **The app and the server know nothing about each other.** Both may use `@trana/core/<file>`, and core uses neither, nor any package.
+1. **The app and the server know nothing about each other.** Both may use `@trana/core/<file>`, and core uses neither, nor any package. The app also uses `@trana/api`, which is made from the server's schemas (`apps/server/src/api/`) by `bun run api`; never edit it by hand.
 2. **Each part has its own `package.json`,** and only sees the packages listed there. If the app tries to use the server's Firestore package, it isn't found.
 3. **Logic lives on the server, presentation in the apps,** as far as possible. Kotlin and Swift can't use core, so every rule an app needs is written once per app. A rule goes in an app only if the app needs it without a connection.
 4. **Core isn't a drawer for things that might be shared.** Something moves there when both the app and the server use it. What only the server uses belongs in the server.
 
-**Not there yet:** the web app still has most of the logic, since it's older than the server and has to work without one: up next, last time, the finish summary, hard sets per muscle, alternatives, limits. What moves, and what has to stay because it's needed offline in the gym, is decided with stage 2 (`docs/cloud.md`).
+**Not there yet:** the web app still has most of the logic, since it's older than the server and has to work without one: up next, last time, the finish summary, hard sets per muscle, alternatives, limits. What moves, and what has to stay because it's needed offline in the gym, is decided with stage 2 (`docs/account.md`).
 
 Commands run from the top folder: `bun run test`, `bun run check` and so on go through all the parts. Inside a part, `bun test` runs only its own. (`bun test` at the top doesn't work: the web app's tests need its setup.)
 

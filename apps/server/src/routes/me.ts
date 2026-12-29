@@ -1,8 +1,16 @@
 // GET /v1/me: is this account let in? Whoever gets here is.
 
-import type { Me } from '@trana/core/programs';
-import { Hono } from 'hono';
-import type { LoggedIn } from '../http/login';
+import { createRoute } from '@hono/zod-openapi';
+import { gives, LOGIN, newRoutes } from '../api/routes';
+import { Me } from '../api/schemas';
+
+const get = createRoute({
+  method: 'get',
+  path: '/',
+  operationId: 'getMe',
+  security: LOGIN,
+  responses: gives(Me, 'This account is let in'),
+});
 
 export const me = () =>
-  new Hono<LoggedIn>().get('/', (c) => c.json<Me>({ email: c.get('user').email }));
+  newRoutes().openapi(get, (c) => c.json({ email: c.get('user').email }, 200));

@@ -90,7 +90,7 @@ Screens become Solid components, one slice at a time, starting with Train, which
 
 ### How Solid is set up
 
-- **Packages:** `solid-js`, `@solidjs/web` and `@solidjs/router` (the app's only runtime dependencies), `@solidjs/vite-plugin` for Vite, `@happy-dom/global-registrator` for tests.
+- **Packages:** `solid-js`, `@solidjs/web` and `@solidjs/router` (the app's only runtime dependencies then; `openapi-fetch` came on 29 Dec), `@solidjs/vite-plugin` for Vite, `@happy-dom/global-registrator` for tests.
 - **TypeScript:** `"jsx": "preserve"` and `"jsxImportSource": "@solidjs/web"`; Vite's plugin compiles the JSX.
 - **Tests:** `test/solid-setup.ts` (preloaded by `bunfig.toml`) registers happy-dom, compiles `.tsx` with Solid's compiler, and points `solid-js` and `@solidjs/web` at their browser builds in development flavour. Without that, Bun picks Solid's server build ("Client-only API called on the server side"). It also defines `__APP_VERSION__` as `'dev'`, which Vite fills in for the app, and gives happy-dom a real-looking address (`http://localhost/`) so the router can resolve links. Component tests call `flush()` from `solid-js` after an action: Solid 2 applies updates after a microtask.
 - **Size:** the app's script grew from about 12 kB to 38 kB gzipped with Solid, and to 49 kB with the router. Most of that is Solid 2's runtime (which includes async and transitions we don't use yet) and the router. It's downloaded once and kept for offline use, so this is fine for now.
@@ -107,3 +107,4 @@ Screens become Solid components, one slice at a time, starting with Train, which
 3. **Vite** for dev server and build: Bun's own bundler can't compile Solid's JSX without extra plugins, while Vite is what Solid's own tooling is built around.
 4. **Hono for the server** (29 Dec), not Express: it uses the same `Request` and `Response` as Bun, has its types built in and needs no other packages. Only for addresses, login and errors; our own rules don't know about it.
 5. **Biome for style and linting** (29 Dec): one fast tool instead of Prettier and ESLint, with rules for Solid. Lines up to 100 characters, single quotes, two spaces, the rest is its own standard. `biome.jsonc` says why some rules are off.
+6. **OpenAPI between the server and the apps** (29 Dec): described once, with Zod in the server (`@hono/zod-openapi`). The web app calls it with `openapi-fetch`, and the native apps' code will be made from the same description. Not `got`, which only runs in Node.

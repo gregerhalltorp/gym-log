@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { type ChangeBody, type MakeBody, PRIVACY, personOf } from '@trana/core/programs';
+import { PRIVACY, personOf } from '@trana/core/programs';
 import { change, exampleData, request, upperLower } from '@trana/core/testing';
+import { type ChangeBody, MakeBody } from '../api/schemas';
 import type { Ask } from '../generate';
 import { createServer } from '../server';
 import type { LogLine, Setup } from '../setup';
@@ -44,7 +45,10 @@ function setUp(ask: Ask = async () => upperLower(), more: Partial<Setup> = {}) {
     const res = await server(
       new Request(`https://server.example${path}`, {
         method: body === undefined ? 'GET' : 'POST',
-        headers: token ? { authorization: `Bearer ${token}` } : {},
+        headers: {
+          ...(token ? { authorization: `Bearer ${token}` } : {}),
+          ...(body === undefined ? {} : { 'content-type': 'application/json' }),
+        },
         body:
           body === undefined ? undefined : typeof body === 'string' ? body : JSON.stringify(body),
       }),
@@ -207,7 +211,7 @@ describe('asking', () => {
     expect(json.after.slots.length).toBe(5);
     expect(
       (await call('/v1/changes', { ...body, request: { ...body.request, program: 'other' } })).json,
-    ).toEqual({ error: 'bad-request', detail: 'body.request.program: one of the programs' });
+    ).toEqual({ error: 'bad-request', detail: 'request.program: has to be one of the programs' });
   });
   test('the same question again gives the same answer, without asking or counting twice', async () => {
     const { call, asked } = setUp();
@@ -318,39 +322,54 @@ describe('what comes in', () => {
     return says(b);
   };
   test('has to be in our form', async () => {
-    expect(await says('{')).toBe('not JSON');
+    expect(await says('{')).toContain('JSON');
     expect(await says(' '.repeat(300_001))).toBe('too large');
-    expect(await says([])).toBe('body: an object');
+    expect(await says([])).toContain('expected object');
     expect(
       await bad((b) => {
         b.request.days = 70;
       }),
-    ).toBe('body.request.days: a whole number from 1 to 6');
+    ).toStartWith('request.days: ');
     expect(
       await bad((b) => {
         b.request.equipment = ['rocket'];
       }),
-    ).toStartWith('body.request.equipment[0]: one of');
+    ).toStartWith('request.equipment: ');
     expect(
       await bad((b) => {
         b.request.wishes = 'x'.repeat(1001);
       }),
-    ).toBe('body.request.wishes: text of 0–1000 characters');
+    ).toStartWith('request.wishes: ');
     expect(
       await bad((b) => {
         b.id = 'a b';
       }),
-    ).toBe('body.id: an id');
+    ).toBe('id: has to be an id');
     expect(
       await bad((b) => {
         b.person.exercises = [{ id: '__proto__' }];
       }),
-    ).toBe('body.person.exercises[0].id: an id');
+    ).toBe('person.exercises.0.id: has to be an id');
     expect(
       await bad((b) => {
         b.person.limits = [{ on: { joint: 'nose' }, level: 'avoid', note: '' }];
       }),
-    ).toStartWith('body.person.limits[0].on.joint: one of');
+    ).toStartWith('person.limits.0.on: ');
+  });
+  test('what we don’t know is dropped, and notes about exercises are never read', () => {
+    const [first, ...rest] = Object.values(exampleData().exercises);
+    const sent = make({
+      person: {
+        catalogue: 1,
+        exercises: [{ ...first!, notes: 'sore' }, ...rest],
+        removed: [],
+        limits: [],
+      },
+    });
+    const read = MakeBody.parse({ ...sent, secret: 'x', request: { ...four, more: 1 } });
+    expect(read).not.toHaveProperty('secret');
+    expect(read.request).toEqual(four);
+    expect(read.person.exercises[0]!.notes).toBe('');
   });
   test('a second suggestion can say what the first one was', async () => {
     const again = { programs: upperLower().programs, comment: 'No dips' };
@@ -361,7 +380,7 @@ describe('what comes in', () => {
       await bad((b) => {
         b.request.again = { ...again, comment: 'x'.repeat(1001) };
       }),
-    ).toStartWith('body.request.again.comment');
+    ).toStartWith('request.again.comment');
   });
   test('every exercise and limit the app can have gets through', async () => {
     const d = exampleData();

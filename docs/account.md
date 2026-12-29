@@ -1,6 +1,6 @@
 # Stage 2: your data with your account
 
-Status: **agreed 29 Dec,** not started. The decisions are at the end.
+Status: **agreed 29 Dec.** Step 1 is done. The decisions are at the end.
 
 What you get: your log and programs are stored with your account and are the same on every phone. If the phone is lost, nothing is. For what comes after, it's what the Kotlin and Swift apps will stand on.
 
@@ -93,15 +93,15 @@ What the app has today, and where it should end up:
 ## The API's description
 
 **Written once, in the server, with each address.** What a request and its answer look like is a schema (Zod, through `@hono/zod-openapi`). From that comes:
-- the check of what comes in, instead of our handwritten `read-body.ts`
+- the check of what comes in, instead of a handwritten one
 - the types in the server's code
-- `openapi.json`, which is in the repo. A test fails if it doesn't match the server.
+- `packages/api/openapi.json`, written by `bun run api`. A test fails if it doesn't match the server.
 
 **Each app gets its code from `openapi.json`:**
 
 | App | Made with |
 |---|---|
-| Web | `openapi-typescript` for the types, `openapi-fetch` to call with. Instead of the `send` we have now |
+| Web | `openapi-typescript` for the types, `openapi-fetch` to call with. In `features/account/api.ts` |
 | iPhone | Apple's Swift OpenAPI Generator |
 | Android | OpenAPI Generator for Kotlin, or Fabrikt; to be tried in stage 3 |
 
@@ -152,7 +152,7 @@ The server only knows a `Store`, so changing later means writing a new one and m
 
 Each is released by itself, and the app works after each one.
 
-1. **The API's description,** for the addresses there are. Nothing shows in the app.
+1. ~~**The API's description,** for the addresses there are.~~ (29 Dec) Nothing shows in the app.
 2. **Records on the server:** saving, reading, versions, deleting; what the records may look like; tests, also for getting at someone else's. Nothing shows in the app. *Terraform: point-in-time recovery.*
 3. **The web app saves with the account:** random ids for workouts, the first time, the queue, "3 changes waiting" and "Saved with your account" on the App page, logging out. All logic still in the app. **From here on your log is safe.**
    **The new notice, download everything, delete the account.** Released at the same time, since nothing may be stored before it.

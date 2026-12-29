@@ -1,7 +1,8 @@
 // What all questions to Claude have in common: the privacy notice, never the same question
 // twice, today's limits, keeping the result, counting what it cost, and the log.
 
-import { type ChangeBody, type MakeBody, PRIVACY, type Reply } from '@trana/core/programs';
+import { PRIVACY } from '@trana/core/programs';
+import type { Reply } from './api/schemas';
 import type { Ask } from './generate';
 import { stop } from './http/problem';
 import type { LogLine, Setup, User } from './setup';
@@ -17,7 +18,7 @@ export async function answer(
   { store, limits, log, now, ask }: Setup,
   user: User,
   kind: LogLine['kind'],
-  question: Pick<MakeBody | ChangeBody, 'id' | 'privacy'>,
+  question: { id: string; privacy: number },
   work: (ask: Ask) => Promise<Answered>,
 ): Promise<Reply> {
   if (question.privacy !== PRIVACY) return stop('privacy', `version ${PRIVACY} has to be accepted`);

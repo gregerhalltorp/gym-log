@@ -14,8 +14,9 @@
     "server": "bun run --cwd apps/server start",
     "generate": "bun run --cwd apps/server generate",
     "try-server": "bun run --cwd apps/server try",
-    "typecheck": "bun run --cwd packages/core typecheck && bun run --cwd apps/server typecheck && bun run --cwd apps/web typecheck",
-    "test": "bun test ./test && bun run --cwd packages/core test && bun run --cwd apps/server test && bun run --cwd apps/web test",
+    "api": "bun run --cwd apps/server api && bun run --cwd packages/api types",
+    "typecheck": "bun run --cwd packages/core typecheck && bun run --cwd packages/api typecheck && bun run --cwd apps/server typecheck && bun run --cwd apps/web typecheck",
+    "test": "bun test ./test && bun run --cwd packages/core test && bun run --cwd packages/api test && bun run --cwd apps/server test && bun run --cwd apps/web test",
     "lint": "biome check --error-on-warnings",
     "format": "biome check --write",
     "check": "bun run lint && bun run typecheck && bun run test && bun run build"

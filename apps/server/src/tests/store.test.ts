@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { Firestore } from '@google-cloud/firestore';
-import type { Reply } from '@trana/core/programs';
+import type { Reply } from '../api/schemas';
 import { FirestoreStore } from '../firestore-store';
 import { DAY, GIVE_UP, KEEP, MemoryStore, type Store } from '../store';
 

@@ -1,6 +1,7 @@
 import { afterEach, expect, test } from 'bun:test';
 import { render } from '@solidjs/web';
 import { createSignal, flush } from 'solid-js';
+import { fakeApi } from '../../../../test/fake-api';
 import { AccountPanel } from '../AccountPanel';
 import type { Account, Invited } from '../account';
 
@@ -22,7 +23,7 @@ test('log in saves what’s being typed first; logged in shows who, and whether 
     problem: createSignal('')[0],
     start: async () => {},
     token: async () => null,
-    send: async () => null,
+    api: fakeApi(() => [200, {}]),
     logIn: () => {
       did.push('login');
     },

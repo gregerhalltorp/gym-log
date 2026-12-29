@@ -1,9 +1,9 @@
 // When the answer is a Problem: stop() anywhere ends the request, and problemReply turns it
 // into a reply.
 
-import type { Problem } from '@trana/core/programs';
 import type { Context } from 'hono';
-import { BadBody } from './read-body';
+import { HTTPException } from 'hono/http-exception';
+import type { Problem } from '../api/schemas';
 
 const STATUS = {
   login: 401,
@@ -29,7 +29,7 @@ export function problemReply(e: Error, c: Context): Response {
   const problem: Problem =
     e instanceof Stop
       ? e.problem
-      : e instanceof BadBody
+      : e instanceof HTTPException && e.status < 500 // Hono's own, such as for broken JSON
         ? { error: 'bad-request', detail: e.message }
         : { error: 'broken' };
   if (problem.error === 'broken') console.error('broken:', e.name); // the message could quote the question

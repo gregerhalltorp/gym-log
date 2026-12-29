@@ -67,16 +67,21 @@ test('core uses nothing else: no app and no packages', () => {
     for (const s of specsOf(f)) expect(s.startsWith('.'), `${f} imports ${s}`).toBe(true);
 });
 
-test('the app and the server know nothing about each other, only about core', () => {
+test('the app and the server know nothing about each other, only about core and the API between them', () => {
   for (const app of ['apps/web', 'apps/server']) {
     for (const f of codeIn(`${app}/src`))
       for (const s of specsOf(f)) {
         const fine = s.startsWith('.')
           ? path.posix.join(path.posix.dirname(f), s).startsWith(`${app}/`)
-          : !s.startsWith('@trana/') || s.startsWith('@trana/core/');
+          : !s.startsWith('@trana/') || /^@trana\/(core\/|api$|api\/)/.test(s);
         expect(fine, `${f} imports ${s}`).toBe(true);
       }
   }
+});
+
+test('the server doesn’t use the description it’s the source of, except to compare', () => {
+  for (const f of codeIn('apps/server/src').filter((f) => !f.includes('/tests/')))
+    for (const s of specsOf(f)) expect(s.startsWith('@trana/api'), `${f} imports ${s}`).toBe(false);
 });
 
 test('test data stays in the tests', () => {

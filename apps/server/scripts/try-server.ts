@@ -2,15 +2,9 @@
 //
 //   bun run try-server 15 c2
 
-import {
-  type ChangeBody,
-  type MakeBody,
-  PRIVACY,
-  type Problem,
-  personOf,
-  type Reply,
-} from '@trana/core/programs';
+import { PRIVACY, personOf } from '@trana/core/programs';
 import { exampleData } from '@trana/core/testing';
+import type { ChangeBody, MakeBody, Problem, Reply } from '../src/api/schemas';
 import { readOptions } from './generate';
 import { CHANGES, numbered, REQUESTS } from './requests';
 
