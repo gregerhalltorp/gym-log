@@ -1,0 +1,42 @@
+// How the code looks (formatter) and what to watch out for (linter). See docs/stack.md.
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+  "files": {
+    "includes": [
+      "**",
+      "!docs",
+      // One exercise per line: that's how it can be read and compared.
+      "!packages/core/src/catalogue.json"
+    ]
+  },
+  "formatter": { "indentStyle": "space", "indentWidth": 2, "lineWidth": 100 },
+  "javascript": { "formatter": { "quoteStyle": "single" } },
+  "linter": {
+    "domains": { "solid": "recommended", "test": "recommended" },
+    "rules": {
+      "style": {
+        "useSingleVarDeclarator": "warn",
+        // TypeScript makes us say "!" for every look-up in a list or record (noUncheckedIndexedAccess).
+        "noNonNullAssertion": "off",
+        "noDescendingSpecificity": "off"
+      },
+      "complexity": {
+        // exercises['plank'] next to exercises['bench-press']: ids look like ids.
+        "useLiteralKeys": "off"
+      },
+      "a11y": {
+        // Only matters inside a <form>, and we have none.
+        "useButtonType": "off",
+        // <fieldset> instead of role="group" would bring its own looks.
+        "useSemanticElements": "off",
+        // Tapping the muscle map and the chart adds detail to what's also written out.
+        "noStaticElementInteractions": "off",
+        "noLabelWithoutControl": { "level": "error", "options": { "inputComponents": ["Select"] } }
+      }
+    }
+  },
+  "overrides": [
+    { "includes": ["**/tests/**", "**/test/**"], "linter": { "rules": { "suspicious": { "noExplicitAny": "off" } } } }
+  ]
+}

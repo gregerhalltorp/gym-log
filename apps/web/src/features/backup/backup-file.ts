@@ -18,7 +18,7 @@ export function backupOf(data: Data, now: Date = new Date()): BackupFile {
  */
 export function readBackup(obj: unknown): Data {
   const o = obj as Record<string, unknown> | null;
-  if (!o || o.app !== 'gym-log') throw new Error('not a Gym log backup');
+  if (o?.app !== 'gym-log') throw new Error('not a Gym log backup');
   if (o.schema !== SCHEMA) throw new OtherVersion('backup is from another version of the app');
   const d = o.data as Data | undefined;
   if (!d || typeof d.exercises !== 'object' || typeof d.programs !== 'object' || typeof d.sessions !== 'object') throw new Error('backup is incomplete');

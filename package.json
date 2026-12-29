@@ -16,9 +16,12 @@
     "try-server": "bun run --cwd apps/server try",
     "typecheck": "bun run --cwd packages/core typecheck && bun run --cwd apps/server typecheck && bun run --cwd apps/web typecheck",
     "test": "bun test ./test && bun run --cwd packages/core test && bun run --cwd apps/server test && bun run --cwd apps/web test",
-    "check": "bun run typecheck && bun run test && bun run build"
+    "lint": "biome check --error-on-warnings",
+    "format": "biome check --write",
+    "check": "bun run lint && bun run typecheck && bun run test && bun run build"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.12",
     "@types/bun": "1.5.0",
     "typescript": "7.1.2"
   },

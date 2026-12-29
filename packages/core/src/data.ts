@@ -31,7 +31,7 @@ export function slugify(name: string): string {
 
 /** A slug for `name` that isn't already taken (keys of an object, or a Set). */
 export function uniqueId(name: string, taken: Record<string, unknown> | Set<string>): string {
-  const has = (id: string) => (taken instanceof Set ? taken.has(id) : Object.prototype.hasOwnProperty.call(taken, id));
+  const has = (id: string) => (taken instanceof Set ? taken.has(id) : Object.hasOwn(taken, id));
   const base = slugify(name);
   if (!has(base)) return base;
   for (let n = 2; ; n++) if (!has(`${base}-${n}`)) return `${base}-${n}`;
@@ -64,11 +64,11 @@ export function exerciseList(data: Pick<Data, 'exercises'>, { includeArchived = 
 
 /** Has at least one logged set and isn't skipped. */
 export const entryHasData = (e: Entry | undefined): boolean =>
-  !!(e && !e.skipped && e.sets && e.sets.some(s => s.w != null || s.r != null));
+  !!(e && !e.skipped && e.sets?.some(s => s.w != null || s.r != null));
 
 /** Worth saving: something logged, skipped or noted. */
 export const sessionHasData = (s: Session | undefined): boolean =>
-  !!(s && s.entries && s.entries.some(e => entryHasData(e) || e.skipped || e.note));
+  !!s?.entries?.some(e => entryHasData(e) || e.skipped || e.note);
 
 /** Sessions newest first (by date, then id). */
 export function sessionsNewestFirst(data: Pick<Data, 'sessions'>): Session[] {

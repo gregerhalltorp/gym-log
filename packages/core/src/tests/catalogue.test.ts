@@ -5,7 +5,7 @@ import { exampleData } from '../testing';
 import type { Data } from '../types';
 
 /** Data from before there was a catalogue: the first exercises only, without the newer fields. */
-function before(): Data {
+function olderData(): Data {
   const d = exampleData(), first = Object.keys(d.exercises).slice(0, 27);
   delete d.catalogue;
   d.exercises = Object.fromEntries(first.map(id => {
@@ -38,7 +38,7 @@ describe('catalogue', () => {
   });
 
   test('older data gets the new exercises and fields; what you had is left alone', () => {
-    const old = before();
+    const old = olderData();
     old.exercises['bench-press']!.name = 'My bench';
     old.exercises['bench-press']!.muscles = [{ muscle: 'chest', activation: 1 }];
     old.exercises['dips'] = { ...clone(old.exercises['plank']!), id: 'dips', name: 'Dips my way' }; // same id as a new one
@@ -80,7 +80,7 @@ describe('catalogue', () => {
   });
 
   test('filling in never replaces a value', () => {
-    const d = before();
+    const d = olderData();
     d.exercises['plank']!.equipment = ['ball'];
     fillFields(d.exercises);
     expect(d.exercises['plank']!.equipment).toEqual(['ball']);

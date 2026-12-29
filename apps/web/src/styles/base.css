@@ -24,8 +24,11 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}button:disa
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .wrap{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left)) 0 max(16px,env(safe-area-inset-right))}
 main.wrap{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+/* biome-ignore lint/complexity/noImportantStyles: hidden has to win over any display */
 [hidden]{display:none!important}
+/* biome-ignore-start lint/complexity/noImportantStyles: less motion has to win over every animation */
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* biome-ignore-end lint/complexity/noImportantStyles: less motion has to win over every animation */
 
 /* Header and tabs (the shell) */
 .top{background:var(--bar);color:var(--bar-ink);padding-top:env(safe-area-inset-top);position:sticky;top:0;z-index:5}

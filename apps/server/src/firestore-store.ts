@@ -1,7 +1,7 @@
 // The store in the cloud. Three collections: results, counts and usage. The first two have a
 // time when they expire, and Firestore removes them then (infra/project.tf).
 
-import { FieldValue, Firestore, type DocumentReference } from '@google-cloud/firestore';
+import { FieldValue, type Firestore, type DocumentReference } from '@google-cloud/firestore';
 import type { Reply } from '@trana/core/programs';
 import { DAY, dayOf, isNew, KEEP, monthOf, noAnswer, replyNow, type Kept, type Limits, type Store, type Usage } from './store';
 

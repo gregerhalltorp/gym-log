@@ -40,7 +40,7 @@ const intensityOn = (ex: HasMuscles, muscles: Muscle[]): number => {
  */
 export function alternatives(data: Pick<Data, 'exercises' | 'limits'>, exId: string, threshold = SIMILARITY_THRESHOLD): Alternative[] {
   const base = data.exercises[exId];
-  if (!base || !base.pattern) return [];
+  if (!base?.pattern) return [];
   const main = mainMuscles(base), baseLoad = intensityOn(base, main);
   const out: Alternative[] = [];
   for (const ex of Object.values(data.exercises)) {
