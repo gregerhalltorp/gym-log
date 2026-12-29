@@ -19,7 +19,8 @@
 - **One repo, three parts** (see `docs/architecture.md`): `apps/web` (the app), `apps/server` (the server) and `packages/core` (what both use). The app and the server never import each other; core imports neither, nor any package. Later `apps/android` in Kotlin and `apps/ios` in Swift, no cross-platform framework.
 - **Logic lives on the server, presentation in the apps,** as far as possible. A rule goes in an app only if it's needed offline.
 - TypeScript (strict), built with Vite, run and tested with Bun. See `docs/stack.md`.
-  - From the top folder: `bun install`, then `bun run dev`, `bun run server`, `bun run test`, `bun run typecheck`, `bun run build` (into `apps/web/dist/`), or `bun run check` for types, tests and build. Plain `bun test` works inside a part.
+  - From the top folder: `bun install`, then `bun run dev`, `bun run server`, `bun run test`, `bun run typecheck`, `bun run build` (into `apps/web/dist/`), or `bun run check` for lint, types, tests and build. Plain `bun test` works inside a part.
+  - **Biome** decides how the code looks: run `bun run format` before committing; `test.yml` fails otherwise. Rules that are off have their reason in `biome.jsonc`. One `const` per variable.
   - Dependencies are pinned to exact versions and listed in the part that uses them; `bun.lock` is committed. The app's only runtime dependencies are `solid-js`, `@solidjs/web` and `@solidjs/router`.
 - The app is being renamed from Gym log to Träna (`trana` where ä causes trouble). New things get the new name; see `docs/plan.md` for what needs care in the app.
 - No keys or secrets, in the repo or anywhere else: see `docs/google-cloud.md`. Changes in `infra/` are applied by Greger.
@@ -35,7 +36,7 @@
   - Slice CSS uses the tokens from `src/styles/base.css`, never its own colours. A building block a second slice needs moves to `src/styles/components.css`.
   - `test/architecture.test.ts`, in the top folder, checks these rules and those for the parts.
 - The service worker is a template (`apps/web/src/service-worker/sw.js`); `apps/web/scripts/build-sw.ts` fills in the version and the list of built files after `vite build`. The version comes from `APP_VERSION` (set by the release workflow; `dev` locally).
-- CI (`test.yml`) runs type checking, tests and the build on every push to `dev`; the release does the same before deploying `apps/web/dist/`.
+- CI (`test.yml`) runs Biome, type checking, tests and the build on every push to `dev`; the release does the same, except Biome, before deploying `apps/web/dist/`.
 - Don't commit real workout data (the repo is public); test fixtures are made up. The same goes for anyone's injuries or other health information, also in docs.
 - Build for anyone who might use the app, not just Greger: general rules in the catalogue and the code, personal things in the user's own data.
 - Exercises that come with the app are in `packages/core/src/catalogue.json`, scored by `docs/exercise-scoring.md`.

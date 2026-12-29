@@ -12,8 +12,9 @@ bun run dev        # the app, with reload
 bun run server     # the server, on your computer
 bun run test       # all tests
 bun run typecheck  # type checking
+bun run format     # tidy up the code (Biome); bun run lint only says what's wrong
 bun run build      # production build of the app, into apps/web/dist/
-bun run check      # types, tests and build
+bun run check      # lint, types, tests and build
 ```
 
 ## Files

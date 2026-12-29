@@ -106,3 +106,4 @@ Screens become Solid components, one slice at a time, starting with Train, which
 2. **Tests on `bun:test`**, not `node:test`.
 3. **Vite** for dev server and build: Bun's own bundler can't compile Solid's JSX without extra plugins, while Vite is what Solid's own tooling is built around.
 4. **Hono for the server** (29 Dec), not Express: it uses the same `Request` and `Response` as Bun, has its types built in and needs no other packages. Only for addresses, login and errors; our own rules don't know about it.
+5. **Biome for style and linting** (29 Dec): one fast tool instead of Prettier and ESLint, with rules for Solid. Lines up to 100 characters, single quotes, two spaces, the rest is its own standard. `biome.jsonc` says why some rules are off.
