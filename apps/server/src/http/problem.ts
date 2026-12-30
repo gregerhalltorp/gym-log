@@ -6,6 +6,7 @@ import { HTTPException } from 'hono/http-exception';
 import type { Problem } from '../api/schemas';
 
 const STATUS = {
+  'update-needed': 410,
   login: 401,
   'not-invited': 403,
   privacy: 403,

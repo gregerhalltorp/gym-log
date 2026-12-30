@@ -10,7 +10,8 @@
       "!packages/core/src/catalogue.json",
       // Written by `bun run api`.
       "!packages/api/openapi.json",
-      "!packages/api/types.ts"
+      "!packages/api/types.ts",
+      "!packages/api/version.ts"
     ]
   },
   "formatter": { "indentStyle": "space", "indentWidth": 2, "lineWidth": 100 },

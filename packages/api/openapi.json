@@ -35,6 +35,7 @@
           "error": {
             "type": "string",
             "enum": [
+              "update-needed",
               "login",
               "not-invited",
               "privacy",
@@ -1035,6 +1036,16 @@
               }
             }
           },
+          "410": {
+            "description": "update-needed: the app is too old",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
           "429": {
             "description": "too-many-today",
             "content": {
@@ -1129,6 +1140,16 @@
           },
           "404": {
             "description": "not-found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "update-needed: the app is too old",
             "content": {
               "application/json": {
                 "schema": {
@@ -1239,6 +1260,16 @@
               }
             }
           },
+          "410": {
+            "description": "update-needed: the app is too old",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
           "429": {
             "description": "too-many-today",
             "content": {
@@ -1333,6 +1364,16 @@
           },
           "404": {
             "description": "not-found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "update-needed: the app is too old",
             "content": {
               "application/json": {
                 "schema": {

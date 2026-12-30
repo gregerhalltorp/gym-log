@@ -2,6 +2,7 @@
 
 import { createApp } from '../server';
 import { MemoryStore } from '../store';
+import { API } from './versions';
 
 export function apiDocument() {
   // Only described, never called.
@@ -20,7 +21,7 @@ export function apiDocument() {
   });
   return app.getOpenAPI31Document({
     openapi: '3.1.0',
-    info: { title: 'Träna', version: '1' },
+    info: { title: 'Träna', version: String(API) },
     servers: [{ url: 'https://server-ctwgfxrpaa-ma.a.run.app' }],
   });
 }

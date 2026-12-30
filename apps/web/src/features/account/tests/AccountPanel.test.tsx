@@ -23,6 +23,7 @@ test('log in saves what’s being typed first; logged in shows who, and whether 
     problem: createSignal('')[0],
     start: async () => {},
     token: async () => null,
+    whenOutdated: () => {},
     api: fakeApi(() => [200, {}]),
     logIn: () => {
       did.push('login');

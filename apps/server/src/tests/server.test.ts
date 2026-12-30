@@ -2,9 +2,10 @@ import { describe, expect, test } from 'bun:test';
 import { PRIVACY, personOf } from '@trana/core/programs';
 import { change, exampleData, request, upperLower } from '@trana/core/testing';
 import { type ChangeBody, MakeBody } from '../api/schemas';
+import { API } from '../api/versions';
 import type { Ask } from '../generate';
 import { createServer } from '../server';
-import type { LogLine, Setup } from '../setup';
+import type { AppLine, LogLine, Setup } from '../setup';
 import { DAY, GIVE_UP, KEEP, MemoryStore } from '../store';
 
 const four = request({ days: 4, split: 'upper-lower' });
@@ -19,6 +20,7 @@ const make = (more: Partial<MakeBody> = {}): MakeBody => ({
 function setUp(ask: Ask = async () => upperLower(), more: Partial<Setup> = {}) {
   const store = new MemoryStore();
   const log: LogLine[] = [];
+  const apps: AppLine[] = [];
   const clock = { now: Date.UTC(2026, 11, 27, 12) };
   let asked = 0;
   const server = createServer({
@@ -37,7 +39,7 @@ function setUp(ask: Ask = async () => upperLower(), more: Partial<Setup> = {}) {
       used({ model: 'm', input: 100, output: 10 });
       return ask(q);
     },
-    log: (l) => log.push(l),
+    log: (l) => (l.kind === 'app' ? apps.push(l) : log.push(l)),
     now: () => clock.now,
     ...more,
   });
@@ -55,7 +57,7 @@ function setUp(ask: Ask = async () => upperLower(), more: Partial<Setup> = {}) {
     );
     return { status: res.status, json: (await res.json()) as any };
   };
-  return { server, call, store, log, clock, asked: () => asked };
+  return { server, call, store, log, apps, clock, asked: () => asked };
 }
 
 describe('getting in', () => {
@@ -107,6 +109,7 @@ describe('getting in', () => {
     expect(ok.headers.get('access-control-allow-headers')!.split(/, ?/).sort()).toEqual([
       'authorization',
       'content-type',
+      'trana-app',
     ]);
     expect(ok.headers.get('access-control-allow-methods')).toContain('POST');
     expect(
@@ -307,6 +310,36 @@ describe('when it breaks', () => {
     });
     console.error = quiet;
     expect([said.length > 0, JSON.stringify(said).includes('secret')]).toEqual([true, false]);
+  });
+});
+
+describe('the app’s version', () => {
+  const from = (server: (r: Request) => Promise<Response>, app?: string, token = 'me') =>
+    server(
+      new Request('https://server.example/v1/me', {
+        headers: { authorization: `Bearer ${token}`, ...(app ? { 'trana-app': app } : {}) },
+      }),
+    );
+  test('too old gets to know that, also before logging in', async () => {
+    const { server } = setUp();
+    const old = await from(server, 'web/1.0.0 api/0', 'nobody');
+    expect([old.status, await old.json()]).toEqual([410, { error: 'update-needed' }]);
+    const now = await from(server, `web/2.10.0 api/${API}`);
+    expect(now.status).toBe(200);
+  });
+  test('apps from before the header are let in as number 1', async () => {
+    const { server } = setUp();
+    expect((await from(server)).status).toBe(200);
+    expect((await from(server, 'something else')).status).toBe(200);
+  });
+  test('each one is logged once, without whose it is', async () => {
+    const { server, apps } = setUp();
+    for (const app of ['web/2.10.0 api/1', 'web/2.10.0 api/1', 'android/1.0 api/1'])
+      await from(server, app);
+    expect(apps).toEqual([
+      { kind: 'app', app: 'web', version: '2.10.0', api: 1 },
+      { kind: 'app', app: 'android', version: '1.0', api: 1 },
+    ]);
   });
 });
 

@@ -77,7 +77,7 @@ export interface components {
         };
         Problem: {
             /** @enum {string} */
-            error: "login" | "not-invited" | "privacy" | "bad-request" | "too-many-today" | "busy-today" | "not-found" | "broken";
+            error: "update-needed" | "login" | "not-invited" | "privacy" | "bad-request" | "too-many-today" | "busy-today" | "not-found" | "broken";
             /** @description For developers; the apps have their own texts */
             detail?: string;
         };
@@ -346,6 +346,15 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
+            /** @description update-needed: the app is too old */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
             /** @description too-many-today */
             429: {
                 headers: {
@@ -426,6 +435,15 @@ export interface operations {
             };
             /** @description not-found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description update-needed: the app is too old */
+            410: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -520,6 +538,15 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
+            /** @description update-needed: the app is too old */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
             /** @description too-many-today */
             429: {
                 headers: {
@@ -598,6 +625,15 @@ export interface operations {
             };
             /** @description not-found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description update-needed: the app is too old */
+            410: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -108,7 +108,7 @@ What the app has today, and where it should end up:
 - `openapi-fetch` rather than `got`, which is for Node and doesn't run in a browser. It's under 3 kB, and knows which addresses there are and what they take. It'll be the app's fourth package.
 - Tried 29 Dec with our versions, from the server to a typed call: works.
 - **Done first in this stage,** not last: the new addresses are then written the right way from the start. The ones we have are moved at the same time.
-- **Addresses for the apps' versions:** a phone can have an old app for months. So fields may be added under `/v1`, but not removed or given a new meaning.
+- **Old apps and new versions of the API:** see `docs/api-versions.md`.
 
 ## Texts and translation
 

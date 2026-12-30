@@ -66,6 +66,7 @@ export interface AskingDeps<Q> {
 }
 
 const PROBLEMS: Partial<Record<Problem['error'], string>> = {
+  'update-needed': 'This version of the app is too old. Restart it, and try again.',
   login: 'You’ve been logged out. Log in and try again.',
   'not-invited': 'This account isn’t invited to make programs yet.',
   'too-many-today': 'That was today’s last one for you. Try again tomorrow.',

@@ -7,6 +7,7 @@ export const fakeApi = (
 ): Api =>
   createApi({
     token: async () => 'token',
+    onOutdated: () => {},
     async fetch(r) {
       const sent = await r.text();
       const [status, json] = answer(new URL(r.url).pathname, sent ? JSON.parse(sent) : undefined);

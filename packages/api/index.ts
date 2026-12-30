@@ -1,9 +1,10 @@
 // What the server and the apps say to each other, for the web app. openapi.json describes it,
-// and types.ts is made from that; both are written by `bun run api` from the schemas in
+// types.ts is made from that, and version.ts has its number; all are written by `bun run api` from the schemas in
 // apps/server/src/api. Don't edit them by hand.
 
 import type { components, paths } from './types';
 
+export { API } from './version';
 export type { paths };
 
 type Schemas = components['schemas'];

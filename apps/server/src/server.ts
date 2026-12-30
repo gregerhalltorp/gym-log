@@ -5,6 +5,7 @@ import { OpenAPIHono } from '@hono/zod-openapi';
 import { bodyLimit } from 'hono/body-limit';
 import { cors } from 'hono/cors';
 import { newRoutes } from './api/routes';
+import { APP_HEADER, appVersion } from './http/app-version';
 import { login } from './http/login';
 import { problemReply, stop } from './http/problem';
 import { changes } from './routes/changes';
@@ -35,7 +36,7 @@ export function createApp(given: Given): OpenAPIHono {
     cors({
       origin: [...setup.origins],
       allowMethods: ['GET', 'POST'],
-      allowHeaders: ['authorization', 'content-type'],
+      allowHeaders: ['authorization', 'content-type', APP_HEADER],
       maxAge: 86_400,
     }),
   );
@@ -48,8 +49,9 @@ export function createApp(given: Given): OpenAPIHono {
 
   app.route('/health', health(setup));
 
-  // From here on: only for those let in
+  // From here on: only for apps that aren't too old, and people let in
   const v1 = newRoutes();
+  v1.use(appVersion(setup));
   v1.use(login(setup));
   v1.use(bodyLimit({ maxSize: MAX_BODY, onError: () => stop('bad-request', 'too large') }));
   v1.route('/me', me());

@@ -34,6 +34,7 @@ export function createAccount(b: Browser) {
   let login: Login | null = null;
   let pass: Pass | null = null;
   let renewing: Promise<string | null> | null = null;
+  let tellOutdated = () => {};
 
   const read = <T>(key: string): T | null => {
     try {
@@ -141,7 +142,7 @@ export function createAccount(b: Browser) {
     return renewing;
   }
 
-  const api = createApi({ fetch: b.fetch, token });
+  const api = createApi({ fetch: b.fetch, token, onOutdated: () => tellOutdated() });
 
   /** Ask the server whether this account is let in. */
   async function checkInvited(): Promise<void> {
@@ -153,7 +154,24 @@ export function createAccount(b: Browser) {
     }
   }
 
-  return { email, busy, problem, invited, start, logIn, logOut, token, api, checkInvited };
+  /** What to do when the server says that this app is too old for it. */
+  const whenOutdated = (tell: () => void): void => {
+    tellOutdated = tell;
+  };
+
+  return {
+    whenOutdated,
+    email,
+    busy,
+    problem,
+    invited,
+    start,
+    logIn,
+    logOut,
+    token,
+    api,
+    checkInvited,
+  };
 }
 export type Account = ReturnType<typeof createAccount>;
 

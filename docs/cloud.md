@@ -124,6 +124,7 @@ Sources: [Garmin's levels](https://developerportal.garmin.com/developer-programs
 | `server.ts` | Which addresses there are, and what every request passes through: the app's address, login, size. Built with [Hono](https://hono.dev) |
 | `routes/` | One file per address: `me`, `programs`, `changes`, `results`, `health` |
 | `answer.ts` | What all questions to Claude have in common: privacy notice, limits, keeping the result, usage, the log |
+| `http/app-version.ts` | Turns away apps that are too old (`docs/api-versions.md`) |
 | `http/login.ts`, `http/problem.ts` | Who's asking, as `c.get('user')`; `stop('…')`, which ends a request with an error |
 | `api/schemas.ts` | What the server and the apps say to each other. Checks what comes in, gives us the types, and describes it for the apps |
 | `api/routes.ts`, `api/document.ts` | What all addresses have in common; the whole description, for `bun run api` |

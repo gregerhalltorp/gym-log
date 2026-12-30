@@ -23,7 +23,7 @@
   - **Biome** decides how the code looks: run `bun run format` before committing; `test.yml` fails otherwise. Rules that are off have their reason in `biome.jsonc`. One `const` per variable.
   - No non-null assertions (`x!`) in running code: check for it, or change the types so it can't be missing. Tests may use them.
   - Dependencies are pinned to exact versions and listed in the part that uses them; `bun.lock` is committed. The app's only runtime dependencies are `solid-js`, `@solidjs/web`, `@solidjs/router` and `openapi-fetch`.
-  - **The API is described once,** as Zod schemas in `apps/server/src/api/schemas.ts`. After a change there or in `routes/`, run `bun run api`, which writes `packages/api`; never edit that by hand. Old apps live on in phones: fields may be added, not removed or given a new meaning.
+  - **The API is described once,** as Zod schemas in `apps/server/src/api/schemas.ts`. After a change there or in `routes/`, run `bun run api`, which writes `packages/api`; never edit that by hand. `docs/api-versions.md` says what to do with a breaking change. Until the first app is in a store `/v1` may change freely: raise `API` and `OLDEST` in `api/versions.ts`.
 - The app is being renamed from Gym log to Träna (`trana` where ä causes trouble). New things get the new name; see `docs/plan.md` for what needs care in the app.
 - No keys or secrets, in the repo or anywhere else: see `docs/google-cloud.md`. Changes in `infra/` are applied by Greger.
 - **Solid 2.0** for every screen (see `docs/stack.md` for how it's set up). Solid 2 differs from most examples online; `apps/web/node_modules/solid-js/CHEATSHEET.md` is the reference.

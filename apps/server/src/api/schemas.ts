@@ -3,7 +3,8 @@
 // the apps' code is made from. After a change: `bun run api`.
 //
 // Unknown fields are dropped, so a newer app can talk to an older server. Phones can have an
-// old app for months: fields may be added, but not removed or given a new meaning.
+// old app for a while: docs/api-versions.md says what counts as a breaking change, and what
+// to do then.
 
 import { z } from '@hono/zod-openapi';
 import { EQUIPMENT, JOINTS, MEASURES, MUSCLES, PATTERNS, POSITIONS } from '@trana/core/data';
@@ -244,6 +245,7 @@ export type Reply = z.infer<typeof Reply>;
 export const Problem = z
   .object({
     error: z.enum([
+      'update-needed',
       'login',
       'not-invited',
       'privacy',

@@ -16,6 +16,7 @@ function pretend(stored: Record<string, string> = {}) {
     offline: false,
     over: false,
     invited: true,
+    outdated: false,
     n: 0,
   };
   const json = (body: unknown, status = 200) =>
@@ -58,6 +59,8 @@ function pretend(stored: Record<string, string> = {}) {
           ? json({ error: { message: 'TOKEN_EXPIRED' } }, 400)
           : json({ id_token: 'pass2', refresh_token: 'keep2', expires_in: '3600' });
       expect((to as Request).headers.get('authorization')).toStartWith('Bearer pass');
+      expect((to as Request).headers.get('trana-app')).toBe('web/dev api/1');
+      if (box.outdated) return json({ error: 'update-needed' }, 410);
       return box.invited ? json({ email: 'me@example.com' }) : json({ error: 'not-invited' }, 403);
     },
   };
@@ -190,6 +193,19 @@ describe('staying logged in', () => {
       'You’ve been logged out. Log in again.',
       [],
     ]);
+  });
+  test('a server that says the app is too old is passed on, and nobody is logged out', async () => {
+    const { account: a, box } = await loggedIn();
+    let told = 0;
+    a.whenOutdated(() => {
+      told++;
+    });
+    await a.checkInvited();
+    expect(told).toBe(0);
+    box.outdated = true;
+    await a.checkInvited();
+    flush();
+    expect([told, a.email(), a.invited()]).toEqual([1, 'me@example.com', 'unknown']);
   });
   test('logging out forgets it; the server says who’s invited', async () => {
     const { account: a, box } = await loggedIn();
