@@ -1,5 +1,6 @@
 // The description of the whole API, as it's written to packages/api/openapi.json.
 
+import { MemoryRecords } from '../records/memory';
 import { createApp } from '../server';
 import { MemoryStore } from '../store';
 import { API } from './versions';
@@ -10,6 +11,7 @@ export function apiDocument() {
     auth: async () => null,
     invited: [],
     store: new MemoryStore(),
+    records: new MemoryRecords(),
     ask: () => () => Promise.reject(new Error('Only a description')),
     limits: { perPerson: 0, everybody: 0 },
     origins: [],

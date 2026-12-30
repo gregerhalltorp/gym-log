@@ -8,6 +8,7 @@
 
 import { z } from '@hono/zod-openapi';
 import { EQUIPMENT, JOINTS, MEASURES, MUSCLES, PATTERNS, POSITIONS } from '@trana/core/data';
+import { limitKey } from '@trana/core/limits';
 import type { Joint } from '@trana/core/types';
 
 /* ---------- Building blocks ---------- */
@@ -43,28 +44,36 @@ const strains = Object.fromEntries(JOINTS.map((j) => [j, Strain.optional()])) as
   z.ZodOptional<typeof Strain>
 >;
 
+const exercise = {
+  id: Id,
+  name: z.string().min(1).max(80),
+  measure: z.enum(MEASURES),
+  weighted: z.boolean(),
+  load: z.enum(['total', 'per-hand']),
+  pattern: z.enum(PATTERNS).nullable(),
+  muscles: z.array(z.object({ muscle: Muscle, activation: whole(0, 5) })).max(MUSCLES.length),
+  equipment: z.array(Equipment).max(EQUIPMENT.length).optional(),
+  joints: z.object(strains).optional(),
+  positions: z.array(Position).max(POSITIONS.length).optional(),
+  unilateral: z.boolean().optional(),
+  level: Level.optional(),
+  feels: z.enum(['works', 'hurts']).optional(),
+  archived: z.boolean(),
+};
+/** As it's sent along when asking Claude for something. */
 export const Exercise = z
   .object({
-    id: Id,
-    name: z.string().min(1).max(80),
-    measure: z.enum(MEASURES),
-    weighted: z.boolean(),
-    load: z.enum(['total', 'per-hand']),
-    pattern: z.enum(PATTERNS).nullable(),
-    muscles: z.array(z.object({ muscle: Muscle, activation: whole(0, 5) })).max(MUSCLES.length),
-    equipment: z.array(Equipment).max(EQUIPMENT.length).optional(),
-    joints: z.object(strains).optional(),
-    positions: z.array(Position).max(POSITIONS.length).optional(),
-    unilateral: z.boolean().optional(),
-    level: Level.optional(),
-    feels: z.enum(['works', 'hurts']).optional(),
+    ...exercise,
     notes: z
       .string()
       .transform(() => '')
       .openapi({ type: 'string', description: 'Never read: send it empty' }),
-    archived: z.boolean(),
   })
   .openapi('Exercise');
+/** As it's kept with the account. */
+const KeptExercise = z
+  .object({ ...exercise, name: z.string().min(1).max(200), notes: z.string().max(5000) })
+  .openapi('KeptExercise');
 
 export const Limit = z
   .object({
@@ -86,15 +95,30 @@ const Slot = z
   })
   .openapi('Slot');
 
-export const Program = z
+const program = {
+  id: Id,
+  name: z.string().max(80),
+  order: whole(-10_000, 10_000),
+  slots: z.array(Slot).max(40),
+  archived: z.boolean(),
+};
+export const Program = z.object(program).openapi('Program');
+const time = z.int().min(0).openapi({ format: 'int64', description: 'Milliseconds since 1970' });
+const KeptProgram = z
   .object({
-    id: Id,
-    name: z.string().max(80),
-    order: whole(-10_000, 10_000),
-    slots: z.array(Slot).max(40),
-    archived: z.boolean(),
+    ...program,
+    name: z.string().max(200),
+    previous: z
+      .object({
+        name: z.string().max(200),
+        slots: z.array(Slot).max(40),
+        wish: z.string().max(1000),
+        at: time,
+      })
+      .optional()
+      .openapi({ description: 'How it was before the last change that was asked for' }),
   })
-  .openapi('Program');
+  .openapi('KeptProgram');
 
 export const Person = z
   .object({
@@ -262,3 +286,135 @@ export const Problem = z
   })
   .openapi('Problem');
 export type Problem = z.infer<typeof Problem>;
+
+/* ---------- What's kept with the account (docs/account.md) ---------- */
+
+const text = (max: number) => z.string().max(max);
+const measured = z.number().min(0).max(1_000_000).nullable();
+const Entry = z
+  .object({
+    slot: Id.nullable().openapi({ description: 'null for an exercise that isn’t in the program' }),
+    exercise: Id,
+    name: text(200).openapi({ description: 'What it was called on the day' }),
+    sets: z
+      .array(
+        z
+          .object({
+            w: measured.openapi({ description: 'Weight in kg' }),
+            r: measured.openapi({ description: 'Reps, seconds or metres' }),
+          })
+          .openapi('LoggedSet'),
+      )
+      .max(100),
+    note: text(5000),
+    skipped: z.boolean(),
+  })
+  .openapi('Entry');
+const Session = z
+  .object({
+    id: z.uuid(),
+    date: z.iso.date().openapi({ description: 'The day where the person was' }),
+    started: time,
+    finished: time.optional(),
+    updated: time.openapi({ description: 'When it was last changed on the phone' }),
+    program: Id,
+    programName: text(200),
+    entries: z.array(Entry).max(100),
+  })
+  .openapi('Session');
+const Settings = z
+  .object({
+    privacy: z.object({ version: whole(0, 1000), at: time }).optional(),
+    notLimits: z.array(Position).max(POSITIONS.length).optional(),
+  })
+  .openapi('Settings');
+
+/** Not .nullable(): then the description says that a Session can be null, everywhere it's used. */
+const orNull = <T extends z.ZodType>(schema: T) => z.union([schema, z.null()]);
+
+/** The id and the contents of each kind. A workout's id is random, so two are never mixed up. */
+const kept = {
+  session: { id: z.uuid(), data: orNull(Session) },
+  program: { id: Id, data: orNull(KeptProgram) },
+  exercise: { id: Id, data: orNull(KeptExercise) },
+  limit: {
+    id: z.string().regex(/^(joint|position):[a-z-]{1,40}$/),
+    data: orNull(Limit),
+  },
+  settings: { id: z.literal('settings'), data: Settings },
+};
+const version = z.int().min(0);
+const base = version.openapi({ description: 'The version it was changed from; 0 if it’s new' });
+
+/** Is what's inside about the same thing as the id says? */
+const sameId = (c: { kind: string; id: string; data: unknown }): boolean => {
+  if (c.data === null || c.kind === 'settings') return true;
+  if (c.kind === 'limit') return limitKey((c.data as z.infer<typeof Limit>).on) === c.id;
+  return (c.data as { id: string }).id === c.id;
+};
+const RecordChange = z
+  .discriminatedUnion('kind', [
+    z.object({ kind: z.literal('session'), ...kept.session, base }),
+    z.object({ kind: z.literal('program'), ...kept.program, base }),
+    z.object({ kind: z.literal('exercise'), ...kept.exercise, base }),
+    z.object({ kind: z.literal('limit'), ...kept.limit, base }),
+    z.object({ kind: z.literal('settings'), ...kept.settings, base }),
+  ])
+  .refine(sameId, { path: ['id'], message: 'has to be the same as inside' })
+  .openapi('RecordChange', { description: 'data: null deletes it' });
+export type RecordChange = z.infer<typeof RecordChange>;
+
+export const StoredRecord = z
+  .discriminatedUnion('kind', [
+    z.object({ kind: z.literal('session'), ...kept.session, version }),
+    z.object({ kind: z.literal('program'), ...kept.program, version }),
+    z.object({ kind: z.literal('exercise'), ...kept.exercise, version }),
+    z.object({ kind: z.literal('limit'), ...kept.limit, version }),
+    z.object({ kind: z.literal('settings'), ...kept.settings, version }),
+  ])
+  .openapi('Record', { description: 'data: null means that it’s been deleted' });
+export type StoredRecord = z.infer<typeof StoredRecord>;
+
+/** How many records can be sent, and fetched, at a time. */
+export const MOST_CHANGES = 100;
+export const PAGE = 200;
+
+export const SaveBody = z
+  .object({
+    privacy: whole(0, 1000).openapi({ description: 'The privacy notice that was accepted' }),
+    changes: z.array(RecordChange).min(1).max(MOST_CHANGES),
+  })
+  .openapi('SaveBody');
+export type SaveBody = z.input<typeof SaveBody>;
+
+export const Saved = z
+  .object({
+    results: z
+      .array(
+        z
+          .object({
+            saved: z.boolean(),
+            version: version.openapi({ description: 'The record’s version now' }),
+            newer: StoredRecord.optional().openapi({
+              description: 'When it wasn’t saved: what’s there instead, changed by someone else',
+            }),
+          })
+          .openapi('SavedResult'),
+      )
+      .openapi({ description: 'One for each change, in the same order' }),
+  })
+  .openapi('Saved');
+export type Saved = z.infer<typeof Saved>;
+
+export const Records = z
+  .object({
+    records: z.array(StoredRecord),
+    version: version.openapi({ description: 'Ask for what’s new since this one next time' }),
+    more: z.boolean().openapi({ description: 'There’s more: ask again at once' }),
+    fresh: z.boolean().openapi({
+      description:
+        'The server has started over, so this is from the beginning: drop what was there before',
+    }),
+  })
+  .openapi('Records');
+export type Records = z.infer<typeof Records>;

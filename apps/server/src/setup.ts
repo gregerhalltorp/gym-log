@@ -2,6 +2,7 @@
 // a test, on a computer (local.ts) and in the cloud (cloud.ts).
 
 import type { Ask } from './generate';
+import type { RecordStore } from './records/rules';
 import type { Limits, Store, Usage } from './store';
 
 export interface User {
@@ -36,6 +37,8 @@ export interface Setup {
   /** Who may use it, by e-mail address in small letters. */
   invited: readonly string[];
   store: Store;
+  /** What people have saved with their accounts. */
+  records: RecordStore;
   /** Makes an `ask` that reports what it used. */
   ask: (used: (u: Usage) => void) => Ask;
   limits: Limits;

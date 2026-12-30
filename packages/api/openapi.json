@@ -609,12 +609,12 @@
               "hurts"
             ]
           },
+          "archived": {
+            "type": "boolean"
+          },
           "notes": {
             "type": "string",
             "description": "Never read: send it empty"
-          },
-          "archived": {
-            "type": "boolean"
           }
         },
         "required": [
@@ -625,8 +625,8 @@
           "load",
           "pattern",
           "muscles",
-          "notes",
-          "archived"
+          "archived",
+          "notes"
         ]
       },
       "Muscle": {
@@ -972,6 +972,831 @@
           "equipment",
           "level"
         ]
+      },
+      "Records": {
+        "type": "object",
+        "properties": {
+          "records": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Record"
+            }
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Ask for what’s new since this one next time"
+          },
+          "more": {
+            "type": "boolean",
+            "description": "There’s more: ask again at once"
+          },
+          "fresh": {
+            "type": "boolean",
+            "description": "The server has started over, so this is from the beginning: drop what was there before"
+          }
+        },
+        "required": [
+          "records",
+          "version",
+          "more",
+          "fresh"
+        ]
+      },
+      "Record": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "session"
+                ]
+              },
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "data": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Session"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "kind",
+              "id",
+              "data",
+              "version"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "program"
+                ]
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[\\p{L}\\p{N}_-]{1,80}$"
+              },
+              "data": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/KeptProgram"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "kind",
+              "id",
+              "data",
+              "version"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "exercise"
+                ]
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[\\p{L}\\p{N}_-]{1,80}$"
+              },
+              "data": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/KeptExercise"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "kind",
+              "id",
+              "data",
+              "version"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "limit"
+                ]
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^(joint|position):[a-z-]{1,40}$"
+              },
+              "data": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Limit"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "kind",
+              "id",
+              "data",
+              "version"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "settings"
+                ]
+              },
+              "id": {
+                "type": "string",
+                "enum": [
+                  "settings"
+                ]
+              },
+              "data": {
+                "$ref": "#/components/schemas/Settings"
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "kind",
+              "id",
+              "data",
+              "version"
+            ]
+          }
+        ],
+        "description": "data: null means that it’s been deleted"
+      },
+      "Session": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "The day where the person was"
+          },
+          "started": {
+            "type": "integer",
+            "minimum": 0,
+            "format": "int64",
+            "description": "Milliseconds since 1970"
+          },
+          "finished": {
+            "type": "integer",
+            "minimum": 0,
+            "format": "int64",
+            "description": "Milliseconds since 1970"
+          },
+          "updated": {
+            "type": "integer",
+            "minimum": 0,
+            "format": "int64",
+            "description": "When it was last changed on the phone"
+          },
+          "program": {
+            "type": "string",
+            "pattern": "^[\\p{L}\\p{N}_-]{1,80}$"
+          },
+          "programName": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Entry"
+            },
+            "maxItems": 100
+          }
+        },
+        "required": [
+          "id",
+          "date",
+          "started",
+          "updated",
+          "program",
+          "programName",
+          "entries"
+        ]
+      },
+      "Entry": {
+        "type": "object",
+        "properties": {
+          "slot": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[\\p{L}\\p{N}_-]{1,80}$",
+            "description": "null for an exercise that isn’t in the program"
+          },
+          "exercise": {
+            "type": "string",
+            "pattern": "^[\\p{L}\\p{N}_-]{1,80}$"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "What it was called on the day"
+          },
+          "sets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LoggedSet"
+            },
+            "maxItems": 100
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 5000
+          },
+          "skipped": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "slot",
+          "exercise",
+          "name",
+          "sets",
+          "note",
+          "skipped"
+        ]
+      },
+      "LoggedSet": {
+        "type": "object",
+        "properties": {
+          "w": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 1000000,
+            "description": "Weight in kg"
+          },
+          "r": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 1000000,
+            "description": "Reps, seconds or metres"
+          }
+        },
+        "required": [
+          "w",
+          "r"
+        ]
+      },
+      "KeptProgram": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[\\p{L}\\p{N}_-]{1,80}$"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "order": {
+            "type": "integer",
+            "minimum": -10000,
+            "maximum": 10000
+          },
+          "slots": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Slot"
+            },
+            "maxItems": 40
+          },
+          "archived": {
+            "type": "boolean"
+          },
+          "previous": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "slots": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Slot"
+                },
+                "maxItems": 40
+              },
+              "wish": {
+                "type": "string",
+                "maxLength": 1000
+              },
+              "at": {
+                "type": "integer",
+                "minimum": 0,
+                "format": "int64",
+                "description": "Milliseconds since 1970"
+              }
+            },
+            "required": [
+              "name",
+              "slots",
+              "wish",
+              "at"
+            ],
+            "description": "How it was before the last change that was asked for"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "order",
+          "slots",
+          "archived"
+        ]
+      },
+      "KeptExercise": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[\\p{L}\\p{N}_-]{1,80}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "measure": {
+            "type": "string",
+            "enum": [
+              "reps",
+              "time",
+              "distance"
+            ]
+          },
+          "weighted": {
+            "type": "boolean"
+          },
+          "load": {
+            "type": "string",
+            "enum": [
+              "total",
+              "per-hand"
+            ]
+          },
+          "pattern": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "squat",
+              "lunge",
+              "hinge",
+              "horizontal-push",
+              "vertical-push",
+              "horizontal-pull",
+              "vertical-pull",
+              "carry",
+              "trunk-flexion",
+              "anti-extension",
+              "anti-rotation",
+              "anti-lateral-flexion",
+              "rotation",
+              "jump",
+              "isolation",
+              null
+            ]
+          },
+          "muscles": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "muscle": {
+                  "$ref": "#/components/schemas/Muscle"
+                },
+                "activation": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 5
+                }
+              },
+              "required": [
+                "muscle",
+                "activation"
+              ]
+            },
+            "maxItems": 20
+          },
+          "equipment": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Equipment"
+            },
+            "maxItems": 15
+          },
+          "joints": {
+            "type": "object",
+            "properties": {
+              "shoulder": {
+                "$ref": "#/components/schemas/Strain"
+              },
+              "elbow": {
+                "$ref": "#/components/schemas/Strain"
+              },
+              "wrist": {
+                "$ref": "#/components/schemas/Strain"
+              },
+              "lower-back": {
+                "$ref": "#/components/schemas/Strain"
+              },
+              "hip": {
+                "$ref": "#/components/schemas/Strain"
+              },
+              "knee": {
+                "$ref": "#/components/schemas/Strain"
+              },
+              "ankle": {
+                "$ref": "#/components/schemas/Strain"
+              }
+            }
+          },
+          "positions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Position"
+            },
+            "maxItems": 11
+          },
+          "unilateral": {
+            "type": "boolean"
+          },
+          "level": {
+            "$ref": "#/components/schemas/Level"
+          },
+          "feels": {
+            "type": "string",
+            "enum": [
+              "works",
+              "hurts"
+            ]
+          },
+          "archived": {
+            "type": "boolean"
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 5000
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "measure",
+          "weighted",
+          "load",
+          "pattern",
+          "muscles",
+          "archived",
+          "notes"
+        ]
+      },
+      "Settings": {
+        "type": "object",
+        "properties": {
+          "privacy": {
+            "type": "object",
+            "properties": {
+              "version": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000
+              },
+              "at": {
+                "type": "integer",
+                "minimum": 0,
+                "format": "int64",
+                "description": "Milliseconds since 1970"
+              }
+            },
+            "required": [
+              "version",
+              "at"
+            ]
+          },
+          "notLimits": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Position"
+            },
+            "maxItems": 11
+          }
+        }
+      },
+      "Saved": {
+        "type": "object",
+        "properties": {
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SavedResult"
+            },
+            "description": "One for each change, in the same order"
+          }
+        },
+        "required": [
+          "results"
+        ]
+      },
+      "SavedResult": {
+        "type": "object",
+        "properties": {
+          "saved": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "The record’s version now"
+          },
+          "newer": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Record"
+              },
+              {
+                "description": "When it wasn’t saved: what’s there instead, changed by someone else"
+              }
+            ]
+          }
+        },
+        "required": [
+          "saved",
+          "version"
+        ]
+      },
+      "SaveBody": {
+        "type": "object",
+        "properties": {
+          "privacy": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000,
+            "description": "The privacy notice that was accepted"
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecordChange"
+            },
+            "minItems": 1,
+            "maxItems": 100
+          }
+        },
+        "required": [
+          "privacy",
+          "changes"
+        ]
+      },
+      "RecordChange": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "session"
+                ]
+              },
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "data": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Session"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "base": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "The version it was changed from; 0 if it’s new"
+              }
+            },
+            "required": [
+              "kind",
+              "id",
+              "data",
+              "base"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "program"
+                ]
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[\\p{L}\\p{N}_-]{1,80}$"
+              },
+              "data": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/KeptProgram"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "base": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "The version it was changed from; 0 if it’s new"
+              }
+            },
+            "required": [
+              "kind",
+              "id",
+              "data",
+              "base"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "exercise"
+                ]
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[\\p{L}\\p{N}_-]{1,80}$"
+              },
+              "data": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/KeptExercise"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "base": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "The version it was changed from; 0 if it’s new"
+              }
+            },
+            "required": [
+              "kind",
+              "id",
+              "data",
+              "base"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "limit"
+                ]
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^(joint|position):[a-z-]{1,40}$"
+              },
+              "data": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Limit"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "base": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "The version it was changed from; 0 if it’s new"
+              }
+            },
+            "required": [
+              "kind",
+              "id",
+              "data",
+              "base"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "settings"
+                ]
+              },
+              "id": {
+                "type": "string",
+                "enum": [
+                  "settings"
+                ]
+              },
+              "data": {
+                "$ref": "#/components/schemas/Settings"
+              },
+              "base": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "The version it was changed from; 0 if it’s new"
+              }
+            },
+            "required": [
+              "kind",
+              "id",
+              "data",
+              "base"
+            ]
+          }
+        ],
+        "description": "data: null deletes it"
       }
     },
     "parameters": {}
@@ -1328,6 +2153,230 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Reply"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "bad-request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "login",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "not-invited, or privacy: a newer notice has to be accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not-found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "update-needed: the app is too old",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "too-many-today",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "broken",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "busy-today",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/records": {
+      "get": {
+        "operationId": "getRecords",
+        "security": [
+          {
+            "google": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "description": "0, or nothing, for everything"
+            },
+            "required": false,
+            "description": "0, or nothing, for everything",
+            "name": "since",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "What has changed, oldest change first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Records"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "bad-request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "login",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "not-invited, or privacy: a newer notice has to be accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not-found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "update-needed: the app is too old",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "too-many-today",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "broken",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "busy-today",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "saveRecords",
+        "security": [
+          {
+            "google": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "What happened to each change",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Saved"
                 }
               }
             }

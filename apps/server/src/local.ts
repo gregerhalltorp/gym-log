@@ -8,6 +8,7 @@
 
 import { claudeApi } from './claude-api';
 import { firebaseAuth } from './firebase-auth';
+import { MemoryRecords } from './records/memory';
 import { createServer } from './server';
 import type { Setup } from './setup';
 import { MemoryStore } from './store';
@@ -42,6 +43,7 @@ Bun.serve({
       token === 'dev' || (await loggedIn(token)) ? { id: 'dev', email: 'dev@localhost' } : null,
     invited: ['dev@localhost'],
     store: new MemoryStore(),
+    records: new MemoryRecords(),
     ask,
     limits: { perPerson: 50, everybody: 50 },
     origins: ['http://localhost:5173', 'http://localhost:4173'],

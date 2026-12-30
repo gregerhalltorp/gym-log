@@ -68,6 +68,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/records": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getRecords"];
+        put?: never;
+        post: operations["saveRecords"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -207,9 +223,9 @@ export interface components {
             level?: components["schemas"]["Level"];
             /** @enum {string} */
             feels?: "works" | "hurts";
+            archived: boolean;
             /** @description Never read: send it empty */
             notes: string;
-            archived: boolean;
         };
         /** @enum {string} */
         Muscle: "chest" | "front-delts" | "side-delts" | "rear-delts" | "triceps" | "biceps" | "forearms" | "grip" | "lats" | "upper-back" | "traps" | "lower-back" | "abs" | "obliques" | "hip-flexors" | "glutes" | "quads" | "hamstrings" | "adductors" | "calves";
@@ -282,6 +298,207 @@ export interface components {
             minutes?: number;
             equipment: "gym" | components["schemas"]["Equipment"][];
             level: components["schemas"]["Level"];
+        };
+        Records: {
+            records: components["schemas"]["Record"][];
+            /** @description Ask for what’s new since this one next time */
+            version: number;
+            /** @description There’s more: ask again at once */
+            more: boolean;
+            /** @description The server has started over, so this is from the beginning: drop what was there before */
+            fresh: boolean;
+        };
+        /** @description data: null means that it’s been deleted */
+        Record: {
+            /** @enum {string} */
+            kind: "session";
+            /** Format: uuid */
+            id: string;
+            data: components["schemas"]["Session"] | null;
+            version: number;
+        } | {
+            /** @enum {string} */
+            kind: "program";
+            id: string;
+            data: components["schemas"]["KeptProgram"] | null;
+            version: number;
+        } | {
+            /** @enum {string} */
+            kind: "exercise";
+            id: string;
+            data: components["schemas"]["KeptExercise"] | null;
+            version: number;
+        } | {
+            /** @enum {string} */
+            kind: "limit";
+            id: string;
+            data: components["schemas"]["Limit"] | null;
+            version: number;
+        } | {
+            /** @enum {string} */
+            kind: "settings";
+            /** @enum {string} */
+            id: "settings";
+            data: components["schemas"]["Settings"];
+            version: number;
+        };
+        Session: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: date
+             * @description The day where the person was
+             */
+            date: string;
+            /**
+             * Format: int64
+             * @description Milliseconds since 1970
+             */
+            started: number;
+            /**
+             * Format: int64
+             * @description Milliseconds since 1970
+             */
+            finished?: number;
+            /**
+             * Format: int64
+             * @description When it was last changed on the phone
+             */
+            updated: number;
+            program: string;
+            programName: string;
+            entries: components["schemas"]["Entry"][];
+        };
+        Entry: {
+            /** @description null for an exercise that isn’t in the program */
+            slot: string | null;
+            exercise: string;
+            /** @description What it was called on the day */
+            name: string;
+            sets: components["schemas"]["LoggedSet"][];
+            note: string;
+            skipped: boolean;
+        };
+        LoggedSet: {
+            /** @description Weight in kg */
+            w: number | null;
+            /** @description Reps, seconds or metres */
+            r: number | null;
+        };
+        KeptProgram: {
+            id: string;
+            name: string;
+            order: number;
+            slots: components["schemas"]["Slot"][];
+            archived: boolean;
+            /** @description How it was before the last change that was asked for */
+            previous?: {
+                name: string;
+                slots: components["schemas"]["Slot"][];
+                wish: string;
+                /**
+                 * Format: int64
+                 * @description Milliseconds since 1970
+                 */
+                at: number;
+            };
+        };
+        KeptExercise: {
+            id: string;
+            name: string;
+            /** @enum {string} */
+            measure: "reps" | "time" | "distance";
+            weighted: boolean;
+            /** @enum {string} */
+            load: "total" | "per-hand";
+            /** @enum {string|null} */
+            pattern: "squat" | "lunge" | "hinge" | "horizontal-push" | "vertical-push" | "horizontal-pull" | "vertical-pull" | "carry" | "trunk-flexion" | "anti-extension" | "anti-rotation" | "anti-lateral-flexion" | "rotation" | "jump" | "isolation" | null;
+            muscles: {
+                muscle: components["schemas"]["Muscle"];
+                activation: number;
+            }[];
+            equipment?: components["schemas"]["Equipment"][];
+            joints?: {
+                shoulder?: components["schemas"]["Strain"];
+                elbow?: components["schemas"]["Strain"];
+                wrist?: components["schemas"]["Strain"];
+                "lower-back"?: components["schemas"]["Strain"];
+                hip?: components["schemas"]["Strain"];
+                knee?: components["schemas"]["Strain"];
+                ankle?: components["schemas"]["Strain"];
+            };
+            positions?: components["schemas"]["Position"][];
+            unilateral?: boolean;
+            level?: components["schemas"]["Level"];
+            /** @enum {string} */
+            feels?: "works" | "hurts";
+            archived: boolean;
+            notes: string;
+        };
+        Settings: {
+            privacy?: {
+                version: number;
+                /**
+                 * Format: int64
+                 * @description Milliseconds since 1970
+                 */
+                at: number;
+            };
+            notLimits?: components["schemas"]["Position"][];
+        };
+        Saved: {
+            /** @description One for each change, in the same order */
+            results: components["schemas"]["SavedResult"][];
+        };
+        SavedResult: {
+            saved: boolean;
+            /** @description The record’s version now */
+            version: number;
+            newer?: components["schemas"]["Record"] & unknown;
+        };
+        SaveBody: {
+            /** @description The privacy notice that was accepted */
+            privacy: number;
+            changes: components["schemas"]["RecordChange"][];
+        };
+        /** @description data: null deletes it */
+        RecordChange: {
+            /** @enum {string} */
+            kind: "session";
+            /** Format: uuid */
+            id: string;
+            data: components["schemas"]["Session"] | null;
+            /** @description The version it was changed from; 0 if it’s new */
+            base: number;
+        } | {
+            /** @enum {string} */
+            kind: "program";
+            id: string;
+            data: components["schemas"]["KeptProgram"] | null;
+            /** @description The version it was changed from; 0 if it’s new */
+            base: number;
+        } | {
+            /** @enum {string} */
+            kind: "exercise";
+            id: string;
+            data: components["schemas"]["KeptExercise"] | null;
+            /** @description The version it was changed from; 0 if it’s new */
+            base: number;
+        } | {
+            /** @enum {string} */
+            kind: "limit";
+            id: string;
+            data: components["schemas"]["Limit"] | null;
+            /** @description The version it was changed from; 0 if it’s new */
+            base: number;
+        } | {
+            /** @enum {string} */
+            kind: "settings";
+            /** @enum {string} */
+            id: "settings";
+            data: components["schemas"]["Settings"];
+            /** @description The version it was changed from; 0 if it’s new */
+            base: number;
         };
     };
     responses: never;
@@ -594,6 +811,197 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Reply"];
+                };
+            };
+            /** @description bad-request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description login */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description not-invited, or privacy: a newer notice has to be accepted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description not-found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description update-needed: the app is too old */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description too-many-today */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description broken */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description busy-today */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getRecords: {
+        parameters: {
+            query?: {
+                /** @description 0, or nothing, for everything */
+                since?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description What has changed, oldest change first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Records"];
+                };
+            };
+            /** @description bad-request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description login */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description not-invited, or privacy: a newer notice has to be accepted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description not-found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description update-needed: the app is too old */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description too-many-today */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description broken */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description busy-today */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    saveRecords: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveBody"];
+            };
+        };
+        responses: {
+            /** @description What happened to each change */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Saved"];
                 };
             };
             /** @description bad-request */

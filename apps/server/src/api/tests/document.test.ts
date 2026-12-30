@@ -25,3 +25,20 @@ test('the apps are built for the server’s number, and that one gets answers', 
   expect(WRITTEN).toBe(API);
   expect(OLDEST).toBeLessThanOrEqual(API);
 });
+
+test('a deleted record is described: data can be null, but a Session can’t', () => {
+  const schemas = (apiDocument().components?.schemas ?? {}) as Record<string, any>;
+  for (const [name, s] of Object.entries(schemas))
+    expect([name, JSON.stringify(s.type ?? '').includes('null')]).toEqual([name, false]);
+  const kinds = schemas.Record.oneOf.map((o: any) => [
+    o.properties.kind.enum[0],
+    JSON.stringify(o.properties.data).includes('"null"'),
+  ]);
+  expect(Object.fromEntries(kinds)).toEqual({
+    session: true,
+    program: true,
+    exercise: true,
+    limit: true,
+    settings: false,
+  });
+});

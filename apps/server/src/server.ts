@@ -12,6 +12,7 @@ import { changes } from './routes/changes';
 import { health } from './routes/health';
 import { me } from './routes/me';
 import { programs } from './routes/programs';
+import { records } from './routes/records';
 import { results } from './routes/results';
 import type { Setup } from './setup';
 
@@ -58,6 +59,7 @@ export function createApp(given: Given): OpenAPIHono {
   v1.route('/programs', programs(setup));
   v1.route('/changes', changes(setup));
   v1.route('/results', results(setup));
+  v1.route('/records', records(setup));
   app.route('/v1', v1);
 
   return app;

@@ -4,6 +4,7 @@ import { change, exampleData, request, upperLower } from '@trana/core/testing';
 import { type ChangeBody, MakeBody } from '../api/schemas';
 import { API } from '../api/versions';
 import type { Ask } from '../generate';
+import { MemoryRecords } from '../records/memory';
 import { createServer } from '../server';
 import type { AppLine, LogLine, Setup } from '../setup';
 import { DAY, GIVE_UP, KEEP, MemoryStore } from '../store';
@@ -32,6 +33,7 @@ function setUp(ask: Ask = async () => upperLower(), more: Partial<Setup> = {}) {
       })[t] ?? null,
     invited: ['me@example.com', 'friend@example.com'],
     store,
+    records: new MemoryRecords(),
     limits: { perPerson: 2, everybody: 3 },
     origins: ['https://app.example'],
     ask: (used) => async (q) => {

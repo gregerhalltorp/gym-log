@@ -1,6 +1,6 @@
 # Stage 2: your data with your account
 
-Status: **agreed 29 Dec.** Step 1 is done. The decisions are at the end.
+Status: **agreed 29 Dec.** Steps 1 and 2 are done. The decisions are at the end.
 
 What you get: your log and programs are stored with your account and are the same on every phone. If the phone is lost, nothing is. For what comes after, it's what the Kotlin and Swift apps will stand on.
 
@@ -57,6 +57,18 @@ It's little data: a session is about 1 kB, so four workouts a week for ten years
 - **The same workout changed in two places** (logged on one phone and corrected on another): the one edited last wins, and the server keeps the other for 30 days. That should be very rare, so no screen for it: I'd dig it out.
 
 **Getting changes:** the app asks "what's new since version 512?" when it's opened and when it comes back to the front. No connection that's always open; it would cost more, and you have one phone in your hand at a time.
+
+### How it's built
+
+`GET /v1/records?since=512` gives what's new, and `POST /v1/records` saves up to 100 changes at once. The rules are in `apps/server/src/records/rules.ts`, and the two stores (memory and Firestore) only carry them out.
+
+- All changes that are sent together are saved together, but each gets its own result: one that's refused doesn't stop the others.
+- **What gets refused comes with what's there instead** (`newer`), so the app can show it without asking again.
+- **A limit's id is what it's about,** such as `joint:knee`. Settings are one record.
+- **An exercise from the catalogue that's been deleted** is a deleted record with its id.
+- **If the database has been restored,** a phone can be ahead of it. The server then says `fresh`, and the phone starts from the beginning.
+- **Nothing is saved without a yes to the new notice** (`PRIVACY_KEEPING`). The app doesn't have that notice yet, so nobody can save anything before step 3.
+- **For the app, in step 3:** if the reply to a program change gets lost and the program is changed again before the next try, the server refuses, since the version has moved on. The app then has to see that what's "newer" is what it sent itself, and send again from there.
 
 ## The first time
 
@@ -153,7 +165,7 @@ The server only knows a `Store`, so changing later means writing a new one and m
 Each is released by itself, and the app works after each one.
 
 1. ~~**The API's description,** for the addresses there are.~~ (29 Dec) Nothing shows in the app.
-2. **Records on the server:** saving, reading, versions, deleting; what the records may look like; tests, also for getting at someone else's. Nothing shows in the app. *Terraform: point-in-time recovery.*
+2. ~~**Records on the server:**~~ (30 Dec)  saving, reading, versions, deleting; what the records may look like; tests, also for getting at someone else's. Nothing shows in the app. *Terraform: point-in-time recovery.*
 3. **The web app saves with the account:** random ids for workouts, the first time, the queue, "3 changes waiting" and "Saved with your account" on the App page, logging out. All logic still in the app. **From here on your log is safe.**
    **The new notice, download everything, delete the account.** Released at the same time, since nothing may be stored before it.
 4. **Asking for programs reads from the account.**

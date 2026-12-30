@@ -5,6 +5,7 @@ import { Firestore } from '@google-cloud/firestore';
 import { claudeApi, googleIdentity } from './claude-api';
 import { firebaseAuth } from './firebase-auth';
 import { FirestoreStore } from './firestore-store';
+import { FirestoreRecords } from './records/firestore';
 import { createServer, MAX_BODY } from './server';
 
 const setting = (name: string): string =>
@@ -48,6 +49,7 @@ Bun.serve({
     origins: list('ORIGINS'),
     limits: { perPerson: number('PER_PERSON'), everybody: number('EVERYBODY') },
     store: new FirestoreStore(db),
+    records: new FirestoreRecords(db),
     ask: claude.ask,
     checks: { claude: claude.check, store: () => db.collection('counts').limit(1).get() },
     log: (line) => console.log(JSON.stringify(line)),
