@@ -15,6 +15,7 @@ const data = () => fake.ctx.data();
 const session = (date: string, program: string, w: number): Session => ({
   id: `${date}_${program}`,
   date,
+  started: 0,
   program,
   programName: '',
   entries: [

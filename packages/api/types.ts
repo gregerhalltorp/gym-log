@@ -14,7 +14,7 @@ export interface paths {
         get: operations["getMe"];
         put?: never;
         post?: never;
-        delete?: never;
+        delete: operations["deleteMe"];
         options?: never;
         head?: never;
         patch?: never;
@@ -96,6 +96,9 @@ export interface components {
             error: "update-needed" | "login" | "not-invited" | "privacy" | "bad-request" | "too-many-today" | "busy-today" | "not-found" | "broken";
             /** @description For developers; the apps have their own texts */
             detail?: string;
+        };
+        Deleted: {
+            deleted: boolean;
         };
         Reply: {
             /** @enum {string} */
@@ -389,12 +392,12 @@ export interface components {
             id: string;
             name: string;
             order: number;
-            slots: components["schemas"]["Slot"][];
+            slots: components["schemas"]["KeptSlot"][];
             archived: boolean;
             /** @description How it was before the last change that was asked for */
             previous?: {
                 name: string;
-                slots: components["schemas"]["Slot"][];
+                slots: components["schemas"]["KeptSlot"][];
                 wish: string;
                 /**
                  * Format: int64
@@ -402,6 +405,14 @@ export interface components {
                  */
                 at: number;
             };
+        };
+        KeptSlot: {
+            id: string;
+            exercise: string;
+            sets: number;
+            reps: string;
+            rest: string;
+            hint: string;
         };
         KeptExercise: {
             id: string;
@@ -525,6 +536,98 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Me"];
+                };
+            };
+            /** @description bad-request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description login */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description not-invited, or privacy: a newer notice has to be accepted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description not-found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description update-needed: the app is too old */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description too-many-today */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description broken */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description busy-today */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    deleteMe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Everything is gone, and so is the login */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Deleted"];
                 };
             };
             /** @description bad-request */

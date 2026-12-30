@@ -55,6 +55,17 @@
           "error"
         ]
       },
+      "Deleted": {
+        "type": "object",
+        "properties": {
+          "deleted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "deleted"
+        ]
+      },
       "Reply": {
         "anyOf": [
           {
@@ -1324,9 +1335,9 @@
           "slots": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/Slot"
+              "$ref": "#/components/schemas/KeptSlot"
             },
-            "maxItems": 40
+            "maxItems": 100
           },
           "archived": {
             "type": "boolean"
@@ -1341,9 +1352,9 @@
               "slots": {
                 "type": "array",
                 "items": {
-                  "$ref": "#/components/schemas/Slot"
+                  "$ref": "#/components/schemas/KeptSlot"
                 },
-                "maxItems": 40
+                "maxItems": 100
               },
               "wish": {
                 "type": "string",
@@ -1371,6 +1382,44 @@
           "order",
           "slots",
           "archived"
+        ]
+      },
+      "KeptSlot": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[\\p{L}\\p{N}_-]{1,80}$"
+          },
+          "exercise": {
+            "type": "string",
+            "pattern": "^[\\p{L}\\p{N}_-]{1,80}$"
+          },
+          "sets": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "reps": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "rest": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "hint": {
+            "type": "string",
+            "maxLength": 5000
+          }
+        },
+        "required": [
+          "id",
+          "exercise",
+          "sets",
+          "reps",
+          "rest",
+          "hint"
         ]
       },
       "KeptExercise": {
@@ -1817,6 +1866,106 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Me"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "bad-request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "login",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "not-invited, or privacy: a newer notice has to be accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not-found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "update-needed: the app is too old",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "too-many-today",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "broken",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "busy-today",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteMe",
+        "security": [
+          {
+            "google": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Everything is gone, and so is the login",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Deleted"
                 }
               }
             }

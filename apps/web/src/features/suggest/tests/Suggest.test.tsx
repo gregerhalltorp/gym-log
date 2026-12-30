@@ -1,5 +1,6 @@
 import { afterEach, expect, test } from 'bun:test';
 import type { Account } from '@features/account';
+import { PRIVACY } from '@trana/core/programs';
 import { exampleData, upperLower } from '@trana/core/testing';
 import { createSignal, flush } from 'solid-js';
 import { fakeApi } from '../../../../test/fake-api';
@@ -77,7 +78,7 @@ test('from the form to programs of your own', async () => {
   expect(bodies).toEqual([]);
   click('#ssubmit');
   click('#syes');
-  expect(fake.ctx.data().settings.privacy!.version).toBe(1);
+  expect(fake.ctx.data().settings.privacy!.version).toBe(PRIVACY);
   await settle();
   expect(bodies[0].request).toMatchObject({ days: 4, goal: 'muscle' });
   expect($('#ssummary')!.textContent).toBe('Four days.');

@@ -15,6 +15,7 @@ const data = () => fake.ctx.data();
 const session = (date: string, program: string): Session => ({
   id: `${date}_${program}`,
   date,
+  started: 0,
   program,
   programName: '',
   entries: [],
@@ -69,10 +70,11 @@ describe('App page', () => {
       'This file has 2 sessions (7 Nov – 22 Dec), 3 programs and',
     );
     click('#bdo');
-    expect(Object.keys(data().sessions).sort()).toEqual([
-      '2026-11-07_hinge-focus',
-      '2026-12-01_squat-focus',
-      '2026-12-22_squat-focus',
+    const days = () => Object.values(data().sessions).map((s) => `${s.date} ${s.program}`);
+    expect(days().sort()).toEqual([
+      '2026-11-07 hinge-focus',
+      '2026-12-01 squat-focus',
+      '2026-12-22 squat-focus',
     ]);
     expect(text('#bstat')).toBe('Import done.');
     expect(text('#bconfirm p')).toBeNull();

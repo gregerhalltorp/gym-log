@@ -14,6 +14,22 @@ resource "google_project_iam_member" "server_data" {
   member  = google_service_account.server.member
 }
 
+# Deleting an account removes the login too. This is all the server may do with logins: it
+# can't read or change them.
+resource "google_project_iam_custom_role" "delete_logins" {
+  role_id     = "deleteLogins"
+  title       = "Delete logins"
+  permissions = ["firebaseauth.users.delete"]
+
+  depends_on = [google_project_service.on]
+}
+
+resource "google_project_iam_member" "server_delete_logins" {
+  project = var.project
+  role    = google_project_iam_custom_role.delete_logins.name
+  member  = google_service_account.server.member
+}
+
 # The release workflow on GitHub.
 resource "google_service_account" "release" {
   account_id   = "release"

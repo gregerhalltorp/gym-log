@@ -104,14 +104,26 @@ const program = {
 };
 export const Program = z.object(program).openapi('Program');
 const time = z.int().min(0).openapi({ format: 'int64', description: 'Milliseconds since 1970' });
+/** Programs people have written themselves: room for long texts. */
+const KeptSlot = z
+  .object({
+    id: Id,
+    exercise: Id,
+    sets: whole(1, 50),
+    reps: z.string().max(300),
+    rest: z.string().max(300),
+    hint: z.string().max(5000),
+  })
+  .openapi('KeptSlot');
 const KeptProgram = z
   .object({
     ...program,
     name: z.string().max(200),
+    slots: z.array(KeptSlot).max(100),
     previous: z
       .object({
         name: z.string().max(200),
-        slots: z.array(Slot).max(40),
+        slots: z.array(KeptSlot).max(100),
         wish: z.string().max(1000),
         at: time,
       })
@@ -214,6 +226,7 @@ export type ChangeBody = z.input<typeof ChangeBody>;
 /* ---------- Answers ---------- */
 
 export const Me = z.object({ email: z.string() }).openapi('Me');
+export const Deleted = z.object({ deleted: z.boolean() }).openapi('Deleted');
 
 const Generated = z
   .object({

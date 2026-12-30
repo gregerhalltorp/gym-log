@@ -31,6 +31,8 @@ export interface Store {
   finish(user: string, id: string, reply: Reply, now: number): Promise<void>;
   result(user: string, id: string, now: number): Promise<Reply | null>;
   addUsage(user: string, usage: Usage, now: number): Promise<void>;
+  /** Someone deletes their account: their results and usage go. The counts expire by themselves. */
+  forget(user: string): Promise<void>;
 }
 
 export const DAY = 86_400_000;
@@ -103,5 +105,10 @@ export class MemoryStore implements Store {
     const key = `${monthOf(now)} ${user} ${model}`;
     const was = this.usage.get(key) ?? { input: 0, output: 0 };
     this.usage.set(key, { input: was.input + input, output: was.output + output });
+  }
+
+  async forget(user: string): Promise<void> {
+    for (const key of this.results.keys()) if (key.startsWith(`${user} `)) this.results.delete(key);
+    for (const key of this.usage.keys()) if (key.split(' ')[1] === user) this.usage.delete(key);
   }
 }

@@ -20,16 +20,6 @@ export interface Federation {
   rule: string;
 }
 
-/** Google's signed note saying which account this is. Only answers inside Google Cloud. */
-export async function googleIdentity(): Promise<string> {
-  const res = await fetch(
-    'http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/identity?audience=https://api.anthropic.com&format=full',
-    { headers: { 'metadata-flavor': 'Google' } },
-  );
-  if (!res.ok) throw new Error(`Google gave no identity: ${res.status}`);
-  return res.text();
-}
-
 export interface Claude {
   ask: (used: (u: Usage) => void) => Ask;
   /** Throws if Claude can't be reached. Costs nothing. */

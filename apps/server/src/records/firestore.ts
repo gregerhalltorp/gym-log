@@ -1,6 +1,6 @@
 // Records in Firestore, all of a person's under one document, which has their version:
 //
-//   people/<user>                       { version }
+//   people/<user>                       { version }, or { deleted, expires } for two days
 //   people/<user>/records/<kind>_<id>   { version, record }
 //   people/<user>/replaced/…            { record, expires }   removed after 30 days
 //
@@ -8,8 +8,21 @@
 
 import type { DocumentReference, Firestore } from '@google-cloud/firestore';
 import type { RecordChange, Records, Saved, StoredRecord } from '../api/schemas';
-import { carryOut, keyOf, page, type RecordStore, type Replaced, startFrom } from './rules';
+import {
+  carryOut,
+  KEEP_REMOVED,
+  keyOf,
+  page,
+  type RecordStore,
+  type Replaced,
+  startFrom,
+} from './rules';
 
+interface PersonDoc {
+  version?: number;
+  deleted?: true;
+  expires?: Date;
+}
 /** As text: we never search in it, and it comes back exactly as it was. */
 interface RecordDoc {
   version: number;
@@ -21,11 +34,11 @@ export class FirestoreRecords implements RecordStore {
   constructor(private readonly db: Firestore) {}
 
   private person = (user: string) =>
-    this.db.collection('people').doc(user) as DocumentReference<{ version: number }>;
+    this.db.collection('people').doc(user) as DocumentReference<PersonDoc>;
   private record = (user: string, key: string) =>
     this.person(user).collection('records').doc(key) as DocumentReference<RecordDoc>;
 
-  save(user: string, changes: RecordChange[], now: number): Promise<Saved> {
+  save(user: string, changes: RecordChange[], now: number): Promise<Saved | null> {
     const person = this.person(user);
     const keys = [...new Set(changes.map(keyOf))];
     return this.db.runTransaction(async (tx) => {
@@ -34,6 +47,7 @@ export class FirestoreRecords implements RecordStore {
         tx.get(person),
         ...keys.map((k) => tx.get(this.record(user, k))),
       ]);
+      if (was.data()?.deleted) return null;
       const records = new Map<string, StoredRecord>();
       keys.forEach((key, i) => {
         const doc = found[i]?.data();
@@ -50,9 +64,11 @@ export class FirestoreRecords implements RecordStore {
     });
   }
 
-  async since(user: string, version: number, most: number): Promise<Records> {
+  async since(user: string, version: number, most: number): Promise<Records | null> {
     const person = this.person(user);
-    const { from, fresh } = startFrom(version, (await person.get()).data()?.version ?? 0);
+    const now = (await person.get()).data();
+    if (now?.deleted) return null;
+    const { from, fresh } = startFrom(version, now?.version ?? 0);
     const found = await person
       .collection('records')
       .where('version', '>', from)
@@ -65,6 +81,14 @@ export class FirestoreRecords implements RecordStore {
       from,
       fresh,
     );
+  }
+
+  async remove(user: string, now: number): Promise<void> {
+    const person = this.person(user);
+    // First the mark, so nothing is saved meanwhile.
+    await person.set({ deleted: true, expires: new Date(now + KEEP_REMOVED) });
+    await this.db.recursiveDelete(person.collection('records'));
+    await this.db.recursiveDelete(person.collection('replaced'));
   }
 
   async replaced(user: string): Promise<Replaced[]> {

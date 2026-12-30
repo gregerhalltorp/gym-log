@@ -8,8 +8,12 @@ import { createServer } from '../../server';
 import { MemoryStore } from '../../store';
 
 function setUp() {
+  const deleted: string[] = [];
   const server = createServer({
     auth: async (t) => ({ id: t, email: `${t}@example.com` }),
+    deleteLogin: async (user) => {
+      deleted.push(user);
+    },
     invited: ['me@example.com', 'you@example.com'],
     store: new MemoryStore(),
     records: new MemoryRecords(),
@@ -17,6 +21,13 @@ function setUp() {
     limits: { perPerson: 0, everybody: 0 },
     origins: [],
   });
+  const remove = (who: string) =>
+    server(
+      new Request('https://server.example/v1/me', {
+        method: 'DELETE',
+        headers: { authorization: `Bearer ${who}` },
+      }),
+    );
   const call = async (who: string | null, query = '', body?: unknown) => {
     const res = await server(
       new Request(`https://server.example/v1/records${query}`, {
@@ -32,7 +43,7 @@ function setUp() {
   };
   const save = (who: string, ...changes: unknown[]) =>
     call(who, '', { privacy: PRIVACY_KEEPING, changes });
-  return { call, save };
+  return { call, save, remove, deleted };
 }
 const legs = { id: 'legs', name: 'Legs', order: 1, slots: [], archived: false };
 const change = { kind: 'program', id: 'legs', base: 0, data: legs };
@@ -105,4 +116,17 @@ test('everything the app can have gets through as it was, notes too', async () =
   expect((await save('me', ...changes)).status).toBe(200);
   const { records } = (await call('me')).json;
   expect(records.map((r: any) => r.data)).toEqual(changes.map((c) => c.data));
+});
+
+test('deleting the account: everything of theirs, nothing of anyone else’s, and it stays gone', async () => {
+  const { call, save, remove, deleted } = setUp();
+  await save('me', change);
+  await save('you', change);
+  expect((await remove('me')).status).toBe(200);
+  expect(deleted).toEqual(['me']);
+  // Another phone, still logged in for a while, can't put it back.
+  for (const r of [await call('me'), await save('me', change)])
+    expect([r.status, r.json.error]).toEqual([401, 'login']);
+  expect((await call('you')).json.records).toHaveLength(1);
+  expect((await remove('me')).status).toBe(200); // the reply got lost: asked again
 });

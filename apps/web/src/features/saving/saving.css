@@ -1,0 +1,22 @@
+/* App page: the account panel. */
+#account .stat:empty {
+  display: none;
+}
+#account .linkbtn {
+  justify-self: start;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--mute);
+  font-size: 15px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#account h3 {
+  font-size: 19px;
+}
+.sure {
+  display: grid;
+  gap: 8px;
+}

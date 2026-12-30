@@ -34,6 +34,7 @@ function setUp(ask: Ask = async () => upperLower(), more: Partial<Setup> = {}) {
     invited: ['me@example.com', 'friend@example.com'],
     store,
     records: new MemoryRecords(),
+    deleteLogin: async () => {},
     limits: { perPerson: 2, everybody: 3 },
     origins: ['https://app.example'],
     ask: (used) => async (q) => {

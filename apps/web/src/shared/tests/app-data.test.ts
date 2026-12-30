@@ -7,6 +7,7 @@ import { createAppData } from '../app-data';
 const session = (id: string): Session => ({
   id,
   date: id.slice(0, 10),
+  started: 0,
   program: 'squat-focus',
   programName: 'Squat focus',
   entries: [],

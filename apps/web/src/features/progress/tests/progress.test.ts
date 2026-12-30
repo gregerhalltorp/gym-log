@@ -14,6 +14,7 @@ function add(
   d.sessions[id] = {
     id,
     date,
+    started: 0,
     program: 'x',
     programName: 'X',
     entries: [

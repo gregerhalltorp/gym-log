@@ -13,8 +13,6 @@ import {
   orderedEntries,
   programList,
   sessionHasData,
-  sessionId,
-  sessionNumber,
   sessionsNewestFirst,
 } from '@trana/core/data';
 import { dateLabel, today } from '@trana/core/format';
@@ -51,12 +49,20 @@ import {
   isNewDay,
   lastFor,
   latestNumber,
+  numberOf,
   openSession,
   pickExercise,
   upNext,
 } from './session';
 
-const blank = (): SessionForm => ({ id: '', date: '', program: '', programName: '', entries: [] });
+const blank = (): SessionForm => ({
+  id: '',
+  date: '',
+  started: 0,
+  program: '',
+  programName: '',
+  entries: [],
+});
 
 /** Route params: the session to open (from History's Edit), or none for the one in progress or up next. */
 export interface TrainProps extends Record<string, unknown> {
@@ -99,7 +105,7 @@ export function create(ctx: AppContext): Slice<TrainProps> {
   }
 
   /** The number of the session on screen, to open the same one again. */
-  const shownNumber = () => (form.id ? sessionNumber(form.id) : undefined);
+  const shownNumber = () => (form.id ? numberOf(ctx.data(), form) : undefined);
 
   /** The app stayed open overnight: the date on screen is no longer today. */
   const newDay = () =>
@@ -115,7 +121,7 @@ export function create(ctx: AppContext): Slice<TrainProps> {
       const day = sessionDate || today();
       const number = Math.max(1, Math.floor(Number(n)) || 1);
       followed = today();
-      if (form.id !== sessionId(day, program, number)) {
+      if (form.program !== program || form.date !== day || shownNumber() !== number) {
         saveNow();
         open(program, day, number);
       }
@@ -338,7 +344,7 @@ export function create(ctx: AppContext): Slice<TrainProps> {
                   Make my own
                 </button>
                 <button class="btn" data-a="import" onClick={() => ctx.navigate('app')}>
-                  Import a backup
+                  Log in or import a backup
                 </button>
               </div>
             </div>

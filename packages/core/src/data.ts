@@ -121,11 +121,56 @@ export function uniqueId(name: string, taken: Record<string, unknown> | Set<stri
   for (let n = 2; ; n++) if (!has(`${base}-${n}`)) return `${base}-${n}`;
 }
 
-export const sessionId = (date: string, programId: string, n = 1): string =>
-  `${date}_${programId}${n > 1 ? `_${n}` : ''}`;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
-/** 1 for the first session of a program on a date, 2 for the second… (dates and program ids have no "_"). */
-export const sessionNumber = (id: string): number => Number(id.split('_')[2]) || 1;
+/** The same content gives the same text, whatever order the fields were written in. */
+export const stableText = (o: unknown): string =>
+  JSON.stringify(o, (_, v: unknown) =>
+    v && typeof v === 'object' && !Array.isArray(v)
+      ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1)))
+      : v,
+  );
+
+/** 32 characters that differ for different texts. To compare, not to protect anything. */
+export function fingerprint(text: string): string {
+  const part = (seed: number): string => {
+    let h = seed;
+    for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193);
+    h = Math.imul(h ^ (h >>> 16), 0x85ebca6b);
+    h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
+    return ((h ^ (h >>> 16)) >>> 0).toString(16).padStart(8, '0');
+  };
+  return [0x811c9dc5, 0x1b873593, 0x9e3779b9, 0x2545f491].map(part).join('');
+}
+
+/** An id in the same form as a random one, but always the same for the same text. */
+function idFrom(text: string): string {
+  const h = fingerprint(text);
+  // Version 8: "made our own way".
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-8${h.slice(13, 16)}-a${h.slice(17, 20)}-${h.slice(20, 32)}`;
+}
+
+/**
+ * Sessions from before 30 Dec 2026 had the date and program as their id, and no start time.
+ * The new id is worked out from the old one, so the same session on two phones, or in a
+ * backup that's imported twice, is still one. The same object if there's nothing to do.
+ */
+export function renewSessions<D extends Pick<Data, 'sessions'>>(data: D): D {
+  const all = Object.values(data.sessions);
+  if (all.every((s) => UUID.test(s.id) && s.started !== undefined)) return data;
+  const sessions: Data['sessions'] = {};
+  for (const s of all) {
+    const id = UUID.test(s.id) ? s.id : idFrom(s.id);
+    // Old ids ended with _2, _3… from the second one that day.
+    const n = Number(s.id.split('_')[2]) || 1;
+    sessions[id] = {
+      ...s,
+      id,
+      started: s.started ?? Date.parse(`${s.date}T12:00:00Z`) + (n - 1) * 60_000,
+    };
+  }
+  return { ...data, sessions };
+}
 
 /* ---------- Data ---------- */
 
@@ -168,10 +213,33 @@ export const entryHasData = (e: Entry | undefined): boolean =>
 export const sessionHasData = (s: Session | undefined): boolean =>
   !!s?.entries?.some((e) => entryHasData(e) || e.skipped || e.note);
 
-/** Sessions newest first (by date, then id). */
+const inOrder = (a: Session, b: Session): number =>
+  a.date.localeCompare(b.date) || a.started - b.started || a.id.localeCompare(b.id);
+
+/** Sessions newest first. */
 export function sessionsNewestFirst(data: Pick<Data, 'sessions'>): Session[] {
-  return Object.values(data.sessions).sort(
-    (a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id, 'en', { numeric: true }),
+  return Object.values(data.sessions).sort((a, b) => inOrder(b, a));
+}
+
+/** The sessions of a program on a date, first one first. */
+export function sessionsOn(data: Pick<Data, 'sessions'>, date: string, program: string): Session[] {
+  return Object.values(data.sessions)
+    .filter((s) => s.date === date && s.program === program)
+    .sort(inOrder);
+}
+
+/** For each session: 1 for the first of its program on its date, 2 for the second… */
+export function sessionNumbers(data: Pick<Data, 'sessions'>): Map<string, number> {
+  const count = new Map<string, number>();
+  return new Map(
+    sessionsNewestFirst(data)
+      .reverse()
+      .map((s) => {
+        const day = `${s.date} ${s.program}`;
+        const n = (count.get(day) ?? 0) + 1;
+        count.set(day, n);
+        return [s.id, n];
+      }),
   );
 }
 

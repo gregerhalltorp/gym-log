@@ -10,9 +10,14 @@ import { DAY } from '../store';
 
 export interface RecordStore {
   /** Has to be done in one step for all of them, so nothing gets in between. */
-  save(user: string, changes: RecordChange[], now: number): Promise<Saved>;
+  save(user: string, changes: RecordChange[], now: number): Promise<Saved | null>;
   /** In the order they were saved, at most `most` of them. */
-  since(user: string, version: number, most: number): Promise<Records>;
+  since(user: string, version: number, most: number): Promise<Records | null>;
+  /**
+   * Delete everything. After it, save and since give null for this user: a login works for up
+   * to an hour more, and another phone mustn't put everything back.
+   */
+  remove(user: string, now: number): Promise<void>;
 }
 
 /** The one that wasn't kept, when a workout was changed in two places. */
@@ -21,6 +26,8 @@ export interface Replaced {
   expires: Date;
 }
 export const KEEP_REPLACED = 30 * DAY;
+/** How long it's remembered that an account was deleted. */
+export const KEEP_REMOVED = 2 * DAY;
 
 export const keyOf = (r: { kind: string; id: string }): string => `${r.kind}_${r.id}`;
 

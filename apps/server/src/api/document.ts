@@ -9,6 +9,7 @@ export function apiDocument() {
   // Only described, never called.
   const app = createApp({
     auth: async () => null,
+    deleteLogin: async () => {},
     invited: [],
     store: new MemoryStore(),
     records: new MemoryRecords(),

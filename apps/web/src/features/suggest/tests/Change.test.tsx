@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from 'bun:test';
 import type { Account } from '@features/account';
-import { applyChanges, type ChangeAnswer } from '@trana/core/programs';
+import { applyChanges, type ChangeAnswer, PRIVACY } from '@trana/core/programs';
 import { change, exampleData } from '@trana/core/testing';
 import type { Program } from '@trana/core/types';
 import { createSignal, flush } from 'solid-js';
@@ -51,7 +51,7 @@ function setUp(answer: ChangeAnswer = legPress) {
   const bodies: any[] = [];
   const fake = fakeContext(exampleData());
   fake.ctx.update((d) => {
-    d.settings.privacy = { version: 1, at: 1 };
+    d.settings.privacy = { version: PRIVACY, at: 1 };
     d.programs['strength-and-carries']!.archived = true;
     d.programs['hinge-focus']!.previous = {
       name: 'Old',

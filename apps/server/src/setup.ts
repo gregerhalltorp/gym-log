@@ -34,6 +34,8 @@ export interface AppLine {
 
 export interface Setup {
   auth: Auth;
+  /** Remove someone's login. Fine if it's gone already. */
+  deleteLogin: (user: string) => Promise<void>;
   /** Who may use it, by e-mail address in small letters. */
   invited: readonly string[];
   store: Store;

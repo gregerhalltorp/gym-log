@@ -2,7 +2,7 @@
 // Pure functions only.
 
 import { fillFields } from '@trana/core/catalogue';
-import { clone, SCHEMA } from '@trana/core/data';
+import { clone, renewSessions, SCHEMA } from '@trana/core/data';
 import { limitKey } from '@trana/core/limits';
 import type { Data } from '@trana/core/types';
 
@@ -33,7 +33,7 @@ export function readBackup(obj: unknown): Data {
     typeof d.sessions !== 'object'
   )
     throw new Error('backup is incomplete');
-  return clone(d);
+  return renewSessions(clone(d));
 }
 
 /** Thrown for a backup this version of the app can't read. */

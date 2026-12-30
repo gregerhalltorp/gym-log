@@ -171,14 +171,14 @@ export interface Entry {
   skipped: boolean;
 }
 
-/**
- * One program done on one date. Id: `${date}_${program}`, and `${date}_${program}_2` and so
- * on for more sessions of the same program that day.
- */
+/** One program done on one date. */
 export interface Session {
+  /** Random, so workouts logged on two phones without a connection are never mixed up. */
   id: string;
   /** YYYY-MM-DD, local date. */
   date: string;
+  /** When it was begun (ms since 1970). Gives the order when there are several on one date. */
+  started: number;
   program: string;
   /** The program's name on the day, kept for history. */
   programName: string;
@@ -194,6 +194,8 @@ export interface Settings {
   lastBackup?: number;
   /** The privacy notice that was accepted, and when. Not taken along in a backup: asked again on another device. */
   privacy?: { version: number; at: number };
+  /** Which note of what's saved with the account belongs to this data (features/saving in the app). */
+  mark?: string;
   /** Positions the app has asked about and that aren't a problem. */
   notLimits?: Position[];
 }

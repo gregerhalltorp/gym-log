@@ -19,6 +19,7 @@ beforeEach(() => {
   initial.sessions['2026-12-01_squat-focus'] = {
     id: '2026-12-01_squat-focus',
     date: '2026-12-01',
+    started: 0,
     program: 'squat-focus',
     programName: 'Squat focus',
     entries: [

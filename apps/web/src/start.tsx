@@ -7,6 +7,7 @@ import * as exercises from '@features/exercises';
 import * as history from '@features/history';
 import * as limits from '@features/limits';
 import * as programs from '@features/programs';
+import * as saving from '@features/saving';
 import * as suggest from '@features/suggest';
 import * as train from '@features/train';
 import * as updates from '@features/updates';
@@ -28,7 +29,7 @@ export interface StartOptions {
   initial?: Data;
   /** Default: save on this device. */
   save?: (d: Data) => boolean;
-  /** Default true: new-version notices and the service worker. */
+  /** Default true: new-version notices, the service worker, and saving with the account. */
   updates?: boolean;
 }
 
@@ -37,13 +38,26 @@ export function startApp(opts: StartOptions): { ctx: AppContext; dispose: () => 
   /** The router's navigate(), handed over by App once the router is up. */
   let navigate: Navigator | null = null;
 
+  const listeners: (() => void)[] = [];
+  const changed = () => {
+    for (const tell of listeners) tell();
+  };
+
   const ctx: AppContext = {
     data: () => appData.data,
-    update: (change) => appData.update(change),
-    replaceData(next, { external = false } = {}) {
-      const ok = appData.replace(next, { persist: !external });
-      for (const s of Object.values(screens)) s.reset?.({ external });
+    update(change) {
+      const ok = appData.update(change);
+      changed();
       return ok;
+    },
+    replaceData(next, { external = false, save = !external } = {}) {
+      const ok = appData.replace(next, { persist: save });
+      for (const s of Object.values(screens)) s.reset?.({ external });
+      changed();
+      return ok;
+    },
+    whenChanged: (tell) => {
+      listeners.push(tell);
     },
     navigate: (view, params, o) => navigate?.(pathFor(view, params), { replace: o?.replace }),
     toast,
@@ -61,7 +75,10 @@ export function startApp(opts: StartOptions): { ctx: AppContext; dispose: () => 
     ...suggest.create(ctx),
     app: backup.create(ctx),
   };
-  if (opts.updates !== false) updates.mount(ctx);
+  if (opts.updates !== false) {
+    updates.mount(ctx);
+    saving.mount(ctx);
+  }
 
   const Router = createAppRouter(screens, opts.history ?? hashHistory());
   const dispose = render(

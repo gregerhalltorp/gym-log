@@ -39,14 +39,14 @@ export function records({ records: store, now }: Setup) {
 
   routes.openapi(get, async (c) => {
     const { since } = c.req.valid('query');
-    return c.json(await store.since(c.get('user').id, since, PAGE), 200);
+    return c.json((await store.since(c.get('user').id, since, PAGE)) ?? stop('login'), 200);
   });
 
   routes.openapi(post, async (c) => {
     const { privacy, changes } = c.req.valid('json');
     if (privacy < PRIVACY_KEEPING)
       return stop('privacy', `version ${PRIVACY_KEEPING} has to be accepted`);
-    return c.json(await store.save(c.get('user').id, changes, now()), 200);
+    return c.json((await store.save(c.get('user').id, changes, now())) ?? stop('login'), 200);
   });
 
   return routes;

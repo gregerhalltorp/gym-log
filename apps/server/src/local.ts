@@ -41,6 +41,7 @@ Bun.serve({
     // The token "dev" is you, and so is anyone logged in to the app: only this computer gets here.
     auth: async (token) =>
       token === 'dev' || (await loggedIn(token)) ? { id: 'dev', email: 'dev@localhost' } : null,
+    deleteLogin: async () => {},
     invited: ['dev@localhost'],
     store: new MemoryStore(),
     records: new MemoryRecords(),

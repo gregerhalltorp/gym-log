@@ -84,4 +84,14 @@ for (const [name, make] of kinds)
           ).data(),
         ).toMatchObject({ user: 'u', month: '2026-12', input: 105, output: 11 });
     });
+    test('forgetting someone takes their results and usage, not anyone else’s', async () => {
+      const s = make();
+      for (const u of ['u', 'u2']) {
+        await s.begin(u, 'a', limits, now);
+        await s.finish(u, 'a', done, now);
+        await s.addUsage(u, { model: 'claude-x', input: 1, output: 1 }, now);
+      }
+      await s.forget('u');
+      expect([await s.result('u', 'a', now), await s.result('u2', 'a', now)]).toEqual([null, done]);
+    });
   });

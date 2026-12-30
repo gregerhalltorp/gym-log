@@ -62,9 +62,10 @@ resource "google_firebaserules_release" "firestore" {
   ruleset_name = google_firebaserules_ruleset.closed.name
 }
 
-# Answers, daily counts and replaced workouts say themselves when they've expired. Firestore removes them within a day or so.
+# Answers, daily counts, replaced workouts and the marks of deleted accounts say themselves
+# when they've expired. Firestore removes them within a day or so.
 resource "google_firestore_field" "expires" {
-  for_each = toset(["counts", "replaced", "results"])
+  for_each = toset(["counts", "people", "replaced", "results"])
 
   database   = google_firestore_database.main.name
   collection = each.value

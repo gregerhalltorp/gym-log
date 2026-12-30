@@ -15,6 +15,7 @@ const entry = (slot: string, exercise: string, name: string, more: Partial<Entry
 const session = (date: string, program: string, entries: Entry[]): Session => ({
   id: `${date}_${program}`,
   date,
+  started: 0,
   program,
   programName: 'Old name',
   entries,

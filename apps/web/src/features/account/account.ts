@@ -7,7 +7,7 @@ import { FIREBASE_KEY, GOOGLE_CLIENT } from './config';
 import { type Login, LoginOver, type Pass, renew, swap } from './firebase';
 import { loginPage, nonceOf, type Question, readAnswer, returnAddress } from './google';
 
-const LOGIN_KEY = 'trana.login';
+export const LOGIN_KEY = 'trana.login';
 const QUESTION_KEY = 'trana.login-question';
 
 export interface Browser {
@@ -22,19 +22,16 @@ export interface Browser {
   now: () => number;
 }
 
-/** 'unknown': not asked, or no answer (offline, say). */
-export type Invited = 'unknown' | 'yes' | 'no';
-
 export function createAccount(b: Browser) {
   const [email, setEmail] = createSignal<string | null>(null);
   const [busy, setBusy] = createSignal(false);
   const [problem, setProblem] = createSignal('');
-  const [invited, setInvited] = createSignal<Invited>('unknown');
   /** Plain variables: nothing on screen reads them. */
   let login: Login | null = null;
   let pass: Pass | null = null;
   let renewing: Promise<string | null> | null = null;
   let tellOutdated = () => {};
+  let tellChanged = () => {};
 
   const read = <T>(key: string): T | null => {
     try {
@@ -53,11 +50,12 @@ export function createAccount(b: Browser) {
   };
 
   function keep(next: Login | null, nextPass: Pass | null): void {
+    const someoneElse = login?.email !== next?.email;
     login = next;
     pass = nextPass;
     write(LOGIN_KEY, next && { email: next.email, refresh: next.refresh });
     setEmail(next?.email ?? null);
-    if (!next) setInvited('unknown');
+    if (someoneElse) tellChanged();
   }
 
   /** Call before the router starts: Google's answer is where the router looks for our address. */
@@ -89,7 +87,6 @@ export function createAccount(b: Browser) {
     try {
       const { pass: p, ...l } = await swap(b.fetch, FIREBASE_KEY, answer.idToken, b.now());
       keep(l, p);
-      void checkInvited(); // the panel is already on screen, and only asks when it opens
     } catch (e) {
       setProblem(
         e instanceof LoginOver
@@ -144,33 +141,33 @@ export function createAccount(b: Browser) {
 
   const api = createApi({ fetch: b.fetch, token, onOutdated: () => tellOutdated() });
 
-  /** Ask the server whether this account is let in. */
-  async function checkInvited(): Promise<void> {
-    try {
-      const { data, error } = await api.GET('/v1/me');
-      if (login) setInvited(data ? 'yes' : error.error === 'not-invited' ? 'no' : 'unknown');
-    } catch {
-      setInvited('unknown');
-    }
-  }
-
   /** What to do when the server says that this app is too old for it. */
   const whenOutdated = (tell: () => void): void => {
     tellOutdated = tell;
   };
 
+  /** Someone has logged in or out in another tab. */
+  function otherTab(): void {
+    const next = read<Login>(LOGIN_KEY);
+    if (next?.email !== login?.email) keep(next, null);
+  }
+  /** What to do when someone has logged in or out. */
+  const whenChanged = (tell: () => void): void => {
+    tellChanged = tell;
+  };
+
   return {
     whenOutdated,
+    whenChanged,
+    otherTab,
     email,
     busy,
     problem,
-    invited,
     start,
     logIn,
     logOut,
     token,
     api,
-    checkInvited,
   };
 }
 export type Account = ReturnType<typeof createAccount>;

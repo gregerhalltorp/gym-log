@@ -143,7 +143,7 @@ Not tried yet. Do that once before others use the app, and remove the copy after
 | `variables.tf` | What you can choose, with defaults |
 | `project.tf` | Services switched on, Firestore, its rules (closed to browsers) and seven-day recovery, a place for the packed server, the budget |
 | `cloud-run.tf` | The server: who's invited, limits, which Claude, at most one running |
-| `identities.tf` | The server's and the release workflow's accounts, and what they may do |
+| `identities.tf` | The server's and the release workflow's accounts, and what they may do. The server may use the database and delete a login, nothing else |
 | `outputs.tf` | What the release workflow will need |
 
 What this costs with nobody using it: about nothing. Firestore, the budget and the accounts are free at our size, and stored packages and the seven-day recovery cost at most a few cents.

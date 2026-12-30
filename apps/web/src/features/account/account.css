@@ -1,18 +1,4 @@
-/* App page: the account panel. */
-#account .stat:empty {
-  display: none;
-}
-#account .linkbtn {
-  justify-self: start;
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--mute);
-  font-size: 15px;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
+/* What happens to someone's information. */
 .privacy {
   display: grid;
   gap: 8px;
