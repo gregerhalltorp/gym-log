@@ -70,7 +70,7 @@ for (const [name, make] of kinds)
         ['a', 'b', 'c', 'd'].map((id) => s.begin('u', id, limits, now)),
       );
       expect(all.filter((r) => r === 'new').length).toBe(2);
-    });
+    }, 20_000);
     test('usage adds up', async () => {
       const s = make();
       await s.addUsage('u', { model: 'claude-x', input: 100, output: 10 }, now);

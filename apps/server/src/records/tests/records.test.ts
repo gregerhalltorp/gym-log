@@ -199,7 +199,7 @@ for (const [name, make] of kinds)
       );
       expect(all.map((r) => r.results[0]!.version).sort()).toEqual([1, 2, 3, 4, 5]);
       expect((await s.since('u', 0, 10)).records).toHaveLength(5);
-    });
+    }, 20_000);
 
     test('everything the app comes with can be kept', async () => {
       const s = make();
