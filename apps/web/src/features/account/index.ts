@@ -2,4 +2,5 @@
 
 export { AccountPanel } from './AccountPanel';
 export { type Account, account } from './account';
+export { type Api, createApi } from './api';
 export { PrivacyNotice } from './PrivacyNotice';

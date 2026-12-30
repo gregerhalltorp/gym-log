@@ -2,7 +2,7 @@
 // time when they expire, and Firestore removes them then (infra/project.tf).
 
 import { type DocumentReference, FieldValue, type Firestore } from '@google-cloud/firestore';
-import type { Reply } from '@trana/core/programs';
+import type { Reply } from './api/schemas';
 import {
   DAY,
   dayOf,

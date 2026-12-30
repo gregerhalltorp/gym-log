@@ -16,10 +16,14 @@ function pretend(stored: Record<string, string> = {}) {
     offline: false,
     over: false,
     invited: true,
+    outdated: false,
     n: 0,
   };
   const json = (body: unknown, status = 200) =>
-    ({ ok: status < 400, status, json: async () => body }) as Response;
+    new Response(JSON.stringify(body), {
+      status,
+      headers: { 'content-type': 'application/json' },
+    });
   const browser: Browser = {
     storage: {
       getItem: (k) => box.stored[k] ?? null,
@@ -39,7 +43,8 @@ function pretend(stored: Record<string, string> = {}) {
     },
     random: () => `r${++box.n}`,
     now: () => box.now,
-    async fetch(url, init) {
+    async fetch(to) {
+      const url = typeof to === 'string' ? to : to.url;
       box.calls.push(url.replace(/\?.*/, ''));
       if (box.offline) throw new TypeError('offline');
       if (url.includes('signInWithIdp'))
@@ -53,7 +58,9 @@ function pretend(stored: Record<string, string> = {}) {
         return box.over
           ? json({ error: { message: 'TOKEN_EXPIRED' } }, 400)
           : json({ id_token: 'pass2', refresh_token: 'keep2', expires_in: '3600' });
-      expect(new Headers(init.headers).get('authorization')).toStartWith('Bearer pass');
+      expect((to as Request).headers.get('authorization')).toStartWith('Bearer pass');
+      expect((to as Request).headers.get('trana-app')).toBe('web/dev api/1');
+      if (box.outdated) return json({ error: 'update-needed' }, 410);
       return box.invited ? json({ email: 'me@example.com' }) : json({ error: 'not-invited' }, 403);
     },
   };
@@ -186,6 +193,19 @@ describe('staying logged in', () => {
       'You’ve been logged out. Log in again.',
       [],
     ]);
+  });
+  test('a server that says the app is too old is passed on, and nobody is logged out', async () => {
+    const { account: a, box } = await loggedIn();
+    let told = 0;
+    a.whenOutdated(() => {
+      told++;
+    });
+    await a.checkInvited();
+    expect(told).toBe(0);
+    box.outdated = true;
+    await a.checkInvited();
+    flush();
+    expect([told, a.email(), a.invited()]).toEqual([1, 'me@example.com', 'unknown']);
   });
   test('logging out forgets it; the server says who’s invited', async () => {
     const { account: a, box } = await loggedIn();

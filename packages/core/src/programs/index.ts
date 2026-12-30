@@ -2,15 +2,7 @@
 // need. The server makes them (apps/server/src/generate); the app asks for them, shows them
 // and saves them.
 
-export {
-  type ChangeBody,
-  type MakeBody,
-  type Me,
-  type Person,
-  PRIVACY,
-  type Problem,
-  type Reply,
-} from './api';
+export { type Person, PRIVACY } from './api';
 export { type Area, area } from './area';
 export {
   applyChanges,

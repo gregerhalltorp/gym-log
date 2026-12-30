@@ -12,6 +12,7 @@ bun run dev        # the app, with reload
 bun run server     # the server, on your computer
 bun run test       # all tests
 bun run typecheck  # type checking
+bun run api        # after changing the server's API: writes packages/api
 bun run format     # tidy up the code (Biome); bun run lint only says what's wrong
 bun run build      # production build of the app, into apps/web/dist/
 bun run check      # lint, types, tests and build
@@ -19,14 +20,15 @@ bun run check      # lint, types, tests and build
 
 ## Files
 
-| Folder           | What it is                                                                                      |
-| ---------------- | ----------------------------------------------------------------------------------------------- |
-| `apps/web/`      | The app. `src/features/` has one folder per feature, with its screen, rules, tests and styles   |
-| `apps/server/`   | The server, which makes programs by asking Claude. `scripts/` tries the prompts out             |
-| `packages/core/` | What both use: data types, the exercises, limits, and what the app and server say to each other |
-| `infra/`         | What's in Google Cloud, as Terraform                                                            |
-| `test/`          | Checks that the parts keep to the rules in `docs/architecture.md`                               |
-| `docs/`          | Design notes and plans; start with `architecture.md`                                            |
+| Folder           | What it is                                                                                    |
+| ---------------- | --------------------------------------------------------------------------------------------- |
+| `apps/web/`      | The app. `src/features/` has one folder per feature, with its screen, rules, tests and styles |
+| `apps/server/`   | The server, which makes programs by asking Claude. `scripts/` tries the prompts out           |
+| `packages/core/` | What both use: data types, the exercises, limits                                              |
+| `packages/api/`  | What the server and the apps say to each other (OpenAPI), written by `bun run api`            |
+| `infra/`         | What's in Google Cloud, as Terraform                                                          |
+| `test/`          | Checks that the parts keep to the rules in `docs/architecture.md`                             |
+| `docs/`          | Design notes and plans; start with `architecture.md`                                          |
 
 ## Releases and GitHub Pages
 

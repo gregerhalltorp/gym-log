@@ -5,6 +5,7 @@
   "scripts": {
     "start": "bun src/local.ts",
     "generate": "bun scripts/generate.ts",
+    "api": "bun scripts/api.ts",
     "try": "bun scripts/try-server.ts",
     "typecheck": "tsc --noEmit",
     "test": "bun test"
@@ -12,8 +13,13 @@
   "dependencies": {
     "@anthropic-ai/sdk": "1.25.0",
     "@google-cloud/firestore": "9.4.1",
+    "@hono/zod-openapi": "1.7.3",
     "@trana/core": "workspace:*",
     "hono": "5.0.6",
-    "jose": "6.3.1"
+    "jose": "6.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@trana/api": "workspace:*"
   }
 }

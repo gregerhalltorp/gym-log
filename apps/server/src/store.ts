@@ -2,7 +2,7 @@
 // a while. In memory here, for tests and for running on your own computer; firestore-store.ts
 // does the same in the cloud.
 
-import type { Reply } from '@trana/core/programs';
+import type { Reply } from './api/schemas';
 
 export interface Limits {
   perPerson: number;

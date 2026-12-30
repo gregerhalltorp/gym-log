@@ -1,0 +1,1420 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Träna",
+    "version": "1"
+  },
+  "servers": [
+    {
+      "url": "https://server-ctwgfxrpaa-ma.a.run.app"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "google": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "A Firebase ID token, from a login with Google"
+      }
+    },
+    "schemas": {
+      "Me": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ]
+      },
+      "Problem": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "enum": [
+              "update-needed",
+              "login",
+              "not-invited",
+              "privacy",
+              "bad-request",
+              "too-many-today",
+              "busy-today",
+              "not-found",
+              "broken"
+            ]
+          },
+          "detail": {
+            "type": "string",
+            "description": "For developers; the apps have their own texts"
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "Reply": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "working"
+                ]
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "done"
+                ]
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "programs"
+                ]
+              },
+              "answer": {
+                "$ref": "#/components/schemas/Generated"
+              },
+              "warnings": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "status",
+              "kind",
+              "answer",
+              "warnings"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "done"
+                ]
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "change"
+                ]
+              },
+              "answer": {
+                "$ref": "#/components/schemas/ChangeAnswer"
+              },
+              "after": {
+                "$ref": "#/components/schemas/Program"
+              },
+              "warnings": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "status",
+              "kind",
+              "answer",
+              "after",
+              "warnings"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "failed"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "enum": [
+                  "unusable",
+                  "unavailable"
+                ],
+                "description": "unusable: two answers that didn’t pass the checks. unavailable: no answer; try again later"
+              }
+            },
+            "required": [
+              "status",
+              "reason"
+            ]
+          }
+        ]
+      },
+      "Generated": {
+        "type": "object",
+        "properties": {
+          "programs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GeneratedProgram"
+            }
+          },
+          "summary": {
+            "type": "string"
+          },
+          "missing": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "programs",
+          "summary",
+          "missing"
+        ]
+      },
+      "GeneratedProgram": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "slots": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "exercise": {
+                  "type": "string",
+                  "pattern": "^[\\p{L}\\p{N}_-]{1,80}$"
+                },
+                "sets": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 50
+                },
+                "from": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000,
+                  "description": "Reps, seconds or metres"
+                },
+                "to": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000
+                },
+                "rest": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 900,
+                  "description": "Seconds; 0 is straight into the next exercise"
+                },
+                "why": {
+                  "type": "string",
+                  "maxLength": 400
+                }
+              },
+              "required": [
+                "exercise",
+                "sets",
+                "from",
+                "to",
+                "rest",
+                "why"
+              ]
+            },
+            "maxItems": 40
+          }
+        },
+        "required": [
+          "name",
+          "slots"
+        ]
+      },
+      "ChangeAnswer": {
+        "type": "object",
+        "properties": {
+          "changes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Change"
+            }
+          },
+          "name": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "missing": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "changes",
+          "name",
+          "summary",
+          "missing"
+        ]
+      },
+      "Change": {
+        "type": "object",
+        "properties": {
+          "exercise": {
+            "type": "string",
+            "pattern": "^[\\p{L}\\p{N}_-]{1,80}$"
+          },
+          "sets": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "from": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000,
+            "description": "Reps, seconds or metres"
+          },
+          "to": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "rest": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 900,
+            "description": "Seconds; 0 is straight into the next exercise"
+          },
+          "why": {
+            "type": "string",
+            "maxLength": 400
+          },
+          "do": {
+            "type": "string",
+            "enum": [
+              "replace",
+              "add",
+              "remove",
+              "move"
+            ]
+          },
+          "slot": {
+            "type": "string"
+          },
+          "after": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "exercise",
+          "sets",
+          "from",
+          "to",
+          "rest",
+          "why",
+          "do",
+          "slot",
+          "after"
+        ]
+      },
+      "Program": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[\\p{L}\\p{N}_-]{1,80}$"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "order": {
+            "type": "integer",
+            "minimum": -10000,
+            "maximum": 10000
+          },
+          "slots": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Slot"
+            },
+            "maxItems": 40
+          },
+          "archived": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "order",
+          "slots",
+          "archived"
+        ]
+      },
+      "Slot": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[\\p{L}\\p{N}_-]{1,80}$"
+          },
+          "exercise": {
+            "type": "string",
+            "pattern": "^[\\p{L}\\p{N}_-]{1,80}$"
+          },
+          "sets": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "reps": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "rest": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "hint": {
+            "type": "string",
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "id",
+          "exercise",
+          "sets",
+          "reps",
+          "rest",
+          "hint"
+        ]
+      },
+      "MakeBody": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[\\p{L}\\p{N}_-]{1,80}$",
+            "description": "Made up by the app, once per question: the same id gives the same answer"
+          },
+          "privacy": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000,
+            "description": "The privacy notice that was accepted"
+          },
+          "person": {
+            "$ref": "#/components/schemas/Person"
+          },
+          "request": {
+            "$ref": "#/components/schemas/ProgramRequest"
+          }
+        },
+        "required": [
+          "id",
+          "privacy",
+          "person",
+          "request"
+        ]
+      },
+      "Person": {
+        "type": "object",
+        "properties": {
+          "catalogue": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000,
+            "description": "The catalogue version the app has"
+          },
+          "exercises": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Exercise"
+            },
+            "maxItems": 400,
+            "description": "Their own, and the app’s where they’ve changed something"
+          },
+          "removed": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[\\p{L}\\p{N}_-]{1,80}$"
+            },
+            "maxItems": 400,
+            "description": "The app’s exercises that they’ve deleted"
+          },
+          "limits": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Limit"
+            },
+            "maxItems": 40
+          }
+        },
+        "required": [
+          "catalogue",
+          "exercises",
+          "removed",
+          "limits"
+        ]
+      },
+      "Exercise": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[\\p{L}\\p{N}_-]{1,80}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "measure": {
+            "type": "string",
+            "enum": [
+              "reps",
+              "time",
+              "distance"
+            ]
+          },
+          "weighted": {
+            "type": "boolean"
+          },
+          "load": {
+            "type": "string",
+            "enum": [
+              "total",
+              "per-hand"
+            ]
+          },
+          "pattern": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "squat",
+              "lunge",
+              "hinge",
+              "horizontal-push",
+              "vertical-push",
+              "horizontal-pull",
+              "vertical-pull",
+              "carry",
+              "trunk-flexion",
+              "anti-extension",
+              "anti-rotation",
+              "anti-lateral-flexion",
+              "rotation",
+              "jump",
+              "isolation",
+              null
+            ]
+          },
+          "muscles": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "muscle": {
+                  "$ref": "#/components/schemas/Muscle"
+                },
+                "activation": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 5
+                }
+              },
+              "required": [
+                "muscle",
+                "activation"
+              ]
+            },
+            "maxItems": 20
+          },
+          "equipment": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Equipment"
+            },
+            "maxItems": 15
+          },
+          "joints": {
+            "type": "object",
+            "properties": {
+              "shoulder": {
+                "$ref": "#/components/schemas/Strain"
+              },
+              "elbow": {
+                "$ref": "#/components/schemas/Strain"
+              },
+              "wrist": {
+                "$ref": "#/components/schemas/Strain"
+              },
+              "lower-back": {
+                "$ref": "#/components/schemas/Strain"
+              },
+              "hip": {
+                "$ref": "#/components/schemas/Strain"
+              },
+              "knee": {
+                "$ref": "#/components/schemas/Strain"
+              },
+              "ankle": {
+                "$ref": "#/components/schemas/Strain"
+              }
+            }
+          },
+          "positions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Position"
+            },
+            "maxItems": 11
+          },
+          "unilateral": {
+            "type": "boolean"
+          },
+          "level": {
+            "$ref": "#/components/schemas/Level"
+          },
+          "feels": {
+            "type": "string",
+            "enum": [
+              "works",
+              "hurts"
+            ]
+          },
+          "notes": {
+            "type": "string",
+            "description": "Never read: send it empty"
+          },
+          "archived": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "measure",
+          "weighted",
+          "load",
+          "pattern",
+          "muscles",
+          "notes",
+          "archived"
+        ]
+      },
+      "Muscle": {
+        "type": "string",
+        "enum": [
+          "chest",
+          "front-delts",
+          "side-delts",
+          "rear-delts",
+          "triceps",
+          "biceps",
+          "forearms",
+          "grip",
+          "lats",
+          "upper-back",
+          "traps",
+          "lower-back",
+          "abs",
+          "obliques",
+          "hip-flexors",
+          "glutes",
+          "quads",
+          "hamstrings",
+          "adductors",
+          "calves"
+        ]
+      },
+      "Equipment": {
+        "type": "string",
+        "enum": [
+          "barbell",
+          "rack",
+          "bench",
+          "dumbbells",
+          "kettlebell",
+          "cable",
+          "machine",
+          "trap-bar",
+          "pull-up-bar",
+          "dip-bars",
+          "landmine",
+          "bands",
+          "suspension",
+          "ball",
+          "ab-wheel"
+        ]
+      },
+      "Strain": {
+        "type": "integer",
+        "enum": [
+          1,
+          2,
+          3
+        ],
+        "description": "What it asks of a joint: 1 a little, 2 real load, 3 heavy or at the end of the range"
+      },
+      "Position": {
+        "type": "string",
+        "enum": [
+          "hanging",
+          "arms-overhead",
+          "arms-back",
+          "wrists-bent-back",
+          "bent-forward",
+          "back-rounding",
+          "twisting",
+          "deep-knee-bend",
+          "kneeling",
+          "jumping",
+          "held-still"
+        ]
+      },
+      "Level": {
+        "type": "integer",
+        "enum": [
+          1,
+          2,
+          3
+        ],
+        "description": "1 beginner, 2 some experience, 3 advanced"
+      },
+      "Limit": {
+        "type": "object",
+        "properties": {
+          "on": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "joint": {
+                    "$ref": "#/components/schemas/Joint"
+                  }
+                },
+                "required": [
+                  "joint"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "position": {
+                    "$ref": "#/components/schemas/Position"
+                  }
+                },
+                "required": [
+                  "position"
+                ]
+              }
+            ]
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "careful",
+              "avoid"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "until": {
+            "type": "string",
+            "maxLength": 10,
+            "description": "YYYY-MM-DD"
+          }
+        },
+        "required": [
+          "on",
+          "level",
+          "note"
+        ]
+      },
+      "Joint": {
+        "type": "string",
+        "enum": [
+          "shoulder",
+          "elbow",
+          "wrist",
+          "lower-back",
+          "hip",
+          "knee",
+          "ankle"
+        ]
+      },
+      "ProgramRequest": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 6
+          },
+          "minutes": {
+            "type": "integer",
+            "minimum": 15,
+            "maximum": 180,
+            "description": "Per workout, warm-up included"
+          },
+          "goal": {
+            "type": "string",
+            "enum": [
+              "general",
+              "muscle",
+              "strength"
+            ]
+          },
+          "purpose": {
+            "type": "object",
+            "properties": {
+              "activity": {
+                "type": "string",
+                "enum": [
+                  "running",
+                  "cross-country-skiing"
+                ]
+              },
+              "phase": {
+                "type": "string",
+                "enum": [
+                  "build",
+                  "keep"
+                ]
+              }
+            },
+            "required": [
+              "activity",
+              "phase"
+            ]
+          },
+          "split": {
+            "type": "string",
+            "enum": [
+              "any",
+              "full-body",
+              "upper-lower",
+              "push-pull-legs"
+            ]
+          },
+          "level": {
+            "$ref": "#/components/schemas/Level"
+          },
+          "equipment": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "gym"
+                ]
+              },
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Equipment"
+                },
+                "maxItems": 15
+              }
+            ]
+          },
+          "focus": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Muscle"
+            },
+            "maxItems": 20
+          },
+          "wishes": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "again": {
+            "type": "object",
+            "properties": {
+              "comment": {
+                "type": "string",
+                "maxLength": 1000
+              },
+              "programs": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/GeneratedProgram"
+                },
+                "maxItems": 6
+              }
+            },
+            "required": [
+              "comment",
+              "programs"
+            ],
+            "description": "A suggestion they’ve seen, and what they want different"
+          }
+        },
+        "required": [
+          "days",
+          "minutes",
+          "goal",
+          "split",
+          "level",
+          "equipment",
+          "focus",
+          "wishes"
+        ]
+      },
+      "ChangeBody": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[\\p{L}\\p{N}_-]{1,80}$",
+            "description": "Made up by the app, once per question: the same id gives the same answer"
+          },
+          "privacy": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000,
+            "description": "The privacy notice that was accepted"
+          },
+          "person": {
+            "$ref": "#/components/schemas/Person"
+          },
+          "request": {
+            "$ref": "#/components/schemas/ChangeRequest"
+          },
+          "programs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Program"
+            },
+            "maxItems": 30,
+            "description": "The ones in use, with the one to change among them"
+          }
+        },
+        "required": [
+          "id",
+          "privacy",
+          "person",
+          "request",
+          "programs"
+        ]
+      },
+      "ChangeRequest": {
+        "type": "object",
+        "properties": {
+          "program": {
+            "type": "string",
+            "pattern": "^[\\p{L}\\p{N}_-]{1,80}$"
+          },
+          "wish": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          },
+          "minutes": {
+            "type": "integer",
+            "minimum": 15,
+            "maximum": 180,
+            "description": "Per workout, warm-up included"
+          },
+          "equipment": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "gym"
+                ]
+              },
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Equipment"
+                },
+                "maxItems": 15
+              }
+            ]
+          },
+          "level": {
+            "$ref": "#/components/schemas/Level"
+          }
+        },
+        "required": [
+          "program",
+          "wish",
+          "equipment",
+          "level"
+        ]
+      }
+    },
+    "parameters": {}
+  },
+  "paths": {
+    "/v1/me": {
+      "get": {
+        "operationId": "getMe",
+        "security": [
+          {
+            "google": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "This account is let in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "bad-request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "login",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "not-invited, or privacy: a newer notice has to be accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not-found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "update-needed: the app is too old",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "too-many-today",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "broken",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "busy-today",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/programs": {
+      "post": {
+        "operationId": "makePrograms",
+        "security": [
+          {
+            "google": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MakeBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "New programs, or that they’re being worked on",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reply"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "bad-request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "login",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "not-invited, or privacy: a newer notice has to be accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not-found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "update-needed: the app is too old",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "too-many-today",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "broken",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "busy-today",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/changes": {
+      "post": {
+        "operationId": "changeProgram",
+        "security": [
+          {
+            "google": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The change, or that it’s being worked on",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reply"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "bad-request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "login",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "not-invited, or privacy: a newer notice has to be accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not-found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "update-needed: the app is too old",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "too-many-today",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "broken",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "busy-today",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/results/{id}": {
+      "get": {
+        "operationId": "getResult",
+        "security": [
+          {
+            "google": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The result, or that it’s being worked on",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reply"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "bad-request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "login",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "not-invited, or privacy: a newer notice has to be accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not-found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "update-needed: the app is too old",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "too-many-today",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "broken",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "busy-today",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "webhooks": {}
+}

@@ -173,7 +173,7 @@ apps/server/src/generate/       making them: only the server needs this
   change-check.ts   changing a program: errors and warnings
   generate.ts       the two flows, making and changing; get `ask` as a parameter
 packages/core/src/programs/     what the app needs too
-  api.ts            what the app and the server say to each other
+  api.ts            what goes with every question: the person, the privacy notice's version
   person.ts         what the server gets to know about someone
   request.ts        ProgramRequest, ChangeRequest and Generated
   profiles.ts       what another activity asks for, such as running

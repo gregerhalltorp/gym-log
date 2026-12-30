@@ -36,7 +36,7 @@ export function createParts(ctx: AppContext, replace: Replace = {}) {
       getItem: (k) => localStorage.getItem(k),
       setItem: (k, v) => localStorage.setItem(k, v),
     },
-    send: account.send,
+    api: account.api,
     person: () => personOf(ctx.data()),
     now: Date.now,
     newId: () => crypto.randomUUID(),

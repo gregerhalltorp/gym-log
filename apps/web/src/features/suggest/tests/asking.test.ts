@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import type { ProgramRequest } from '@trana/core/programs';
 import { flush } from 'solid-js';
+import { fakeApi } from '../../../../test/fake-api';
 import { type AskingDeps, again, askForPrograms as createAsking, PATIENCE } from '../asking';
 import { formProblem, inShort, START, toRequest } from '../form';
 
@@ -21,13 +22,13 @@ function setUp(says: Say[], stored = '') {
         box.stored = v;
       },
     },
-    async send(path, body) {
+    api: fakeApi((path, body) => {
       expect(path).toBe('/v1/programs');
       box.bodies.push(body);
       const say = says.shift() ?? 'offline';
       if (say === 'offline') throw new TypeError('offline');
-      return say === 'loggedout' ? null : { status: say[0], answer: say[1] };
-    },
+      return say === 'loggedout' ? [401, { error: 'login' }] : say;
+    }),
     person: () => ({ catalogue: 2, exercises: [], removed: [], limits: [] }),
     now: () => box.now,
     newId: () => `q${++box.n}`,

@@ -2,7 +2,8 @@
 // a backup. Everything from the browser comes in as `Browser`, for the tests.
 
 import { createSignal } from 'solid-js';
-import { FIREBASE_KEY, GOOGLE_CLIENT, SERVER } from './config';
+import { createApi } from './api';
+import { FIREBASE_KEY, GOOGLE_CLIENT } from './config';
 import { type Login, LoginOver, type Pass, renew, swap } from './firebase';
 import { loginPage, nonceOf, type Question, readAnswer, returnAddress } from './google';
 
@@ -11,7 +12,7 @@ const QUESTION_KEY = 'trana.login-question';
 
 export interface Browser {
   storage: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
-  fetch: (url: string, init: RequestInit) => Promise<Response>;
+  fetch: (to: string | Request, init?: RequestInit) => Promise<Response>;
   address: () => { origin: string; pathname: string; hash: string };
   /** Leave for another page. */
   go: (url: string) => void;
@@ -33,6 +34,7 @@ export function createAccount(b: Browser) {
   let login: Login | null = null;
   let pass: Pass | null = null;
   let renewing: Promise<string | null> | null = null;
+  let tellOutdated = () => {};
 
   const read = <T>(key: string): T | null => {
     try {
@@ -140,35 +142,36 @@ export function createAccount(b: Browser) {
     return renewing;
   }
 
-  /** Ask our server something. null: nobody is logged in. Throws if it can't be reached. */
-  async function send(
-    path: string,
-    body?: unknown,
-  ): Promise<{ status: number; answer: unknown } | null> {
-    const t = await token();
-    if (!t) return null;
-    const res = await b.fetch(SERVER + path, {
-      method: body === undefined ? 'GET' : 'POST',
-      headers: {
-        authorization: `Bearer ${t}`,
-        ...(body === undefined ? {} : { 'content-type': 'application/json' }),
-      },
-      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-    });
-    return { status: res.status, answer: await res.json() };
-  }
+  const api = createApi({ fetch: b.fetch, token, onOutdated: () => tellOutdated() });
 
   /** Ask the server whether this account is let in. */
   async function checkInvited(): Promise<void> {
     try {
-      const r = await send('/v1/me');
-      if (r && login) setInvited(r.status === 200 ? 'yes' : r.status === 403 ? 'no' : 'unknown');
+      const { data, error } = await api.GET('/v1/me');
+      if (login) setInvited(data ? 'yes' : error.error === 'not-invited' ? 'no' : 'unknown');
     } catch {
       setInvited('unknown');
     }
   }
 
-  return { email, busy, problem, invited, start, logIn, logOut, token, send, checkInvited };
+  /** What to do when the server says that this app is too old for it. */
+  const whenOutdated = (tell: () => void): void => {
+    tellOutdated = tell;
+  };
+
+  return {
+    whenOutdated,
+    email,
+    busy,
+    problem,
+    invited,
+    start,
+    logIn,
+    logOut,
+    token,
+    api,
+    checkInvited,
+  };
 }
 export type Account = ReturnType<typeof createAccount>;
 
@@ -178,7 +181,7 @@ export const account = createAccount({
     setItem: (k, v) => localStorage.setItem(k, v),
     removeItem: (k) => localStorage.removeItem(k),
   },
-  fetch: (url, init) => fetch(url, init),
+  fetch: (to, init) => fetch(to, init),
   address: () => location,
   go: (url) => location.assign(url),
   setHash: (hash) => history.replaceState(null, '', hash),

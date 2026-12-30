@@ -2,6 +2,7 @@ import { afterEach, expect, test } from 'bun:test';
 import type { Account } from '@features/account';
 import { exampleData, upperLower } from '@trana/core/testing';
 import { createSignal, flush } from 'solid-js';
+import { fakeApi } from '../../../../test/fake-api';
 import { fakeContext } from '../../../../test/fake-context';
 import { type Screen, screen } from '../../../../test/screen';
 import { askForPrograms } from '../asking';
@@ -40,18 +41,11 @@ function setUp(loggedIn = true) {
       },
     },
     person: () => ({ catalogue: 2, exercises: [], removed: [], limits: [] }),
-    async send(_, body) {
+    api: fakeApi((_, body) => {
       bodies.push(body);
-      return {
-        status: 200,
-        answer: {
-          status: 'done',
-          kind: 'programs',
-          answer: { ...upperLower(), summary: 'Four days.', missing: ['No muscle-ups.'] },
-          warnings: [],
-        },
-      };
-    },
+      const answer = { ...upperLower(), summary: 'Four days.', missing: ['No muscle-ups.'] };
+      return [200, { status: 'done', kind: 'programs', answer, warnings: [] }];
+    }),
     now: Date.now,
     newId: () => `q${bodies.length}`,
     wait: async () => {},

@@ -23,6 +23,14 @@ export interface LogLine {
   problem?: string;
 }
 
+/** An app that has been in touch, to see which versions are in use. Not whose it is. */
+export interface AppLine {
+  kind: 'app';
+  app: string;
+  version: string;
+  api: number;
+}
+
 export interface Setup {
   auth: Auth;
   /** Who may use it, by e-mail address in small letters. */
@@ -33,7 +41,7 @@ export interface Setup {
   limits: Limits;
   /** The addresses the app is served from. */
   origins: readonly string[];
-  log: (line: LogLine) => void;
+  log: (line: LogLine | AppLine) => void;
   /** Can it reach what it needs? For /health. Each throws if not. */
   checks: Record<string, () => Promise<unknown>>;
   now: () => number;

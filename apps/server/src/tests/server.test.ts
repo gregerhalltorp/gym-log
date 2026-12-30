@@ -1,9 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import { type ChangeBody, type MakeBody, PRIVACY, personOf } from '@trana/core/programs';
+import { PRIVACY, personOf } from '@trana/core/programs';
 import { change, exampleData, request, upperLower } from '@trana/core/testing';
+import { type ChangeBody, MakeBody } from '../api/schemas';
+import { API } from '../api/versions';
 import type { Ask } from '../generate';
 import { createServer } from '../server';
-import type { LogLine, Setup } from '../setup';
+import type { AppLine, LogLine, Setup } from '../setup';
 import { DAY, GIVE_UP, KEEP, MemoryStore } from '../store';
 
 const four = request({ days: 4, split: 'upper-lower' });
@@ -18,6 +20,7 @@ const make = (more: Partial<MakeBody> = {}): MakeBody => ({
 function setUp(ask: Ask = async () => upperLower(), more: Partial<Setup> = {}) {
   const store = new MemoryStore();
   const log: LogLine[] = [];
+  const apps: AppLine[] = [];
   const clock = { now: Date.UTC(2026, 11, 27, 12) };
   let asked = 0;
   const server = createServer({
@@ -36,7 +39,7 @@ function setUp(ask: Ask = async () => upperLower(), more: Partial<Setup> = {}) {
       used({ model: 'm', input: 100, output: 10 });
       return ask(q);
     },
-    log: (l) => log.push(l),
+    log: (l) => (l.kind === 'app' ? apps.push(l) : log.push(l)),
     now: () => clock.now,
     ...more,
   });
@@ -44,14 +47,17 @@ function setUp(ask: Ask = async () => upperLower(), more: Partial<Setup> = {}) {
     const res = await server(
       new Request(`https://server.example${path}`, {
         method: body === undefined ? 'GET' : 'POST',
-        headers: token ? { authorization: `Bearer ${token}` } : {},
+        headers: {
+          ...(token ? { authorization: `Bearer ${token}` } : {}),
+          ...(body === undefined ? {} : { 'content-type': 'application/json' }),
+        },
         body:
           body === undefined ? undefined : typeof body === 'string' ? body : JSON.stringify(body),
       }),
     );
     return { status: res.status, json: (await res.json()) as any };
   };
-  return { server, call, store, log, clock, asked: () => asked };
+  return { server, call, store, log, apps, clock, asked: () => asked };
 }
 
 describe('getting in', () => {
@@ -103,6 +109,7 @@ describe('getting in', () => {
     expect(ok.headers.get('access-control-allow-headers')!.split(/, ?/).sort()).toEqual([
       'authorization',
       'content-type',
+      'trana-app',
     ]);
     expect(ok.headers.get('access-control-allow-methods')).toContain('POST');
     expect(
@@ -207,7 +214,7 @@ describe('asking', () => {
     expect(json.after.slots.length).toBe(5);
     expect(
       (await call('/v1/changes', { ...body, request: { ...body.request, program: 'other' } })).json,
-    ).toEqual({ error: 'bad-request', detail: 'body.request.program: one of the programs' });
+    ).toEqual({ error: 'bad-request', detail: 'request.program: has to be one of the programs' });
   });
   test('the same question again gives the same answer, without asking or counting twice', async () => {
     const { call, asked } = setUp();
@@ -306,6 +313,36 @@ describe('when it breaks', () => {
   });
 });
 
+describe('the app’s version', () => {
+  const from = (server: (r: Request) => Promise<Response>, app?: string, token = 'me') =>
+    server(
+      new Request('https://server.example/v1/me', {
+        headers: { authorization: `Bearer ${token}`, ...(app ? { 'trana-app': app } : {}) },
+      }),
+    );
+  test('too old gets to know that, also before logging in', async () => {
+    const { server } = setUp();
+    const old = await from(server, 'web/1.0.0 api/0', 'nobody');
+    expect([old.status, await old.json()]).toEqual([410, { error: 'update-needed' }]);
+    const now = await from(server, `web/2.10.0 api/${API}`);
+    expect(now.status).toBe(200);
+  });
+  test('apps from before the header are let in as number 1', async () => {
+    const { server } = setUp();
+    expect((await from(server)).status).toBe(200);
+    expect((await from(server, 'something else')).status).toBe(200);
+  });
+  test('each one is logged once, without whose it is', async () => {
+    const { server, apps } = setUp();
+    for (const app of ['web/2.10.0 api/1', 'web/2.10.0 api/1', 'android/1.0 api/1'])
+      await from(server, app);
+    expect(apps).toEqual([
+      { kind: 'app', app: 'web', version: '2.10.0', api: 1 },
+      { kind: 'app', app: 'android', version: '1.0', api: 1 },
+    ]);
+  });
+});
+
 describe('what comes in', () => {
   const says = async (body: unknown) => {
     const { status, json } = await setUp().call('/v1/programs', body);
@@ -318,39 +355,54 @@ describe('what comes in', () => {
     return says(b);
   };
   test('has to be in our form', async () => {
-    expect(await says('{')).toBe('not JSON');
+    expect(await says('{')).toContain('JSON');
     expect(await says(' '.repeat(300_001))).toBe('too large');
-    expect(await says([])).toBe('body: an object');
+    expect(await says([])).toContain('expected object');
     expect(
       await bad((b) => {
         b.request.days = 70;
       }),
-    ).toBe('body.request.days: a whole number from 1 to 6');
+    ).toStartWith('request.days: ');
     expect(
       await bad((b) => {
         b.request.equipment = ['rocket'];
       }),
-    ).toStartWith('body.request.equipment[0]: one of');
+    ).toStartWith('request.equipment: ');
     expect(
       await bad((b) => {
         b.request.wishes = 'x'.repeat(1001);
       }),
-    ).toBe('body.request.wishes: text of 0–1000 characters');
+    ).toStartWith('request.wishes: ');
     expect(
       await bad((b) => {
         b.id = 'a b';
       }),
-    ).toBe('body.id: an id');
+    ).toBe('id: has to be an id');
     expect(
       await bad((b) => {
         b.person.exercises = [{ id: '__proto__' }];
       }),
-    ).toBe('body.person.exercises[0].id: an id');
+    ).toBe('person.exercises.0.id: has to be an id');
     expect(
       await bad((b) => {
         b.person.limits = [{ on: { joint: 'nose' }, level: 'avoid', note: '' }];
       }),
-    ).toStartWith('body.person.limits[0].on.joint: one of');
+    ).toStartWith('person.limits.0.on: ');
+  });
+  test('what we don’t know is dropped, and notes about exercises are never read', () => {
+    const [first, ...rest] = Object.values(exampleData().exercises);
+    const sent = make({
+      person: {
+        catalogue: 1,
+        exercises: [{ ...first!, notes: 'sore' }, ...rest],
+        removed: [],
+        limits: [],
+      },
+    });
+    const read = MakeBody.parse({ ...sent, secret: 'x', request: { ...four, more: 1 } });
+    expect(read).not.toHaveProperty('secret');
+    expect(read.request).toEqual(four);
+    expect(read.person.exercises[0]!.notes).toBe('');
   });
   test('a second suggestion can say what the first one was', async () => {
     const again = { programs: upperLower().programs, comment: 'No dips' };
@@ -361,7 +413,7 @@ describe('what comes in', () => {
       await bad((b) => {
         b.request.again = { ...again, comment: 'x'.repeat(1001) };
       }),
-    ).toStartWith('body.request.again.comment');
+    ).toStartWith('request.again.comment');
   });
   test('every exercise and limit the app can have gets through', async () => {
     const d = exampleData();

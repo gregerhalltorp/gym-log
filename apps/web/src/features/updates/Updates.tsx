@@ -2,6 +2,7 @@
 // and ready (with Restart), and once after restarting into a new version (version.ts).
 // No screen of its own: it speaks through the shared toast.
 
+import { account } from '@features/account';
 import type { AppContext } from '@shared/context';
 import { appVersion } from '@shared/dom';
 import { hideToast } from '@shared/toast';
@@ -9,11 +10,31 @@ import { startNotice } from './version';
 
 const VERSION_KEY = 'gymlog.version';
 
-export function mount(ctx: AppContext): void {
-  const restart = () => {
-    ctx.flush();
-    location.reload();
-  };
+export function mount(ctx: AppContext, whenOutdated = account.whenOutdated): void {
+  let worker: ServiceWorkerRegistration | undefined;
+  const sayRestart = (why: string) =>
+    ctx.toast(
+      <>
+        <span>{why}</span>
+        <button
+          class="btn pri"
+          id="upd-restart"
+          onClick={() => {
+            ctx.flush();
+            location.reload();
+          }}
+        >
+          Restart
+        </button>
+      </>,
+    );
+
+  // The server doesn't answer this version any more (docs/api-versions.md). A notice and not
+  // a closed door: a workout can always be logged.
+  whenOutdated(async () => {
+    await worker?.update().catch(() => {});
+    if (!worker?.installing) sayRestart('This version is too old for the server.');
+  });
 
   // After a restart into a new version, say so once.
   try {
@@ -32,19 +53,13 @@ export function mount(ctx: AppContext): void {
     try {
       const hadController = !!navigator.serviceWorker.controller; // false on the very first install: nothing to announce
       const reg = await navigator.serviceWorker.register('sw.js');
+      worker = reg;
       const watch = (w: ServiceWorker | null) => {
         if (!w || !hadController) return;
         ctx.toast('Downloading a new version…');
         w.addEventListener('statechange', () => {
           if (w.state === 'activated') {
-            ctx.toast(
-              <>
-                <span>New version ready.</span>
-                <button class="btn pri" id="upd-restart" onClick={restart}>
-                  Restart
-                </button>
-              </>,
-            );
+            sayRestart('New version ready.');
           } else if (w.state === 'redundant') hideToast();
         });
       };
