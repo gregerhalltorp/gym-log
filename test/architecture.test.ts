@@ -63,7 +63,10 @@ const sliceOf = (f: string) => f.match(/^apps\/web\/src\/features\/([^/]+)\//)?.
 const codeIn = (dir: string) => walk(dir).filter((f) => /\.tsx?$/.test(f));
 
 test('core uses nothing else: no app and no packages', () => {
-  for (const f of codeIn('packages/core/src').filter((f) => !f.includes('/tests/')))
+  for (const f of codeIn('packages/core/src').filter(
+    // The check that every part's tests load (bunfig.toml) needs Bun's test functions.
+    (f) => !f.includes('/tests/') && !f.endsWith('/testing/left-behind.ts'),
+  ))
     for (const s of specsOf(f)) expect(s.startsWith('.'), `${f} imports ${s}`).toBe(true);
 });
 

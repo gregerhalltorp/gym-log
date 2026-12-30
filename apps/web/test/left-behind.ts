@@ -1,12 +1,11 @@
-// Test setup (preloaded by bunfig.toml): a test that leaves something behind fails, instead of
-// a test in some other file that happens to run after it. Runs after the test's own afterEach.
+// Test setup (preloaded by bunfig.toml): fails a test that leaves something on the page or in the
+// browser. The rest, such as the clock, is in packages/core/src/testing/left-behind.ts.
 
 import { afterEach, beforeEach, expect } from 'bun:test';
 
 const page = location.href;
-const own = { error: console.error, warn: console.warn, scrollTo: window.scrollTo };
+const { scrollTo } = window;
 const listening: { to: string; type: string; listener: unknown }[] = [];
-const ticking = new Set<unknown>();
 
 type On = (type: string, listener: unknown, options?: unknown) => void;
 for (const [to, it] of Object.entries({ window, document })) {
@@ -22,20 +21,9 @@ for (const [to, it] of Object.entries({ window, document })) {
     remove.call(it, type, listener, options);
   };
 }
-const { setInterval: startTicking, clearInterval: stopTicking } = globalThis;
-globalThis.setInterval = ((run: () => void, ms: number) => {
-  const t = startTicking(run, ms);
-  ticking.add(t);
-  return t;
-}) as unknown as typeof setInterval;
-globalThis.clearInterval = (t) => {
-  ticking.delete(t);
-  stopTicking(t as Parameters<typeof stopTicking>[0]);
-};
 
-// What a library starts when it's imported isn't the test's to stop.
+// What a library listens for when it's imported isn't the test's to stop.
 beforeEach(() => {
-  ticking.clear();
   listening.length = 0;
 });
 
@@ -45,12 +33,9 @@ afterEach(() => {
     'in storage': [...Object.keys(localStorage), ...Object.keys(sessionStorage)],
     'the address': location.href === page ? '' : location.href,
     listeners: listening.map((l) => `${l.to}: ${l.type}`),
-    'timers still running': ticking.size,
-    'a changed clock': Math.abs(Date.now() - performance.timeOrigin - performance.now()) > 60_000,
-    'something replaced':
-      console.error !== own.error || console.warn !== own.warn || window.scrollTo !== own.scrollTo,
+    'a replaced scrollTo': window.scrollTo !== scrollTo,
   };
-  // Not left for the next test either way: one failure, not a whole row of them.
+  // So that one test fails, and not everything after it.
   document.body.innerHTML = '';
   document.body.className = '';
   localStorage.clear();
@@ -60,8 +45,6 @@ afterEach(() => {
     'in storage': [],
     'the address': '',
     listeners: [],
-    'timers still running': 0,
-    'a changed clock': false,
-    'something replaced': false,
+    'a replaced scrollTo': false,
   });
 });

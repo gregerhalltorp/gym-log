@@ -17,7 +17,16 @@ import type {
 
 export const SCHEMA = 2;
 
-export const MUSCLES: readonly Muscle[] = [
+/** `o`, with everything in it locked: changing shared data by mistake throws, right there. */
+export function frozen<T>(o: T): T {
+  if (o && typeof o === 'object' && !Object.isFrozen(o)) {
+    Object.freeze(o);
+    Object.values(o).forEach(frozen);
+  }
+  return o;
+}
+
+export const MUSCLES: readonly Muscle[] = frozen([
   'chest',
   'front-delts',
   'side-delts',
@@ -38,8 +47,8 @@ export const MUSCLES: readonly Muscle[] = [
   'hamstrings',
   'adductors',
   'calves',
-];
-export const PATTERNS: readonly Pattern[] = [
+]);
+export const PATTERNS: readonly Pattern[] = frozen([
   'squat',
   'lunge',
   'hinge',
@@ -55,8 +64,8 @@ export const PATTERNS: readonly Pattern[] = [
   'rotation',
   'jump',
   'isolation',
-];
-export const EQUIPMENT: readonly Equipment[] = [
+]);
+export const EQUIPMENT: readonly Equipment[] = frozen([
   'barbell',
   'rack',
   'bench',
@@ -72,8 +81,8 @@ export const EQUIPMENT: readonly Equipment[] = [
   'suspension',
   'ball',
   'ab-wheel',
-];
-export const JOINTS: readonly Joint[] = [
+]);
+export const JOINTS: readonly Joint[] = frozen([
   'shoulder',
   'elbow',
   'wrist',
@@ -81,8 +90,8 @@ export const JOINTS: readonly Joint[] = [
   'hip',
   'knee',
   'ankle',
-];
-export const POSITIONS: readonly Position[] = [
+]);
+export const POSITIONS: readonly Position[] = frozen([
   'hanging',
   'arms-overhead',
   'arms-back',
@@ -94,8 +103,8 @@ export const POSITIONS: readonly Position[] = [
   'kneeling',
   'jumping',
   'held-still',
-];
-export const MEASURES: readonly Measure[] = ['reps', 'time', 'distance'];
+]);
+export const MEASURES: readonly Measure[] = frozen(['reps', 'time', 'distance']);
 
 /** A deep copy of plain JSON data. */
 export const clone = <T>(o: T): T => JSON.parse(JSON.stringify(o)) as T;

@@ -1,6 +1,7 @@
 // What someone should be careful with or avoid, for any kind of injury. The one rule every
 // slice uses is verdict(). Pure functions only. See docs/limits.md.
 
+import { frozen } from './data';
 import { capital, nice } from './format';
 import type { Data, Exercise, Joint, Limit, LimitLevel, Position } from './types';
 
@@ -12,10 +13,10 @@ export interface Verdict {
   moderate?: boolean;
 }
 
-const LABELS: Partial<Record<Position, string>> = {
+const LABELS: Partial<Record<Position, string>> = frozen({
   'arms-back': 'arms turned or pulled back',
   jumping: 'jumping and landing',
-};
+});
 export const positionLabel = (p: Position): string => LABELS[p] ?? nice(p);
 
 /** "Hanging", "Strain on the lower back". */
@@ -79,7 +80,7 @@ export function verdictText(v: Verdict): string {
 }
 
 /** Positions worth asking about when a joint hurts. */
-export const JOINT_POSITIONS: Record<Joint, readonly Position[]> = {
+export const JOINT_POSITIONS: Record<Joint, readonly Position[]> = frozen({
   shoulder: ['hanging', 'arms-overhead', 'arms-back', 'held-still'],
   elbow: ['hanging', 'arms-overhead'],
   wrist: ['wrists-bent-back', 'hanging'],
@@ -87,7 +88,7 @@ export const JOINT_POSITIONS: Record<Joint, readonly Position[]> = {
   hip: ['deep-knee-bend', 'bent-forward', 'twisting', 'jumping'],
   knee: ['deep-knee-bend', 'kneeling', 'jumping'],
   ankle: ['deep-knee-bend', 'jumping'],
-};
+});
 
 /** Set what applies to something: replaces an earlier limit on it, keeping its note. Changes `data` in place. */
 export function setLimit(data: Data, on: Limit['on'], level: LimitLevel): void {

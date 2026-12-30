@@ -92,4 +92,8 @@ Plan in `docs/stack.md`. Phase 1 (TypeScript and Bun) done; phase 2 (Solid, one 
 
 ## Ideas (not planned)
 
+- **Mutation testing, as an experiment.** (30 Dec) A tool makes small mistakes in the code, one at a time (`>` becomes `>=`, a line disappears), and runs the tests on each. A mistake that no test notices shows where the tests are weak, which coverage can't.
+  - Start with `packages/core`: pure rules and fast tests, so it's where it costs least and says most. Then `apps/web/src/features/saving` and the server's `records/`, where a mistake could lose someone's log. Not the screens.
+  - StrykerJS is the usual tool. It has no runner of its own for Bun: there are ones made by others, or it can run a command, which means every test for every mistake.
+  - By hand now and then, not on GitHub. The answers are something to read, not a score to reach.
 - **Slot-specific variants.** Let a slot list its own allowed variants on top of the exercise's alternatives, e.g. when one program should only ever offer two specific choices.

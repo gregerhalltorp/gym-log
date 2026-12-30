@@ -2,6 +2,7 @@
 // in docs/profiles.md: change them there and here together. A new activity is a new profile;
 // nothing else needs to know about it.
 
+import { frozen } from '../data';
 import { mainMuscles } from '../muscle-load';
 import type { Exercise, Muscle } from '../types';
 import { area } from './area';
@@ -59,7 +60,7 @@ const oneLeg: Need = {
   only: 'build',
 };
 
-export const PROFILES: Record<Activity, Profile> = {
+export const PROFILES: Record<Activity, Profile> = frozen({
   running: {
     name: 'running',
     more: ['calves', 'glutes', 'hamstrings', 'quads'],
@@ -144,7 +145,7 @@ export const PROFILES: Record<Activity, Profile> = {
       'The upper body gets the most work, above all the pulling and pushing down of the poling motion, with a strong trunk. One or two leg exercises per program, before the arms. For jumps, squat jumps or skater jumps, which resemble the push in skating.',
     advice: 'Do the heavy work well before hard ski sessions, not the day before a race.',
   },
-};
+});
 
 /** How many times the feet land in a set of jumps, roughly. Bounding is counted in metres, two per leap. */
 export const landings = (x: Exercise, sets: number, to: number): number =>
