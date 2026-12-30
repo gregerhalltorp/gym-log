@@ -1,4 +1,4 @@
-import { afterAll, describe, expect, test } from 'bun:test';
+import { afterEach, describe, expect, test } from 'bun:test';
 import type { Firestore } from '@google-cloud/firestore';
 import type { Reply } from '../api/schemas';
 import { FirestoreStore } from '../firestore-store';
@@ -9,7 +9,7 @@ import { databases, hasEmulator } from './emulator';
 const kinds: [string, () => Store][] = [['in memory', () => new MemoryStore()]];
 const firestore = databases('test');
 if (hasEmulator) kinds.push(['in Firestore', () => new FirestoreStore(firestore.empty())]);
-afterAll(() => firestore.cleanUp());
+afterEach(() => firestore.cleanUp());
 
 const now = Date.UTC(2026, 11, 28, 12);
 const limits = { perPerson: 2, everybody: 3 };
