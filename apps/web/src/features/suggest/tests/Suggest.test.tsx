@@ -11,10 +11,7 @@ import { createParts } from '../parts';
 import { createSuggest } from '../Suggest';
 
 let view: Screen;
-afterEach(() => {
-  view.hide();
-  document.body.innerHTML = '';
-});
+afterEach(() => view.hide());
 const $ = (sel: string) => document.querySelector<HTMLElement>(sel);
 const click = (sel: string) => {
   $(sel)!.click();
@@ -28,7 +25,6 @@ const settle = async () => {
 };
 
 function setUp(loggedIn = true) {
-  window.scrollTo = () => {};
   const [email, setEmail] = createSignal<string | null>(loggedIn ? 'me@example.com' : null);
   const bodies: any[] = [];
   const went: string[] = [];

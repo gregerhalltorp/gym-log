@@ -1,6 +1,6 @@
 // Component tests for the Programs screen, in happy-dom (see test/solid-setup.ts).
 
-import { beforeEach, describe, expect, test } from 'bun:test';
+import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { type JSX, render } from '@solidjs/web';
 import { exampleData } from '@trana/core/testing';
 import { flush } from 'solid-js';
@@ -9,12 +9,10 @@ import { type Screen, screen } from '../../../../test/screen';
 import { create } from '../Programs';
 
 let fake: FakeContext;
-let view: Screen | undefined;
+let view: Screen;
 const data = () => fake.ctx.data();
 
 beforeEach(() => {
-  view?.hide();
-  document.body.innerHTML = '';
   const initial = exampleData();
   initial.sessions['2026-12-01_squat-focus'] = {
     id: '2026-12-01_squat-focus',
@@ -38,6 +36,7 @@ beforeEach(() => {
   view.show();
   flush();
 });
+afterEach(() => view.hide());
 
 const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
 const all = (sel: string) => [...document.querySelectorAll<HTMLElement>(sel)];
@@ -182,12 +181,12 @@ describe('Programs screen', () => {
   });
 
   test('archived programs are folded away', () => {
-    view!.hide();
+    view.hide();
     fake.ctx.update((d) => {
       d.programs['squat-focus']!.archived = true;
       d.programs['hinge-focus']!.archived = true;
     });
-    view!.show();
+    view.show();
     flush();
     expect(tabs()).toEqual(['Strength and carries']);
     expect($('#prpick [data-a="archived"]').textContent).toBe('Archived (2)');
@@ -200,11 +199,11 @@ describe('Programs screen', () => {
 
   test('leaving with unsaved changes says so, and can save them', () => {
     type('#prname', 'Legs');
-    view!.hide();
+    view.hide();
     tapNotice();
     expect(data().programs['squat-focus']!.name).toBe('Legs');
-    view!.show();
-    view!.hide();
+    view.show();
+    view.hide();
     expect(fake.toasts.length).toBe(1);
   });
 
@@ -237,7 +236,7 @@ describe('Programs screen', () => {
 
   test('unsaved changes survive leaving and coming back; new exercises show up', () => {
     type('#prname', 'Legs');
-    view!.hide(); // to another tab…
+    view.hide(); // to another tab…
     fake.ctx.update((d) => {
       d.exercises['belt-squat'] = {
         ...d.exercises['plank']!,
@@ -245,7 +244,7 @@ describe('Programs screen', () => {
         name: 'Belt squat',
       };
     });
-    view!.show(); // …and back
+    view.show(); // …and back
     expect($<HTMLInputElement>('#prname').value).toBe('Legs');
     click('#predit [data-a="newslot"]');
     expect($('.flist [data-x="belt-squat"]')).not.toBeNull();
@@ -255,12 +254,12 @@ describe('Programs screen', () => {
 describe('programs that change elsewhere while there are unsaved changes here', () => {
   test('are shown, and saving doesn’t remove them', () => {
     type('#prname', 'Legs');
-    view!.hide();
+    view.hide();
     fake.ctx.update((d) => {
       for (const p of Object.values(d.programs)) p.archived = true;
       d.programs['upper'] = { id: 'upper', name: 'Upper', order: 9, archived: false, slots: [] };
     });
-    view!.show();
+    view.show();
     flush();
     expect(tabs()).toEqual(['Legs (archived)', 'Upper']);
     click('#prpick [data-p="squat-focus"]');
@@ -272,7 +271,7 @@ describe('programs that change elsewhere while there are unsaved changes here', 
 
 describe('after a change that was asked for', () => {
   beforeEach(() => {
-    view!.hide();
+    view.hide();
     fake.ctx.update((d) => {
       const p = d.programs['squat-focus']!;
       p.previous = {
@@ -284,7 +283,7 @@ describe('after a change that was asked for', () => {
       p.name = 'Short squats';
       p.slots = p.slots.slice(0, 3);
     });
-    view!.show();
+    view.show();
     flush();
   });
   test('it can go back to how it was, saved at once', () => {

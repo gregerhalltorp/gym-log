@@ -118,6 +118,7 @@ src/
 scripts/build-sw.ts       runs after the build
 test/
   solid-setup.ts          test preload: a DOM (happy-dom) and Solid's compiler for .tsx
+  left-behind.ts          test preload: fails a test that doesn't clean up after itself
   app.test.tsx            the whole app with its routes: tabs, URLs, back, drafts kept
   fake-context.ts         a slice context for component tests (real store, fake save)
   screen.tsx              shows a slice's View in tests the way the router does

@@ -1,6 +1,6 @@
 // Component tests for the App page (backup), in happy-dom (see test/solid-setup.ts).
 
-import { beforeEach, describe, expect, test } from 'bun:test';
+import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { exampleData } from '@trana/core/testing';
 import type { Session } from '@trana/core/types';
 import { flush } from 'solid-js';
@@ -10,7 +10,7 @@ import { create } from '../Backup';
 import { backupOf } from '../backup-file';
 
 let fake: FakeContext;
-let view: Screen | undefined;
+let view: Screen;
 const data = () => fake.ctx.data();
 const session = (date: string, program: string): Session => ({
   id: `${date}_${program}`,
@@ -22,8 +22,6 @@ const session = (date: string, program: string): Session => ({
 });
 
 beforeEach(() => {
-  view?.hide();
-  document.body.innerHTML = '';
   const initial = exampleData();
   initial.sessions['2026-12-01_squat-focus'] = session('2026-12-01', 'squat-focus');
   fake = fakeContext(initial);
@@ -31,6 +29,7 @@ beforeEach(() => {
   view.show();
   flush();
 });
+afterEach(() => view.hide());
 
 const text = (sel: string) => document.querySelector(sel)?.textContent ?? null;
 function click(sel: string): void {

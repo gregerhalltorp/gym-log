@@ -20,8 +20,7 @@ const [params, setParams] = createSignal<TrainProps['params']>({});
 const data = () => fake.ctx.data();
 
 async function setUp(prepare: (d: Data) => void = () => {}, canSave = true): Promise<void> {
-  view?.hide();
-  document.body.innerHTML = '';
+  view?.hide(); // some tests set up twice
   setParams({});
   const initial = exampleData();
   prepare(initial);
@@ -31,6 +30,7 @@ async function setUp(prepare: (d: Data) => void = () => {}, canSave = true): Pro
   view.show();
   await settle(); // Train opens what the URL asks for as its own task
 }
+afterEach(() => view?.hide());
 
 const $ = <T extends Element = HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
 const all = (sel: string) => [...document.querySelectorAll<HTMLElement>(sel)];

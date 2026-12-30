@@ -200,12 +200,6 @@ export function create(ctx: AppContext): Slice<TrainProps> {
       else delete x.feels;
     });
   }
-  addEventListener('pagehide', () => {
-    if (saveTimer) saveNow();
-  });
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden' && saveTimer) saveNow();
-  });
 
   /* ---------- Screen ---------- */
 
@@ -242,13 +236,21 @@ export function create(ctx: AppContext): Slice<TrainProps> {
       return id ? (d.programs[id]?.name ?? null) : null;
     };
 
-    // Back in the app on a new day: show today, with the program up next.
     onSettled(() => {
-      const check = () => {
-        if (document.visibilityState === 'visible' && newDay()) choose(null, today());
+      const away = () => {
+        if (saveTimer) saveNow();
       };
+      // Back in the app on a new day: show today, with the program up next.
+      const check = () => {
+        if (document.visibilityState === 'hidden') away();
+        else if (newDay()) choose(null, today());
+      };
+      addEventListener('pagehide', away);
       document.addEventListener('visibilitychange', check);
-      return () => document.removeEventListener('visibilitychange', check);
+      return () => {
+        removeEventListener('pagehide', away);
+        document.removeEventListener('visibilitychange', check);
+      };
     });
 
     const tiles = createMemo<Tile[]>(() => {

@@ -1,18 +1,24 @@
 // Component test for the rest timer bar, in happy-dom (see test/solid-setup.ts).
 
-import { afterEach, beforeAll, describe, expect, setSystemTime, test } from 'bun:test';
+import { afterEach, beforeEach, describe, expect, setSystemTime, test } from 'bun:test';
 import { render } from '@solidjs/web';
 import { flush } from 'solid-js';
 import { start, TimerBar } from '../Timer';
 
-beforeAll(() => {
-  document.body.innerHTML = '<div id="timer-root"></div>';
-  render(() => <TimerBar />, document.getElementById('timer-root')!);
+let dispose: () => void;
+beforeEach(() => {
+  const root = document.body.appendChild(document.createElement('div'));
+  const stop = render(() => <TimerBar />, root);
+  dispose = () => {
+    stop();
+    root.remove();
+  };
 });
 afterEach(() => {
   document.querySelector<HTMLElement>('#tstop')!.click();
   flush();
   setSystemTime();
+  dispose();
 });
 
 const bar = () => document.querySelector<HTMLElement>('#timer')!;

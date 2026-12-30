@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test';
+import { afterEach, describe, expect, mock, spyOn, test } from 'bun:test';
 import { PRIVACY, personOf } from '@trana/core/programs';
 import { change, exampleData, request, upperLower } from '@trana/core/testing';
 import { type ChangeBody, MakeBody } from '../api/schemas';
@@ -8,6 +8,8 @@ import { MemoryRecords } from '../records/memory';
 import { createServer } from '../server';
 import type { AppLine, LogLine, Setup } from '../setup';
 import { DAY, GIVE_UP, KEEP, MemoryStore } from '../store';
+
+afterEach(() => mock.restore());
 
 const four = request({ days: 4, split: 'upper-lower' });
 const make = (more: Partial<MakeBody> = {}): MakeBody => ({
@@ -161,13 +163,11 @@ describe('getting in', () => {
         store: async () => {},
       },
     });
-    const quiet = console.error;
-    console.error = () => {};
+    spyOn(console, 'error').mockImplementation(() => {});
     expect(await call('/health', undefined, null)).toEqual({
       status: 503,
       json: { claude: 'TypeError', store: 'ok' },
     });
-    console.error = quiet;
     up = true;
     expect((await call('/health', undefined, null)).status).toBe(503);
     expect(looks).toBe(1);
@@ -297,11 +297,10 @@ describe('limits', () => {
 
 describe('when it breaks', () => {
   test('the app gets to know that, and nothing about why', async () => {
-    const quiet = console.error;
     const said: unknown[] = [];
-    console.error = (...a) => {
+    spyOn(console, 'error').mockImplementation((...a) => {
       said.push(...a);
-    };
+    });
     const store = Object.assign(new MemoryStore(), {
       result: async () => {
         throw new TypeError('secret');
@@ -311,7 +310,6 @@ describe('when it breaks', () => {
       status: 500,
       json: { error: 'broken' },
     });
-    console.error = quiet;
     expect([said.length > 0, JSON.stringify(said).includes('secret')]).toEqual([true, false]);
   });
 });

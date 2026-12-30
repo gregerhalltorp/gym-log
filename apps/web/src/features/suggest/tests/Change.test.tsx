@@ -12,10 +12,7 @@ import { createChange } from '../Change';
 import { createParts } from '../parts';
 
 let view: Screen;
-afterEach(() => {
-  view.hide();
-  document.body.innerHTML = '';
-});
+afterEach(() => view.hide());
 const $ = (sel: string) => document.querySelector<HTMLElement>(sel);
 const click = (sel: string) => {
   $(sel)!.click();
@@ -47,7 +44,6 @@ const legPress: ChangeAnswer = {
 };
 
 function setUp(answer: ChangeAnswer = legPress) {
-  window.scrollTo = () => {};
   const bodies: any[] = [];
   const fake = fakeContext(exampleData());
   fake.ctx.update((d) => {

@@ -1,8 +1,9 @@
-import { describe, expect, test } from 'bun:test';
-import { Firestore } from '@google-cloud/firestore';
+import { afterAll, describe, expect, test } from 'bun:test';
+import type { Firestore } from '@google-cloud/firestore';
 import { newData } from '@trana/core/catalogue';
 import type { RecordChange } from '../../api/schemas';
 import { DAY } from '../../store';
+import { databases, hasEmulator } from '../../tests/emulator';
 import { FirestoreRecords } from '../firestore';
 import { MemoryRecords } from '../memory';
 
@@ -10,12 +11,9 @@ import { MemoryRecords } from '../memory';
 const kinds: [string, () => MemoryRecords | FirestoreRecords][] = [
   ['in memory', () => new MemoryRecords()],
 ];
-let n = 0;
-if (process.env.FIRESTORE_EMULATOR_HOST)
-  kinds.push([
-    'in Firestore',
-    () => new FirestoreRecords(new Firestore({ projectId: `records-${Date.now()}-${n++}` })),
-  ]);
+const firestore = databases('records');
+if (hasEmulator) kinds.push(['in Firestore', () => new FirestoreRecords(firestore.empty())]);
+afterAll(() => firestore.cleanUp());
 
 const now = Date.UTC(2026, 11, 30, 12);
 const program = (id: string, name: string, base = 0): RecordChange => ({

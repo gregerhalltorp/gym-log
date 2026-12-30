@@ -10,7 +10,7 @@ import { flush } from 'solid-js';
 import { startApp } from '../src/start';
 
 let history: MemoryHistoryAdapter;
-let dispose: () => void;
+let dispose = () => {};
 let saved: Data[];
 
 /** Let the router and the screens catch up (navigation and Train's URL handling are async). */
@@ -27,12 +27,13 @@ async function start(
   prepare: (d: Data) => void = () => {},
   initial = exampleData(),
 ): Promise<void> {
-  document.body.innerHTML = '<div id="root"></div>';
+  dispose(); // some tests start the app twice
+  const root = document.body.appendChild(document.createElement('div'));
   prepare(initial);
   saved = [];
   history = memoryHistory(url);
-  ({ dispose } = startApp({
-    root: document.getElementById('root')!,
+  const app = startApp({
+    root,
     history,
     initial,
     save: (d) => {
@@ -40,7 +41,12 @@ async function start(
       return true;
     },
     updates: false,
-  }));
+  });
+  dispose = () => {
+    app.dispose();
+    root.remove();
+    dispose = () => {};
+  };
   await settle();
 }
 afterEach(() => dispose());
@@ -175,14 +181,12 @@ describe('app routes with history', () => {
   });
 
   test('a session URL opens that session straight away (reload, or a link)', async () => {
-    dispose();
     await start('/train/squat-focus/2026-12-01', withSession);
     expect($<HTMLInputElement>('#date')!.value).toBe('2026-12-01');
     expect($<HTMLInputElement>('#w-0-0')!.value).toBe('30');
   });
 
   test('History’s Edit opens the second session of a day at its own URL', async () => {
-    dispose();
     await start('/history', (d) => {
       withSession(d);
       const s = d.sessions['2026-12-01_squat-focus']!;
@@ -200,14 +204,12 @@ describe('app routes with history', () => {
   });
 
   test('an unknown URL goes to Train', async () => {
-    dispose();
     await start('/no/such/page');
     expect(url()).toBe('/train');
   });
 });
 
 test('asking for a change opens it for the program on screen', async () => {
-  dispose();
   await start('/program/programs');
   await tap('#prpick [data-p="hinge-focus"]');
   await tap('#predit [data-a="change"]');

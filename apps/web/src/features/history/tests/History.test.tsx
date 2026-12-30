@@ -1,6 +1,6 @@
 // Component tests for the History screen, in happy-dom (see test/solid-setup.ts).
 
-import { beforeEach, describe, expect, test } from 'bun:test';
+import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { exampleData } from '@trana/core/testing';
 import type { Session } from '@trana/core/types';
 import { flush } from 'solid-js';
@@ -9,7 +9,7 @@ import { type Screen, screen } from '../../../../test/screen';
 import { create } from '../History';
 
 let fake: FakeContext;
-let view: Screen | undefined;
+let view: Screen;
 const data = () => fake.ctx.data();
 
 const session = (date: string, program: string, w: number): Session => ({
@@ -31,8 +31,6 @@ const session = (date: string, program: string, w: number): Session => ({
 });
 
 beforeEach(() => {
-  view?.hide();
-  document.body.innerHTML = '';
   const initial = exampleData();
   for (const s of [
     session('2026-12-01', 'squat-focus', 30),
@@ -44,6 +42,7 @@ beforeEach(() => {
   view.show();
   flush();
 });
+afterEach(() => view.hide());
 
 const all = (sel: string) => [...document.querySelectorAll<HTMLElement>(sel)];
 const ids = () => all('.ses').map((a) => a.dataset.id);

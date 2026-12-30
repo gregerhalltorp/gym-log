@@ -1,7 +1,7 @@
 // The app's saving against the real server code, both in memory: two phones, one account, and
 // connections that break at the worst moment.
 
-import { afterEach, describe, expect, test } from 'bun:test';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test } from 'bun:test';
 import { MemoryRecords } from '../apps/server/src/records/memory';
 import { createServer } from '../apps/server/src/server';
 import { MemoryStore } from '../apps/server/src/store';
@@ -14,13 +14,21 @@ import { exampleData } from '../packages/core/src/testing';
 import type { Data, Session } from '../packages/core/src/types';
 
 // Put in by the web app's build, which this doesn't go through.
-Object.assign(globalThis, { __APP_VERSION__: 'test' });
+beforeAll(() => {
+  Object.assign(globalThis, { __APP_VERSION__: 'test' });
+});
+afterAll(() => {
+  Reflect.deleteProperty(globalThis, '__APP_VERSION__');
+});
 
 /** What went wrong that isn't a broken connection. */
 const surprises: unknown[] = [];
 afterEach(() => expect(surprises.splice(0)).toEqual([]));
 
-let clock = Date.UTC(2026, 11, 30, 12);
+let clock: number;
+beforeEach(() => {
+  clock = Date.UTC(2026, 11, 30, 12);
+});
 
 function cloud() {
   const deleted: string[] = [];

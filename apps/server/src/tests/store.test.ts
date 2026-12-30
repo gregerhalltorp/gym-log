@@ -1,18 +1,15 @@
-import { describe, expect, test } from 'bun:test';
-import { Firestore } from '@google-cloud/firestore';
+import { afterAll, describe, expect, test } from 'bun:test';
+import type { Firestore } from '@google-cloud/firestore';
 import type { Reply } from '../api/schemas';
 import { FirestoreStore } from '../firestore-store';
 import { DAY, GIVE_UP, KEEP, MemoryStore, type Store } from '../store';
+import { databases, hasEmulator } from './emulator';
 
 // Both stores have to do the same. Firestore's part needs its emulator, which runs on GitHub.
-const emulator = process.env.FIRESTORE_EMULATOR_HOST;
 const kinds: [string, () => Store][] = [['in memory', () => new MemoryStore()]];
-let n = 0;
-if (emulator)
-  kinds.push([
-    'in Firestore',
-    () => new FirestoreStore(new Firestore({ projectId: `test-${Date.now()}-${n++}` })),
-  ]);
+const firestore = databases('test');
+if (hasEmulator) kinds.push(['in Firestore', () => new FirestoreStore(firestore.empty())]);
+afterAll(() => firestore.cleanUp());
 
 const now = Date.UTC(2026, 11, 28, 12);
 const limits = { perPerson: 2, everybody: 3 };
