@@ -100,6 +100,11 @@ Plan in `docs/stack.md`. Phase 1 (TypeScript and Bun) done; phase 2 (Solid, one 
 
 ## Ideas (not planned)
 
+- **A simple version,** without an account or a server. (31 Dec, Greger) For someone who knows which programs they want, and only wants to write them down, log them, and perhaps schedule them. Requiring an account takes something away from that.
+  - It could start from **v2.7.1**, the last release before Claude made programs: everything on the phone, nothing to connect to. Then it's an app of its own, and every improvement is made twice.
+  - The other way is one app, where some of it works without an account and logging in gives more. That means keeping the rules in two places, which is what step 5 gets rid of.
+  - Decided for now: go on with the account, and see how it feels.
+- **Tiers.** (31 Dec, Greger) Some features only for those on a certain tier. The server should say what someone may do (`GET /v1/me`), and check it itself with every request, so that no app has rules about it. What Claude costs per person is counted already (`docs/cloud.md`), and today's limits per person could become part of a tier.
 - **Mutation testing, as an experiment.** (30 Dec) A tool makes small mistakes in the code, one at a time (`>` becomes `>=`, a line disappears), and runs the tests on each. A mistake that no test notices shows where the tests are weak, which coverage can't.
   - Start with `packages/core`: pure rules and fast tests, so it's where it costs least and says most. Then `apps/web/src/features/saving` and the server's `records/`, where a mistake could lose someone's log. Not the screens.
   - StrykerJS is the usual tool. It has no runner of its own for Bun: there are ones made by others, or it can run a command, which means every test for every mistake.

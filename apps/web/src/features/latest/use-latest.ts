@@ -1,0 +1,99 @@
+// The latest from the server, for a component: what was seen last time at once, then the answer.
+
+import { account } from '@features/account';
+import { saveNow, sendAll, status } from '@features/saving';
+import type { AppContext } from '@shared/context';
+import type { Problem } from '@trana/api';
+import { createEffect, createMemo, createSignal, onCleanup } from 'solid-js';
+import { createLatest, type Get, type Latest } from './latest';
+
+export const theLatest = createLatest({
+  api: account.api,
+  email: account.email,
+  storage: {
+    getItem: (k) => localStorage.getItem(k),
+    setItem: (k, v) => localStorage.setItem(k, v),
+  },
+  sendAll,
+  now: Date.now,
+});
+
+/** A moment after a change, so that several at once are one question. */
+const SOON = 300;
+/** Goes up when there may be something new. */
+const [news, setNews] = createSignal(0);
+/** How many questions are on their way. */
+const [asking, setAsking] = createSignal(0);
+
+export { asking };
+
+export function mount(ctx: AppContext): void {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  ctx.whenChanged(() => {
+    clearTimeout(timer);
+    timer = setTimeout(() => setNews((n) => n + 1), SOON);
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') setNews((n) => n + 1);
+  });
+}
+
+/** Is there a connection, as far as we know? */
+export const offline = (): boolean => {
+  const s = status();
+  return (s.is === 'on' || s.is === 'off') && !!s.offline;
+};
+
+export interface Shown<T> {
+  /** The latest there is; null if there's nothing yet. */
+  data: T | null;
+  /** Waiting for the server. */
+  loading: boolean;
+  /** Why the latest couldn't be fetched. */
+  why: 'offline' | Problem['error'] | null;
+}
+
+/** `key` names the question, and is where the answer is kept. Asks again when it changes. */
+export function useLatest<T>(
+  key: () => string,
+  get: Get<T>,
+  source: Latest = theLatest,
+): () => Shown<T> {
+  const [state, setState] = createSignal<Shown<T> & { key: string }>({
+    key: '',
+    data: null,
+    loading: true,
+    why: null,
+  });
+  let turn = 0;
+  async function load(k: string): Promise<void> {
+    const mine = ++turn;
+    setState((s) => ({
+      key: k,
+      data: s.key === k ? s.data : source.seen<T>(k),
+      loading: true,
+      why: null,
+    }));
+    setAsking((n) => n + 1);
+    const a = await source.ask(k, get).finally(() => setAsking((n) => n - 1));
+    if (turn !== mine) return;
+    setState((s) => ({
+      key: k,
+      data: a.is === 'new' ? a.data : s.data,
+      loading: false,
+      why: a.is === 'offline' ? 'offline' : a.is === 'no' ? a.why : null,
+    }));
+    if (a.is === 'offline' && !offline()) void saveNow(); // finds out, and tries again
+  }
+  const connected = createMemo(() => !offline());
+  createEffect(
+    () => [key(), news(), connected()] as const,
+    ([k]) => {
+      queueMicrotask(() => void load(k)); // as its own task: it changes what's shown
+    },
+  );
+  onCleanup(() => {
+    turn++;
+  });
+  return state;
+}

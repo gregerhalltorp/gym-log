@@ -193,7 +193,7 @@ It's written so that everything can be done offline, and it can go on like that 
 ## Decided (Greger, 29 Dec)
 
 1. **Only logging a workout has to work offline.** What needs a connection says so when there isn't one.
-2. **An account is optional through step 4 and required from step 5.**
+2. **An account is optional through step 4 and required from step 5** (since 31 Dec).
 3. **Firestore now, Postgres when running and Garmin come.** The cost isn't a problem.
 4. **Logging out removes the data from the phone; logging in brings it back** from the server.
 5. **No muscle map in the finish summary without a connection,** for now. Look at it again when the native apps are in place.

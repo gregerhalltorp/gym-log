@@ -20,6 +20,16 @@ export { status };
 /** What the screens can do. Set when the app starts. */
 export let saving: Saving | null = null;
 
+/**
+ * Is there no account on this phone yet? Not when a login has only run out: that must never be
+ * in the way of a workout.
+ */
+export function needsAccount(): boolean {
+  const s = status();
+  if (s.is === 'off') return !account.email() && !s.was;
+  return s.is === 'other' || s.is === 'uninvited' || (s.is === 'ask' && !s.again);
+}
+
 /** Send and fetch now, as before an export. */
 export const saveNow = (): Promise<void> => saving?.run() ?? Promise.resolve();
 
@@ -66,6 +76,7 @@ export function mount(ctx: AppContext): void {
     },
   });
   saving = s;
+  s.start();
 
   const go = (after: number) => {
     clearTimeout(timer);
@@ -84,6 +95,7 @@ export function mount(ctx: AppContext): void {
   });
   account.whenChanged(() => go(0));
   addEventListener('online', () => go(0));
+  addEventListener('offline', () => go(0));
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') go(0);
   });

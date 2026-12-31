@@ -3,9 +3,10 @@
 // and positions come from progress.ts.
 
 import './progress.css';
+import type { Progress } from '@trana/api';
 import { dateLabel, fmtNum } from '@trana/core/format';
 import { createMemo, createSignal, For, Show } from 'solid-js';
-import { layout, type Progress } from './progress';
+import { layout, setsText, titleOf } from './progress';
 
 /** The drawing's size, and the plot's edges within it. */
 const W = 340;
@@ -17,10 +18,11 @@ const BOTTOM = 160;
 
 export function ProgressChart(props: { progress: Progress }) {
   const points = () => props.progress.points;
+  const words = () => titleOf(props.progress);
   const [picked, setPicked] = createSignal<string | null>(null);
   /** The session shown under the graph: the one tapped, or the latest. */
   const shown = createMemo(
-    () => points().find((p) => p.sessionId === picked()) ?? points()[points().length - 1] ?? null,
+    () => points().find((p) => p.session === picked()) ?? points()[points().length - 1] ?? null,
   );
   const drawn = createMemo(() => {
     const l = layout(points());
@@ -48,7 +50,7 @@ export function ProgressChart(props: { progress: Progress }) {
   const change = () => {
     const by = (points().at(-1)?.value ?? 0) - (points()[0]?.value ?? 0);
     const amount = by
-      ? `${by > 0 ? '+' : '−'}${fmtNum(Math.round(Math.abs(by) * 100) / 100)} ${props.progress.unit}`
+      ? `${by > 0 ? '+' : '−'}${fmtNum(Math.round(Math.abs(by) * 100) / 100)} ${words().unit}`
       : 'same as';
     return `${amount} ${by ? 'since' : 'on'} ${dateOf(0)}`;
   };
@@ -62,7 +64,7 @@ export function ProgressChart(props: { progress: Progress }) {
       >
         <div class="phead">
           <b>
-            {props.progress.title}, {props.progress.unit}
+            {words().title}, {words().unit}
           </b>
           <span class="mute">
             Best {fmtNum(best())}
@@ -73,7 +75,7 @@ export function ProgressChart(props: { progress: Progress }) {
           <svg
             viewBox={`0 0 ${W} ${H}`}
             role="img"
-            aria-label={`${props.progress.title} per session: ${change()}. The table below has the numbers.`}
+            aria-label={`${words().title} per session: ${change()}. The table below has the numbers.`}
           >
             <For each={drawn().ticks}>
               {(t) => (
@@ -92,27 +94,27 @@ export function ProgressChart(props: { progress: Progress }) {
               {dateOf(-1)}
             </text>
             <path class="pline" d={drawn().line} />
-            <For each={points()} keyed={(p) => p.sessionId}>
+            <For each={points()} keyed={(p) => p.session}>
               {(p, i) => (
                 <circle
-                  class={['dot', { on: shown()?.sessionId === p().sessionId }]}
+                  class={['dot', { on: shown()?.session === p().session }]}
                   cx={drawn().at[i()]?.x}
                   cy={drawn().at[i()]?.y}
-                  r={shown()?.sessionId === p().sessionId ? 7 : 4.5}
+                  r={shown()?.session === p().session ? 7 : 4.5}
                 />
               )}
             </For>
-            <For each={points()} keyed={(p) => p.sessionId}>
+            <For each={points()} keyed={(p) => p.session}>
               {(p, i) => (
                 <rect
                   class="area"
-                  data-s={p().sessionId}
+                  data-s={p().session}
                   x={drawn().areas[i()]?.from}
                   width={drawn().areas[i()]?.width}
                   y="0"
                   height={H}
-                  onPointerEnter={() => setPicked(p().sessionId)}
-                  onClick={() => setPicked(p().sessionId)}
+                  onPointerEnter={() => setPicked(p().session)}
+                  onClick={() => setPicked(p().session)}
                 />
               )}
             </For>
@@ -121,7 +123,7 @@ export function ProgressChart(props: { progress: Progress }) {
         <Show when={shown()}>
           {(p) => (
             <p class="pdetail" role="status">
-              <b>{dateLabel(p().date)}</b> {p().sets}
+              <b>{dateLabel(p().date)}</b> {setsText(props.progress, p())}
             </p>
           )}
         </Show>
@@ -134,7 +136,7 @@ export function ProgressChart(props: { progress: Progress }) {
                   {(p) => (
                     <tr>
                       <td>{dateLabel(p.date)}</td>
-                      <td>{p.sets}</td>
+                      <td>{setsText(props.progress, p)}</td>
                     </tr>
                   )}
                 </For>

@@ -47,6 +47,8 @@ export interface Setup {
   /** The addresses the app is served from. */
   origins: readonly string[];
   log: (line: LogLine | AppLine) => void;
+  /** Which release of the server this is. Another one may answer the same question differently. */
+  release: string;
   /** Can it reach what it needs? For /health. Each throws if not. */
   checks: Record<string, () => Promise<unknown>>;
   now: () => number;

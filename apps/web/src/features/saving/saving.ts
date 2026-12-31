@@ -59,10 +59,21 @@ export interface Deps {
 
 export type Status =
   /** Nobody is logged in, or it isn't known yet. */
-  | { is: 'off'; offline?: boolean }
+  | {
+      is: 'off';
+      offline?: boolean;
+      /** The login has run out: whose log this is. The app goes on with what's on the phone. */
+      was?: string;
+    }
   | { is: 'uninvited' }
   /** Before the first time. `theirs`: what the account has already. */
-  | { is: 'ask'; mine: Counts; theirs: Counts | null }
+  | {
+      is: 'ask';
+      mine: Counts;
+      theirs: Counts | null;
+      /** They have said yes before, but the notice has changed. */
+      again?: true;
+    }
   /** The log on this phone was saved with another account. */
   | { is: 'other'; email: string }
   | {
@@ -155,9 +166,9 @@ export function createSaving(deps: Deps) {
   const refused = (all: Waiting[]) => all.filter((w) => kept?.refused[w.key] === w.h);
 
   function show(busy = false): void {
-    if (!d.email()) d.show({ is: 'off', offline: false });
+    if (!d.email()) d.show({ is: 'off', offline: false, ...(kept ? { was: kept.email } : {}) });
     else if (kept && kept.email !== d.email()) d.show({ is: 'other', email: kept.email });
-    else if (kept && !saidYes()) d.show({ is: 'ask', mine: myCounts(), theirs: null });
+    else if (kept && !saidYes()) d.show({ is: 'ask', mine: myCounts(), theirs: null, again: true });
     else if (kept) {
       const all = left();
       d.show({
@@ -411,6 +422,11 @@ export function createSaving(deps: Deps) {
 
   return {
     run,
+    /** When the app starts: what's known without asking. */
+    start(): void {
+      load();
+      show();
+    },
     /** Yes to the notice and to saving, or to putting two logs together. */
     async yes(): Promise<void> {
       if (!saidYes())
@@ -450,7 +466,8 @@ export function createSaving(deps: Deps) {
     clear(): void {
       gone = true;
       d.replace(newData());
-      for (const key of [KEY, COPY_KEY, 'trana.suggest', 'trana.change']) write(key, null);
+      for (const key of [KEY, COPY_KEY, 'trana.suggest', 'trana.change', 'trana.seen'])
+        write(key, null);
       kept = null;
       ask = null;
     },
@@ -462,7 +479,7 @@ export function createSaving(deps: Deps) {
       } catch {
         return false;
       }
-      for (const key of [KEY, COPY_KEY]) write(key, null);
+      for (const key of [KEY, COPY_KEY, 'trana.seen']) write(key, null);
       d.change((x) => {
         delete x.settings.mark;
         delete x.settings.privacy;

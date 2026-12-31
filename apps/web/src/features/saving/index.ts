@@ -2,5 +2,6 @@
 // its own; the App page shows the panel.
 
 export { AccountPanel } from './AccountPanel';
-export { mount, saveNow, sendAll, status } from './mount';
-export type { Sent } from './saving';
+export { mount, needsAccount, saveNow, sendAll, status } from './mount';
+export type { Sent, Status } from './saving';
+export { Welcome } from './Welcome';

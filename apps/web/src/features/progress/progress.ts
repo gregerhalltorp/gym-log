@@ -1,53 +1,19 @@
-// How an exercise has developed over time: one point per session, and the numbers the
-// graph is drawn from. Pure functions only.
+// The numbers and words the graph is drawn from. What there is to draw comes from the server
+// (apps/server/src/history/progress.ts). Pure functions only.
 
-import { sessionsNewestFirst } from '@trana/core/data';
-import { doneSets, summarize, unitLabel, weightLabel } from '@trana/core/format';
-import type { Data } from '@trana/core/types';
+import type { Progress } from '@trana/api';
+import { summarize, unitLabel, weightLabel } from '@trana/core/format';
 
-export interface Point {
-  sessionId: string;
-  /** YYYY-MM-DD */
-  date: string;
-  /** The heaviest set, or the longest/most reps for exercises without weight. */
-  value: number;
-  /** Everything done: "45 kg × 10 / 9 / 8". */
-  sets: string;
-}
-export interface Progress {
-  /** What the values are: "Heaviest set", "Most reps", "Longest set". */
-  title: string;
-  /** "kg", "kg/hand", "reps", "s", "m". */
-  unit: string;
-  /** Oldest first. */
-  points: Point[];
-}
+export type Point = Progress['points'][number];
 
-export function progress(data: Pick<Data, 'exercises' | 'sessions'>, exerciseId: string): Progress {
-  const x = data.exercises[exerciseId];
-  const weighted = x?.weighted !== false;
-  const points: Point[] = [];
-  for (const s of sessionsNewestFirst(data).reverse()) {
-    // The same exercise can be in a session twice, in different slots.
-    const entries = s.entries.filter((e) => e.exercise === exerciseId && !e.skipped);
-    const values = entries
-      .flatMap((e) => doneSets(e.sets))
-      .map((set) => (weighted ? set.w : set.r))
-      .filter((v) => v != null);
-    if (values.length)
-      points.push({
-        sessionId: s.id,
-        date: s.date,
-        value: Math.max(...values),
-        sets: entries
-          .map((e) => summarize(e, x))
-          .filter(Boolean)
-          .join(', '),
-      });
-  }
-  const title = weighted ? 'Heaviest set' : x?.measure === 'reps' ? 'Most reps' : 'Longest set';
-  return { title, unit: weighted ? weightLabel(x) : unitLabel(x), points };
-}
+/** "Heaviest set" and "kg"; "Longest set" and "s". */
+export const titleOf = (p: Progress): { title: string; unit: string } => ({
+  title: p.weighted ? 'Heaviest set' : p.measure === 'reps' ? 'Most reps' : 'Longest set',
+  unit: p.weighted ? weightLabel(p) : unitLabel(p),
+});
+/** Everything done in a session: "45 kg × 10 / 9 / 8". */
+export const setsText = (p: Progress, { sets }: Point): string =>
+  sets.map((s) => summarize({ sets: s }, p)).join(', ');
 
 /** Days since 1970, counted from the date itself, so the phone's time zone doesn't matter. */
 function dayNumber(date: string): number {
@@ -69,7 +35,7 @@ export function ticks(values: readonly number[]): number[] {
 }
 
 /** Where each point goes, 0–1 from left to right and from the lowest tick to the highest. */
-export function layout(points: readonly Point[]): {
+export function layout(points: readonly Pick<Point, 'date' | 'value'>[]): {
   ticks: number[];
   at: { x: number; y: number }[];
 } {

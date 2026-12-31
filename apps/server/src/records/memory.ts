@@ -39,6 +39,10 @@ export class MemoryRecords implements RecordStore {
     return structuredClone(page(found.slice(0, most + 1), most, from, fresh));
   }
 
+  async version(user: string): Promise<number | null> {
+    return this.removed.has(user) ? null : this.account(user).version;
+  }
+
   async read(user: string, kinds: readonly Kind[]): Promise<StoredRecord[] | null> {
     if (this.removed.has(user)) return null;
     const all = [...this.account(user).records.values()];

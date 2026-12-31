@@ -1,6 +1,6 @@
 # Step 5: the logic moves to the server
 
-Status: **proposed 31 Dec,** waiting for Greger. The questions are at the end. It's step 5 of `docs/account.md`, which has the idea and what's already decided.
+Status: **agreed 31 Dec.** The decisions are at the end. It's step 5 of `docs/account.md`, which has the idea and what's already decided.
 
 ## Why
 
@@ -31,7 +31,7 @@ Afterwards an app asks "what does my history look like?" and draws the answer. A
 
 **Codes and numbers, not sentences.** `{ "limit": "careful", "joint": "knee" }`, and the app has the words. That keeps the way open for translation.
 
-**Without a connection** the app shows a thin line at the top, and buttons that need one are grey, with a word on why. It goes by whether the server answers, not by what the phone claims.
+**While it's asking** a small sign in the header turns. **Without a connection** it becomes a crossed-out cloud that stays until the connection is back. Tapping it says what still works, that nothing is lost, and how much is waiting. It's in the header so that nothing on the page moves. Buttons that need a connection are grey, with a word on why. It goes by whether the server answers, not by what the phone claims.
 
 ## The workouts, prepared
 
@@ -54,7 +54,7 @@ Each is released by itself, and the app works after each one.
 
 | | What moves | Offline afterwards |
 |---|---|---|
-| **5a. Groundwork, and History** | Asking and keeping answers, the line at the top, the login screen. History's list and filter, the graph | Last seen |
+| **5a. Groundwork, and History** ✓ 31 Dec | Asking and keeping answers, the sign in the header, the login screen. History's list and filter, the graph | Last seen |
 | **5b. Muscles** | Hard sets per muscle, "Mainly", how long a program takes, the finish summary | Last seen; the finish summary has no map |
 | **5c. The workouts, prepared** | Up next, last time, what to swap to, warnings. Train is rebuilt on top of it | **Everything** |
 | **5d. Programs** | What's allowed, new ids, archive, going back after a change | Last seen, no editing |
@@ -68,14 +68,21 @@ Each is released by itself, and the app works after each one.
 
 ## In the code
 
+- **On the server,** `saved.ts` is what every such answer goes through: it reads what's needed, and adds the label (HTTP's `ETag`; with the same label, the reply is `304`). The release is part of the label, so a new version of a rule is never hidden by an old answer.
+- **In the app,** `features/latest/` asks and keeps. A screen says `useLatest(key, get)` and gets what there is, whether it's loading, and why it couldn't be fetched. The last twelve answers are kept.
+- **Reading all workouts for one page of History** is fine for one person, but it's a read for each workout every time something has changed. Before there are many people: keep the date next to the record in Firestore, and read only the page.
 - `apps/server/src/` gets a folder per area with its rules and tests, like the slices in the app. The rules mostly move as they are, with their tests.
 - **Core disappears, bit by bit.** What's left when both sides don't need a rule any more is types, and those come from the API's description. Writing dates and numbers the way you're used to goes to the app.
 - **During a move, the old and the new are compared:** the same made-up data through both, and the answers have to be the same. Then the old one is deleted.
 
-## To decide
+## Decided (Greger, 31 Dec)
 
-1. **Show what was last seen while asking, and without a connection?** I suggest yes, with the line at the top when it may be old. Otherwise History is empty in the basement.
-2. **The login screen already in 5a?** I suggest yes: from then on, one way for everything instead of two. A log on a phone without an account isn't lost: it can be exported, and it's saved with the account when you log in. Those who aren't invited can't use the app any more.
-3. **"This hurt" during a workout,** without a connection. Today it changes the exercise at once, which will need the server. I suggest it becomes part of the workout instead: it's saved with it, and the server marks the exercise when the workout arrives.
-4. **While you edit a program,** the muscles and the time change as you go. I suggest the app asks the server about the draft when you pause, so it stays that way, a moment later. The other way is to show them only after you've saved.
-5. **Correcting an old workout** needs a connection. Fine? Today's always works.
+1. **Show what was last seen while asking,** with a small sign that it's loading, and another when there's no connection. The second one can be tapped for an explanation.
+2. **The login screen comes in 5a.** But nobody is thrown out of a workout: if a login runs out, the app goes on with what's on the phone and asks to log in again. See also "A simple version" and "Tiers" in `docs/plan.md`.
+3. **"This hurt" becomes part of the workout,** and the server marks the exercise when the workout arrives.
+4. **Muscles and time follow while a program is edited:** the app asks about the draft when you pause.
+5. **Correcting an old workout needs a connection.** Everything that's admin can wait until after the workout.
+
+**How often there's no connection:** seldom. A gym in a deep basement, or flight mode to be left alone. So logging has to work fully, and the rest only has to say clearly why it can't be done right now.
+
+**Open for the native apps:** some logic in a native app worries Greger less than logic in a web app. So what an app may work out by itself is looked at again when they're started, one rule at a time. The price is the same as ever: each rule is written once per app.

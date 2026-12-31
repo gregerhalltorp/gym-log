@@ -60,6 +60,7 @@ beforeEach(() => {
   };
   const saving: Saving = {
     run: async () => {},
+    start: () => {},
     yes: async () => void did.push('yes'),
     send: async () => ({ is: 'sent', refused: [] }),
     unsent: async () => unsent,

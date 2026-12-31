@@ -1,3 +1,2 @@
-// Progress slice: public API. How an exercise has developed, and the graph that shows it.
-export { ProgressChart } from './ProgressChart';
-export { type Point, type Progress, progress } from './progress';
+// Progress slice: public API. How an exercise has developed, as a graph.
+export { ExerciseProgress } from './ExerciseProgress';

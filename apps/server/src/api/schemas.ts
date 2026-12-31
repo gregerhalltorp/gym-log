@@ -14,7 +14,7 @@ import type { Joint } from '@trana/core/types';
 /* ---------- Building blocks ---------- */
 
 /** Ids are also object keys and end up in the prompt: letters, digits, "-" and "_" only. */
-const Id = z
+export const Id = z
   .string()
   .regex(/^[\p{L}\p{N}_-]{1,80}$/u, 'has to be an id')
   .refine((s) => s !== '__proto__', 'has to be an id')
@@ -227,6 +227,59 @@ export const Reply = z
   ])
   .openapi('Reply');
 export type Reply = z.infer<typeof Reply>;
+
+/* ---------- Made from what's saved ---------- */
+
+const DoneSet = z.object({ w: z.number().nullable(), r: z.number().nullable() });
+const howCounted = {
+  measure: z.enum(MEASURES).openapi({ description: 'What `r` is' }),
+  load: z.enum(['total', 'per-hand']).openapi({ description: 'What `w` is' }),
+};
+export const History = z
+  .object({
+    programs: z
+      .array(z.object({ id: Id, name: z.string() }))
+      .openapi({ description: 'Everything to choose from, archived programs too' }),
+    sessions: z.array(
+      z
+        .object({
+          id: z.uuid(),
+          date: z.iso.date(),
+          program: Id,
+          programName: z.string(),
+          n: z.int().openapi({ description: '2 if it’s the second of that program that day' }),
+          entries: z.array(
+            z.object({
+              exercise: Id,
+              name: z.string(),
+              note: z.string(),
+              skipped: z.boolean(),
+              ...howCounted,
+              sets: z.array(DoneSet).openapi({ description: 'Only those that were done' }),
+            }),
+          ),
+        })
+        .openapi('PastSession'),
+    ),
+    more: z.boolean().openapi({ description: 'There are older ones: ask again with `before`' }),
+  })
+  .openapi('History');
+export const Progress = z
+  .object({
+    ...howCounted,
+    weighted: z.boolean().openapi({ description: '`value` is the weight; otherwise the amount' }),
+    points: z.array(
+      z.object({
+        session: z.uuid(),
+        date: z.iso.date(),
+        value: z.number().openapi({ description: 'The best set' }),
+        sets: z
+          .array(z.array(DoneSet))
+          .openapi({ description: 'One list for each time it was in the workout' }),
+      }),
+    ),
+  })
+  .openapi('Progress');
 
 export const Problem = z
   .object({

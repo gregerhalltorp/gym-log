@@ -3,11 +3,13 @@
 
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { type MemoryHistoryAdapter, memoryHistory } from '@solidjs/router';
+import type { History } from '@trana/api';
 import { newData } from '@trana/core/catalogue';
 import { exampleData } from '@trana/core/testing';
 import type { Data } from '@trana/core/types';
-import { flush } from 'solid-js';
+import { createSignal, flush } from 'solid-js';
 import { startApp } from '../src/start';
+import { fakeLatest } from './fake-latest';
 
 let history: MemoryHistoryAdapter;
 let dispose = () => {};
@@ -22,10 +24,28 @@ async function settle(): Promise<void> {
   flush();
 }
 
+/** What the server says about the sessions there are. */
+const pastSessions = (d: Data): History => ({
+  programs: Object.values(d.programs).map(({ id, name }) => ({ id, name })),
+  more: false,
+  sessions: Object.values(d.sessions)
+    .reverse()
+    .map((s) => ({
+      id: s.id,
+      date: s.date,
+      program: s.program,
+      programName: s.programName,
+      n: numberOf(s.id),
+      entries: [],
+    })),
+});
+const numberOf = (id: string) => Number(id.split('_')[2] ?? 1);
+
 async function start(
   url = '/',
   prepare: (d: Data) => void = () => {},
   initial = exampleData(),
+  needsAccount = () => false,
 ): Promise<void> {
   dispose(); // some tests start the app twice
   const root = document.body.appendChild(document.createElement('div'));
@@ -40,7 +60,9 @@ async function start(
       saved.push(d);
       return true;
     },
-    updates: false,
+    connected: false,
+    latest: fakeLatest(() => [200, pastSessions(app.ctx.data())]).latest,
+    needsAccount,
   });
   dispose = () => {
     app.dispose();
@@ -240,4 +262,22 @@ describe('a new install', () => {
     expect(document.querySelectorAll('#train .prog').length).toBe(1);
     expect(document.querySelectorAll('#train .card').length).toBe(1);
   });
+});
+
+test('without an account there’s only the way to one, and a way to export what’s here', async () => {
+  const [needed, setNeeded] = createSignal(true);
+  await start('/train', undefined, undefined, needed);
+  expect([$('#welcome')?.querySelector('#alogin')?.textContent, $('#nav'), $('#train')]).toEqual([
+    'Log in with Google',
+    null,
+    null,
+  ]);
+  expect($('#wmine')!.textContent).toContain('3 programs');
+  await tap('#wmine button');
+  expect(url()).toBe('/app');
+  expect([$('#welcome'), !!$('#bexport')]).toEqual([null, true]);
+  await back();
+  setNeeded(false); // logged in
+  await settle();
+  expect([$('#welcome'), !!$('#nav'), !!$('#train .card')]).toEqual([null, true, true]);
 });

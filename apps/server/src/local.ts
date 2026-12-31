@@ -38,6 +38,7 @@ Bun.serve({
   hostname: '127.0.0.1', // only this computer
   idleTimeout: 255, // an answer can take minutes
   fetch: createServer({
+    release: `local-${Date.now()}`,
     // The token "dev" is you, and so is anyone logged in to the app: only this computer gets here.
     auth: async (token) =>
       token === 'dev' || (await loggedIn(token)) ? { id: 'dev', email: 'dev@localhost' } : null,

@@ -4,7 +4,6 @@
 
 import './train.css';
 import { alternatives } from '@features/exercises';
-import { progress } from '@features/progress';
 import { start as startTimer } from '@features/timer';
 import type { AppContext, Slice } from '@shared/context';
 import * as store from '@shared/store';
@@ -407,7 +406,7 @@ export function create(ctx: AppContext): Slice<TrainProps> {
                   Make my own
                 </button>
                 <button class="btn" data-a="import" onClick={() => ctx.navigate('app')}>
-                  Log in or import a backup
+                  Import a backup
                 </button>
               </div>
             </div>
@@ -440,7 +439,6 @@ export function create(ctx: AppContext): Slice<TrainProps> {
                   slot={slotOf(e)}
                   exercise={data().exercises[e.exercise]}
                   last={lastFor(data(), e.exercise, form.id)}
-                  progress={() => progress(data(), e.exercise)}
                   options={options(e)}
                   onSet={(i, field, text) =>
                     edit(e, (x) => {

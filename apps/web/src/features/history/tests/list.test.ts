@@ -1,80 +1,42 @@
-import { describe, expect, test } from 'bun:test';
-import { exampleData } from '@trana/core/testing';
-import type { Data, Entry, Session } from '@trana/core/types';
-import { cards, filterOptions } from '../list';
+import { expect, test } from 'bun:test';
+import { card, type PastSession } from '../list';
 
-const entry = (slot: string, exercise: string, name: string, more: Partial<Entry> = {}): Entry => ({
-  slot,
-  exercise,
-  name,
+const entry = (more: Partial<PastSession['entries'][number]>) => ({
+  exercise: 'x',
+  name: 'X',
   note: '',
   skipped: false,
-  sets: [{ w: null, r: null }],
+  measure: 'reps' as const,
+  load: 'total' as const,
+  sets: [],
   ...more,
 });
-const session = (date: string, program: string, entries: Entry[]): Session => ({
-  id: `${date}_${program}`,
-  date,
-  started: 0,
-  program,
-  programName: 'Old name',
-  entries,
-});
 
-function data(): Data {
-  const d = exampleData();
-  for (const s of [
-    session('2026-12-01', 'squat-focus', [
-      entry('s1', 'hack-squat', 'Hack squat', {
+test('the words on a card: results, Skipped, notes, and which session that day', () => {
+  const c = card({
+    id: 'a',
+    date: '2026-12-01',
+    program: 'legs',
+    programName: 'Legs',
+    n: 2,
+    entries: [
+      entry({
         sets: [
           { w: 30, r: 8 },
-          { w: 30, r: 8 },
+          { w: 30, r: 7 },
         ],
       }),
-      entry('s2', 'bench-press', 'Bench press', { skipped: true }),
-      entry('s3', 'dumbbell-row', 'Dumbbell row'), // nothing logged: left out
-      entry('s4', 'walking-lunges', 'Walking lunges', { note: 'Tunga ben' }),
-    ]),
-    session('2026-12-03', 'hinge-focus', [
-      entry('s1', 'romanian-deadlift', 'Romanian deadlift', { sets: [{ w: 50, r: 8 }] }),
-    ]),
-    session('2026-12-05', 'gone', [entry('s1', 'plank', 'Plank', { sets: [{ w: null, r: 45 }] })]),
-  ])
-    d.sessions[s.id] = s;
-  return d;
-}
-
-describe('history list', () => {
-  test('filter: All first, then the programs', () => {
-    expect(filterOptions(data()).map((o) => o.id)).toEqual([
-      'all',
-      'squat-focus',
-      'hinge-focus',
-      'strength-and-carries',
-    ]);
+      entry({ load: 'per-hand', measure: 'distance', sets: [{ w: 24, r: 30 }] }),
+      entry({ skipped: true }),
+      entry({ note: 'Tired' }),
+    ],
   });
-
-  test('newest first, filtered by program', () => {
-    expect(cards(data(), 'all').map((c) => c.date)).toEqual([
-      '2026-12-05',
-      '2026-12-03',
-      '2026-12-01',
-    ]);
-    expect(cards(data(), 'hinge-focus').map((c) => c.id)).toEqual(['2026-12-03_hinge-focus']);
-    expect(cards(data(), 'strength-and-carries')).toEqual([]);
-  });
-
-  test('rows: results, Skipped, notes; empty exercises left out', () => {
-    const c = cards(data(), 'squat-focus')[0]!;
-    expect(c.programName).toBe('Squat focus');
-    expect(c.rows).toEqual([
-      { name: 'Hack squat', note: '', result: '30 kg × 8 / 8' },
-      { name: 'Bench press', note: '', result: 'Skipped' },
-      { name: 'Walking lunges', note: 'Tunga ben', result: '–' },
-    ]);
-  });
-
-  test('a deleted program keeps the name saved with the session', () => {
-    expect(cards(data(), 'all')[0]!.programName).toBe('Old name');
-  });
+  expect(c.title).toStartWith('1 Dec');
+  expect(c.programName).toBe('Legs · session 2');
+  expect(c.rows.map((r) => [r.result, r.note])).toEqual([
+    ['30 kg × 8 / 7', ''],
+    ['24 kg/hand × 30 m', ''],
+    ['Skipped', ''],
+    ['–', 'Tired'],
+  ]);
 });

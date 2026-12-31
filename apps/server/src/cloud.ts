@@ -53,6 +53,7 @@ Bun.serve({
     store: new FirestoreStore(db),
     records: new FirestoreRecords(db),
     ask: claude.ask,
+    release: process.env.K_REVISION ?? 'cloud', // Cloud Run's name for this version
     checks: { claude: claude.check, store: () => db.collection('counts').limit(1).get() },
     log: (line) => console.log(JSON.stringify(line)),
   }),

@@ -135,7 +135,7 @@ main.wrap {
   min-width: 44px;
 }
 @media (max-width: 460px) {
-  .top h1 {
+  .top:not(.alone) h1 {
     position: absolute;
     width: 1px;
     height: 1px;

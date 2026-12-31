@@ -122,7 +122,7 @@ Sources: [Garmin's levels](https://developerportal.garmin.com/developer-programs
 | File | What |
 |---|---|
 | `server.ts` | Which addresses there are, and what every request passes through: the app's address, login, size. Built with [Hono](https://hono.dev) |
-| `routes/` | One file per address: `me`, `programs`, `changes`, `results`, `records`, `health` |
+| `routes/` | One file per address: `me`, `programs`, `changes`, `results`, `records`, `history`, `progress`, `health` |
 | `answer.ts` | What all questions to Claude have in common: limits, keeping the result, usage, the log |
 | `http/app-version.ts` | Turns away apps that are too old (`docs/api-versions.md`) |
 | `http/login.ts`, `http/problem.ts` | Who's asking, as `c.get('user')`; `stop('…')`, which ends a request with an error |
@@ -133,6 +133,8 @@ Sources: [Garmin's levels](https://developerportal.garmin.com/developer-programs
 | `store.ts`, `firestore-store.ts` | Counts, results and usage: in memory on your computer, in Firestore in the cloud |
 | `person.ts` | What making programs needs of what someone has saved, and the check of the privacy notice |
 | `records/` | What's kept with an account: the rules, in memory, and in Firestore (`docs/account.md`) |
+| `saved.ts` | Answers made from what's saved, with a label so nothing is read twice in vain (`docs/logic-on-the-server.md`) |
+| `history/` | The rules for past workouts, and for how an exercise has developed |
 | `firebase-auth.ts` | Is the login token real, and from our own app |
 | `claude-api.ts` | `ask` through the Claude API, with a key or with Google vouching |
 | `local.ts` | Starts it on your own computer. Refuses to run in the cloud, since anyone gets in |

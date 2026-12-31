@@ -149,6 +149,7 @@ function phone(c: Cloud, data: Data = newData(), who = 'me') {
     /** Close the app and open it again. */
     restart: () => {
       saving = make();
+      saving.start();
     },
     log(note = '', at = clock): Session {
       const s: Session = {
@@ -301,7 +302,7 @@ describe('the yes to the notice', () => {
     a.log('x');
     const { sent } = a;
     await a.run();
-    expect(a.status).toMatchObject({ is: 'ask', mine: { sessions: 1 }, theirs: null });
+    expect(a.status).toMatchObject({ is: 'ask', mine: { sessions: 1 }, again: true });
     expect(a.sent).toBe(sent);
     await a.yes();
     await b.run();
@@ -494,6 +495,27 @@ describe('asking for a change', () => {
     const { a } = await twoPhones();
     a.data.programs['squat-focus']!.name = 'x'.repeat(500);
     expect(await a.send()).toEqual({ is: 'sent', refused: ['program squat-focus'] });
+  });
+});
+
+describe('when the app starts', () => {
+  test('it knows what’s here without asking: nobody is sent to the login screen in the gym', async () => {
+    const { a } = await twoPhones();
+    a.log('x');
+    a.restart();
+    expect(a.status).toMatchObject({ is: 'on', waiting: 1 });
+    a.who = null; // the login has run out
+    a.restart();
+    expect(a.status).toMatchObject({ is: 'off', was: 'me@example.com' });
+    await a.run();
+    expect(a.status).toMatchObject({ is: 'off', was: 'me@example.com' });
+    a.who = 'me';
+    await a.run();
+    expect(a.status).toMatchObject({ is: 'on', waiting: 0 });
+    const never = phone(cloud(), exampleData());
+    never.who = null;
+    never.restart();
+    expect(never.status).toEqual({ is: 'off', offline: false });
   });
 });
 
