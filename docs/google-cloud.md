@@ -118,6 +118,8 @@ gh variable set GCP_IMAGES          --body "$(terraform output -raw server_image
 
 They aren't secret. Without them the server is skipped and only the app is released.
 
+**`terraform plan` after a release** shows one change, `revision = "server-000…" -> null`: the release named its version, and Terraform would let Google pick the next name. It's harmless. Applying it starts the same server again under a new name.
+
 **Is it alive?** `curl $(terraform output -raw server_url)/health` says `ok` for each thing it needs. `claude` not ok: look at the login attempts for the rule in the Claude Console.
 
 **The first time,** `apply` starts Google's example page as a stand-in, since there's no server to run before the first release.
