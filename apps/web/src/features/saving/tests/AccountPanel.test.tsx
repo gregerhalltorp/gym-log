@@ -26,7 +26,15 @@ function be(s: Status): void {
   flush();
 }
 const none = { sessions: 0, programs: 0, exercises: 0, limits: 0 };
-const on: Status = { is: 'on', busy: false, waiting: 0, refused: 0, at: 1, offline: false };
+const on: Status = {
+  is: 'on',
+  busy: false,
+  waiting: 0,
+  refused: 0,
+  at: 1,
+  offline: false,
+  failed: false,
+};
 
 beforeEach(() => {
   did = [];

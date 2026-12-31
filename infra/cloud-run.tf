@@ -49,14 +49,15 @@ resource "google_cloud_run_v2_service" "server" {
     }
   }
 
-  # What a release changes.
+  # What a release changes. Not the version's name (`revision`), though a release sets that too:
+  # a changed template under the same name is refused ("different configuration already exists").
+  # So a plan after a release says that the name goes away; Google then makes a new one.
   lifecycle {
     ignore_changes = [
       client,
       client_version,
       template[0].containers[0].image,
       template[0].labels,
-      template[0].revision,
       traffic,
     ]
   }

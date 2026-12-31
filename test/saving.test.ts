@@ -55,7 +55,7 @@ function phone(c: Cloud, data: Data = newData(), who = 'me') {
     who: who as string | null,
     storage: new Map<string, string>(),
     /** What happens to the next requests: 'lost' (never got there) or 'unanswered' (it did). */
-    trouble: [] as ('lost' | 'unanswered' | 'fine')[],
+    trouble: [] as ('lost' | 'unanswered' | 'refused' | 'fine')[],
     sent: 0,
     status: { is: 'off' } as Status,
     replaced: [] as string[],
@@ -70,6 +70,7 @@ function phone(c: Cloud, data: Data = newData(), who = 'me') {
         async fetch(r) {
           const how = p.trouble.shift() ?? 'fine';
           if (how === 'lost') throw new TypeError('offline');
+          if (how === 'refused') return Response.json({ error: 'not-found' }, { status: 404 });
           if (r.method === 'POST') p.sent++;
           const res = await c.server(r);
           p.meanwhile?.();
@@ -228,6 +229,55 @@ describe('the first time', () => {
   });
 });
 
+describe('the yes to the notice', () => {
+  /** Said yes to an older notice, before there was anything to save. */
+  function oldYes(): Data {
+    const d = newData();
+    d.settings.privacy = { version: 1, at: 1 };
+    return d;
+  }
+
+  test('a new phone with an old yes uses the one in the account', async () => {
+    const { c, a } = await twoPhones();
+    const b = phone(c, oldYes());
+    await b.run();
+    expect(b.data.settings.privacy).toEqual(a.data.settings.privacy!);
+    b.log('x');
+    await b.run();
+    await a.run();
+    expect([b.waiting(), Object.keys(a.data.sessions).length]).toEqual([0, 1]);
+  });
+
+  test('a phone that was already stuck with one sends what’s been waiting', async () => {
+    const { c, a } = await twoPhones();
+    const b = phone(c);
+    await b.run();
+    b.data.settings.privacy = { version: 1, at: 1 };
+    const known = JSON.parse(b.storage.get('trana.saved')!);
+    delete known.known['settings settings'];
+    b.storage.set('trana.saved', JSON.stringify(known)); // it has read past the account's yes
+    b.log('x');
+    b.restart();
+    await b.run();
+    await a.run();
+    expect([b.waiting(), Object.keys(a.data.sessions).length]).toEqual([0, 1]);
+  });
+
+  test('without one anywhere it asks again, and sends nothing until then', async () => {
+    const { a, b } = await twoPhones();
+    a.data.settings.privacy = { version: 1, at: 1 };
+    b.data.settings.privacy = { version: 1, at: 1 };
+    a.log('x');
+    const { sent } = a;
+    await a.run();
+    expect(a.status).toMatchObject({ is: 'ask', mine: { sessions: 1 }, theirs: null });
+    expect(a.sent).toBe(sent);
+    await a.yes();
+    await b.run();
+    expect([a.waiting(), Object.keys(b.data.sessions).length]).toEqual([0, 1]);
+  });
+});
+
 describe('two phones', () => {
   test('changes, new things and deletions reach the other one', async () => {
     const { a, b } = await twoPhones();
@@ -364,6 +414,17 @@ describe('when things go wrong', () => {
     await a.run();
     expect(a.status).toMatchObject({ waiting: 0, refused: 0 });
   });
+});
+
+test('if the server says no for some other reason, it’s said, and tried again', async () => {
+  const { a } = await twoPhones();
+  a.log('x');
+  a.trouble = ['refused'];
+  await a.run();
+  expect(a.status).toMatchObject({ is: 'on', waiting: 1, failed: true, offline: false });
+  expect(surprises.splice(0)).toHaveLength(1);
+  await a.run();
+  expect(a.status).toMatchObject({ is: 'on', waiting: 0, failed: false });
 });
 
 describe('leaving', () => {

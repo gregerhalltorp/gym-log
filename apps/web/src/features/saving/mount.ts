@@ -73,6 +73,9 @@ export function mount(ctx: AppContext): void {
   };
   ctx.whenChanged(() => {
     if (ours) return;
+    // Not "Saved" until it is. How many are waiting is counted when it's sent.
+    const now = status();
+    if (now.is === 'on') setStatus(() => ({ ...now, busy: true, waiting: now.waiting || 1 }));
     go(SOON);
   });
   account.whenChanged(() => go(0));

@@ -75,6 +75,8 @@ export type Status =
       /** When it last went well; 0 if never. */
       at: number;
       offline: boolean;
+      /** It went wrong, and not because of the connection. */
+      failed: boolean;
     };
 
 /** What's remembered about what's on the server. */
@@ -104,6 +106,7 @@ export function createSaving(d: Deps) {
   let running: Promise<void> | null = null;
   let again = false;
   let offline = false;
+  let failed = false;
   /** The log has been taken off this phone: nothing that's on its way may put it back. */
   let gone = false;
 
@@ -137,6 +140,7 @@ export function createSaving(d: Deps) {
   function show(busy = false): void {
     if (!d.email()) d.show({ is: 'off', offline: false });
     else if (kept && kept.email !== d.email()) d.show({ is: 'other', email: kept.email });
+    else if (kept && !saidYes()) d.show({ is: 'ask', mine: myCounts(), theirs: null });
     else if (kept) {
       const all = left();
       d.show({
@@ -146,6 +150,7 @@ export function createSaving(d: Deps) {
         refused: refused(all).length,
         at: kept.at,
         offline,
+        failed,
       });
     } else d.show(ask ?? { is: 'off', offline });
   }
@@ -210,7 +215,11 @@ export function createSaving(d: Deps) {
           : r.kind === 'exercise' && d.data().exercises[r.id]
             ? hashOf(d.data().exercises[r.id])
             : '';
-        const untouched = was ? mine === was.h : !local;
+        // The same person's yes on another phone counts here too. Without it nothing can be sent.
+        const newerYes =
+          r.kind === 'settings' &&
+          (r.data.privacy?.version ?? 0) > (d.data().settings.privacy?.version ?? 0);
+        const untouched = newerYes || (was ? mine === was.h : !local);
         if (!untouched && mine !== h) continue;
         if (mine !== h) news.push(r);
         k.known[key] = { v: r.version, h };
@@ -298,7 +307,9 @@ export function createSaving(d: Deps) {
     if (!kept) return look();
     const k = kept;
     const first = k.since === 0;
-    if (first) await fetchNew(k);
+    if (!saidYes()) k.since = 0; // perhaps they have on another phone: read from the start
+    if (!k.since) await fetchNew(k);
+    if (!saidYes()) return; // the notice has changed: ask again
     await send(k);
     await fetchNew(k);
     await send(k); // what had been changed in both places
@@ -324,16 +335,16 @@ export function createSaving(d: Deps) {
     const records = await everything();
     askedFor = email;
     const theirs = count(records.filter((r) => r.data || r.kind === 'exercise'));
-    const mine = count([...recordsOf(d.data()).values()]);
     if (isNothing(theirs)) {
-      ask = { is: 'ask', mine, theirs: null };
+      ask = { is: 'ask', mine: myCounts(), theirs: null };
       if (saidYes()) join();
     } else {
-      ask = { is: 'ask', mine, theirs };
-      if (isNothing(mine)) join(); // a new phone: just get what's there
+      ask = { is: 'ask', mine: myCounts(), theirs };
+      if (isNothing(ask.mine)) join(); // a new phone: just get what's there
     }
     if (kept) await round();
   }
+  const myCounts = () => count(recordsOf(d.data()).values());
   const saidYes = () => (d.data().settings.privacy?.version ?? 0) >= PRIVACY_KEEPING;
 
   function join(): void {
@@ -360,6 +371,7 @@ export function createSaving(d: Deps) {
           await round();
         } while (again);
         offline = false;
+        failed = false;
       })
       .then(
         () => show(),
@@ -367,6 +379,8 @@ export function createSaving(d: Deps) {
           if (!(e instanceof Stop)) d.log('stopped', e);
           const why = e instanceof Stop ? e.why : 'other';
           offline = why === 'offline';
+          failed = !offline && !gone;
+          if (why === 'other' && !gone && e instanceof Stop) d.log('it was refused', e);
           if (why === 'login') d.onLoginOver();
           if (why === 'uninvited') d.show({ is: 'uninvited' });
           else show();

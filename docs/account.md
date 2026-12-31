@@ -74,6 +74,7 @@ In the web app it's the slice `features/saving/`. `saving.ts` does the work and 
 - **There's no queue.** The app remembers what the server has (a version and a fingerprint of each record), and what's waiting is whatever differs from that. Nothing can be forgotten if the app is closed, and a change that's undone before it was sent is never sent.
 - **Lost data must not look like deleted data.** The browser can throw away the log. The same random mark is therefore kept both in the log and next to what's remembered, and if they don't match, the app fetches instead of sends.
 - **If a reply gets lost** and the same thing is changed again before the next try, what's "newer" on the server is what the app sent itself. It sees that, and sends again from there.
+- **A yes to the notice counts on all your phones:** a phone with an old one, or none, uses the newer one from the account. If the notice has changed and nobody has said yes to the new one, the App page asks again, and nothing is sent until then.
 - **If the server doesn't take something,** the app halves the batch until it has found it. The rest is saved, and the App page says that one thing is only on this phone.
 - **Logging a workout on two phones at the same time** is the weak spot: a session is one record, so the phone that wrote last has the whole of it.
 - `test/saving.test.ts` runs the app's saving against the real server code: two phones, lost connections and replies, a lost log, a deleted account.
