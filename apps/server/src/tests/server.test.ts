@@ -122,6 +122,7 @@ describe('getting in', () => {
     expect(ok.headers.get('access-control-allow-headers')!.split(/, ?/).sort()).toEqual([
       'authorization',
       'content-type',
+      'if-none-match',
       'trana-app',
     ]);
     expect(ok.headers.get('access-control-allow-methods')).toContain('POST');

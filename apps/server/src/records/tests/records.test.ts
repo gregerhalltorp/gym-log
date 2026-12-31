@@ -198,8 +198,10 @@ for (const [name, make] of kinds)
       expect(await read('me', 'session')).toEqual([`session ${a} here`]);
       expect(await read('me', 'limit')).toEqual([]);
       expect(await read('you', 'program')).toEqual([]);
+      expect([await s.version('me'), await s.version('you')]).toEqual([5, 0]);
       await s.remove('me', now);
       expect(await s.read('me', ['program'])).toBeNull();
+      expect(await s.version('me')).toBeNull();
     });
     test('nobody sees or changes anyone else’s', async () => {
       const s = make();

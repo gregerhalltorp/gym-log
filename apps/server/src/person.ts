@@ -1,6 +1,6 @@
-// What someone has saved, as what making programs needs: their exercises, limits and programs.
-// Workouts aren't read at all, and notes about exercises are left out here, so they can't be
-// passed on to Claude.
+// What someone has saved, put together as `Data` for the rules. For making programs only
+// exercises, limits and programs are read, never workouts. Notes about exercises are left out
+// here, so they can't be passed on to Claude.
 
 import { CATALOGUE_VERSION, catalogueOf } from '@trana/core/catalogue';
 import { emptyData } from '@trana/core/data';
@@ -26,7 +26,7 @@ export async function personsData(
   return dataFrom(saved, catalogue);
 }
 
-export function dataFrom(records: readonly StoredRecord[], catalogue: number): Data {
+export function dataFrom(records: readonly StoredRecord[], catalogue = CATALOGUE_VERSION): Data {
   const data: Data = { ...emptyData(), catalogue, limits: [] };
   for (const e of catalogueOf(catalogue)) data.exercises[e.id] = e;
   let own = 0;
@@ -37,7 +37,8 @@ export function dataFrom(records: readonly StoredRecord[], catalogue: number): D
     } else if (r.kind === 'program' && r.data) {
       const { previous: _, ...program } = r.data;
       data.programs[r.id] = program;
-    } else if (r.kind === 'limit' && r.data) data.limits = [...(data.limits ?? []), r.data];
+    } else if (r.kind === 'session' && r.data) data.sessions[r.id] = r.data;
+    else if (r.kind === 'limit' && r.data) data.limits = [...(data.limits ?? []), r.data];
   }
   return data;
 }

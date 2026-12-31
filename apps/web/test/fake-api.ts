@@ -3,14 +3,15 @@
 import { type Api, createApi } from '@features/account';
 
 export const fakeApi = (
-  answer: (path: string, body: any) => [status: number, json: unknown],
+  answer: (path: string, body: any, query: string) => [status: number, json: unknown],
 ): Api =>
   createApi({
     token: async () => 'token',
     onOutdated: () => {},
     async fetch(r) {
       const sent = await r.text();
-      const [status, json] = answer(new URL(r.url).pathname, sent ? JSON.parse(sent) : undefined);
+      const { pathname, search } = new URL(r.url);
+      const [status, json] = answer(pathname, sent ? JSON.parse(sent) : undefined, search);
       return new Response(JSON.stringify(json), {
         status,
         headers: { 'content-type': 'application/json' },

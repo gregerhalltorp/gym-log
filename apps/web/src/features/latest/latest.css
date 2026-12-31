@@ -1,0 +1,57 @@
+/* The sign in the header, and what it says when it's tapped. */
+.conn {
+  flex: none;
+  width: 32px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+}
+.conn > button {
+  width: 44px;
+  height: 44px;
+  margin: 0 -6px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: none;
+  color: var(--bar-ink);
+}
+.turn {
+  width: 18px;
+  height: 18px;
+  border: 2.5px solid var(--bar-ink);
+  border-right-color: transparent;
+  border-radius: 50%;
+  opacity: 0;
+  /* Most answers come before it shows: no blinking. */
+  animation:
+    turn 0.9s linear infinite,
+    appear 0.2s 0.4s forwards;
+}
+@keyframes turn {
+  to {
+    rotate: 1turn;
+  }
+}
+@keyframes appear {
+  to {
+    opacity: 0.8;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .turn {
+    animation: appear 0.2s 0.4s forwards;
+  }
+}
+.say {
+  width: calc(100% - 32px);
+  max-width: 420px;
+  margin: auto;
+  color: var(--ink);
+}
+.say::backdrop {
+  background: color-mix(in srgb, var(--bar) 60%, transparent);
+}
+.say p {
+  margin: 10px 0 0;
+}

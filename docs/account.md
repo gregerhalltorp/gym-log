@@ -182,7 +182,7 @@ Each is released by itself, and the app works after each one.
 3. ~~**The web app saves with the account:**~~ (30 Dec) random ids for workouts, the first time, "3 changes waiting" and "Saved with your account" on the App page, logging out. All logic still in the app. **From here on your log is safe.**
    **The new notice, download everything, delete the account.** Released at the same time, since nothing may be stored before it. *Terraform: permission to delete a login.*
 4. ~~**Asking for programs reads from the account.**~~ (31 Dec) The app sends the form and an id, nothing else.
-5. **Logic moves,** one area at a time: history and progress, then muscles and the finish summary, then the prepared workouts, and last programs, exercises and limits. The app gets smaller each time.
+5. **Logic moves,** one area at a time: history and progress, then muscles and the finish summary, then the prepared workouts, and last programs, exercises and limits. The app gets smaller each time. The plan: `docs/logic-on-the-server.md`.
 
 Steps 1–4 make your log safe. Step 5 is for the native apps, and so that new features are built the new way from the start.
 
@@ -193,7 +193,7 @@ It's written so that everything can be done offline, and it can go on like that 
 ## Decided (Greger, 29 Dec)
 
 1. **Only logging a workout has to work offline.** What needs a connection says so when there isn't one.
-2. **An account is optional through step 4 and required from step 5.**
+2. **An account is optional through step 4 and required from step 5** (since 31 Dec).
 3. **Firestore now, Postgres when running and Garmin come.** The cost isn't a problem.
 4. **Logging out removes the data from the phone; logging in brings it back** from the server.
 5. **No muscle map in the finish summary without a connection,** for now. Look at it again when the native apps are in place.

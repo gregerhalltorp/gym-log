@@ -1,7 +1,7 @@
 // One exercise in the session: target, exercise picker, last time, sets, note and actions.
 // Presentational: every change goes out through a callback.
 
-import { type Progress, ProgressChart } from '@features/progress';
+import { ExerciseProgress } from '@features/progress';
 import { dateLabel, mmss, restSeconds, summarize } from '@trana/core/format';
 import type { Exercise, Slot } from '@trana/core/types';
 import { createSignal, For, Show } from 'solid-js';
@@ -22,8 +22,6 @@ export interface EntryCardProps {
   slot: Slot | undefined;
   exercise: Exercise | undefined;
   last: LastTime | null;
-  /** The exercise over time; worked out only when it's opened. */
-  progress: () => Progress;
   /** Exercises to choose from in this slot; empty when there's no choice. */
   options: PickerOption[];
   /** "Careful: hanging"; empty when there's nothing to watch out for. */
@@ -147,7 +145,7 @@ export function EntryCard(props: EntryCardProps) {
             {showProgress() ? 'Hide progress' : 'Show progress'}
           </button>
           <Show when={showProgress()}>
-            <ProgressChart progress={props.progress()} />
+            <ExerciseProgress exercise={props.entry.exercise} />
           </Show>
         </Show>
         <div class="sets">

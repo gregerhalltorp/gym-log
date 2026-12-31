@@ -10,8 +10,10 @@ import { login } from './http/login';
 import { problemReply, stop } from './http/problem';
 import { changes } from './routes/changes';
 import { health } from './routes/health';
+import { history } from './routes/history';
 import { me } from './routes/me';
 import { programs } from './routes/programs';
+import { progress } from './routes/progress';
 import { records } from './routes/records';
 import { results } from './routes/results';
 import type { Setup } from './setup';
@@ -19,7 +21,7 @@ import type { Setup } from './setup';
 /** In bytes. */
 export const MAX_BODY = 300_000;
 
-type Optional = 'log' | 'checks' | 'now';
+type Optional = 'log' | 'checks' | 'now' | 'release';
 
 type Given = Omit<Setup, Optional> & Partial<Pick<Setup, Optional>>;
 
@@ -29,7 +31,7 @@ export function createServer(given: Given): (req: Request) => Promise<Response> 
 }
 
 export function createApp(given: Given): OpenAPIHono {
-  const setup: Setup = { log: () => {}, checks: {}, now: Date.now, ...given };
+  const setup: Setup = { log: () => {}, checks: {}, now: Date.now, release: 'dev', ...given };
   const app = new OpenAPIHono();
 
   // Every request
@@ -37,7 +39,8 @@ export function createApp(given: Given): OpenAPIHono {
     cors({
       origin: [...setup.origins],
       allowMethods: ['GET', 'POST', 'DELETE'],
-      allowHeaders: ['authorization', 'content-type', APP_HEADER],
+      allowHeaders: ['authorization', 'content-type', 'if-none-match', APP_HEADER],
+      exposeHeaders: ['etag'],
       maxAge: 86_400,
     }),
   );
@@ -60,6 +63,8 @@ export function createApp(given: Given): OpenAPIHono {
   v1.route('/changes', changes(setup));
   v1.route('/results', results(setup));
   v1.route('/records', records(setup));
+  v1.route('/history', history(setup));
+  v1.route('/progress', progress(setup));
   app.route('/v1', v1);
 
   return app;

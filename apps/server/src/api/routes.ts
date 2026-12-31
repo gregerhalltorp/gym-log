@@ -1,6 +1,7 @@
 // The parts every address has in common, so that a file in routes/ only says what's its own.
 
 import { OpenAPIHono, type z } from '@hono/zod-openapi';
+import type { Context } from 'hono';
 import type { LoggedIn } from '../http/login';
 import { stop } from '../http/problem';
 import { Problem } from './schemas';
@@ -35,5 +36,12 @@ export const gives = <T extends z.ZodType>(schema: T, description: string) => ({
   500: problem('broken'),
   503: problem('busy-today'),
 });
+
+/** Made from what's saved: 304 if nothing has changed since the label (ETag) that was sent along. */
+export const givesSaved = <T extends z.ZodType>(schema: T, description: string) => ({
+  ...gives(schema, description),
+  304: { description: 'The same as last time: `if-none-match` had the latest `etag`' },
+});
+export const sameAsBefore = (c: Context) => c.body(null, 304);
 
 export const LOGIN = [{ google: [] }];

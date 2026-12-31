@@ -12,6 +12,8 @@ import { countText, savedText } from './text';
 /** `flush`: save what's being typed before leaving for Google. The rest: others, for tests. */
 export function AccountPanel(props: {
   flush: () => void;
+  /** Where to go after logging in. */
+  back?: string;
   account?: Account;
   saving?: Saving;
   status?: () => Status;
@@ -90,7 +92,7 @@ export function AccountPanel(props: {
                 disabled={account.busy()}
                 onClick={() => {
                   props.flush();
-                  account.logIn();
+                  account.logIn(props.back);
                 }}
               >
                 {account.busy() ? 'Logging in…' : 'Log in with Google'}

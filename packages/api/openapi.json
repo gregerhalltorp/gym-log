@@ -1601,6 +1601,236 @@
           }
         ],
         "description": "data: null deletes it"
+      },
+      "History": {
+        "type": "object",
+        "properties": {
+          "programs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[\\p{L}\\p{N}_-]{1,80}$"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name"
+              ]
+            },
+            "description": "Everything to choose from, archived programs too"
+          },
+          "sessions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PastSession"
+            }
+          },
+          "more": {
+            "type": "boolean",
+            "description": "There are older ones: ask again with `before`"
+          }
+        },
+        "required": [
+          "programs",
+          "sessions",
+          "more"
+        ]
+      },
+      "PastSession": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "program": {
+            "type": "string",
+            "pattern": "^[\\p{L}\\p{N}_-]{1,80}$"
+          },
+          "programName": {
+            "type": "string"
+          },
+          "n": {
+            "type": "integer",
+            "description": "2 if it’s the second of that program that day"
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "exercise": {
+                  "type": "string",
+                  "pattern": "^[\\p{L}\\p{N}_-]{1,80}$"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "note": {
+                  "type": "string"
+                },
+                "skipped": {
+                  "type": "boolean"
+                },
+                "measure": {
+                  "type": "string",
+                  "enum": [
+                    "reps",
+                    "time",
+                    "distance"
+                  ],
+                  "description": "What `r` is"
+                },
+                "load": {
+                  "type": "string",
+                  "enum": [
+                    "total",
+                    "per-hand"
+                  ],
+                  "description": "What `w` is"
+                },
+                "sets": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "w": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "r": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "w",
+                      "r"
+                    ]
+                  },
+                  "description": "Only those that were done"
+                }
+              },
+              "required": [
+                "exercise",
+                "name",
+                "note",
+                "skipped",
+                "measure",
+                "load",
+                "sets"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "date",
+          "program",
+          "programName",
+          "n",
+          "entries"
+        ]
+      },
+      "Progress": {
+        "type": "object",
+        "properties": {
+          "measure": {
+            "type": "string",
+            "enum": [
+              "reps",
+              "time",
+              "distance"
+            ],
+            "description": "What `r` is"
+          },
+          "load": {
+            "type": "string",
+            "enum": [
+              "total",
+              "per-hand"
+            ],
+            "description": "What `w` is"
+          },
+          "weighted": {
+            "type": "boolean",
+            "description": "`value` is the weight; otherwise the amount"
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "session": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "date": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "value": {
+                  "type": "number",
+                  "description": "The best set"
+                },
+                "sets": {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "w": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "r": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "w",
+                        "r"
+                      ]
+                    }
+                  },
+                  "description": "One list for each time it was in the workout"
+                }
+              },
+              "required": [
+                "session",
+                "date",
+                "value",
+                "sets"
+              ]
+            }
+          }
+        },
+        "required": [
+          "measure",
+          "load",
+          "weighted",
+          "points"
+        ]
       }
     },
     "parameters": {}
@@ -2284,6 +2514,251 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "bad-request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "login",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "not-invited, or privacy: a newer notice has to be accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not-found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "update-needed: the app is too old",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "too-many-today",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "broken",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "busy-today",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/history": {
+      "get": {
+        "operationId": "getHistory",
+        "security": [
+          {
+            "google": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[\\p{L}\\p{N}_-]{1,80}$",
+              "description": "Only workouts of this program"
+            },
+            "required": false,
+            "description": "Only workouts of this program",
+            "name": "program",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Go on after this workout"
+            },
+            "required": false,
+            "description": "Go on after this workout",
+            "name": "before",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Past workouts, newest first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/History"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "The same as last time: `if-none-match` had the latest `etag`"
+          },
+          "400": {
+            "description": "bad-request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "login",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "not-invited, or privacy: a newer notice has to be accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not-found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "update-needed: the app is too old",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "too-many-today",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "broken",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "busy-today",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/progress/{exercise}": {
+      "get": {
+        "operationId": "getProgress",
+        "security": [
+          {
+            "google": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[\\p{L}\\p{N}_-]{1,80}$"
+            },
+            "required": true,
+            "name": "exercise",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The best set of each workout, oldest first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Progress"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "The same as last time: `if-none-match` had the latest `etag`"
           },
           "400": {
             "description": "bad-request",

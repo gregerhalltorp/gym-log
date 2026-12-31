@@ -1,7 +1,7 @@
 // One exercise: name, pattern, how it's logged, muscles, live alternatives, notes, archive.
 // Display only; every change goes out through `edit`.
 
-import { type Progress, ProgressChart } from '@features/progress';
+import { ExerciseProgress } from '@features/progress';
 import type { JSX } from '@solidjs/web';
 import { JOINTS } from '@trana/core/data';
 import { nice } from '@trana/core/format';
@@ -11,7 +11,6 @@ import * as B from './bank';
 
 export interface ExerciseFormProps {
   exercise: B.ExerciseDraft;
-  progress: Progress;
   alternatives: { name: string; direction: string }[];
   canDelete: boolean;
   edit: (change: (x: B.ExerciseDraft) => void) => void;
@@ -102,9 +101,7 @@ export function ExerciseForm(props: ExerciseFormProps) {
           }}
         />
       </label>
-      <Show when={props.progress.points.length}>
-        <ProgressChart progress={props.progress} />
-      </Show>
+      <ExerciseProgress exercise={x().id} quiet />
       <label class="lab">
         How it feels for you
         <Select

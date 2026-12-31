@@ -84,6 +84,11 @@ export class FirestoreRecords implements RecordStore {
     );
   }
 
+  async version(user: string): Promise<number | null> {
+    const now = (await this.person(user).get()).data();
+    return now?.deleted ? null : (now?.version ?? 0);
+  }
+
   async read(user: string, kinds: readonly Kind[]): Promise<StoredRecord[] | null> {
     const person = this.person(user);
     const [now, ...found] = await Promise.all([

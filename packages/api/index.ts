@@ -14,3 +14,5 @@ export type Reply = Schemas['Reply'];
 export type RecordChange = Schemas['RecordChange'];
 export type Saved = Schemas['Saved'];
 export type StoredRecord = Schemas['Record'];
+export type History = Schemas['History'];
+export type Progress = Schemas['Progress'];

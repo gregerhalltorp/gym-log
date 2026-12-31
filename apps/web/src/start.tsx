@@ -5,6 +5,7 @@
 import * as backup from '@features/backup';
 import * as exercises from '@features/exercises';
 import * as history from '@features/history';
+import * as latest from '@features/latest';
 import * as limits from '@features/limits';
 import * as programs from '@features/programs';
 import * as saving from '@features/saving';
@@ -29,8 +30,15 @@ export interface StartOptions {
   initial?: Data;
   /** Default: save on this device. */
   save?: (d: Data) => boolean;
-  /** Default true: new-version notices, the service worker, and saving with the account. */
-  updates?: boolean;
+  /**
+   * Default true: new-version notices, the service worker, and everything about the account:
+   * saving, the latest from the server, and the login screen.
+   */
+  connected?: boolean;
+  /** Default: the latest from our server. */
+  latest?: latest.Latest;
+  /** Default: when there's no account on this phone. */
+  needsAccount?: () => boolean;
 }
 
 export function startApp(opts: StartOptions): { ctx: AppContext; dispose: () => void } {
@@ -68,16 +76,18 @@ export function startApp(opts: StartOptions): { ctx: AppContext; dispose: () => 
 
   const screens: Screens = {
     train: train.create(ctx),
-    history: history.create(ctx),
+    history: history.create(ctx, opts.latest),
     programs: programs.create(ctx),
     exercises: exercises.create(ctx),
     limits: limits.create(ctx),
     ...suggest.create(ctx),
     app: backup.create(ctx),
   };
-  if (opts.updates !== false) {
+  const connected = opts.connected !== false;
+  if (connected) {
     updates.mount(ctx);
     saving.mount(ctx);
+    latest.mount(ctx);
   }
 
   const Router = createAppRouter(screens, opts.history ?? hashHistory());
@@ -86,6 +96,8 @@ export function startApp(opts: StartOptions): { ctx: AppContext; dispose: () => 
       <Router>
         {(layout) => (
           <App
+            ctx={ctx}
+            needsAccount={opts.needsAccount ?? (() => connected && saving.needsAccount())}
             onNavigator={(n) => {
               navigate = n;
             }}

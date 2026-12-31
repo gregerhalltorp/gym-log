@@ -20,3 +20,8 @@
   display: grid;
   gap: 8px;
 }
+#welcome {
+  display: grid;
+  gap: 14px;
+  padding-top: 20px;
+}

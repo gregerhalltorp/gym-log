@@ -1,69 +1,21 @@
 import { describe, expect, test } from 'bun:test';
-import { exampleData } from '@trana/core/testing';
-import type { Data, LoggedSet } from '@trana/core/types';
-import { layout, type Point, progress, ticks } from '../progress';
+import type { Progress } from '@trana/api';
+import { layout, setsText, ticks, titleOf } from '../progress';
 
-function add(
-  d: Data,
-  date: string,
-  exercise: string,
-  sets: [number | null, number | null][],
-  more: { n?: number; skipped?: boolean } = {},
-): void {
-  const id = `${date}_x${more.n ? `_${more.n}` : ''}`;
-  d.sessions[id] = {
-    id,
-    date,
-    started: 0,
-    program: 'x',
-    programName: 'X',
-    entries: [
-      {
-        slot: null,
-        exercise,
-        name: exercise,
-        note: '',
-        skipped: !!more.skipped,
-        sets: sets.map(([w, r]): LoggedSet => ({ w, r })),
-      },
-    ],
-  };
-}
-const point = (date: string, value: number): Point => ({ sessionId: date, date, value, sets: '' });
+const point = (date: string, value: number) => ({ date, value });
 
 describe('progress', () => {
-  test('the heaviest set of each session, oldest first', () => {
-    const d = exampleData();
-    add(d, '2026-12-08', 'bench-press', [
-      [45, 8],
-      [47.5, 6],
-    ]);
-    add(d, '2026-12-01', 'bench-press', [
-      [45, 8],
-      [45, 7],
-      [50, null],
-    ]); // the last set wasn't done
-    add(d, '2026-12-10', 'bench-press', [[60, 8]], { skipped: true });
-    add(d, '2026-12-11', 'hack-squat', [[60, 8]]);
-    const p = progress(d, 'bench-press');
-    expect([p.title, p.unit]).toEqual(['Heaviest set', 'kg']);
-    expect(p.points.map((x) => [x.date, x.value, x.sets])).toEqual([
-      ['2026-12-01', 45, '45 kg × 8 / 7'],
-      ['2026-12-08', 47.5, '45 / 47,5 kg × 8 / 6'],
-    ]);
-  });
-  test('time and reps for exercises without weight', () => {
-    const d = exampleData();
-    add(d, '2026-12-01', 'plank', [
-      [null, 40],
-      [null, 45],
-    ]);
-    expect(progress(d, 'plank')).toMatchObject({
-      title: 'Longest set',
-      unit: 's',
-      points: [{ value: 45 }],
-    });
-    expect(progress(d, 'push-ups')).toEqual({ title: 'Most reps', unit: 'reps', points: [] });
+  test('in words: what the values are, and everything done', () => {
+    const p = { measure: 'reps', load: 'total', weighted: true, points: [] } as Progress;
+    expect(titleOf(p)).toEqual({ title: 'Heaviest set', unit: 'kg' });
+    expect(titleOf({ ...p, load: 'per-hand' }).unit).toBe('kg/hand');
+    expect(titleOf({ ...p, weighted: false })).toEqual({ title: 'Most reps', unit: 'reps' });
+    const timed = { ...p, weighted: false, measure: 'time' } as Progress;
+    expect(titleOf(timed)).toEqual({ title: 'Longest set', unit: 's' });
+    const sets = [[{ w: 45, r: 8 }], [{ w: 40, r: 12 }]];
+    expect(setsText(p, { session: 'a', date: '2026-12-01', value: 45, sets })).toBe(
+      '45 kg × 8, 40 kg × 12',
+    );
   });
   test('the axis has a few round numbers around the values', () => {
     expect(ticks([40, 57.5])).toEqual([40, 50, 60]);

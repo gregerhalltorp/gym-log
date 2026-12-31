@@ -2,7 +2,6 @@
 // draft (bank.ts) until Save. State lives here; ExerciseForm displays one exercise.
 
 import './exercises.css';
-import { progress } from '@features/progress';
 import type { AppContext, Slice } from '@shared/context';
 import { clone } from '@trana/core/data';
 import type { Data, Exercise } from '@trana/core/types';
@@ -137,7 +136,6 @@ export function create(ctx: AppContext): Slice {
             {(x) => (
               <ExerciseForm
                 exercise={x()}
-                progress={progress(data(), x().id)}
                 alternatives={B.alternativeNames(form.exercises, x().id, data().limits)}
                 canDelete={!B.inUse(data(), x().id)}
                 edit={(fn) =>

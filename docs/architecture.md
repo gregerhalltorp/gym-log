@@ -23,7 +23,7 @@ Later: `apps/android` (Kotlin) and `apps/ios` (Swift).
 3. **Logic lives on the server, presentation in the apps,** as far as possible. Kotlin and Swift can't use core, so every rule an app needs is written once per app. A rule goes in an app only if the app needs it without a connection.
 4. **Core isn't a drawer for things that might be shared.** Something moves there when both the app and the server use it. What only the server uses belongs in the server.
 
-**Not there yet:** the web app still has most of the logic, since it's older than the server and has to work without one: up next, last time, the finish summary, hard sets per muscle, alternatives, limits. What moves, and what has to stay because it's needed offline in the gym, is decided with stage 2 (`docs/account.md`).
+**On its way:** the web app still has most of the logic, since it's older than the server. It moves one area at a time (`docs/logic-on-the-server.md`); History and the graph have moved.
 
 Commands run from the top folder: `bun run test`, `bun run check` and so on go through all the parts. Inside a part, `bun test` runs only its own. (`bun test` at the top doesn't work: the web app's tests need its setup.)
 
@@ -64,9 +64,14 @@ src/
       finish.ts           rules: the summary of a finished session
       form.ts             rules: the session as edited on screen (text fields), add/remove set, last weights
       train.css
-    history/              Solid. Session list, filter, edit, delete
+    history/              Solid. Past sessions, from the server; filter, open, delete
       index.ts  History.tsx  history.css
-      list.ts             rules: the filter options and what each session card shows
+      list.ts             rules: the words on a card
+    latest/               Solid. The latest from the server, and what was seen last time until it comes
+      index.ts            (docs/logic-on-the-server.md)
+      latest.ts           asking and keeping answers; no screens, no browser
+      use-latest.ts       `useLatest`, for a component
+      Connection.tsx  latest.css   the sign in the header, and what it means
     programs/             Solid. Program editor (a draft until Save)
       index.ts  Programs.tsx  SlotEditor.tsx  programs.css
       editor.ts           rules: the draft (sets as text), catching up with changes made elsewhere, slots, going back
@@ -78,6 +83,7 @@ src/
       alternatives.ts     rules: similarity and alternatives (also used by Train)
     saving/               Solid. Saves the log with the account (docs/account.md), shown on the App page
       index.ts  AccountPanel.tsx  saving.css
+      Welcome.tsx         the login screen, in place of the others when there's no account here
       saving.ts           sending and fetching, the first time, logging out; no screens, no browser
       records.ts          rules: the data as records and back, and what's waiting
       text.ts             rules: the words for what's saved and waiting
@@ -97,8 +103,8 @@ src/
     limits/               Solid. Limits and the exercises marked as hurting or working
       index.ts  Limits.tsx  limits.css
     progress/             Solid. An exercise over time, shown by Train's cards and the exercise form
-      index.ts  ProgressChart.tsx  progress.css
-      progress.ts         rules: a point per session, the axis, where points go
+      index.ts  ExerciseProgress.tsx  ProgressChart.tsx  progress.css
+      progress.ts         rules: the words, the axis, where points go. The points come from the server
     suggest/              Solid. Asking for programs, or for a change to one
       index.ts            two screens that share parts.tsx: who's logged in, what's being asked
       Suggest.tsx  FormView.tsx  SuggestionView.tsx     new programs

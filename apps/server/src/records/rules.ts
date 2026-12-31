@@ -15,6 +15,8 @@ export interface RecordStore {
   save(user: string, changes: RecordChange[], now: number): Promise<Saved | null>;
   /** In the order they were saved, at most `most` of them. */
   since(user: string, version: number, most: number): Promise<Records | null>;
+  /** The account's version; 0 if nothing has been saved. */
+  version(user: string): Promise<number | null>;
   /** Everything there is of these kinds, also what's marked as deleted. */
   read(user: string, kinds: readonly Kind[]): Promise<StoredRecord[] | null>;
   /**
