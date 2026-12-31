@@ -36,6 +36,7 @@ The app is for Greger only for now. Keep choices easy to scale if it finds a mar
   - **Ready for more weight can be a rule on the server,** such as every set at the top of the rep range. Then it's the same every time, works without Claude, and can show in the next workout. Claude gets the result, and puts it in words together with the rest.
   - **Needs a new privacy notice:** today's says that Claude never gets workouts or notes on them. Limits and "This hurt" matter for the tips too.
   - It comes when the workout has been sent, so not at once without a connection. It should be kept with the workout, to read again in History.
+  - **A note about the whole workout, when finishing** (Greger), such as why something was skipped or how the day was. It goes to the report, so that skipping something for a good reason isn't met with advice about not skipping. Today there are only notes on each exercise. The report comes after the note, so Finish has to leave room for writing it. Stored with the workout, so the notice has to mention it too.
   - **After every workout, always,** not when asked for (Greger). To decide: how much of the history it gets.
 - **Try another font, and other colours.** (Greger) Compare a few on the app's own screens, on the phone, in light and dark. The colours are tokens in `styles/base.css`, so trying others is quick. They have to work for the muscle map's steps too, and be readable in a bright gym.
 
