@@ -104,6 +104,53 @@ describe('when something arrives from another phone', () => {
   });
 });
 
+describe('a workout that has been deleted', () => {
+  const field = () => $<HTMLInputElement>('#w-0-0');
+  const deleteAll = () =>
+    fake.ctx.update((d) => {
+      d.sessions = {};
+    });
+  beforeEach(async () => {
+    await setUp();
+    type('#w-0-0', '40');
+    train.leave!(); // saves it
+  });
+
+  test('isn’t on screen when you come back from History, and typing doesn’t bring it back', async () => {
+    view!.hide();
+    deleteAll();
+    view!.show();
+    await settle();
+    expect(field().value).toBe('');
+    type('#w-0-1', '50');
+    train.leave!();
+    const saved = Object.values(data().sessions);
+    expect(saved.map((s) => s.entries[0]!.sets.slice(0, 2).map((x) => x.w))).toEqual([[null, 50]]);
+  });
+
+  test('nor when the address names it', async () => {
+    view!.hide();
+    deleteAll();
+    setParams({ program: 'squat-focus', date: today() });
+    view!.show();
+    await settle();
+    expect(field().value).toBe('');
+  });
+
+  test('deleted on another phone: gone here too, unless something is being typed', () => {
+    deleteAll();
+    type('#w-0-1', '50');
+    train.reset!({ external: true });
+    flush();
+    expect([field().value, $<HTMLInputElement>('#w-0-1').value]).toEqual(['40', '50']);
+    train.leave!();
+    deleteAll();
+    train.reset!({ external: true });
+    flush();
+    expect(field().value).toBe('');
+  });
+});
+
 describe('Train screen', () => {
   beforeEach(() => setUp());
 

@@ -83,6 +83,9 @@ export function create(ctx: AppContext): Slice<TrainProps> {
   let followed = today();
   let lastEdit = 0;
   let saveTimer: ReturnType<typeof setTimeout> | undefined;
+  /** What's on screen has been saved. If it's no longer there, it was deleted. */
+  let stored = false;
+  const deleted = () => stored && saveTimer === undefined && !ctx.data().sessions[form.id];
 
   /**
    * Open a program's session on a date: number `n`, or the latest that day. Without a program,
@@ -104,6 +107,7 @@ export function create(ctx: AppContext): Slice<TrainProps> {
     const next = session ? toForm(session) : blank();
     setForm((f) => (follow(f, next) ? undefined : next));
     touched = false;
+    stored = !!session && !!d.sessions[session.id];
   }
 
   /** The number of the session on screen, to open the same one again. */
@@ -123,7 +127,7 @@ export function create(ctx: AppContext): Slice<TrainProps> {
       const day = sessionDate || today();
       const number = Math.max(1, Math.floor(Number(n)) || 1);
       followed = today();
-      if (form.program !== program || form.date !== day || shownNumber() !== number) {
+      if (form.program !== program || form.date !== day || shownNumber() !== number || deleted()) {
         saveNow();
         open(program, day, number);
       }
@@ -131,7 +135,8 @@ export function create(ctx: AppContext): Slice<TrainProps> {
       saveNow();
       followed = today();
       open(null, today());
-    } else if (!touched) open(programId(), date(), shownNumber());
+    } else if (deleted()) open(programId(), date());
+    else if (!touched) open(programId(), date(), shownNumber());
   }
 
   /* ---------- Saving ---------- */
@@ -152,6 +157,7 @@ export function create(ctx: AppContext): Slice<TrainProps> {
       ctx.toast('Couldn’t save on this device.');
       return;
     }
+    stored = true;
     setSaved(true);
     clearTimeout(savedTimer);
     savedTimer = setTimeout(() => setSaved(false), 1500);
@@ -431,8 +437,10 @@ export function create(ctx: AppContext): Slice<TrainProps> {
       if (saveTimer) saveNow();
     },
     reset({ external = false } = {}) {
-      if (external && touched) return; // another tab saved: keep what's being typed here
-      if (external) open(programId(), date(), shownNumber());
+      if (external && deleted()) open(programId(), date());
+      else if (external && touched)
+        return; // keep what's being typed here
+      else if (external) open(programId(), date(), shownNumber());
       else open(null, date());
     },
   };
