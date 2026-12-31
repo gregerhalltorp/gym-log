@@ -28,6 +28,16 @@ The app is for Greger only for now. Keep choices easy to scale if it finds a mar
    - Running, with its own sessions and programs
    - Data from Garmin and similar
 
+### Before anyone else uses the app
+
+- **A test copy of the server and the database.** (30 Dec, Greger and Claude) A new server version can then be tried without being near anyone's log. Until then Greger tries things with a test account, which keeps the data apart but uses the same server and database.
+  - A Google Cloud project of its own, made by the same Terraform files with other values, so mistakes in rules and permissions can't reach the real one. It needs its own Terraform state, login client, and permission to ask Claude.
+  - To decide: when it gets a new version (every push to `dev`, or when asked), and where the web app that uses it is served, since GitHub Pages has one address for each repository. The app's server address is fixed today (`features/account/config.ts`).
+  - Low limits for asking Claude, and made-up data only.
+- **Try restoring the database** once (`docs/google-cloud.md`). The test copy is a good place for it.
+- **The privacy notice** read by someone who knows the law (`docs/account.md`).
+- **Claude on Google Cloud with its EU endpoint,** so health information stays in the EU (`docs/cloud.md`).
+
 ### Notes for later (25 Dec)
 
 - **New name: Träna** (28 Dec), since the app will hold more than what's done in a gym. `trana` where ä could cause trouble: ids, file names, addresses. Greger changes the infrastructure first, before it's created; the app can wait. When the app's turn comes, these need care:
