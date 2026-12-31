@@ -11,12 +11,15 @@ test('what there is, in words', () => {
 });
 
 test('saved, on its way, or waiting for a connection', () => {
-  const s = { busy: false, waiting: 0, refused: 0, offline: false };
+  const s = { busy: false, waiting: 0, refused: 0, offline: false, failed: false };
   expect(savedText(s)).toBe('Saved with your account.');
   expect(savedText({ ...s, busy: true })).toBe('Saved with your account.');
   expect(savedText({ ...s, busy: true, waiting: 2 })).toBe('Saving…');
   expect(savedText({ ...s, waiting: 3, refused: 2, offline: true })).toBe(
     '1 change waiting to be sent. There’s no connection right now.',
+  );
+  expect(savedText({ ...s, waiting: 2, failed: true })).toContain(
+    '2 changes waiting to be sent. Something went wrong.',
   );
   expect(savedText({ ...s, offline: true })).toContain('no connection right now');
 });

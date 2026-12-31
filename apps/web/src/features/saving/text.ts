@@ -22,11 +22,17 @@ export function savedText(s: {
   waiting: number;
   refused: number;
   offline: boolean;
+  failed: boolean;
 }): string {
   const toSend = s.waiting - s.refused;
   if (s.busy && toSend) return 'Saving…';
-  if (toSend)
-    return `${plural(toSend, 'change')} waiting to be sent.${s.offline ? ' There’s no connection right now.' : ''}`;
+  const why = s.offline
+    ? ' There’s no connection right now.'
+    : s.failed
+      ? ' Something went wrong. They’re saved on this phone, and the app tries again when you open it.'
+      : '';
+  if (toSend) return `${plural(toSend, 'change')} waiting to be sent.${why}`;
+  if (s.failed) return 'Something went wrong when looking for news from your other phones.';
   return s.offline
     ? 'Saved with your account. There’s no connection right now, so there may be news from your other phones.'
     : 'Saved with your account.';
