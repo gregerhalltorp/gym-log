@@ -2,6 +2,7 @@
 // Checked against Google's public keys, so nothing secret is needed here.
 
 import { createRemoteJWKSet, errors, type JWTVerifyGetKey, jwtVerify } from 'jose';
+import { accessToken } from './google';
 import type { Auth } from './setup';
 
 const KEYS =
@@ -30,3 +31,19 @@ export function firebaseAuth(
     }
   };
 }
+
+/** Removes a login, as the server's own Google account, which may do that and nothing else there. */
+export const deleteFirebaseLogin =
+  (project: string, token = accessToken) =>
+  async (user: string): Promise<void> => {
+    const res = await fetch(
+      `https://identitytoolkit.googleapis.com/v1/projects/${project}/accounts:delete`,
+      {
+        method: 'POST',
+        headers: { authorization: `Bearer ${await token()}`, 'content-type': 'application/json' },
+        body: JSON.stringify({ localId: user }),
+      },
+    );
+    if (res.ok || (await res.text()).includes('USER_NOT_FOUND')) return;
+    throw new Error(`Google didn't remove the login: ${res.status}`);
+  };

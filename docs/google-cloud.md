@@ -122,15 +122,28 @@ They aren't secret. Without them the server is skipped and only the app is relea
 
 **The first time,** `apply` starts Google's example page as a stand-in, since there's no server to run before the first release.
 
+## If data is lost
+
+Firestore can be read as it was at any whole minute of the last seven days (since 30 Dec). Copy that to a new database next to the one in use, look at it, and only then decide what to move back:
+
+```
+gcloud firestore databases clone \
+  --source-database="projects/trana-geggas/databases/(default)" \
+  --snapshot-time="2026-12-30T12:00:00Z" \
+  --destination-database=recovered
+```
+
+Not tried yet. Do that once before others use the app, and remove the copy afterwards.
+
 ## What's in it
 
 | File | What |
 |---|---|
 | `versions.tf` | Which tools, and where Terraform's memory is |
 | `variables.tf` | What you can choose, with defaults |
-| `project.tf` | Services switched on, Firestore and its rules (closed to browsers), a place for the packed server, the budget |
+| `project.tf` | Services switched on, Firestore, its rules (closed to browsers) and seven-day recovery, a place for the packed server, the budget |
 | `cloud-run.tf` | The server: who's invited, limits, which Claude, at most one running |
-| `identities.tf` | The server's and the release workflow's accounts, and what they may do |
+| `identities.tf` | The server's and the release workflow's accounts, and what they may do. The server may use the database and delete a login, nothing else |
 | `outputs.tf` | What the release workflow will need |
 
-What this costs with nobody using it: about nothing. Firestore, the budget and the accounts are free at our size, and stored packages cost at most a few cents.
+What this costs with nobody using it: about nothing. Firestore, the budget and the accounts are free at our size, and stored packages and the seven-day recovery cost at most a few cents.

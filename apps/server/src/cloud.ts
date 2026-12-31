@@ -2,9 +2,11 @@
 // as environment variables. None of them is secret.
 
 import { Firestore } from '@google-cloud/firestore';
-import { claudeApi, googleIdentity } from './claude-api';
-import { firebaseAuth } from './firebase-auth';
+import { claudeApi } from './claude-api';
+import { deleteFirebaseLogin, firebaseAuth } from './firebase-auth';
 import { FirestoreStore } from './firestore-store';
+import { googleIdentity } from './google';
+import { FirestoreRecords } from './records/firestore';
 import { createServer, MAX_BODY } from './server';
 
 const setting = (name: string): string =>
@@ -44,10 +46,12 @@ Bun.serve({
   maxRequestBodySize: MAX_BODY * 2, // the server says no before this, with an answer the app understands
   fetch: createServer({
     auth: firebaseAuth(project),
+    deleteLogin: deleteFirebaseLogin(project),
     invited: list('INVITED').map((e) => e.toLowerCase()),
     origins: list('ORIGINS'),
     limits: { perPerson: number('PER_PERSON'), everybody: number('EVERYBODY') },
     store: new FirestoreStore(db),
+    records: new FirestoreRecords(db),
     ask: claude.ask,
     checks: { claude: claude.check, store: () => db.collection('counts').limit(1).get() },
     log: (line) => console.log(JSON.stringify(line)),

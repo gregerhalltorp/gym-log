@@ -27,6 +27,7 @@ export function fakeContext(initial: Data, canSave = true): FakeContext {
     data: () => app.data,
     update: (change) => app.update(change),
     replaceData: (next) => app.replace(next),
+    whenChanged: () => {},
     navigate: (v, p) => {
       went.push([v, p]);
     },

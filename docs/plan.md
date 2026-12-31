@@ -28,6 +28,16 @@ The app is for Greger only for now. Keep choices easy to scale if it finds a mar
    - Running, with its own sessions and programs
    - Data from Garmin and similar
 
+### Before anyone else uses the app
+
+- **A test copy of the server and the database.** (30 Dec, Greger and Claude) A new server version can then be tried without being near anyone's log. Until then Greger tries things with a test account, which keeps the data apart but uses the same server and database.
+  - A Google Cloud project of its own, made by the same Terraform files with other values, so mistakes in rules and permissions can't reach the real one. It needs its own Terraform state, login client, and permission to ask Claude.
+  - To decide: when it gets a new version (every push to `dev`, or when asked), and where the web app that uses it is served, since GitHub Pages has one address for each repository. The app's server address is fixed today (`features/account/config.ts`).
+  - Low limits for asking Claude, and made-up data only.
+- **Try restoring the database** once (`docs/google-cloud.md`). The test copy is a good place for it.
+- **The privacy notice** read by someone who knows the law (`docs/account.md`).
+- **Claude on Google Cloud with its EU endpoint,** so health information stays in the EU (`docs/cloud.md`).
+
 ### Notes for later (25 Dec)
 
 - **New name: Träna** (28 Dec), since the app will hold more than what's done in a gym. `trana` where ä could cause trouble: ids, file names, addresses. Greger changes the infrastructure first, before it's created; the app can wait. When the app's turn comes, these need care:
@@ -92,4 +102,8 @@ Plan in `docs/stack.md`. Phase 1 (TypeScript and Bun) done; phase 2 (Solid, one 
 
 ## Ideas (not planned)
 
+- **Mutation testing, as an experiment.** (30 Dec) A tool makes small mistakes in the code, one at a time (`>` becomes `>=`, a line disappears), and runs the tests on each. A mistake that no test notices shows where the tests are weak, which coverage can't.
+  - Start with `packages/core`: pure rules and fast tests, so it's where it costs least and says most. Then `apps/web/src/features/saving` and the server's `records/`, where a mistake could lose someone's log. Not the screens.
+  - StrykerJS is the usual tool. It has no runner of its own for Bun: there are ones made by others, or it can run a command, which means every test for every mistake.
+  - By hand now and then, not on GitHub. The answers are something to read, not a score to reach.
 - **Slot-specific variants.** Let a slot list its own allowed variants on top of the exercise's alternatives, e.g. when one program should only ever offer two specific choices.

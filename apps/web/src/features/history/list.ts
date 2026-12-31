@@ -4,7 +4,7 @@ import {
   entryHasData,
   orderedEntries,
   programList,
-  sessionNumber,
+  sessionNumbers,
   sessionsNewestFirst,
 } from '@trana/core/data';
 import { dateLabel, summarize } from '@trana/core/format';
@@ -46,17 +46,19 @@ export function filterOptions(data: Data): FilterOption[] {
  * as it is now, or from the session if the program is gone.
  */
 export function cards(data: Data, filter: Filter): Card[] {
+  const numbers = sessionNumbers(data);
   return sessionsNewestFirst(data)
     .filter((s) => filter === 'all' || s.program === filter)
+    .map((s) => ({ ...s, n: numbers.get(s.id) ?? 1 }))
     .map((s) => ({
       id: s.id,
       date: s.date,
       program: s.program,
-      n: sessionNumber(s.id),
+      n: s.n,
       title: dateLabel(s.date),
       programName:
         (data.programs[s.program]?.name ?? s.programName ?? '') +
-        (sessionNumber(s.id) > 1 ? ` · session ${sessionNumber(s.id)}` : ''),
+        (s.n > 1 ? ` · session ${s.n}` : ''),
       rows: orderedEntries(data, s)
         .filter((e) => entryHasData(e) || e.skipped || e.note)
         .map((e) => ({

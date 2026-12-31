@@ -1,5 +1,6 @@
 import { afterEach, expect, test } from 'bun:test';
 import type { Account } from '@features/account';
+import { PRIVACY } from '@trana/core/programs';
 import { exampleData, upperLower } from '@trana/core/testing';
 import { createSignal, flush } from 'solid-js';
 import { fakeApi } from '../../../../test/fake-api';
@@ -10,10 +11,7 @@ import { createParts } from '../parts';
 import { createSuggest } from '../Suggest';
 
 let view: Screen;
-afterEach(() => {
-  view.hide();
-  document.body.innerHTML = '';
-});
+afterEach(() => view.hide());
 const $ = (sel: string) => document.querySelector<HTMLElement>(sel);
 const click = (sel: string) => {
   $(sel)!.click();
@@ -27,7 +25,6 @@ const settle = async () => {
 };
 
 function setUp(loggedIn = true) {
-  window.scrollTo = () => {};
   const [email, setEmail] = createSignal<string | null>(loggedIn ? 'me@example.com' : null);
   const bodies: any[] = [];
   const went: string[] = [];
@@ -77,7 +74,7 @@ test('from the form to programs of your own', async () => {
   expect(bodies).toEqual([]);
   click('#ssubmit');
   click('#syes');
-  expect(fake.ctx.data().settings.privacy!.version).toBe(1);
+  expect(fake.ctx.data().settings.privacy!.version).toBe(PRIVACY);
   await settle();
   expect(bodies[0].request).toMatchObject({ days: 4, goal: 'muscle' });
   expect($('#ssummary')!.textContent).toBe('Four days.');

@@ -92,7 +92,8 @@ describe('sessions', () => {
   test('a new session has one entry per slot with the planned number of sets', () => {
     const d = seed();
     const s = S.newSession(d, '2026-12-21', 'squat-focus');
-    assert.equal(s.id, '2026-12-21_squat-focus');
+    assert.match(s.id, /^[0-9a-f-]{36}$/);
+    assert.notEqual(s.id, S.newSession(seed(), s.date, 'squat-focus').id);
     assert.equal(s.programName, 'Squat focus');
     assert.deepEqual(
       s.entries.map((e) => [e.slot, e.exercise, e.sets.length]),
@@ -165,37 +166,42 @@ describe('several sessions on a day, and finishing', () => {
     more: { n?: number; date?: string; updated?: number; finished?: number } = {},
   ) => {
     const { n = 1, date = D, ...rest } = more;
-    const s = S.newSession(d, date, program, n);
+    const s = { ...S.newSession(d, date, program), started: n };
     s.entries[0]!.sets[0] = set(20, 8);
     d.sessions[s.id] = { ...s, ...rest };
+    return s.id;
   };
-  test('the first session keeps its plain id; later ones are numbered', () => {
+  test('sessions of a program on a day are numbered in the order they were begun', () => {
     const d = seed();
     assert.equal(S.latestNumber(d, D, 'squat-focus'), 0);
-    add(d, 'squat-focus');
-    add(d, 'squat-focus', { n: 2 });
-    assert.deepEqual(Object.keys(d.sessions), [`${D}_squat-focus`, `${D}_squat-focus_2`]);
+    const second = add(d, 'squat-focus', { n: 2 });
+    const first = add(d, 'squat-focus', { n: 1 });
+    assert.notEqual(first, second);
     assert.equal(S.latestNumber(d, D, 'squat-focus'), 2);
     assert.equal(S.latestNumber(d, D, 'hinge-focus'), 0);
-    assert.equal(S.openSession(d, D, 'squat-focus', 2).id, `${D}_squat-focus_2`);
+    assert.equal(S.openSession(d, D, 'squat-focus').id, first);
+    assert.equal(S.openSession(d, D, 'squat-focus', 2).id, second);
+    const third = S.openSession(d, D, 'squat-focus', 3);
+    assert.ok(![first, second].includes(third.id));
+    assert.deepEqual(
+      [d.sessions[first]!, d.sessions[second]!, third].map((s) => S.numberOf(d, s)),
+      [1, 2, 3],
+    );
   });
   test('last time in the second session is the first one', () => {
     const d = seed();
-    add(d, 'squat-focus');
-    const second = S.newSession(d, D, 'squat-focus', 2);
-    assert.equal(
-      S.lastFor(d, second.entries[0]!.exercise, second.id)?.session.id,
-      `${D}_squat-focus`,
-    );
+    const first = add(d, 'squat-focus');
+    const second = S.newSession(d, D, 'squat-focus');
+    assert.equal(S.lastFor(d, second.entries[0]!.exercise, second.id)?.session.id, first);
   });
   test('a workout is in progress until it is finished, or the day is over', () => {
     const d = seed();
-    add(d, 'squat-focus', { updated: 1 });
+    const id = add(d, 'squat-focus', { updated: 1 });
     assert.equal(S.inProgress(d, D)?.program, 'squat-focus');
     assert.equal(S.upNext(d, D), 'squat-focus'); // not done yet
     assert.equal(S.inProgress(d, '2026-12-24'), null);
     assert.equal(S.upNext(d, '2026-12-24'), 'hinge-focus'); // Finish forgotten: counts as done
-    d.sessions[`${D}_squat-focus`]!.finished = 2;
+    d.sessions[id]!.finished = 2;
     assert.equal(S.inProgress(d, D), null);
     assert.equal(S.upNext(d, D), 'hinge-focus');
   });

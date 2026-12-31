@@ -1,6 +1,6 @@
 // Component tests for the Exercises screen, in happy-dom (see test/solid-setup.ts).
 
-import { beforeEach, describe, expect, test } from 'bun:test';
+import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { clone } from '@trana/core/data';
 import { exampleData } from '@trana/core/testing';
 import { flush } from 'solid-js';
@@ -9,18 +9,17 @@ import { type Screen, screen } from '../../../../test/screen';
 import { create } from '../Exercises';
 
 let fake: FakeContext;
-let view: Screen | undefined;
+let view: Screen;
 const data = () => fake.ctx.data();
 
 beforeEach(() => {
-  view?.hide();
-  document.body.innerHTML = '';
   const initial = exampleData();
   fake = fakeContext(initial);
   view = screen(create(fake.ctx));
   view.show();
   flush();
 });
+afterEach(() => view.hide());
 
 const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
 const value = (sel: string) => $<HTMLInputElement>(sel).value;
@@ -92,11 +91,11 @@ describe('Exercises screen', () => {
   test('a verdict given elsewhere isn’t lost when an open draft is saved', () => {
     open('plank');
     type('#ex-notes', 'Squeeze glutes');
-    view!.hide(); // to Train…
+    view.hide(); // to Train…
     fake.ctx.update((d) => {
       d.exercises['bench-press']!.feels = 'hurts';
     });
-    view!.show(); // …and back
+    view.show(); // …and back
     click('#exsave');
     expect([data().exercises['plank']!.notes, data().exercises['bench-press']!.feels]).toEqual([
       'Squeeze glutes',

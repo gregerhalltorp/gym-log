@@ -1,13 +1,22 @@
 // The shared notice, in happy-dom (see test/solid-setup.ts).
 
-import { beforeAll, describe, expect, test } from 'bun:test';
+import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { render } from '@solidjs/web';
 import { flush } from 'solid-js';
 import { hideToast, Toast, toast } from '../toast';
 
-beforeAll(() => {
-  document.body.innerHTML = '<div id="toast-root"></div>';
-  render(() => <Toast />, document.getElementById('toast-root')!);
+let dispose: () => void;
+beforeEach(() => {
+  const root = document.body.appendChild(document.createElement('div'));
+  const stop = render(() => <Toast />, root);
+  dispose = () => {
+    stop();
+    root.remove();
+  };
+});
+afterEach(() => {
+  hideToast();
+  dispose();
 });
 
 const box = () => document.querySelector<HTMLElement>('#toast');

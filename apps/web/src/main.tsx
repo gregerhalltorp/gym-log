@@ -2,7 +2,7 @@
 
 import './styles/base.css';
 import './styles/components.css';
-import { account } from '@features/account';
+import { account, LOGIN_KEY } from '@features/account';
 import { $ } from '@shared/dom';
 import * as store from '@shared/store';
 import { startApp } from './start';
@@ -14,11 +14,8 @@ const { ctx } = startApp({ root: $('root') });
 
 // Another tab or window saved: take its data. Train keeps a session that's being typed here.
 window.addEventListener('storage', (ev) => {
-  if (ev.key !== store.KEY || !ev.newValue) return;
-  try {
-    const next = store.parse(ev.newValue);
-    if (next) ctx.replaceData(next, { external: true });
-  } catch {
-    /* not ours */
-  }
+  if (ev.key === LOGIN_KEY) return account.otherTab();
+  if (ev.key !== store.KEY) return;
+  const next = store.fromOtherTab();
+  if (next) ctx.replaceData(next, { external: true });
 });

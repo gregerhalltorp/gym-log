@@ -1,7 +1,12 @@
 // The store in the cloud. Three collections: results, counts and usage. The first two have a
 // time when they expire, and Firestore removes them then (infra/project.tf).
 
-import { type DocumentReference, FieldValue, type Firestore } from '@google-cloud/firestore';
+import {
+  type DocumentReference,
+  FieldPath,
+  FieldValue,
+  type Firestore,
+} from '@google-cloud/firestore';
 import type { Reply } from './api/schemas';
 import {
   DAY,
@@ -100,5 +105,17 @@ export class FirestoreStore implements Store {
         },
         { merge: true },
       );
+  }
+
+  async forget(user: string): Promise<void> {
+    // Results have the user first in their id; '`' is the character after '_'.
+    const id = FieldPath.documentId();
+    const results = this.db
+      .collection('results')
+      .where(id, '>=', `${user}_`)
+      .where(id, '<', `${user}\``);
+    const usage = this.db.collection('usage').where('user', '==', user);
+    const found = await Promise.all([results.get(), usage.get()]);
+    await Promise.all(found.flatMap((f) => f.docs).map((d) => d.ref.delete()));
   }
 }

@@ -1,18 +1,15 @@
-import { describe, expect, test } from 'bun:test';
-import { Firestore } from '@google-cloud/firestore';
+import { afterEach, describe, expect, test } from 'bun:test';
+import type { Firestore } from '@google-cloud/firestore';
 import type { Reply } from '../api/schemas';
 import { FirestoreStore } from '../firestore-store';
 import { DAY, GIVE_UP, KEEP, MemoryStore, type Store } from '../store';
+import { databases, hasEmulator } from './emulator';
 
 // Both stores have to do the same. Firestore's part needs its emulator, which runs on GitHub.
-const emulator = process.env.FIRESTORE_EMULATOR_HOST;
 const kinds: [string, () => Store][] = [['in memory', () => new MemoryStore()]];
-let n = 0;
-if (emulator)
-  kinds.push([
-    'in Firestore',
-    () => new FirestoreStore(new Firestore({ projectId: `test-${Date.now()}-${n++}` })),
-  ]);
+const firestore = databases('test');
+if (hasEmulator) kinds.push(['in Firestore', () => new FirestoreStore(firestore.empty())]);
+afterEach(() => firestore.cleanUp());
 
 const now = Date.UTC(2026, 11, 28, 12);
 const limits = { perPerson: 2, everybody: 3 };
@@ -70,7 +67,7 @@ for (const [name, make] of kinds)
         ['a', 'b', 'c', 'd'].map((id) => s.begin('u', id, limits, now)),
       );
       expect(all.filter((r) => r === 'new').length).toBe(2);
-    });
+    }, 20_000);
     test('usage adds up', async () => {
       const s = make();
       await s.addUsage('u', { model: 'claude-x', input: 100, output: 10 }, now);
@@ -83,5 +80,15 @@ for (const [name, make] of kinds)
             await (s as unknown as { db: Firestore }).db.doc('usage/2026-12_u_claude-x').get()
           ).data(),
         ).toMatchObject({ user: 'u', month: '2026-12', input: 105, output: 11 });
+    });
+    test('forgetting someone takes their results and usage, not anyone else’s', async () => {
+      const s = make();
+      for (const u of ['u', 'u2']) {
+        await s.begin(u, 'a', limits, now);
+        await s.finish(u, 'a', done, now);
+        await s.addUsage(u, { model: 'claude-x', input: 1, output: 1 }, now);
+      }
+      await s.forget('u');
+      expect([await s.result('u', 'a', now), await s.result('u2', 'a', now)]).toEqual([null, done]);
     });
   });

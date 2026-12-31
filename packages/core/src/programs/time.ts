@@ -1,11 +1,12 @@
 // How long a workout takes, roughly.
 
+import { frozen } from '../data';
 import type { Data, Exercise, Measure, Program } from '../types';
 import { readProgram } from './change-apply';
 import type { GeneratedSlot } from './request';
 
 /** Seconds per rep, second or metre. Jumps are quick. */
-const PACE: Record<Measure, number> = { reps: 4, time: 1, distance: 1.2 };
+const PACE: Record<Measure, number> = frozen({ reps: 4, time: 1, distance: 1.2 });
 const JUMP = 2;
 /** Getting to the equipment and setting it up, per exercise. */
 const SETUP = 120;

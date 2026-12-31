@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from 'bun:test';
 import type { Account } from '@features/account';
-import { applyChanges, type ChangeAnswer } from '@trana/core/programs';
+import { applyChanges, type ChangeAnswer, PRIVACY } from '@trana/core/programs';
 import { change, exampleData } from '@trana/core/testing';
 import type { Program } from '@trana/core/types';
 import { createSignal, flush } from 'solid-js';
@@ -12,10 +12,7 @@ import { createChange } from '../Change';
 import { createParts } from '../parts';
 
 let view: Screen;
-afterEach(() => {
-  view.hide();
-  document.body.innerHTML = '';
-});
+afterEach(() => view.hide());
 const $ = (sel: string) => document.querySelector<HTMLElement>(sel);
 const click = (sel: string) => {
   $(sel)!.click();
@@ -47,11 +44,10 @@ const legPress: ChangeAnswer = {
 };
 
 function setUp(answer: ChangeAnswer = legPress) {
-  window.scrollTo = () => {};
   const bodies: any[] = [];
   const fake = fakeContext(exampleData());
   fake.ctx.update((d) => {
-    d.settings.privacy = { version: 1, at: 1 };
+    d.settings.privacy = { version: PRIVACY, at: 1 };
     d.programs['strength-and-carries']!.archived = true;
     d.programs['hinge-focus']!.previous = {
       name: 'Old',

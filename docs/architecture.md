@@ -76,8 +76,14 @@ src/
       find.ts             rules: search, movement and equipment filters
       bank.ts             rules: the draft, new exercises and their ids, muscles, in use, alternatives shown
       alternatives.ts     rules: similarity and alternatives (also used by Train)
-    account/              Solid. Logging in with Google, shown on the App page (docs/google-cloud.md)
-      index.ts  AccountPanel.tsx  PrivacyNotice.tsx  account.css
+    saving/               Solid. Saves the log with the account (docs/account.md), shown on the App page
+      index.ts  AccountPanel.tsx  saving.css
+      saving.ts           sending and fetching, the first time, logging out; no screens, no browser
+      records.ts          rules: the data as records and back, and what's waiting
+      text.ts             rules: the words for what's saved and waiting
+      mount.ts            when to save, and the browser's part
+    account/              Solid. Logging in with Google (docs/google-cloud.md)
+      index.ts  PrivacyNotice.tsx  account.css
       account.ts          who's logged in, and proof of it for the server
       google.ts  firebase.ts   rules: Google's page and its answer; Firebase's two requests
       config.ts           which app we are; public
@@ -112,6 +118,8 @@ src/
 scripts/build-sw.ts       runs after the build
 test/
   solid-setup.ts          test preload: a DOM (happy-dom) and Solid's compiler for .tsx
+  left-behind.ts          test preload: fails a test that leaves something on the page or in the browser
+                          (the clock, timers and so on: packages/core/src/testing/left-behind.ts)
   app.test.tsx            the whole app with its routes: tabs, URLs, back, drafts kept
   fake-context.ts         a slice context for component tests (real store, fake save)
   screen.tsx              shows a slice's View in tests the way the router does

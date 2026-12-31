@@ -15,7 +15,6 @@ function pretend(stored: Record<string, string> = {}) {
     calls: [] as string[],
     offline: false,
     over: false,
-    invited: true,
     outdated: false,
     n: 0,
   };
@@ -61,7 +60,7 @@ function pretend(stored: Record<string, string> = {}) {
       expect((to as Request).headers.get('authorization')).toStartWith('Bearer pass');
       expect((to as Request).headers.get('trana-app')).toBe('web/dev api/1');
       if (box.outdated) return json({ error: 'update-needed' }, 410);
-      return box.invited ? json({ email: 'me@example.com' }) : json({ error: 'not-invited' }, 403);
+      return json({ email: 'me@example.com' });
     },
   };
   return {
@@ -119,9 +118,7 @@ describe('logging in', () => {
     expect(box.hash).toBe('#/app');
     expect(Object.keys(box.stored)).toEqual(['trana.login']);
     expect(await account.token()).toBe('pass1');
-    await Bun.sleep(1);
-    flush();
-    expect(account.invited()).toBe('yes');
+    expect((await account.api.GET('/v1/me')).data?.email).toBe('me@example.com');
   });
   test('an answer we didn’t ask for, or to another question, is refused', async () => {
     for (const prepare of [
@@ -180,10 +177,8 @@ describe('staying logged in', () => {
     const { open, box } = await loggedIn();
     const a = await open();
     box.offline = true;
-    expect(a.token()).rejects.toThrow('offline');
-    await a.checkInvited();
-    flush();
-    expect([a.email(), a.invited()]).toEqual(['me@example.com', 'unknown']);
+    await expect(a.token()).rejects.toThrow('offline');
+    expect(a.email()).toBe('me@example.com');
     box.offline = false;
     box.over = true;
     expect(await a.token()).toBeNull();
@@ -200,29 +195,29 @@ describe('staying logged in', () => {
     a.whenOutdated(() => {
       told++;
     });
-    await a.checkInvited();
+    await a.api.GET('/v1/me');
     expect(told).toBe(0);
     box.outdated = true;
-    await a.checkInvited();
-    flush();
-    expect([told, a.email(), a.invited()]).toEqual([1, 'me@example.com', 'unknown']);
+    await a.api.GET('/v1/me');
+    expect([told, a.email()]).toEqual([1, 'me@example.com']);
   });
-  test('logging out forgets it; the server says who’s invited', async () => {
-    const { account: a, box } = await loggedIn();
-    await a.checkInvited();
-    flush();
-    expect(a.invited()).toBe('yes');
-    box.invited = false;
-    await a.checkInvited();
-    flush();
-    expect(a.invited()).toBe('no');
+  test('logging out forgets it, here and in other tabs, and tells who’s listening', async () => {
+    const { account: a, box, open } = await loggedIn();
+    const other = await open();
+    const told: string[] = [];
+    a.whenChanged(() => told.push('a'));
+    other.whenChanged(() => told.push('other'));
+    a.otherTab(); // nothing has changed
+    expect(told).toEqual([]);
     a.logOut();
+    other.otherTab();
     flush();
-    expect([a.email(), a.invited(), await a.token(), Object.keys(box.stored)]).toEqual([
+    expect([a.email(), other.email(), await other.token(), Object.keys(box.stored)]).toEqual([
       null,
-      'unknown',
+      null,
       null,
       [],
     ]);
+    expect(told).toEqual(['a', 'other']);
   });
 });

@@ -50,6 +50,7 @@ describe('exercise bank editor', () => {
     d.sessions['2026-12-01_x'] = {
       id: '2026-12-01_x',
       date: '2026-12-01',
+      started: 0,
       program: 'x',
       programName: '',
       entries: [

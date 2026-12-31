@@ -3,7 +3,7 @@
 // exercises later: raise CATALOGUE_VERSION and give the new lines that number as "since".
 
 import raw from './catalogue.json';
-import { clone, emptyData } from './data';
+import { clone, emptyData, frozen } from './data';
 import type {
   Data,
   Equipment,
@@ -36,7 +36,7 @@ interface Line {
   /** The catalogue version it came with; none for the exercises from before there was a catalogue. */
   since?: number;
 }
-const LINES = raw as unknown as Line[]; // checked by catalogue.test.ts
+const LINES = frozen(raw as unknown as Line[]); // checked by catalogue.test.ts
 
 const toExercise = (l: Line): Exercise => ({
   id: l.id,

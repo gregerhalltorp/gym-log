@@ -34,8 +34,14 @@ export interface AppContext {
   data(): Data;
   /** Change the data and save it to the device; false if it couldn't be saved. */
   update(change: (d: Data) => void): boolean;
-  /** Replace all data (after an import, or when another tab saved) and let the slices start over. */
-  replaceData(next: Data, opts?: { external?: boolean }): boolean;
+  /**
+   * Replace all data and let the slices start over. `external`: it came from another tab or
+   * another phone, so what's being typed is kept. `save`: false if it's saved already, which
+   * is the default for `external`.
+   */
+  replaceData(next: Data, opts?: { external?: boolean; save?: boolean }): boolean;
+  /** Call `tell` after every change of the data. */
+  whenChanged(tell: () => void): void;
   /** Go to a view. `replace` swaps the current history entry instead of adding one. */
   navigate(view: View, params?: ViewParams, opts?: { replace?: boolean }): void;
   /** Show a notice at the top of the screen (text or JSX); `ms` hides it after that long. */

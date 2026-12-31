@@ -7,9 +7,8 @@ import {
   entryHasData,
   programList,
   sessionHasData,
-  sessionId,
-  sessionNumber,
   sessionsNewestFirst,
+  sessionsOn,
 } from '@trana/core/data';
 import type { Data, Entry, Session, Slot } from '@trana/core/types';
 
@@ -116,21 +115,27 @@ export function latestNumber(
   date: string,
   programId: string,
 ): number {
-  return Math.max(
-    0,
-    ...Object.values(data.sessions)
-      .filter((s) => s.date === date && s.program === programId)
-      .map((s) => sessionNumber(s.id)),
-  );
+  return sessionsOn(data, date, programId).length;
 }
 
-/** A new, empty session for a program on a date; `n` is its number that day. */
-export function newSession(data: Data, date: string, programId: string, n = 1): Session {
+/** The number of a session that day, whether it's saved or about to be. */
+export function numberOf(
+  data: Pick<Data, 'sessions'>,
+  s: Pick<Session, 'id' | 'date' | 'program'>,
+): number {
+  const saved = sessionsOn(data, s.date, s.program);
+  const i = saved.findIndex((x) => x.id === s.id);
+  return i < 0 ? saved.length + 1 : i + 1;
+}
+
+/** A new, empty session for a program on a date. */
+export function newSession(data: Data, date: string, programId: string): Session {
   const p = data.programs[programId];
-  const id = sessionId(date, programId, n);
+  const id = crypto.randomUUID();
   return {
     id,
     date,
+    started: Date.now(),
     program: programId,
     programName: p ? p.name : programId,
     entries: p ? p.slots.map((sl) => newEntry(data, programId, sl, id)) : [],
@@ -142,15 +147,14 @@ export function newSession(data: Data, date: string, programId: string, n = 1): 
  * that are new in the program), or a new one. Always a copy.
  */
 export function openSession(data: Data, date: string, programId: string, n = 1): Session {
-  const id = sessionId(date, programId, n);
-  const saved = data.sessions[id];
-  if (!saved) return newSession(data, date, programId, n);
+  const saved = sessionsOn(data, date, programId)[n - 1];
+  if (!saved) return newSession(data, date, programId);
   const s = clone(saved);
   const p = data.programs[programId];
   if (p)
     for (const sl of p.slots)
       if (!s.entries.some((e) => e.slot === sl.id))
-        s.entries.push(newEntry(data, programId, sl, id));
+        s.entries.push(newEntry(data, programId, sl, s.id));
   return s;
 }
 

@@ -39,6 +39,7 @@ describe('backups', () => {
     a.sessions.x = {
       id: 'x',
       date: '2026-01-01',
+      started: 0,
       program: 'squat-focus',
       programName: 'Squat focus',
       entries: [],
@@ -46,6 +47,7 @@ describe('backups', () => {
     b.sessions.y = {
       id: 'y',
       date: '2026-01-02',
+      started: 0,
       program: 'squat-focus',
       programName: 'Squat focus',
       entries: [],

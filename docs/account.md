@@ -1,6 +1,6 @@
 # Stage 2: your data with your account
 
-Status: **agreed 29 Dec.** Step 1 is done. The decisions are at the end.
+Status: **agreed 29 Dec.** Steps 1 to 3 are done. The decisions are at the end.
 
 What you get: your log and programs are stored with your account and are the same on every phone. If the phone is lost, nothing is. For what comes after, it's what the Kotlin and Swift apps will stand on.
 
@@ -51,25 +51,45 @@ It's little data: a session is about 1 kB, so four workouts a week for ten years
 - The version is still the latest: saved.
 - Someone else, probably you on another phone, got there first: the server says no and sends the newer one. The app shows it and says so. Nothing is overwritten without you knowing.
 
-**Sessions** are sent the same way, but from a queue, since they may be hours old.
+**Sessions** are sent the same way, but they may be hours old when they are.
 - The app saves on the phone first, always, then sends after each pause in the typing and when the workout is finished. If there's no connection it tries again when there is one, and when the app is opened.
 - Sending the same thing twice changes nothing, so it's always safe to try again.
 - **The same workout changed in two places** (logged on one phone and corrected on another): the one edited last wins, and the server keeps the other for 30 days. That should be very rare, so no screen for it: I'd dig it out.
 
 **Getting changes:** the app asks "what's new since version 512?" when it's opened and when it comes back to the front. No connection that's always open; it would cost more, and you have one phone in your hand at a time.
 
+### How it's built
+
+`GET /v1/records?since=512` gives what's new, and `POST /v1/records` saves up to 100 changes at once. The rules are in `apps/server/src/records/rules.ts`, and the two stores (memory and Firestore) only carry them out.
+
+- All changes that are sent together are saved together, but each gets its own result: one that's refused doesn't stop the others.
+- **What gets refused comes with what's there instead** (`newer`), so the app can show it without asking again.
+- **A limit's id is what it's about,** such as `joint:knee`. Settings are one record.
+- **An exercise from the catalogue that's been deleted** is a deleted record with its id.
+- **If the database has been restored,** a phone can be ahead of it. The server then says `fresh`, and the phone starts from the beginning.
+- **Nothing is saved without a yes to the notice** (`PRIVACY_KEEPING`).
+
+In the web app it's the slice `features/saving/`. `saving.ts` does the work and knows nothing about screens or the browser, `records.ts` turns the data into records and back, and `mount.ts` says when: 2.5 seconds after a change, when the app is opened or comes back to the front, and when the connection returns.
+
+- **There's no queue.** The app remembers what the server has (a version and a fingerprint of each record), and what's waiting is whatever differs from that. Nothing can be forgotten if the app is closed, and a change that's undone before it was sent is never sent.
+- **Lost data must not look like deleted data.** The browser can throw away the log. The same random mark is therefore kept both in the log and next to what's remembered, and if they don't match, the app fetches instead of sends.
+- **If a reply gets lost** and the same thing is changed again before the next try, what's "newer" on the server is what the app sent itself. It sees that, and sends again from there.
+- **If the server doesn't take something,** the app halves the batch until it has found it. The rest is saved, and the App page says that one thing is only on this phone.
+- **Logging a workout on two phones at the same time** is the weak spot: a session is one record, so the phone that wrote last has the whole of it.
+- `test/saving.test.ts` runs the app's saving against the real server code: two phones, lost connections and replies, a lost log, a deleted account.
+
 ## The first time
 
 This is the step where something could really be lost, so it goes slowly:
 
-1. The app saves a backup file's worth of data on the phone, as it was.
-2. **The account is empty:** "Save your 9 sessions, 3 programs and 4 changed exercises with your account?" Yes sends everything.
-3. **The account has data already:** the two are put together, by the same rules as Import today, and the numbers are shown first.
-4. The app reads everything back and compares it before it says "Saved with your account".
+1. The app saves a copy of the data on the phone, as it was.
+2. **The account is empty:** the notice, and "Save your 9 sessions, 3 programs and 4 changed exercises with your account?" Yes sends everything. On a new phone, with nothing on it, the log is just fetched.
+3. **The account has data already:** the two are put together, and the numbers are shown first. All workouts are kept. If both have the same program, exercise or limit, the account's is used.
+4. The app reads everything back and checks that it's there. Only then is the copy thrown away.
 
 The export and import of files stay.
 
-**Logging out** removes your data from the phone, after making sure that everything is sent. Otherwise the next person to log in on it would get your log.
+**Logging out** removes your data from the phone, after making sure that everything is sent. Otherwise the next person to log in on it would get your log. If something can't be sent, it asks first. If someone else has logged in anyway, nothing is sent or fetched until one of the logs is taken off the phone.
 
 ## Which logic moves
 
@@ -125,8 +145,8 @@ The server knows your exercises, limits and programs, so the app only sends the 
 This is a bigger step than asking for programs. Limits, "Hurts" and notes can say something about your health, and now they're stored for good.
 
 - **A new version of the notice,** which has to be accepted before anything is stored: what, where (Google in Stockholm), that Claude gets the part it needs, and how to get rid of it.
-- **Download everything,** as today's backup file, but from the server.
-- **Delete the account:** removes every record, and the login. Copies in the database's own backups are gone after at most a week.
+- **Download everything:** Export, which fetches the latest first.
+- **Delete the account:** removes every record, and the login. The log on the phone you do it on stays, and other phones are logged out. Copies in the database's own backups are gone after at most a week.
 - **Every request only reaches your own records.** The server takes who you are from the login and never from the request, and there are tests that try to get at someone else's.
 - Still true: a proper legal check of the text before anyone else uses it.
 
@@ -153,9 +173,9 @@ The server only knows a `Store`, so changing later means writing a new one and m
 Each is released by itself, and the app works after each one.
 
 1. ~~**The API's description,** for the addresses there are.~~ (29 Dec) Nothing shows in the app.
-2. **Records on the server:** saving, reading, versions, deleting; what the records may look like; tests, also for getting at someone else's. Nothing shows in the app. *Terraform: point-in-time recovery.*
-3. **The web app saves with the account:** random ids for workouts, the first time, the queue, "3 changes waiting" and "Saved with your account" on the App page, logging out. All logic still in the app. **From here on your log is safe.**
-   **The new notice, download everything, delete the account.** Released at the same time, since nothing may be stored before it.
+2. ~~**Records on the server:**~~ (30 Dec) saving, reading, versions, deleting; what the records may look like; tests, also for getting at someone else's. Nothing shows in the app. *Terraform: point-in-time recovery.*
+3. ~~**The web app saves with the account:**~~ (30 Dec) random ids for workouts, the first time, "3 changes waiting" and "Saved with your account" on the App page, logging out. All logic still in the app. **From here on your log is safe.**
+   **The new notice, download everything, delete the account.** Released at the same time, since nothing may be stored before it. *Terraform: permission to delete a login.*
 4. **Asking for programs reads from the account.**
 5. **Logic moves,** one area at a time: history and progress, then muscles and the finish summary, then the prepared workouts, and last programs, exercises and limits. The app gets smaller each time.
 
@@ -163,7 +183,7 @@ Steps 1–4 make your log safe. Step 5 is for the native apps, and so that new f
 
 ## What it means for the web app
 
-It's written so that everything can be done offline, and it can go on like that through step 4: the queue takes any record, not only sessions. In step 5 it changes to the same way as the native apps, and editing programs then needs a connection.
+It's written so that everything can be done offline, and it can go on like that through step 4: any record is sent when there's a connection, not only sessions. In step 5 it changes to the same way as the native apps, and editing programs then needs a connection.
 
 ## Decided (Greger, 29 Dec)
 

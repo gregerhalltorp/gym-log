@@ -18,12 +18,15 @@ resource "google_project_service" "on" {
   disable_on_destroy = false
 }
 
-# Counts, saved answers and usage.
+# What people have saved with their accounts, and counts, answers and usage. If something goes
+# wrong it can be read as it was at any minute of the last seven days.
 resource "google_firestore_database" "main" {
   name                    = "(default)"
   location_id             = var.region
   type                    = "FIRESTORE_NATIVE"
   delete_protection_state = "DELETE_PROTECTION_ENABLED"
+
+  point_in_time_recovery_enablement = "POINT_IN_TIME_RECOVERY_ENABLED"
 
   depends_on = [google_project_service.on]
 }
@@ -59,9 +62,10 @@ resource "google_firebaserules_release" "firestore" {
   ruleset_name = google_firebaserules_ruleset.closed.name
 }
 
-# Answers and daily counts say themselves when they've expired. Firestore removes them within a day or so.
+# Answers, daily counts, replaced workouts and the marks of deleted accounts say themselves
+# when they've expired. Firestore removes them within a day or so.
 resource "google_firestore_field" "expires" {
-  for_each = toset(["counts", "results"])
+  for_each = toset(["counts", "people", "replaced", "results"])
 
   database   = google_firestore_database.main.name
   collection = each.value

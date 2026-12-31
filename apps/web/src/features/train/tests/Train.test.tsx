@@ -3,7 +3,7 @@
 
 import { afterEach, beforeEach, describe, expect, setSystemTime, test } from 'bun:test';
 import type { Slice } from '@shared/context';
-import { sessionId } from '@trana/core/data';
+import { sessionsOn } from '@trana/core/data';
 import { today } from '@trana/core/format';
 import { exampleData } from '@trana/core/testing';
 import type { Data } from '@trana/core/types';
@@ -20,8 +20,7 @@ const [params, setParams] = createSignal<TrainProps['params']>({});
 const data = () => fake.ctx.data();
 
 async function setUp(prepare: (d: Data) => void = () => {}, canSave = true): Promise<void> {
-  view?.hide();
-  document.body.innerHTML = '';
+  view?.hide(); // some tests set up twice
   setParams({});
   const initial = exampleData();
   prepare(initial);
@@ -31,6 +30,7 @@ async function setUp(prepare: (d: Data) => void = () => {}, canSave = true): Pro
   view.show();
   await settle(); // Train opens what the URL asks for as its own task
 }
+afterEach(() => view?.hide());
 
 const $ = <T extends Element = HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
 const all = (sel: string) => [...document.querySelectorAll<HTMLElement>(sel)];
@@ -83,7 +83,7 @@ describe('Train screen', () => {
     type('#r-0-0', '8');
     train.leave!();
     flush();
-    const s = data().sessions[sessionId(today(), 'squat-focus')]!;
+    const s = sessionsOn(data(), today(), 'squat-focus')[0]!;
     expect(s.entries[0]!.sets[0]).toEqual({ w: 17.5, r: 8 });
     expect(fake.saves()).toBe(1);
     expect($('#saved').textContent).toBe('Saved');
@@ -133,6 +133,7 @@ describe('Train screen with history', () => {
       d.sessions['2026-12-01_squat-focus'] = {
         id: '2026-12-01_squat-focus',
         date: '2026-12-01',
+        started: 0,
         program: 'squat-focus',
         programName: 'Squat focus',
         updated: 1,
@@ -199,7 +200,9 @@ describe('Train left open overnight', () => {
     await returnAt(23, 9);
     expect(shownDate()).toBe('2026-12-23');
     expect(pressed()).toEqual(['Hinge focus']);
-    expect(Object.keys(data().sessions)).toEqual(['2026-12-22_squat-focus']);
+    expect(Object.values(data().sessions).map((s) => [s.date, s.program])).toEqual([
+      ['2026-12-22', 'squat-focus'],
+    ]);
   });
 
   test('also when Train is opened from another tab', async () => {
@@ -239,8 +242,8 @@ describe('Train left open overnight', () => {
 
 describe('finishing, and a second session', () => {
   beforeEach(() => setUp());
-  const first = () => data().sessions[sessionId(today(), 'squat-focus')];
-  const second = () => data().sessions[sessionId(today(), 'squat-focus', 2)];
+  const first = () => sessionsOn(data(), today(), 'squat-focus')[0];
+  const second = () => sessionsOn(data(), today(), 'squat-focus')[1];
 
   test('Finish needs something logged, then shows a summary and moves "Up next" on', () => {
     expect($<HTMLButtonElement>('#finish').disabled).toBe(true);
@@ -439,6 +442,7 @@ describe('progress', () => {
         d.sessions[id] = {
           id,
           date,
+          started: 0,
           program: 'squat-focus',
           programName: 'Squat focus',
           entries: [

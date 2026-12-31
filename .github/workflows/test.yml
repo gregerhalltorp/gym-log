@@ -55,7 +55,7 @@ jobs:
           docker run -d --name firestore -p 8080:8080 gcr.io/google.com/cloudsdktool/google-cloud-cli:emulators \
             gcloud emulators firestore start --host-port=0.0.0.0:8080
           timeout 90 bash -c 'until curl -sf localhost:8080 > /dev/null; do sleep 1; done'
-      - run: bun test apps/server/src/tests/store.test.ts
+      - run: bun test apps/server/src/tests/store.test.ts apps/server/src/records
         env:
           FIRESTORE_EMULATOR_HOST: localhost:8080
       - run: docker build -f apps/server/Dockerfile -t server .

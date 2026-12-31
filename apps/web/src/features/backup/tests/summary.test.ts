@@ -7,6 +7,7 @@ import { deviceLine, importSummary } from '../summary';
 const session = (date: string): Session => ({
   id: `${date}_x`,
   date,
+  started: 0,
   program: 'x',
   programName: '',
   entries: [],

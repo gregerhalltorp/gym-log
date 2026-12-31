@@ -1,6 +1,6 @@
 // Component tests for the Limits screen, in happy-dom (see test/solid-setup.ts).
 
-import { beforeEach, describe, expect, test } from 'bun:test';
+import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { clone } from '@trana/core/data';
 import { exampleData } from '@trana/core/testing';
 import type { Data } from '@trana/core/types';
@@ -13,14 +13,14 @@ let fake: FakeContext;
 let view: Screen | undefined;
 const data = () => clone(fake.ctx.data()) as Data;
 function setUp(prepare: (d: Data) => void = () => {}): void {
-  view?.hide();
-  document.body.innerHTML = '';
+  view?.hide(); // some tests set up twice
   const initial = exampleData();
   prepare(initial);
   fake = fakeContext(initial);
   view = screen(create(fake.ctx));
   view.show();
 }
+afterEach(() => view?.hide());
 const $ = (sel: string) => document.querySelector<HTMLElement>(sel);
 function click(sel: string): void {
   $(sel)!.click();

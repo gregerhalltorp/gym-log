@@ -1,7 +1,7 @@
 // App page: export and import backups, the account (its own slice) and the version line. File format rules live in backup-file.ts, the wording in summary.ts.
 
 import './backup.css';
-import { AccountPanel } from '@features/account';
+import { AccountPanel, saveNow, status as saving } from '@features/saving';
 import type { AppContext, Slice } from '@shared/context';
 import { appVersion } from '@shared/dom';
 import { today } from '@trana/core/format';
@@ -17,6 +17,7 @@ export function create(ctx: AppContext): Slice {
 
   async function exportBackup(): Promise<void> {
     ctx.flush();
+    if (saving().is === 'on') await saveNow(); // with what other phones have added
     const name = `gym-log-backup-${today()}.json`;
     const blob = new Blob([JSON.stringify(backupOf(ctx.data()), null, 1)], {
       type: 'application/json',
@@ -82,8 +83,9 @@ export function create(ctx: AppContext): Slice {
         <div class="panel" id="backup">
           <h2>Backup</h2>
           <p>
-            Your log is saved on this device only. Export a backup now and then, and use Import to
-            move your log to another phone or restore it.
+            {saving().is === 'on'
+              ? 'Your log is saved with your account. A backup is a file of your own with everything in it.'
+              : 'Your log is saved on this device only. Export a backup now and then, and use Import to move your log to another phone or restore it.'}
           </p>
           <p class="mute" id="bwhen">
             {deviceLine(ctx.data())}
@@ -131,15 +133,7 @@ export function create(ctx: AppContext): Slice {
             {status()}
           </span>
         </div>
-        <AccountPanel
-          flush={() => ctx.flush()}
-          accepted={ctx.data().settings.privacy?.at}
-          onTakeBack={() =>
-            ctx.update((d) => {
-              delete d.settings.privacy;
-            })
-          }
-        />
+        <AccountPanel flush={() => ctx.flush()} />
         <p class="ver" id="ver">
           Gym log · Version {appVersion()}
         </p>

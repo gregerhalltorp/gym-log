@@ -14,6 +14,7 @@ import type { LastTime } from '../session';
 const session: Session = {
   id: '2026-12-22_hinge-focus',
   date: '2026-12-22',
+  started: 0,
   program: 'hinge-focus',
   programName: 'Hinge focus',
   entries: [
