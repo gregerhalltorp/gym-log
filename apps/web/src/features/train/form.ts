@@ -20,14 +20,47 @@ export interface SessionForm extends Omit<Session, 'entries'> {
 const setToText = (s: LoggedSet): SetText => ({ w: fmtNum(s.w), r: fmtNum(s.r) });
 const textToSet = (t: SetText): LoggedSet => ({ w: parseNum(t.w), r: parseNum(t.r) });
 
-/** A session ready for editing. */
-export function toForm(s: Session): SessionForm {
-  return { ...s, entries: s.entries.map((e) => ({ ...e, sets: e.sets.map(setToText) })) };
-}
+/** An entry, and a session, ready for editing. */
+export const toEntryForm = (e: Entry): EntryForm => ({ ...e, sets: e.sets.map(setToText) });
+export const toForm = (s: Session): SessionForm => ({ ...s, entries: s.entries.map(toEntryForm) });
 
 /** The session to save, with numbers parsed from the text fields. */
 export function fromForm(f: SessionForm): Session {
   return { ...f, entries: f.entries.map((e) => ({ ...e, sets: e.sets.map(textToSet) })) };
+}
+
+/** The same number, however it's written: "17," stays as it was typed when 17 has been saved. */
+const sameText = (typed: string, saved: string): boolean => parseNum(typed) === parseNum(saved);
+
+/**
+ * Make the form on screen the same as `next`, changing only what differs, so the fields stay
+ * where they are: a new field in place of the one just tapped makes a phone lose its place.
+ * False, and nothing changed, if it's another workout. Changes `f` in place.
+ */
+export function follow(f: SessionForm, next: SessionForm): boolean {
+  if (f.program !== next.program || f.date !== next.date) return false;
+  const { entries, ...rest } = next;
+  if (!next.finished) delete f.finished;
+  Object.assign(f, rest);
+  const left = [...f.entries];
+  f.entries = entries.map((n) => {
+    const i = left.findIndex((e) => e.slot === n.slot && (n.slot || e.exercise === n.exercise));
+    const [e] = i < 0 ? [] : left.splice(i, 1);
+    if (!e) return n;
+    const { sets, ...other } = n;
+    Object.assign(e, other);
+    e.sets.length = Math.min(e.sets.length, sets.length);
+    sets.forEach((s, j) => {
+      const there = e.sets[j];
+      if (!there) e.sets.push(s);
+      else {
+        if (!sameText(there.w, s.w)) there.w = s.w;
+        if (!sameText(there.r, s.r)) there.r = s.r;
+      }
+    });
+    return e;
+  });
+  return true;
 }
 
 /** Add a set below the last one, carrying over its weight. Changes `e` in place. */

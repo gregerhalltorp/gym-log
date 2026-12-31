@@ -1,4 +1,4 @@
-// History screen: past sessions, newest first, filtered by program. Edit opens the session
+// History screen: past sessions, newest first, filtered by program. Open shows the session
 // in Train; Delete asks once more. What each card shows is worked out in list.ts.
 
 import './history.css';
@@ -56,7 +56,7 @@ export function create(ctx: AppContext): Slice {
               })
             }
           >
-            Edit
+            Open
           </button>
           <Show
             when={armed() === props.card.id}

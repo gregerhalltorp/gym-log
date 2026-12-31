@@ -69,6 +69,10 @@ export function create(ctx: AppContext): Slice {
   };
 
   function save(ids: string[]): void {
+    for (const id of ids)
+      changeProgram(id, (p) => {
+        if (!p.name.trim()) p.name = E.NO_NAME;
+      });
     flush(); // apply pending edits before reading the draft
     const ready = ids
       .map(draftOf)
@@ -94,7 +98,7 @@ export function create(ctx: AppContext): Slice {
   function putAway(id: string, how: 'archive' | 'restore' | 'delete'): void {
     const was = savedOf(id);
     const draft = draftOf(id);
-    const name = draft?.name ?? '';
+    const name = draft ? E.nameOf(draft) : '';
     if (was) {
       if (
         !ctx.update((d) => {
@@ -172,7 +176,7 @@ export function create(ctx: AppContext): Slice {
         if (!left.length) return;
         ctx.toast(
           <>
-            <span>Unsaved changes in {left.map((p) => `“${p.name}”`).join(', ')}.</span>
+            <span>Unsaved changes in {left.map((p) => `“${E.nameOf(p)}”`).join(', ')}.</span>
             <button
               class="x word"
               onClick={() => {
@@ -251,7 +255,7 @@ export function create(ctx: AppContext): Slice {
                     setStatus('');
                   }}
                 >
-                  {p.name}
+                  {E.nameOf(p)}
                   {p.archived ? ' (archived)' : ''}
                 </button>
               )}
@@ -296,6 +300,7 @@ export function create(ctx: AppContext): Slice {
                   Program name
                   <input
                     id="prname"
+                    placeholder={E.NO_NAME}
                     value={p().name}
                     onInput={(e) => {
                       const v = e.currentTarget.value;

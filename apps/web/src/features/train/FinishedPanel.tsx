@@ -14,6 +14,8 @@ export interface FinishedPanelProps {
   /** Label for starting another session, e.g. "Start a new session". */
   againLabel: string;
   onAgain: () => void;
+  /** "Not finished", or for an older one "Edit" and "Done". */
+  undoLabel: string;
   onUndo: () => void;
 }
 
@@ -35,7 +37,7 @@ export function FinishedPanel(props: FinishedPanelProps) {
           {props.againLabel}
         </button>
         <button class="btn" id="unfinish" onClick={() => props.onUndo()}>
-          Not finished
+          {props.undoLabel}
         </button>
       </div>
     </div>

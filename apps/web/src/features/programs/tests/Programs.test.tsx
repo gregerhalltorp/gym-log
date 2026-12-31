@@ -119,9 +119,20 @@ describe('Programs screen', () => {
   test('a new program is picked and can be named', () => {
     click('#prpick [data-a="newprog"]');
     expect(pressed()).toEqual(['new-program']);
+    // The suggested name is only a hint, so typing doesn't add to it.
+    const { value, placeholder } = $<HTMLInputElement>('#prname');
+    expect([value, placeholder]).toEqual(['', 'New program']);
+    expect($('[data-p="new-program"]').textContent).toContain('New program');
     type('#prname', 'Arms');
     click('#prsave');
     expect(data().programs['new-program']!.name).toBe('Arms');
+  });
+
+  test('a new program saved without a name is called “New program”', () => {
+    click('#prpick [data-a="newprog"]');
+    click('#prsave');
+    expect(data().programs['new-program']!.name).toBe('New program');
+    expect($<HTMLButtonElement>('#prsave').disabled).toBe(true);
   });
 
   test('Save and Discard can only be used when there’s something to save', () => {

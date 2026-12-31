@@ -16,6 +16,8 @@ export interface PickerOption {
 
 export interface EntryCardProps {
   index: number;
+  /** The workout is finished: only for looking at. */
+  locked: boolean;
   entry: EntryForm;
   slot: Slot | undefined;
   exercise: Exercise | undefined;
@@ -76,9 +78,11 @@ export function EntryCard(props: EntryCardProps) {
           <div class="tgt">{target()}</div>
           <div class="acts">
             <span class="mute">Skipped</span>
-            <button class="btn" data-a="unskip" onClick={() => props.onSkip(false)}>
-              Undo
-            </button>
+            <Show when={!props.locked}>
+              <button class="btn" data-a="unskip" onClick={() => props.onSkip(false)}>
+                Undo
+              </button>
+            </Show>
           </div>
         </div>
       }
@@ -101,7 +105,11 @@ export function EntryCard(props: EntryCardProps) {
         <Show when={props.options.length > 1}>
           <label class="pick">
             <span>Exercise</span>
-            <select id={`x-${props.index}`} onChange={(e) => pick(e.currentTarget)}>
+            <select
+              id={`x-${props.index}`}
+              disabled={props.locked}
+              onChange={(e) => pick(e.currentTarget)}
+            >
               <For each={shownOptions()}>
                 {(o) => (
                   <option value={o.id} selected={o.id === props.entry.exercise}>
@@ -148,6 +156,7 @@ export function EntryCard(props: EntryCardProps) {
               <SetRow
                 entryIndex={props.index}
                 index={i()}
+                locked={props.locked}
                 set={set}
                 exercise={props.exercise}
                 last={props.last?.entry.sets[i()]}
@@ -157,36 +166,41 @@ export function EntryCard(props: EntryCardProps) {
             )}
           </For>
         </div>
-        <input
-          class="note"
-          id={`n-${props.index}`}
-          aria-label={`Note for ${name()}`}
-          placeholder="Note"
-          value={props.entry.note}
-          onInput={(e) => props.onNote(e.currentTarget.value)}
-        />
+        <Show when={!props.locked || props.entry.note}>
+          <input
+            class="note"
+            disabled={props.locked}
+            id={`n-${props.index}`}
+            aria-label={`Note for ${name()}`}
+            placeholder="Note"
+            value={props.entry.note}
+            onInput={(e) => props.onNote(e.currentTarget.value)}
+          />
+        </Show>
         <div class="acts">
-          <Show when={props.last && props.exercise?.weighted !== false}>
-            <button class="btn" data-a="copy" onClick={() => props.onUseLast()}>
-              Use last weights
+          <Show when={!props.locked}>
+            <Show when={props.last && props.exercise?.weighted !== false}>
+              <button class="btn" data-a="copy" onClick={() => props.onUseLast()}>
+                Use last weights
+              </button>
+            </Show>
+            <button class="btn" data-a="add" onClick={() => props.onAddSet()}>
+              + Set
+            </button>
+            <Show when={props.entry.sets.length > 1}>
+              <button class="btn" data-a="del" onClick={() => props.onRemoveSet()}>
+                − Set
+              </button>
+            </Show>
+            <Show when={rest()}>
+              <button class="btn pri" data-a="rest" onClick={() => props.onRest(rest())}>
+                Rest {mmss(rest())}
+              </button>
+            </Show>
+            <button class="btn" data-a="skip" onClick={() => props.onSkip(true)}>
+              Skip
             </button>
           </Show>
-          <button class="btn" data-a="add" onClick={() => props.onAddSet()}>
-            + Set
-          </button>
-          <Show when={props.entry.sets.length > 1}>
-            <button class="btn" data-a="del" onClick={() => props.onRemoveSet()}>
-              − Set
-            </button>
-          </Show>
-          <Show when={rest()}>
-            <button class="btn pri" data-a="rest" onClick={() => props.onRest(rest())}>
-              Rest {mmss(rest())}
-            </button>
-          </Show>
-          <button class="btn" data-a="skip" onClick={() => props.onSkip(true)}>
-            Skip
-          </button>
           <Show when={props.exercise && props.exercise.feels !== 'hurts'}>
             <button class="btn" data-a="hurt" onClick={() => props.onHurt(true)}>
               This hurt

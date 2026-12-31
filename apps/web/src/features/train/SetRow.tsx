@@ -9,6 +9,7 @@ import type { SetText } from './form';
 export interface SetRowProps {
   entryIndex: number;
   index: number;
+  locked: boolean;
   set: SetText;
   exercise: Exercise | undefined;
   last: LoggedSet | undefined;
@@ -28,6 +29,7 @@ export function SetRow(props: SetRowProps) {
         <label class="f">
           <input
             inputmode="decimal"
+            disabled={props.locked}
             id={`w-${props.entryIndex}-${props.index}`}
             aria-label={`Set ${props.index + 1} weight`}
             placeholder={fmtNum(props.last?.w)}
@@ -47,6 +49,7 @@ export function SetRow(props: SetRowProps) {
       <label class="f">
         <input
           inputmode="decimal"
+          disabled={props.locked}
           id={`r-${props.entryIndex}-${props.index}`}
           aria-label={`Set ${props.index + 1} ${unit()}`}
           placeholder={fmtNum(props.last?.r)}

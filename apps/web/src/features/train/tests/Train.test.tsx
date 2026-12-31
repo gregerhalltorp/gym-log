@@ -3,16 +3,33 @@
 
 import { afterEach, beforeEach, describe, expect, setSystemTime, test } from 'bun:test';
 import type { Slice } from '@shared/context';
-import { sessionsOn } from '@trana/core/data';
+import { clone, sessionsOn } from '@trana/core/data';
 import { today } from '@trana/core/format';
 import { exampleData } from '@trana/core/testing';
-import type { Data } from '@trana/core/types';
-import { createSignal, flush } from 'solid-js';
+import type { Data, Session } from '@trana/core/types';
+import { createSignal, flush, snapshot } from 'solid-js';
 import { type FakeContext, fakeContext } from '../../../../test/fake-context';
 import { type Screen, screen } from '../../../../test/screen';
 import { create, type TrainProps } from '../Train';
 
 let fake: FakeContext;
+const old: Session = {
+  id: 'b52166c5-baab-4d29-a7d9-2563f359ddc8',
+  date: '2026-12-01',
+  started: 0,
+  program: 'squat-focus',
+  programName: 'Squat focus',
+  entries: [
+    {
+      slot: 's1',
+      exercise: 'hack-squat',
+      name: 'Hack squat',
+      sets: [{ w: 30, r: 8 }],
+      note: '',
+      skipped: false,
+    },
+  ],
+};
 let view: Screen | undefined;
 let train: Slice<TrainProps>;
 /** The route params Train is shown with (#/train/:program/:date). */
@@ -55,6 +72,146 @@ function click(sel: string): void {
   flush();
 }
 
+describe('when something arrives from another phone', () => {
+  const field = () => $<HTMLInputElement>('#w-0-1');
+  /** What saving does with news from the account (features/saving). */
+  function arrives(change: (d: Data) => void): void {
+    const next = clone(snapshot(data()) as Data);
+    change(next);
+    fake.ctx.replaceData(next, { external: true });
+    train.reset!({ external: true });
+    flush();
+  }
+  beforeEach(() => setUp());
+
+  test('a field that’s just been tapped stays, with the focus, and what’s typed is saved', async () => {
+    const before = field();
+    before.focus();
+    arrives((d) => {
+      d.programs['hinge-focus']!.name = 'Hinges';
+    });
+    expect(field()).toBe(before);
+    expect(document.activeElement).toBe(before);
+    expect(pressed()).toEqual(['Squat focus']);
+    expect(all('.prog b').map((b) => b.textContent)).toContain('Hinges');
+    type('#w-0-1', '45');
+    view!.hide();
+    expect(sessionsOn(data(), today(), 'squat-focus')[0]!.entries[0]!.sets[1]!.w).toBe(45);
+  });
+
+  test('the same workout, changed there, is updated in place', async () => {
+    type('#w-0-1', '45');
+    view!.hide(); // saves it
+    const saved = clone(snapshot(data()) as Data);
+    await setUp((d) => Object.assign(d, saved)); // the app is opened again
+    const before = field();
+    expect(before.value).toBe('45');
+    arrives((d) => {
+      const s = Object.values(d.sessions)[0]!;
+      s.entries[0]!.sets = [
+        { w: 50, r: 8 },
+        { w: 55, r: 6 },
+      ];
+      s.finished = 1;
+    });
+    expect(field()).toBe(before);
+    expect(before.value).toBe('55');
+    expect(all('#w-0-2')).toEqual([]);
+    expect(all('#finished')).toHaveLength(1);
+  });
+});
+
+describe('a workout that has been deleted', () => {
+  const field = () => $<HTMLInputElement>('#w-0-0');
+  const deleteAll = () =>
+    fake.ctx.update((d) => {
+      d.sessions = {};
+    });
+  beforeEach(async () => {
+    await setUp();
+    type('#w-0-0', '40');
+    train.leave!(); // saves it
+  });
+
+  test('isn’t on screen when you come back from History, and typing doesn’t bring it back', async () => {
+    view!.hide();
+    deleteAll();
+    view!.show();
+    await settle();
+    expect(field().value).toBe('');
+    type('#w-0-1', '50');
+    train.leave!();
+    const saved = Object.values(data().sessions);
+    expect(saved.map((s) => s.entries[0]!.sets.slice(0, 2).map((x) => x.w))).toEqual([[null, 50]]);
+  });
+
+  test('nor when the address names it', async () => {
+    view!.hide();
+    deleteAll();
+    setParams({ program: 'squat-focus', date: today() });
+    view!.show();
+    await settle();
+    expect(field().value).toBe('');
+  });
+
+  test('deleted on another phone: gone here too, unless something is being typed', () => {
+    deleteAll();
+    type('#w-0-1', '50');
+    train.reset!({ external: true });
+    flush();
+    expect([field().value, $<HTMLInputElement>('#w-0-1').value]).toEqual(['40', '50']);
+    train.leave!();
+    deleteAll();
+    train.reset!({ external: true });
+    flush();
+    expect(field().value).toBe('');
+  });
+});
+
+describe('changes made elsewhere in the app', () => {
+  beforeEach(() => setUp());
+  const addSlot = () =>
+    fake.ctx.update((d) => {
+      d.programs['squat-focus']!.slots.push({
+        id: 'new',
+        exercise: 'deadlift',
+        sets: 2,
+        reps: '5',
+        rest: '',
+        hint: '',
+      });
+    });
+  async function visitProgram(): Promise<void> {
+    view!.hide();
+    addSlot();
+    view!.show();
+    await settle();
+  }
+
+  test('an exercise added to the program shows up in a workout that’s going on', async () => {
+    type('#w-0-0', '40');
+    const cards = all('.card').length;
+    await visitProgram();
+    expect(all('.card')).toHaveLength(cards + 1);
+    expect($<HTMLInputElement>('#w-0-0').value).toBe('40');
+  });
+
+  test('also when there’s nothing worth saving yet, and that isn’t lost', async () => {
+    click('.card[data-e="0"] [data-a="add"]');
+    const [cards, sets] = [all('.card').length, all('.card[data-e="0"] .set').length];
+    await visitProgram();
+    expect(all('.card')).toHaveLength(cards + 1);
+    expect(all('.card[data-e="0"] .set')).toHaveLength(sets);
+  });
+
+  test('what couldn’t be saved stays on screen', async () => {
+    await setUp(undefined, false);
+    type('#w-0-0', '40');
+    await visitProgram();
+    expect($<HTMLInputElement>('#w-0-0').value).toBe('40');
+  });
+});
+
 describe('Train screen', () => {
   beforeEach(() => setUp());
 
@@ -68,6 +225,16 @@ describe('Train screen', () => {
     expect($('.prog .nx').textContent).toBe('Up next');
     expect(all('.card h3').map((h) => h.textContent)).toContain('Hack squat');
     expect($<HTMLInputElement>('#date').value).toBe(today());
+  });
+
+  test('saving doesn’t rebuild the program buttons', async () => {
+    const before = all('.prog');
+    type('#w-0-0', '40');
+    train.leave!();
+    flush();
+    expect($('.prog .nx').textContent).toBe('In progress');
+    expect(all('.prog')).toEqual(before);
+    expect(all('.prog')[0]).toBe(before[0]!);
   });
 
   test('switching program shows its exercises', () => {
@@ -179,6 +346,42 @@ describe('Train screen with history', () => {
   });
 });
 
+describe('how long it has been going', () => {
+  const at = (hour: number, minute: number) =>
+    setSystemTime(new Date(2026, 11, 22, hour, minute, 1));
+  /** The clock on screen follows when you come back to the app. */
+  function lookAt(hour: number, minute: number): string | undefined {
+    at(hour, minute);
+    document.dispatchEvent(new Event('visibilitychange'));
+    flush();
+    return document.querySelector('#elapsed')?.textContent;
+  }
+  beforeEach(async () => {
+    at(17, 0);
+    await setUp();
+  });
+  afterEach(() => {
+    setSystemTime();
+  });
+
+  test('starts when the first thing is logged, stops at Finish, and goes on after "Not finished"', () => {
+    expect(lookAt(17, 30)).toBeUndefined(); // only looking
+    type('#w-0-0', '40');
+    type('#r-0-0', '10');
+    train.leave!();
+    flush();
+    expect(lookAt(18, 12)).toBe('42 min');
+    click('#finish');
+    expect($('#fsummary').textContent).toEndWith(' · 42 min');
+    expect(lookAt(18, 30)).toBeUndefined();
+    expect($('#fsummary').textContent).toEndWith(' · 42 min');
+    click('#unfinish');
+    expect(lookAt(18, 35)).toBe('1 h 5 min');
+    click('#finish');
+    expect($('#fsummary').textContent).toEndWith(' · 1 h 5 min');
+  });
+});
+
 describe('Train left open overnight', () => {
   const shownDate = () => $<HTMLInputElement>('#date').value;
   /** Come back to the app (the phone was locked, or another app was open) at this time. */
@@ -264,6 +467,67 @@ describe('finishing, and a second session', () => {
     const step = (m: string) => $(`#finished [data-muscle="${m}"]`).getAttribute('class');
     expect(step('quads')).toContain('m1'); // one set of hack squats
     expect(step('chest')).toContain('m0'); // no bench press
+  });
+
+  test('a finished workout is locked until "Not finished"', () => {
+    type('#w-0-0', '40');
+    click('#finish');
+    const fields = () => all('.card input, .card select') as HTMLInputElement[];
+    expect(fields().length).toBeGreaterThan(10);
+    expect(fields().every((f) => f.disabled)).toBe(true);
+    expect(all('.card [data-a="add"], .card [data-a="skip"], .card [data-a="rest"]')).toEqual([]);
+    type('#w-0-0', '99'); // not even if something gets through
+    train.leave!();
+    expect(first()!.entries[0]!.sets[0]!.w).toBe(40);
+    click('#unfinish');
+    expect(fields().some((f) => f.disabled)).toBe(false);
+    type('#w-0-0', '45');
+    train.leave!();
+    expect(first()!.entries[0]!.sets[0]!.w).toBe(45);
+  });
+
+  test('an older one is opened for changes with "Edit", and stays finished', async () => {
+    await setUp((d) => {
+      d.sessions = { [old.id]: { ...old, finished: 1 } };
+    });
+    setParams({ program: old.program, date: old.date });
+    await settle();
+    const field = () => $<HTMLInputElement>('#w-0-0');
+    expect([field().disabled, $('#unfinish').textContent]).toEqual([true, 'Edit']);
+    click('#unfinish');
+    expect([field().disabled, $('#unfinish').textContent]).toEqual([false, 'Done']);
+    type('#w-0-0', '45');
+    click('#unfinish');
+    expect(field().disabled).toBe(true);
+    expect(data().sessions[old.id]).toMatchObject({ finished: 1 });
+    expect(data().sessions[old.id]!.entries[0]!.sets[0]!.w).toBe(45);
+  });
+
+  test('an exercise added to the program afterwards shows up, and can be logged after "Not finished"', async () => {
+    type('#w-0-0', '40');
+    click('#finish');
+    const cards = all('.card').length;
+    view!.hide();
+    fake.ctx.update((d) => {
+      d.programs['squat-focus']!.slots.push({
+        id: 'new',
+        exercise: 'deadlift',
+        sets: 2,
+        reps: '5',
+        rest: '',
+        hint: '',
+      });
+    });
+    view!.show();
+    await settle();
+    expect(all('.card')).toHaveLength(cards + 1);
+    const field = () => $<HTMLInputElement>(`#w-${cards}-0`);
+    expect([field().value, field().disabled]).toEqual(['', true]);
+    click('#unfinish');
+    type(`#w-${cards}-0`, '80');
+    train.leave!();
+    expect(first()!.entries.at(-1)).toMatchObject({ slot: 'new', exercise: 'deadlift' });
+    expect(sessionsOn(data(), today(), 'squat-focus')).toHaveLength(1);
   });
 
   test('"Not finished" takes it back', () => {

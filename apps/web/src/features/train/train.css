@@ -47,6 +47,11 @@
   min-height: 44px;
   font-size: 16px;
 }
+#elapsed {
+  color: var(--mute);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
 /* A short note under the header, in view however far you've scrolled; it never blocks a tap. */
 #saved {
   position: fixed;
@@ -197,4 +202,22 @@
 }
 #start {
   margin-top: 16px;
+}
+
+/* A finished workout is locked: what was logged reads as text, not as fields to fill in. */
+.card input:disabled,
+.card select:disabled {
+  background: none;
+  border-color: transparent;
+  color: var(--ink);
+  -webkit-text-fill-color: var(--ink); /* iPhones fade it otherwise */
+  opacity: 1;
+}
+/* Last time's numbers would look like they were logged. */
+.card input:disabled::placeholder {
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+.card select:disabled {
+  appearance: none;
 }
