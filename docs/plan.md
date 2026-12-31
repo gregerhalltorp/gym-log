@@ -32,6 +32,12 @@ The app is for Greger only for now. Keep choices easy to scale if it finds a mar
 
 - **The weight hint should be the highest from last time.** Today each set hints at the same set's weight last time (`SetRow.tsx`), so after a lighter first set the hint is too low. To settle: the same for "Use last weights", and whether the hint for reps then comes from the set with that weight.
 
+- **A report after a workout, by Claude.** (Greger) Encouragement, tips, and which exercises are ready for more weight. Will matter even more for running.
+  - **Ready for more weight can be a rule on the server,** such as every set at the top of the rep range. Then it's the same every time, works without Claude, and can show in the next workout. Claude gets the result, and puts it in words together with the rest.
+  - **Needs a new privacy notice:** today's says that Claude never gets workouts or notes on them. Limits and "This hurt" matter for the tips too.
+  - It comes when the workout has been sent, so not at once without a connection. It should be kept with the workout, to read again in History.
+  - To decide: after every workout or when asked for, since each one costs a little; and how much of the history it gets.
+
 ### Before anyone else uses the app
 
 - **A test copy of the server and the database.** (30 Dec, Greger and Claude) A new server version can then be tried without being near anyone's log. Until then Greger tries things with a test account, which keeps the data apart but uses the same server and database.
