@@ -69,11 +69,15 @@ export function programTabs(form: ProgramsForm): ProgramForm[] {
   return programList({ programs: form }, { includeArchived: true });
 }
 
-/** Add an empty program after the others; returns its id. */
+/** What a program is called until it gets a name. */
+export const NO_NAME = 'New program';
+export const nameOf = (p: Pick<Program, 'name'>): string => p.name.trim() || NO_NAME;
+
+/** Add an empty program without a name after the others; returns its id. */
 export function addProgram(form: ProgramsForm): string {
-  const id = uniqueId('New program', form);
+  const id = uniqueId(NO_NAME, form);
   const order = Math.max(-1, ...Object.values(form).map((p) => p.order ?? 0)) + 1;
-  form[id] = { id, name: 'New program', order, slots: [], archived: false };
+  form[id] = { id, name: '', order, slots: [], archived: false };
   return id;
 }
 
