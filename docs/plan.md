@@ -28,6 +28,10 @@ The app is for Greger only for now. Keep choices easy to scale if it finds a mar
    - Running, with its own sessions and programs
    - Data from Garmin and similar
 
+### From the gym (31 Dec)
+
+- **The weight hint should be the highest from last time.** Today each set hints at the same set's weight last time (`SetRow.tsx`), so after a lighter first set the hint is too low. To settle: the same for "Use last weights", and whether the hint for reps then comes from the set with that weight.
+
 ### Before anyone else uses the app
 
 - **A test copy of the server and the database.** (30 Dec, Greger and Claude) A new server version can then be tried without being near anyone's log. Until then Greger tries things with a test account, which keeps the data apart but uses the same server and database.
