@@ -17,23 +17,29 @@ export interface ProgramTilesProps {
   onSelect: (programId: string) => void;
 }
 
+const when = (t: Tile) =>
+  t.inProgress
+    ? 'In progress'
+    : t.upNext
+      ? 'Up next'
+      : t.lastDate
+        ? `Last ${dateLabel(t.lastDate)}`
+        : 'Not done yet';
+
 export function ProgramTiles(props: ProgramTilesProps) {
   return (
     <div class="progs" id="progs">
-      <For each={props.tiles}>
+      {/* By id: the list is new after every save, but the buttons shouldn't be. */}
+      <For each={props.tiles} keyed={(t) => t.id}>
         {(t) => (
           <button
             class="prog"
-            data-p={t.id}
-            aria-pressed={t.id === props.selected ? 'true' : 'false'}
-            onClick={() => props.onSelect(t.id)}
+            data-p={t().id}
+            aria-pressed={t().id === props.selected ? 'true' : 'false'}
+            onClick={() => props.onSelect(t().id)}
           >
-            <b>{t.name}</b>
-            {t.inProgress || t.upNext ? (
-              <span class="nx">{t.inProgress ? 'In progress' : 'Up next'}</span>
-            ) : (
-              <span>{t.lastDate ? `Last ${dateLabel(t.lastDate)}` : 'Not done yet'}</span>
-            )}
+            <b>{t().name}</b>
+            <span class={{ nx: t().inProgress || t().upNext }}>{when(t())}</span>
           </button>
         )}
       </For>

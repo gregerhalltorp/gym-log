@@ -37,6 +37,7 @@ import {
   addSet,
   carryWeight,
   type EntryForm,
+  follow,
   fromForm,
   removeSet,
   type SessionForm,
@@ -100,7 +101,8 @@ export function create(ctx: AppContext): Slice<TrainProps> {
       : null;
     setProgramId(pid);
     setDate(sessionDate);
-    setForm(() => (session ? toForm(session) : blank()));
+    const next = session ? toForm(session) : blank();
+    setForm((f) => (follow(f, next) ? undefined : next));
     touched = false;
   }
 

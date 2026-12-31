@@ -3,11 +3,11 @@
 
 import { afterEach, beforeEach, describe, expect, setSystemTime, test } from 'bun:test';
 import type { Slice } from '@shared/context';
-import { sessionsOn } from '@trana/core/data';
+import { clone, sessionsOn } from '@trana/core/data';
 import { today } from '@trana/core/format';
 import { exampleData } from '@trana/core/testing';
 import type { Data } from '@trana/core/types';
-import { createSignal, flush } from 'solid-js';
+import { createSignal, flush, snapshot } from 'solid-js';
 import { type FakeContext, fakeContext } from '../../../../test/fake-context';
 import { type Screen, screen } from '../../../../test/screen';
 import { create, type TrainProps } from '../Train';
@@ -55,6 +55,55 @@ function click(sel: string): void {
   flush();
 }
 
+describe('when something arrives from another phone', () => {
+  const field = () => $<HTMLInputElement>('#w-0-1');
+  /** What saving does with news from the account (features/saving). */
+  function arrives(change: (d: Data) => void): void {
+    const next = clone(snapshot(data()) as Data);
+    change(next);
+    fake.ctx.replaceData(next, { external: true });
+    train.reset!({ external: true });
+    flush();
+  }
+  beforeEach(() => setUp());
+
+  test('a field that’s just been tapped stays, with the focus, and what’s typed is saved', async () => {
+    const before = field();
+    before.focus();
+    arrives((d) => {
+      d.programs['hinge-focus']!.name = 'Hinges';
+    });
+    expect(field()).toBe(before);
+    expect(document.activeElement).toBe(before);
+    expect(pressed()).toEqual(['Squat focus']);
+    expect(all('.prog b').map((b) => b.textContent)).toContain('Hinges');
+    type('#w-0-1', '45');
+    view!.hide();
+    expect(sessionsOn(data(), today(), 'squat-focus')[0]!.entries[0]!.sets[1]!.w).toBe(45);
+  });
+
+  test('the same workout, changed there, is updated in place', async () => {
+    type('#w-0-1', '45');
+    view!.hide(); // saves it
+    const saved = clone(snapshot(data()) as Data);
+    await setUp((d) => Object.assign(d, saved)); // the app is opened again
+    const before = field();
+    expect(before.value).toBe('45');
+    arrives((d) => {
+      const s = Object.values(d.sessions)[0]!;
+      s.entries[0]!.sets = [
+        { w: 50, r: 8 },
+        { w: 55, r: 6 },
+      ];
+      s.finished = 1;
+    });
+    expect(field()).toBe(before);
+    expect(before.value).toBe('55');
+    expect(all('#w-0-2')).toEqual([]);
+    expect(all('#finished')).toHaveLength(1);
+  });
+});
+
 describe('Train screen', () => {
   beforeEach(() => setUp());
 
@@ -68,6 +117,16 @@ describe('Train screen', () => {
     expect($('.prog .nx').textContent).toBe('Up next');
     expect(all('.card h3').map((h) => h.textContent)).toContain('Hack squat');
     expect($<HTMLInputElement>('#date').value).toBe(today());
+  });
+
+  test('saving doesn’t rebuild the program buttons', async () => {
+    const before = all('.prog');
+    type('#w-0-0', '40');
+    train.leave!();
+    flush();
+    expect($('.prog .nx').textContent).toBe('In progress');
+    expect(all('.prog')).toEqual(before);
+    expect(all('.prog')[0]).toBe(before[0]!);
   });
 
   test('switching program shows its exercises', () => {
