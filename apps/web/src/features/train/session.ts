@@ -150,12 +150,18 @@ export function openSession(data: Data, date: string, programId: string, n = 1):
   const saved = sessionsOn(data, date, programId)[n - 1];
   if (!saved) return newSession(data, date, programId);
   const s = clone(saved);
-  const p = data.programs[programId];
-  if (p)
-    for (const sl of p.slots)
-      if (!s.entries.some((e) => e.slot === sl.id))
-        s.entries.push(newEntry(data, programId, sl, s.id));
+  s.entries.push(...newEntries(data, s));
   return s;
+}
+
+/** Empty entries for what has been added to the program since. */
+export function newEntries(
+  data: Data,
+  s: { id: string; program: string; entries: Pick<Entry, 'slot'>[] },
+): Entry[] {
+  return (data.programs[s.program]?.slots ?? [])
+    .filter((sl) => !s.entries.some((e) => e.slot === sl.id))
+    .map((sl) => newEntry(data, s.program, sl, s.id));
 }
 
 /** Switch an entry to another exercise, keeping the sets typed so far. Changes `entry` in place. */

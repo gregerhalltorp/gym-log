@@ -63,10 +63,8 @@ The app is for Greger only for now. Keep choices easy to scale if it finds a mar
   - It has to be quick, one hand between two sets: a few choices to tap, and words if they're needed.
   - Some of it may not need an LLM: the app already finds alternatives for one exercise.
   - If the same thing is asked for several times, suggest making it lasting: a limit, or a change to the program.
-- **Session time.** (27 Dec) Start a session, and see how long it has been going. When it's finished, the length could be kept with the session and shown in History.
-  - Sessions store when they were finished, but not when they started, so a start time has to be added. Older sessions simply won't have one.
-  - To decide: a Start button, or start by itself at the first set; and what happens when a session is left open.
-  - Real lengths would also show whether the estimated time in program generation is right.
+- **Session time.** (27 Dec) The first part is done (31 Dec): it starts by itself when something is logged, shows on Train, stops at Finish and goes on after "Not finished". Breaks count. More than 12 hours isn't shown: it was left open.
+  - Left: showing it in History, and comparing it with the estimated time in program generation.
 - **Timer for timed exercises,** such as a plank. (27 Dec) About 5 seconds to get into position, then the time for the set. It has to work by ear, because it's often hard to see a watch or the phone: a sound for each second of the intro, one at the start and one at the end.
   - Builds on the rest timer (`features/timer`), which already beeps. For one-sided exercises: a pause to change sides, then the other side.
   - To decide: whether the time is filled in as done afterwards, and whether the length of the intro can be changed.

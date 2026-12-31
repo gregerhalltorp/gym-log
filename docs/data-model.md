@@ -124,8 +124,9 @@ Exercises with no alternatives get some as the bank grows. Hanging knee raises (
 
 ```jsonc
 {
-  "id": "2026-12-17_squat-focus",
+  "id": "0b5f7d1e-…",            // random
   "date": "2026-12-17",
+  "started": 1797600000000,     // when the first thing was logged
   "program": "squat-focus",
   "programName": "Squat focus",  // name on the day, kept for history
   "entries": [
@@ -143,8 +144,10 @@ Exercises with no alternatives get some as the bank grows. Hanging knee raises (
 }
 ```
 
-- **Id:** `date_program` for the first session of a program that day, then `date_program_2`, `_3` and so on. Neither dates nor program ids contain `_`.
-- A **finished** session can still be edited; it stays finished.
+- **Id:** random, so workouts logged on two phones are never mixed up (since 2.11). `started` gives the order of several on one day.
+- **`started`** is when the first thing was logged, and gives how long the workout took, breaks included. Sessions from before 2.11 have a made-up one, a whole minute, and show no length.
+- A **finished** session is locked (31 Dec). "Not finished" opens it again, and the time goes on from the start. An older one is opened with "Edit" and stays finished.
+- **What Train shows is what's saved,** plus empty entries for exercises that are new in the program. It keeps something of its own only while that isn't saved.
 - Entries are a **list** in the order they were done, so a session can contain an exercise twice or an extra exercise later.
 - `skipped: true` replaces today's habit of writing "Skipped" as a note.
 

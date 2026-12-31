@@ -32,7 +32,7 @@ import {
 } from 'solid-js';
 import { EntryCard, type PickerOption } from './EntryCard';
 import { FinishedPanel } from './FinishedPanel';
-import { sessionSummary, summaryLine } from './finish';
+import { minutes, minutesText, sessionSummary, summaryLine } from './finish';
 import {
   addSet,
   carryWeight,
@@ -41,6 +41,7 @@ import {
   fromForm,
   removeSet,
   type SessionForm,
+  toEntryForm,
   toForm,
   useLastWeights,
 } from './form';
@@ -50,6 +51,7 @@ import {
   isNewDay,
   lastFor,
   latestNumber,
+  newEntries,
   numberOf,
   openSession,
   pickExercise,
@@ -78,14 +80,24 @@ export function create(ctx: AppContext): Slice<TrainProps> {
   const [saved, setSaved] = createSignal(false);
   let savedTimer: ReturnType<typeof setTimeout> | undefined;
   const [form, setForm] = createStore<SessionForm>(blank());
-  let touched = false;
+  /** A finished workout is locked; this opens an older one for changes. */
+  const [editing, setEditing] = createSignal(false);
+  const locked = () => !!form.finished && !editing();
+  /** The time, for how long the workout has been going. */
+  const [now, setNow] = createSignal(Date.now());
   /** What "today" was when the date on screen was chosen; see isNewDay. */
   let followed = today();
   let lastEdit = 0;
   let saveTimer: ReturnType<typeof setTimeout> | undefined;
+  /**
+   * Something on screen isn't saved: it was typed just now, saving failed, or there's nothing
+   * worth saving yet. Only then does the screen have something of its own to keep. Otherwise
+   * it shows what's saved; see `refresh`.
+   */
+  let unsaved = false;
   /** What's on screen has been saved. If it's no longer there, it was deleted. */
   let stored = false;
-  const deleted = () => stored && saveTimer === undefined && !ctx.data().sessions[form.id];
+  const deleted = () => stored && !unsaved && !ctx.data().sessions[form.id];
 
   /**
    * Open a program's session on a date: number `n`, or the latest that day. Without a program,
@@ -106,8 +118,22 @@ export function create(ctx: AppContext): Slice<TrainProps> {
     setDate(sessionDate);
     const next = session ? toForm(session) : blank();
     setForm((f) => (follow(f, next) ? undefined : next));
-    touched = false;
+    unsaved = false;
     stored = !!session && !!d.sessions[session.id];
+    setNow(Date.now());
+  }
+
+  /** The data may have changed: another tab, another phone, or a program that was edited. */
+  function refresh(): void {
+    if (!unsaved) {
+      open(programId(), date(), deleted() ? undefined : shownNumber());
+      return;
+    }
+    const added = newEntries(snapshot(ctx.data()) as Data, snapshot(form) as SessionForm);
+    if (added.length)
+      setForm((f) => {
+        f.entries.push(...added.map(toEntryForm));
+      });
   }
 
   /** The number of the session on screen, to open the same one again. */
@@ -123,20 +149,20 @@ export function create(ctx: AppContext): Slice<TrainProps> {
     sessionDate: string | undefined,
     n: string | undefined,
   ): void {
+    setEditing(false);
     if (program) {
       const day = sessionDate || today();
       const number = Math.max(1, Math.floor(Number(n)) || 1);
       followed = today();
-      if (form.program !== program || form.date !== day || shownNumber() !== number || deleted()) {
+      if (form.program !== program || form.date !== day || shownNumber() !== number) {
         saveNow();
         open(program, day, number);
-      }
+      } else refresh();
     } else if (newDay()) {
       saveNow();
       followed = today();
       open(null, today());
-    } else if (deleted()) open(programId(), date());
-    else if (!touched) open(programId(), date(), shownNumber());
+    } else refresh();
   }
 
   /* ---------- Saving ---------- */
@@ -150,6 +176,8 @@ export function create(ctx: AppContext): Slice<TrainProps> {
     const s = fromForm(snapshot(form) as SessionForm);
     if (!s.id) return;
     if (!sessionHasData(s) && !ctx.data().sessions[s.id]) return;
+    // The first thing logged is when it started, not when the screen was opened.
+    if (!stored) s.started = Date.now();
     const ok = ctx.update((d) => {
       d.sessions[s.id] = clone({ ...s, updated: Date.now() });
     });
@@ -157,13 +185,19 @@ export function create(ctx: AppContext): Slice<TrainProps> {
       ctx.toast('Couldn’t save on this device.');
       return;
     }
+    if (!stored)
+      setForm((f) => {
+        f.started = s.started;
+      });
+    unsaved = false;
     stored = true;
+    setNow(Date.now());
     setSaved(true);
     clearTimeout(savedTimer);
     savedTimer = setTimeout(() => setSaved(false), 1500);
   }
   function changed(): void {
-    touched = true;
+    unsaved = true;
     lastEdit = Date.now();
     clearTimeout(saveTimer);
     saveTimer = setTimeout(saveNow, 300);
@@ -171,7 +205,7 @@ export function create(ctx: AppContext): Slice<TrainProps> {
   /** Change one entry in the form and schedule a save. */
   function edit(entry: EntryForm, change: (e: EntryForm) => void): void {
     const i = form.entries.indexOf(entry);
-    if (i < 0) return;
+    if (i < 0 || locked()) return;
     setForm((f) => {
       const e = f.entries[i];
       if (e) change(e);
@@ -180,6 +214,7 @@ export function create(ctx: AppContext): Slice<TrainProps> {
   }
   /** Mark the session finished and show the summary; "Up next" moves on. */
   function finish(): void {
+    saveNow(); // so it has a start, also if everything was typed just now
     setForm((f) => {
       f.finished = Date.now();
     });
@@ -189,6 +224,11 @@ export function create(ctx: AppContext): Slice<TrainProps> {
     window.scrollTo(0, 0);
   }
   function unfinish(): void {
+    if (date() !== today()) {
+      saveNow();
+      setEditing((e) => !e); // an older one stays finished
+      return;
+    }
     setForm((f) => {
       delete f.finished;
     });
@@ -226,6 +266,7 @@ export function create(ctx: AppContext): Slice<TrainProps> {
     function choose(program: string | null, sessionDate: string, n?: number): void {
       saveNow();
       followed = today();
+      setEditing(false);
       open(program, sessionDate, n);
       if (props.params?.program) ctx.navigate('train', undefined, { replace: true });
     }
@@ -238,6 +279,12 @@ export function create(ctx: AppContext): Slice<TrainProps> {
       window.scrollTo(0, 0);
     }
     const hasData = createMemo(() => sessionHasData(fromForm(form)));
+    /** "42 min", while it's going on. */
+    const elapsed = () => {
+      if (form.finished || !data().sessions[form.id]) return '';
+      const n = minutes(form, now());
+      return n === null ? '' : minutesText(n);
+    };
     const nextName = () => {
       const d = data();
       const id = upNext(d, today());
@@ -251,11 +298,16 @@ export function create(ctx: AppContext): Slice<TrainProps> {
       // Back in the app on a new day: show today, with the program up next.
       const check = () => {
         if (document.visibilityState === 'hidden') away();
-        else if (newDay()) choose(null, today());
+        else {
+          setNow(Date.now());
+          if (newDay()) choose(null, today());
+        }
       };
+      const clock = setInterval(() => setNow(Date.now()), 10_000);
       addEventListener('pagehide', away);
       document.addEventListener('visibilitychange', check);
       return () => {
+        clearInterval(clock);
         removeEventListener('pagehide', away);
         document.removeEventListener('visibilitychange', check);
       };
@@ -323,6 +375,7 @@ export function create(ctx: AppContext): Slice<TrainProps> {
               value={date()}
               onChange={(e) => choose(programId(), e.currentTarget.value || today())}
             />
+            <Show when={elapsed()}>{(t) => <span id="elapsed">{t()}</span>}</Show>
           </div>
         </Show>
         {/* Always there, so screen readers announce it; visible while it has text. */}
@@ -361,13 +414,14 @@ export function create(ctx: AppContext): Slice<TrainProps> {
           </Show>
           <Show when={form.finished}>
             <FinishedPanel
-              summary={summaryLine(sessionSummary(data(), fromForm(form)))}
+              summary={summaryLine(sessionSummary(data(), fromForm(form)), minutes(form, now()))}
               loads={muscleLoads(data(), doneWork(fromForm(form).entries))}
               next={nextName()}
               againLabel={
                 date() === today() ? 'Start a new session' : `Add another on ${dateLabel(date())}`
               }
               onAgain={again}
+              undoLabel={date() === today() ? 'Not finished' : editing() ? 'Done' : 'Edit'}
               onUndo={unfinish}
             />
           </Show>
@@ -381,6 +435,7 @@ export function create(ctx: AppContext): Slice<TrainProps> {
               {(e) => (
                 <EntryCard
                   index={form.entries.indexOf(e)}
+                  locked={locked()}
                   entry={e}
                   slot={slotOf(e)}
                   exercise={data().exercises[e.exercise]}
@@ -437,10 +492,7 @@ export function create(ctx: AppContext): Slice<TrainProps> {
       if (saveTimer) saveNow();
     },
     reset({ external = false } = {}) {
-      if (external && deleted()) open(programId(), date());
-      else if (external && touched)
-        return; // keep what's being typed here
-      else if (external) open(programId(), date(), shownNumber());
+      if (external) refresh();
       else open(null, date());
     },
   };

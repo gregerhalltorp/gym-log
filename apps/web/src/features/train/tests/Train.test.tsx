@@ -6,13 +6,30 @@ import type { Slice } from '@shared/context';
 import { clone, sessionsOn } from '@trana/core/data';
 import { today } from '@trana/core/format';
 import { exampleData } from '@trana/core/testing';
-import type { Data } from '@trana/core/types';
+import type { Data, Session } from '@trana/core/types';
 import { createSignal, flush, snapshot } from 'solid-js';
 import { type FakeContext, fakeContext } from '../../../../test/fake-context';
 import { type Screen, screen } from '../../../../test/screen';
 import { create, type TrainProps } from '../Train';
 
 let fake: FakeContext;
+const old: Session = {
+  id: 'b52166c5-baab-4d29-a7d9-2563f359ddc8',
+  date: '2026-12-01',
+  started: 0,
+  program: 'squat-focus',
+  programName: 'Squat focus',
+  entries: [
+    {
+      slot: 's1',
+      exercise: 'hack-squat',
+      name: 'Hack squat',
+      sets: [{ w: 30, r: 8 }],
+      note: '',
+      skipped: false,
+    },
+  ],
+};
 let view: Screen | undefined;
 let train: Slice<TrainProps>;
 /** The route params Train is shown with (#/train/:program/:date). */
@@ -151,6 +168,50 @@ describe('a workout that has been deleted', () => {
   });
 });
 
+describe('changes made elsewhere in the app', () => {
+  beforeEach(() => setUp());
+  const addSlot = () =>
+    fake.ctx.update((d) => {
+      d.programs['squat-focus']!.slots.push({
+        id: 'new',
+        exercise: 'deadlift',
+        sets: 2,
+        reps: '5',
+        rest: '',
+        hint: '',
+      });
+    });
+  async function visitProgram(): Promise<void> {
+    view!.hide();
+    addSlot();
+    view!.show();
+    await settle();
+  }
+
+  test('an exercise added to the program shows up in a workout that’s going on', async () => {
+    type('#w-0-0', '40');
+    const cards = all('.card').length;
+    await visitProgram();
+    expect(all('.card')).toHaveLength(cards + 1);
+    expect($<HTMLInputElement>('#w-0-0').value).toBe('40');
+  });
+
+  test('also when there’s nothing worth saving yet, and that isn’t lost', async () => {
+    click('.card[data-e="0"] [data-a="add"]');
+    const [cards, sets] = [all('.card').length, all('.card[data-e="0"] .set').length];
+    await visitProgram();
+    expect(all('.card')).toHaveLength(cards + 1);
+    expect(all('.card[data-e="0"] .set')).toHaveLength(sets);
+  });
+
+  test('what couldn’t be saved stays on screen', async () => {
+    await setUp(undefined, false);
+    type('#w-0-0', '40');
+    await visitProgram();
+    expect($<HTMLInputElement>('#w-0-0').value).toBe('40');
+  });
+});
+
 describe('Train screen', () => {
   beforeEach(() => setUp());
 
@@ -285,6 +346,42 @@ describe('Train screen with history', () => {
   });
 });
 
+describe('how long it has been going', () => {
+  const at = (hour: number, minute: number) =>
+    setSystemTime(new Date(2026, 11, 22, hour, minute, 1));
+  /** The clock on screen follows when you come back to the app. */
+  function lookAt(hour: number, minute: number): string | undefined {
+    at(hour, minute);
+    document.dispatchEvent(new Event('visibilitychange'));
+    flush();
+    return document.querySelector('#elapsed')?.textContent;
+  }
+  beforeEach(async () => {
+    at(17, 0);
+    await setUp();
+  });
+  afterEach(() => {
+    setSystemTime();
+  });
+
+  test('starts when the first thing is logged, stops at Finish, and goes on after "Not finished"', () => {
+    expect(lookAt(17, 30)).toBeUndefined(); // only looking
+    type('#w-0-0', '40');
+    type('#r-0-0', '10');
+    train.leave!();
+    flush();
+    expect(lookAt(18, 12)).toBe('42 min');
+    click('#finish');
+    expect($('#fsummary').textContent).toEndWith(' · 42 min');
+    expect(lookAt(18, 30)).toBeUndefined();
+    expect($('#fsummary').textContent).toEndWith(' · 42 min');
+    click('#unfinish');
+    expect(lookAt(18, 35)).toBe('1 h 5 min');
+    click('#finish');
+    expect($('#fsummary').textContent).toEndWith(' · 1 h 5 min');
+  });
+});
+
 describe('Train left open overnight', () => {
   const shownDate = () => $<HTMLInputElement>('#date').value;
   /** Come back to the app (the phone was locked, or another app was open) at this time. */
@@ -370,6 +467,67 @@ describe('finishing, and a second session', () => {
     const step = (m: string) => $(`#finished [data-muscle="${m}"]`).getAttribute('class');
     expect(step('quads')).toContain('m1'); // one set of hack squats
     expect(step('chest')).toContain('m0'); // no bench press
+  });
+
+  test('a finished workout is locked until "Not finished"', () => {
+    type('#w-0-0', '40');
+    click('#finish');
+    const fields = () => all('.card input, .card select') as HTMLInputElement[];
+    expect(fields().length).toBeGreaterThan(10);
+    expect(fields().every((f) => f.disabled)).toBe(true);
+    expect(all('.card [data-a="add"], .card [data-a="skip"], .card [data-a="rest"]')).toEqual([]);
+    type('#w-0-0', '99'); // not even if something gets through
+    train.leave!();
+    expect(first()!.entries[0]!.sets[0]!.w).toBe(40);
+    click('#unfinish');
+    expect(fields().some((f) => f.disabled)).toBe(false);
+    type('#w-0-0', '45');
+    train.leave!();
+    expect(first()!.entries[0]!.sets[0]!.w).toBe(45);
+  });
+
+  test('an older one is opened for changes with "Edit", and stays finished', async () => {
+    await setUp((d) => {
+      d.sessions = { [old.id]: { ...old, finished: 1 } };
+    });
+    setParams({ program: old.program, date: old.date });
+    await settle();
+    const field = () => $<HTMLInputElement>('#w-0-0');
+    expect([field().disabled, $('#unfinish').textContent]).toEqual([true, 'Edit']);
+    click('#unfinish');
+    expect([field().disabled, $('#unfinish').textContent]).toEqual([false, 'Done']);
+    type('#w-0-0', '45');
+    click('#unfinish');
+    expect(field().disabled).toBe(true);
+    expect(data().sessions[old.id]).toMatchObject({ finished: 1 });
+    expect(data().sessions[old.id]!.entries[0]!.sets[0]!.w).toBe(45);
+  });
+
+  test('an exercise added to the program afterwards shows up, and can be logged after "Not finished"', async () => {
+    type('#w-0-0', '40');
+    click('#finish');
+    const cards = all('.card').length;
+    view!.hide();
+    fake.ctx.update((d) => {
+      d.programs['squat-focus']!.slots.push({
+        id: 'new',
+        exercise: 'deadlift',
+        sets: 2,
+        reps: '5',
+        rest: '',
+        hint: '',
+      });
+    });
+    view!.show();
+    await settle();
+    expect(all('.card')).toHaveLength(cards + 1);
+    const field = () => $<HTMLInputElement>(`#w-${cards}-0`);
+    expect([field().value, field().disabled]).toEqual(['', true]);
+    click('#unfinish');
+    type(`#w-${cards}-0`, '80');
+    train.leave!();
+    expect(first()!.entries.at(-1)).toMatchObject({ slot: 'new', exercise: 'deadlift' });
+    expect(sessionsOn(data(), today(), 'squat-focus')).toHaveLength(1);
   });
 
   test('"Not finished" takes it back', () => {
