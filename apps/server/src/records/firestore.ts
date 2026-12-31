@@ -6,11 +6,12 @@
 //
 // The user always comes from the login, so nobody can get at someone else's.
 
-import type { DocumentReference, Firestore } from '@google-cloud/firestore';
+import { type DocumentReference, FieldPath, type Firestore } from '@google-cloud/firestore';
 import type { RecordChange, Records, Saved, StoredRecord } from '../api/schemas';
 import {
   carryOut,
   KEEP_REMOVED,
+  type Kind,
   keyOf,
   page,
   type RecordStore,
@@ -81,6 +82,23 @@ export class FirestoreRecords implements RecordStore {
       from,
       fresh,
     );
+  }
+
+  async read(user: string, kinds: readonly Kind[]): Promise<StoredRecord[] | null> {
+    const person = this.person(user);
+    const [now, ...found] = await Promise.all([
+      person.get(),
+      ...kinds.map((kind) =>
+        // The ids that begin with it: "`" is the character after "_". Nothing else is read.
+        person
+          .collection('records')
+          .where(FieldPath.documentId(), '>=', `${kind}_`)
+          .where(FieldPath.documentId(), '<', `${kind}\``)
+          .get(),
+      ),
+    ]);
+    if (now.data()?.deleted) return null;
+    return found.flatMap((f) => f.docs.map((d) => read(d.data() as RecordDoc)));
   }
 
   async remove(user: string, now: number): Promise<void> {

@@ -2,15 +2,18 @@
 // and the way there: log in, say yes to the privacy notice, then ask.
 
 import { type Account, account as theAccount } from '@features/account';
+import { type Sent, sendAll } from '@features/saving';
 import type { AppContext, View, ViewParams } from '@shared/context';
 import { hideToast } from '@shared/toast';
-import { PRIVACY, personOf } from '@trana/core/programs';
+import { PRIVACY } from '@trana/core/programs';
 import { createSignal } from 'solid-js';
 import {
   type AskingDeps,
   askForChange,
   askForPrograms,
   type ChangeAsking,
+  OTHER,
+  PROBLEMS,
   type ProgramAsking,
 } from './asking';
 import { type Form, START } from './form';
@@ -20,7 +23,16 @@ export interface Replace {
   account?: Account;
   asking?: ProgramAsking;
   changing?: ChangeAsking;
+  sendAll?: () => Promise<Sent>;
 }
+
+const NOT_READY: Record<Exclude<Sent['is'], 'sent' | 'not-now'>, string> = {
+  login: PROBLEMS.login ?? OTHER,
+  uninvited: PROBLEMS['not-invited'] ?? OTHER,
+  choose:
+    'Claude works from what’s saved with your account, and this phone’s log isn’t there yet. Choose what to do with it on the App page (the gear), and ask again.',
+  failed: OTHER,
+};
 
 /** Is a screen being looked at? If not, an answer is announced in a notice. */
 export interface Shown {
@@ -31,13 +43,22 @@ export interface Shown {
 export function createParts(ctx: AppContext, replace: Replace = {}) {
   const account = replace.account ?? theAccount;
   const shown: Shown = { suggest: false, change: false };
-  const deps: Omit<AskingDeps<never>, 'onAnswer'> = {
+  /** Is everything with the account? `needed`: what has to be there, not refused: "program legs". */
+  async function ready(needed?: string): Promise<boolean | string> {
+    const s = await (replace.sendAll ?? sendAll)();
+    if (s.is === 'not-now') return false;
+    if (s.is !== 'sent') return NOT_READY[s.is];
+    return needed && s.refused.includes(needed)
+      ? 'This program can’t be saved with your account, so it can’t be changed this way. A name or a hint may be too long.'
+      : true;
+  }
+  const deps: Omit<AskingDeps<never>, 'onAnswer' | 'ready'> = {
     storage: {
       getItem: (k) => localStorage.getItem(k),
       setItem: (k, v) => localStorage.setItem(k, v),
     },
     api: account.api,
-    person: () => personOf(ctx.data()),
+    catalogue: () => ctx.data().catalogue ?? 0,
     now: Date.now,
     newId: () => crypto.randomUUID(),
     wait: (ms) => new Promise((r) => setTimeout(r, ms)),
@@ -64,12 +85,14 @@ export function createParts(ctx: AppContext, replace: Replace = {}) {
     replace.asking ??
     askForPrograms({
       ...deps,
+      ready: () => ready(),
       onAnswer: () => announce(shown.suggest, 'Your suggestion is ready.', 'suggest'),
     });
   const changing: ChangeAsking =
     replace.changing ??
     askForChange({
       ...deps,
+      ready: (q) => ready(`program ${q.request.program}`),
       onAnswer: (q) =>
         announce(shown.change, 'The change you asked for is ready.', 'change', {
           program: q.request.program,

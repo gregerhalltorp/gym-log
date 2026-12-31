@@ -5,14 +5,7 @@
 
 import type { Api } from '@features/account';
 import type { Problem, Reply } from '@trana/api';
-import {
-  type ChangeAnswer,
-  type ChangeRequest,
-  type Generated,
-  type Person,
-  PRIVACY,
-  type ProgramRequest,
-} from '@trana/core/programs';
+import type { ChangeAnswer, ChangeRequest, Generated, ProgramRequest } from '@trana/core/programs';
 import type { Program } from '@trana/core/types';
 import { createSignal } from 'solid-js';
 import type { Form } from './form';
@@ -41,8 +34,8 @@ interface Box<Q, A, F> {
 /** What goes with every question. */
 interface Asker {
   id: string;
-  privacy: number;
-  person: Person;
+  /** The catalogue version this app has. */
+  catalogue: number;
 }
 /** Something that can be asked for: Q is the question, A the answer, F what's filled in on screen. */
 export interface Kind<Q, A> {
@@ -57,7 +50,12 @@ export interface Kind<Q, A> {
 export interface AskingDeps<Q> {
   storage: Pick<Storage, 'getItem' | 'setItem'>;
   api: Api;
-  person: () => Person;
+  /**
+   * Get everything it builds on to the server first: it reads that from the account. True when
+   * it's there, false to try again in a while, or in words why it can't be asked.
+   */
+  ready: (request: Q) => Promise<boolean | string>;
+  catalogue: () => number;
   now: () => number;
   newId: () => string;
   wait: (ms: number) => Promise<void>;
@@ -65,14 +63,15 @@ export interface AskingDeps<Q> {
   onAnswer: (request: Q) => void;
 }
 
-const PROBLEMS: Partial<Record<Problem['error'], string>> = {
+export const PROBLEMS: Partial<Record<Problem['error'], string>> = {
   'update-needed': 'This version of the app is too old. Restart it, and try again.',
   login: 'You’ve been logged out. Log in and try again.',
   'not-invited': 'This account isn’t invited to make programs yet.',
   'too-many-today': 'That was today’s last one for you. Try again tomorrow.',
+  'not-found': 'This program isn’t saved with your account, so it can’t be changed this way.',
   'busy-today': 'Everybody’s share for today is used up. Try again tomorrow.',
 };
-const OTHER = 'Something went wrong. Try again in a while.';
+export const OTHER = 'Something went wrong. Try again in a while.';
 
 export function createAsking<Q, A, F>(d: AskingDeps<Q>, kind: Kind<Q, A>) {
   type Kept = Box<Q, A, F>;
@@ -107,9 +106,17 @@ export function createAsking<Q, A, F>(d: AskingDeps<Q>, kind: Kind<Q, A>) {
     const mine = ++turn;
     setWaiting(() => ({ request: q.request }));
     setProblem('');
+    let ready = false;
     while (d.now() - q.since < PATIENCE) {
       try {
-        const from = { id: q.id, privacy: PRIVACY, person: d.person() };
+        if (!ready) {
+          const is = await d.ready(q.request);
+          if (turn !== mine) return;
+          if (typeof is === 'string') return stop(is);
+          if (!is) throw new Error('not now');
+          ready = true;
+        }
+        const from = { id: q.id, catalogue: d.catalogue() };
         const { data: reply, error } = await kind.send(d.api, from, q.request);
         if (turn !== mine) return;
         if (!reply) return stop((error && PROBLEMS[error.error]) ?? OTHER);
@@ -128,7 +135,7 @@ export function createAsking<Q, A, F>(d: AskingDeps<Q>, kind: Kind<Q, A>) {
               : 'Claude didn’t answer. Try again in a while.',
           );
       } catch {
-        if (turn !== mine) return; /* no connection: try again below */
+        if (turn !== mine) return; /* no connection, or not ready: try again below */
       }
       await d.wait(AGAIN);
       if (turn !== mine) return;
@@ -189,10 +196,10 @@ export const again = ({ request, answer }: Suggestion, comment: string): Program
 
 // A change to one program
 
-/** `programs`: the ones in use when it was asked, with the one to change among them. */
+/** `was`: the program when it was asked. It isn't sent, but shows what the change would do. */
 export interface ChangeQuestion {
   request: ChangeRequest;
-  programs: Program[];
+  was: Program;
 }
 export type SuggestedChange = Suggested<ChangeQuestion, { answer: ChangeAnswer; after: Program }>;
 export interface WishForm {
@@ -207,7 +214,7 @@ export type ChangeAsking = Asking<
 export const askForChange = (d: AskingDeps<ChangeQuestion>): ChangeAsking =>
   createAsking(d, {
     key: 'trana.change',
-    send: (api, from, q) => api.POST('/v1/changes', { body: { ...from, ...q } }),
+    send: (api, from, q) => api.POST('/v1/changes', { body: { ...from, request: q.request } }),
     read: (r) =>
       r.status === 'done' && r.kind === 'change' ? { answer: r.answer, after: r.after } : null,
     unusable:

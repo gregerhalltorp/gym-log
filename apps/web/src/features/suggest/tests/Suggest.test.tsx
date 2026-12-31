@@ -37,7 +37,8 @@ function setUp(loggedIn = true) {
         stored = v;
       },
     },
-    person: () => ({ catalogue: 2, exercises: [], removed: [], limits: [] }),
+    ready: async () => true,
+    catalogue: () => 2,
     api: fakeApi((_, body) => {
       bodies.push(body);
       const answer = { ...upperLower(), summary: 'Four days.', missing: ['No muscle-ups.'] };

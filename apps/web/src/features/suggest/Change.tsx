@@ -11,7 +11,7 @@ import { Consent } from './Consent';
 import { Kit, Pick } from './FormView';
 import { formProblem, KIT, LEVELS, labelOf } from './form';
 import type { Parts } from './parts';
-import { before, changeQuestion, makeChange, stillFits } from './use';
+import { changeQuestion, makeChange, stillFits } from './use';
 import { Waiting } from './Waiting';
 
 /** The router passes the URL's parts. */
@@ -57,9 +57,10 @@ export function createChange(parts: Parts): Slice<ChangeProps> {
     });
 
     function submit(): void {
+      const was = program();
       const problem = !text().trim() ? 'Say what you want to change.' : formProblem(form());
       setWrong(problem);
-      if (problem) return;
+      if (problem || !was) return;
       const { kit: k, equipment, level } = form();
       const suits = {
         equipment: k === 'gym' ? ('gym' as const) : k === 'none' ? [] : [...equipment],
@@ -67,7 +68,7 @@ export function createChange(parts: Parts): Slice<ChangeProps> {
       };
       parts.go(
         `#/program/change/${encodeURIComponent(id())}`,
-        () => void changing.ask(changeQuestion(ctx.data(), id(), text(), suits)),
+        () => void changing.ask(changeQuestion(was, text(), suits)),
       );
     }
     function make(s: SuggestedChange): void {
@@ -207,7 +208,7 @@ export function createChange(parts: Parts): Slice<ChangeProps> {
         <Match when={changing.suggestion()}>
           {(s) => {
             const after = () => s().answer.after;
-            const was = () => before(s()) ?? after();
+            const was = () => s().request.was ?? after();
             const answer = () => s().answer.answer;
             const list = () => describeChanges(ctx.data(), was(), after(), answer());
             const fits = () => stillFits(ctx.data(), s());

@@ -123,7 +123,7 @@ Sources: [Garmin's levels](https://developerportal.garmin.com/developer-programs
 |---|---|
 | `server.ts` | Which addresses there are, and what every request passes through: the app's address, login, size. Built with [Hono](https://hono.dev) |
 | `routes/` | One file per address: `me`, `programs`, `changes`, `results`, `records`, `health` |
-| `answer.ts` | What all questions to Claude have in common: privacy notice, limits, keeping the result, usage, the log |
+| `answer.ts` | What all questions to Claude have in common: limits, keeping the result, usage, the log |
 | `http/app-version.ts` | Turns away apps that are too old (`docs/api-versions.md`) |
 | `http/login.ts`, `http/problem.ts` | Who's asking, as `c.get('user')`; `stop('…')`, which ends a request with an error |
 | `api/schemas.ts` | What the server and the apps say to each other. Checks what comes in, gives us the types, and describes it for the apps |
@@ -131,6 +131,7 @@ Sources: [Garmin's levels](https://developerportal.garmin.com/developer-programs
 | `generate/` | Making programs: which exercises, the prompt, the checks (`docs/program-generation.md`) |
 | `setup.ts` | What it depends on: login, store, Claude, limits, clock |
 | `store.ts`, `firestore-store.ts` | Counts, results and usage: in memory on your computer, in Firestore in the cloud |
+| `person.ts` | What making programs needs of what someone has saved, and the check of the privacy notice |
 | `records/` | What's kept with an account: the rules, in memory, and in Firestore (`docs/account.md`) |
 | `firebase-auth.ts` | Is the login token real, and from our own app |
 | `claude-api.ts` | `ask` through the Claude API, with a key or with Google vouching |
@@ -143,8 +144,8 @@ A change to a program goes the same way, through `routes/changes.ts`.
 
 | Step | Where |
 |---|---|
-| 1. The app sends the form, the person's limits and own exercises, an id for the question and the login token. It keeps the question on the phone, and asks again until there's an answer | In the app: `suggest/Suggest.tsx` `submit`, `suggest/asking.ts` `run`, `account/api.ts`; in core: `programs/person.ts` `personOf` |
-| 2. The server checks who's asking, that they're invited, the form of the request and the privacy notice | `server.ts`; `http/login.ts` and `firebase-auth.ts`; `routes/programs.ts` with `api/schemas.ts`; `answer.ts` |
+| 1. The app first sends everything that's waiting, so it's all in the account. Then it sends the form, an id for the question and the login token. It keeps the question on the phone, and asks again until there's an answer | `suggest/Suggest.tsx` `submit`, `suggest/asking.ts` `run`, `suggest/parts.tsx` `ready`, `saving/saving.ts` `send`, `account/api.ts` |
+| 2. The server checks who's asking, that they're invited and the form of the request. It reads exercises, limits and programs from the account, and the yes to the privacy notice | `server.ts`; `http/login.ts` and `firebase-auth.ts`; `routes/programs.ts` with `api/schemas.ts`; `person.ts` |
 | 3. It looks for the id. Known: that result is the reply, and nothing more happens. New: it checks the daily limits, counts the question and notes "working", all in one transaction | `answer.ts`; `firestore-store.ts` `begin` |
 | 4. It leaves out exercises that don't suit the person, writes the prompt and asks Claude | `routes/programs.ts` `makePrograms`; `generate/generate.ts`, `offer.ts`, `prompt.ts`; `claude-api.ts` |
 | 5. It checks the answer. Errors give one more try, with what was wrong; warnings are only passed on | `generate.ts` `askUntilRight`, `check.ts` |
@@ -169,7 +170,7 @@ A larger area can have several files and its own middleware; it's still one line
 | On your computer | `local.ts` | `scripts/claude-code.ts`, or `claude-api.ts` with a key | `MemoryStore` in `store.ts` |
 | In the tests | `tests/server.test.ts` | a made-up answer | `MemoryStore` |
 
-What the app and the server say to each other is in `apps/server/src/api/schemas.ts`. From that, `bun run api` writes `packages/api`, which the app uses. `person.ts` picks what's sent: your limits, your own exercises and marks. Not your notes or sessions.
+What the app and the server say to each other is in `apps/server/src/api/schemas.ts`. From that, `bun run api` writes `packages/api`, which the app uses. What Claude gets to know about you is picked out by the server, in `person.ts`: your limits, exercises and programs. Not your notes on exercises, or sessions.
 
 ```
 bun run server                 through Claude Code, no key needed

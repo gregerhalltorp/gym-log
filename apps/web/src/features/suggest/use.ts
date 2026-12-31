@@ -12,29 +12,18 @@ export function useSuggestion(d: Data, answer: Generated, keepOld: boolean): voi
   for (const p of programs) d.programs[p.id] = p;
 }
 
-/** What's sent about a program: not how it was before, or why it was changed. A copy, since the program may change while waiting. */
-const plain = ({ id, name, order, slots, archived }: Program): Program =>
-  clone({ id, name, order, slots, archived });
-
 export const changeQuestion = (
-  d: Data,
-  program: string,
+  was: Program,
   wish: string,
   { equipment, level }: Pick<ChangeQuestion['request'], 'equipment' | 'level'>,
 ): ChangeQuestion => ({
-  request: { program, wish: wish.trim(), equipment, level },
-  programs: Object.values(d.programs)
-    .filter((p) => !p.archived || p.id === program)
-    .map(plain),
+  request: { program: was.id, wish: wish.trim(), equipment, level },
+  was: clone(was), // a copy, since the program may change while waiting
 });
-
-/** The program as it was when the change was asked for. */
-export const before = (s: SuggestedChange): Program | undefined =>
-  s.request.programs.find((p) => p.id === s.request.request.program);
 
 /** Can it still be made? Not if the program or its exercises have been changed or deleted since. */
 export function stillFits(d: Data, s: SuggestedChange): boolean {
-  const was = before(s);
+  const { was } = s.request;
   const now = d.programs[s.request.request.program];
   return (
     !!was &&

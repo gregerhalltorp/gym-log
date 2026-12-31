@@ -1,11 +1,11 @@
 // POST /v1/programs: new programs for a request.
 
 import { createRoute } from '@hono/zod-openapi';
-import { dataOf } from '@trana/core/programs';
 import { type Answered, answer } from '../answer';
 import { gives, LOGIN, newRoutes, takes } from '../api/routes';
 import { MakeBody, Reply } from '../api/schemas';
 import { type Ask, generate } from '../generate';
+import { personsData } from '../person';
 import type { Setup } from '../setup';
 
 const post = createRoute({
@@ -21,10 +21,12 @@ export function programs(setup: Setup) {
   const routes = newRoutes();
 
   routes.openapi(post, async (c) => {
-    const body = c.req.valid('json');
+    const { id, catalogue, request } = c.req.valid('json');
+    const user = c.get('user');
+    const data = await personsData(setup.records, user.id, catalogue);
 
     async function makePrograms(ask: Ask): Promise<Answered> {
-      const { ok, attempts, last } = await generate(dataOf(body.person), body.request, ask);
+      const { ok, attempts, last } = await generate(data, request, ask);
       if (!ok || !last.answer)
         return { tries: attempts.length, reply: { status: 'failed', reason: 'unusable' } };
       return {
@@ -37,7 +39,7 @@ export function programs(setup: Setup) {
         },
       };
     }
-    return c.json(await answer(setup, c.get('user'), 'programs', body, makePrograms), 200);
+    return c.json(await answer(setup, user, 'programs', id, makePrograms), 200);
   });
 
   return routes;

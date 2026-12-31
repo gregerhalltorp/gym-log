@@ -8,13 +8,17 @@
 import type { RecordChange, Records, Saved, StoredRecord } from '../api/schemas';
 import { DAY } from '../store';
 
+export type Kind = StoredRecord['kind'];
+
 export interface RecordStore {
   /** Has to be done in one step for all of them, so nothing gets in between. */
   save(user: string, changes: RecordChange[], now: number): Promise<Saved | null>;
   /** In the order they were saved, at most `most` of them. */
   since(user: string, version: number, most: number): Promise<Records | null>;
+  /** Everything there is of these kinds, also what's marked as deleted. */
+  read(user: string, kinds: readonly Kind[]): Promise<StoredRecord[] | null>;
   /**
-   * Delete everything. After it, save and since give null for this user: a login works for up
+   * Delete everything. After it, the others give null for this user: a login works for up
    * to an hour more, and another phone mustn't put everything back.
    */
   remove(user: string, now: number): Promise<void>;

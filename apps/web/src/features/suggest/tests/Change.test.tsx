@@ -1,9 +1,10 @@
 import { afterEach, expect, test } from 'bun:test';
 import type { Account } from '@features/account';
+import { clone } from '@trana/core/data';
 import { applyChanges, type ChangeAnswer, PRIVACY } from '@trana/core/programs';
 import { change, exampleData } from '@trana/core/testing';
 import type { Program } from '@trana/core/types';
-import { createSignal, flush } from 'solid-js';
+import { createSignal, flush, snapshot } from 'solid-js';
 import { fakeApi } from '../../../../test/fake-api';
 import { fakeContext } from '../../../../test/fake-context';
 import { type Screen, screen } from '../../../../test/screen';
@@ -64,11 +65,12 @@ function setUp(answer: ChangeAnswer = legPress) {
         stored = v;
       },
     },
-    person: () => ({ catalogue: 2, exercises: [], removed: [], limits: [] }),
+    ready: async () => true,
+    catalogue: () => 2,
     api: fakeApi((path, b) => {
       expect(path).toBe('/v1/changes');
       bodies.push(b);
-      const was = b.programs.find((p: Program) => p.id === b.request.program);
+      const was = clone(snapshot(fake.ctx.data()).programs[b.request.program]) as Program;
       const after = applyChanges(fake.ctx.data(), was, answer).program;
       return [200, { status: 'done', kind: 'change', answer, after, warnings: [] }];
     }),
@@ -110,8 +112,7 @@ test('ask, see what would change, make it; the program remembers how it was', as
     equipment: 'gym',
     level: 2,
   });
-  expect(bodies[0]!.programs.map((p: Program) => p.id)).toEqual(['squat-focus', 'hinge-focus']); // only those in use
-  expect(JSON.stringify(bodies)).not.toContain('private');
+  expect(Object.keys(bodies[0]!)).toEqual(['id', 'catalogue', 'request']); // the server has the rest
   expect($('#clist li')!.textContent).toBe('Hack squat → Leg press, 4 × 8–10Easier on your knees.');
   expect(program().slots[0]!.exercise).toBe('hack-squat'); // not before a yes
   click('#cmake');

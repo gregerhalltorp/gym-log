@@ -8,6 +8,8 @@ import { MemoryStore } from '../apps/server/src/store';
 import { createApi } from '../apps/web/src/features/account/api';
 import { count, recordsOf } from '../apps/web/src/features/saving/records';
 import { createSaving, type Status } from '../apps/web/src/features/saving/saving';
+import { askForChange } from '../apps/web/src/features/suggest/asking';
+import { changeQuestion } from '../apps/web/src/features/suggest/use';
 import { newData } from '../packages/core/src/catalogue';
 import { clone } from '../packages/core/src/data';
 import { exampleData } from '../packages/core/src/testing';
@@ -32,6 +34,8 @@ beforeEach(() => {
 
 function cloud() {
   const deleted: string[] = [];
+  /** What Claude was asked. */
+  const questions: string[] = [];
   const server = createServer({
     auth: async (t) => ({ id: t, email: `${t}@example.com` }),
     deleteLogin: async (u) => {
@@ -40,12 +44,15 @@ function cloud() {
     invited: ['me@example.com', 'you@example.com'],
     store: new MemoryStore(),
     records: new MemoryRecords(),
-    ask: () => () => Promise.reject(new Error('not asked')),
-    limits: { perPerson: 0, everybody: 0 },
+    ask: () => async (q) => {
+      questions.push(JSON.stringify(q));
+      return { changes: [], name: '', summary: 'Nothing.', missing: ['x'] };
+    },
+    limits: { perPerson: 5, everybody: 5 },
     origins: [],
     now: () => clock,
   });
-  return { server, deleted };
+  return { server, deleted, questions };
 }
 type Cloud = ReturnType<typeof cloud>;
 
@@ -62,23 +69,24 @@ function phone(c: Cloud, data: Data = newData(), who = 'me') {
     /** Something the person does while a request is on its way. */
     meanwhile: undefined as (() => void) | undefined,
   };
+  const api = createApi({
+    token: async () => p.who,
+    onOutdated: () => {},
+    async fetch(r) {
+      const how = p.trouble.shift() ?? 'fine';
+      if (how === 'lost') throw new TypeError('offline');
+      if (how === 'refused') return Response.json({ error: 'not-found' }, { status: 404 });
+      if (r.method === 'POST') p.sent++;
+      const res = await c.server(r);
+      p.meanwhile?.();
+      p.meanwhile = undefined;
+      if (how === 'unanswered') throw new TypeError('offline');
+      return res;
+    },
+  });
   const make = () =>
     createSaving({
-      api: createApi({
-        token: async () => p.who,
-        onOutdated: () => {},
-        async fetch(r) {
-          const how = p.trouble.shift() ?? 'fine';
-          if (how === 'lost') throw new TypeError('offline');
-          if (how === 'refused') return Response.json({ error: 'not-found' }, { status: 404 });
-          if (r.method === 'POST') p.sent++;
-          const res = await c.server(r);
-          p.meanwhile?.();
-          p.meanwhile = undefined;
-          if (how === 'unanswered') throw new TypeError('offline');
-          return res;
-        },
-      }),
+      api,
       email: () => p.who && `${p.who}@example.com`,
       data: () => p.data,
       catchUp: () => {},
@@ -110,6 +118,29 @@ function phone(c: Cloud, data: Data = newData(), who = 'me') {
     });
   let saving = make();
   return Object.assign(p, {
+    /** Ask for a change to a program, the way the Change screen does. */
+    async askFor(program: string, wish: string) {
+      const asking = askForChange({
+        api,
+        storage: { getItem: () => null, setItem: () => {} },
+        ready: async () => {
+          const s = await saving.send();
+          return s.is === 'sent' ? true : s.is === 'not-now' ? false : s.is;
+        },
+        catalogue: () => p.data.catalogue ?? 0,
+        now: () => clock,
+        newId: () => crypto.randomUUID(),
+        wait: async (ms) => {
+          clock += ms;
+        },
+        onAnswer: () => {},
+      });
+      const was = p.data.programs[program]!;
+      await asking.ask(changeQuestion(was, wish, { equipment: 'gym', level: 2 }));
+      await Bun.sleep(0); // Solid shows it a moment later
+      return asking.problem() || (asking.suggestion()?.answer.answer.summary ?? '');
+    },
+    send: () => saving.send(),
     run: () => saving.run(),
     yes: () => saving.yes(),
     unsent: () => saving.unsent(),
@@ -425,6 +456,45 @@ test('if the server says no for some other reason, it’s said, and tried again'
   expect(surprises.splice(0)).toHaveLength(1);
   await a.run();
   expect(a.status).toMatchObject({ is: 'on', waiting: 0, failed: false });
+});
+
+describe('asking for a change', () => {
+  test('Claude gets what was changed on the phone a moment ago, also when the connection comes and goes', async () => {
+    const { c, a } = await twoPhones();
+    a.log('secret note');
+    a.data.programs['squat-focus']!.slots[0]!.reps = '13–17';
+    a.data.limits = [{ on: { joint: 'knee' }, level: 'avoid', note: '' }];
+    a.trouble = ['lost', 'unanswered'];
+    expect(await a.askFor('squat-focus', 'Shorter')).toBe('Nothing.');
+    expect(c.questions).toHaveLength(1);
+    expect(c.questions[0]).toContain('13–17');
+    expect(c.questions[0]).toContain('not suitable');
+    expect(c.questions[0]).not.toContain('secret');
+  });
+
+  test('and what was changed on the other phone', async () => {
+    const { c, a, b } = await twoPhones();
+    b.data.programs['hinge-focus']!.name = 'From the other phone';
+    await b.run();
+    await a.askFor('squat-focus', 'Shorter');
+    expect(c.questions[0]).toContain('From the other phone');
+  });
+
+  test('nothing is asked before the log is with the account', async () => {
+    const { c, a } = await twoPhones();
+    const b = phone(c, exampleData());
+    b.log('mine');
+    expect(await b.askFor('squat-focus', 'Shorter')).toBe('choose');
+    a.who = null;
+    expect(await a.askFor('squat-focus', 'Shorter')).toBe('login');
+    expect(c.questions).toEqual([]);
+  });
+
+  test('says which things the server hasn’t accepted', async () => {
+    const { a } = await twoPhones();
+    a.data.programs['squat-focus']!.name = 'x'.repeat(500);
+    expect(await a.send()).toEqual({ is: 'sent', refused: ['program squat-focus'] });
+  });
 });
 
 describe('leaving', () => {

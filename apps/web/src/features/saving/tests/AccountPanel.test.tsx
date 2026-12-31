@@ -61,6 +61,7 @@ beforeEach(() => {
   const saving: Saving = {
     run: async () => {},
     yes: async () => void did.push('yes'),
+    send: async () => ({ is: 'sent', refused: [] }),
     unsent: async () => unsent,
     clear: note('clear'),
     deleteAccount: async () => {

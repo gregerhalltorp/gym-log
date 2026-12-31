@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, mock, spyOn, test } from 'bun:test';
-import { PRIVACY, personOf } from '@trana/core/programs';
 import { change, exampleData, request, upperLower } from '@trana/core/testing';
+import type { Data } from '@trana/core/types';
+import { asRecords } from '../../scripts/as-records';
 import { type ChangeBody, MakeBody } from '../api/schemas';
 import { API } from '../api/versions';
 import type { Ask } from '../generate';
@@ -14,13 +15,20 @@ afterEach(() => mock.restore());
 const four = request({ days: 4, split: 'upper-lower' });
 const make = (more: Partial<MakeBody> = {}): MakeBody => ({
   id: 'q1',
-  privacy: PRIVACY,
-  person: personOf(exampleData()),
+  catalogue: 2,
   request: four,
   ...more,
 });
 
-function setUp(ask: Ask = async () => upperLower(), more: Partial<Setup> = {}) {
+/** Both of those invited have saved the example programs. */
+function setUp(
+  ask: Ask = async () => upperLower(),
+  more: Partial<Setup> = {},
+  data: Data = exampleData(),
+  privacy?: number,
+) {
+  const records = new MemoryRecords();
+  for (const u of ['u1', 'u2']) void records.save(u, asRecords(data, privacy), 0);
   const store = new MemoryStore();
   const log: LogLine[] = [];
   const apps: AppLine[] = [];
@@ -35,7 +43,7 @@ function setUp(ask: Ask = async () => upperLower(), more: Partial<Setup> = {}) {
       })[t] ?? null,
     invited: ['me@example.com', 'friend@example.com'],
     store,
-    records: new MemoryRecords(),
+    records,
     deleteLogin: async () => {},
     limits: { perPerson: 2, everybody: 3 },
     origins: ['https://app.example'],
@@ -85,8 +93,8 @@ describe('getting in', () => {
     expect(asked()).toBe(0);
   });
   test('not without having accepted the privacy notice', async () => {
-    const { call, asked } = setUp();
-    expect((await call('/v1/programs', make({ privacy: 0 }))).json).toMatchObject({
+    const { call, asked } = setUp(undefined, {}, exampleData(), 1);
+    expect((await call('/v1/programs', make())).json).toMatchObject({
       error: 'privacy',
     });
     expect(asked()).toBe(0);
@@ -207,9 +215,6 @@ describe('asking', () => {
     }));
     const body: ChangeBody = {
       id: 'q1',
-      privacy: PRIVACY,
-      person: personOf(exampleData()),
-      programs: Object.values(exampleData().programs),
       request: { program: 'squat-focus', wish: 'No lunges', equipment: 'gym', level: 2 },
     };
     const { json } = await call('/v1/changes', body);
@@ -217,7 +222,7 @@ describe('asking', () => {
     expect(json.after.slots.length).toBe(5);
     expect(
       (await call('/v1/changes', { ...body, request: { ...body.request, program: 'other' } })).json,
-    ).toEqual({ error: 'bad-request', detail: 'request.program: has to be one of the programs' });
+    ).toEqual({ error: 'not-found', detail: 'there is no such program' });
   });
   test('the same question again gives the same answer, without asking or counting twice', async () => {
     const { call, asked } = setUp();
@@ -379,31 +384,15 @@ describe('what comes in', () => {
         b.id = 'a b';
       }),
     ).toBe('id: has to be an id');
-    expect(
-      await bad((b) => {
-        b.person.exercises = [{ id: '__proto__' }];
-      }),
-    ).toBe('person.exercises.0.id: has to be an id');
-    expect(
-      await bad((b) => {
-        b.person.limits = [{ on: { joint: 'nose' }, level: 'avoid', note: '' }];
-      }),
-    ).toStartWith('person.limits.0.on: ');
   });
-  test('what we don’t know is dropped, and notes about exercises are never read', () => {
-    const [first, ...rest] = Object.values(exampleData().exercises);
-    const sent = make({
-      person: {
-        catalogue: 1,
-        exercises: [{ ...first!, notes: 'sore' }, ...rest],
-        removed: [],
-        limits: [],
-      },
+  test('what we don’t know is dropped: older apps send more than we need', () => {
+    const read = MakeBody.parse({
+      ...make(),
+      privacy: 2,
+      person: { exercises: [] },
+      request: { ...four, more: 1 },
     });
-    const read = MakeBody.parse({ ...sent, secret: 'x', request: { ...four, more: 1 } });
-    expect(read).not.toHaveProperty('secret');
-    expect(read.request).toEqual(four);
-    expect(read.person.exercises[0]!.notes).toBe('');
+    expect(read).toEqual(make());
   });
   test('a second suggestion can say what the first one was', async () => {
     const again = { programs: upperLower().programs, comment: 'No dips' };
@@ -416,20 +405,49 @@ describe('what comes in', () => {
       }),
     ).toStartWith('request.again.comment');
   });
-  test('every exercise and limit the app can have gets through', async () => {
+  test('Claude gets what matters from the account, and nothing about workouts or notes', async () => {
     const d = exampleData();
-    for (const e of Object.values(d.exercises)) e.feels = 'works';
-    d.limits = [
-      {
-        on: { position: 'hanging' },
-        level: 'careful',
-        note: 'fine once warm',
-        until: '2027-01-15',
+    d.exercises['hack-squat']!.feels = 'hurts';
+    d.exercises['bench-press']!.notes = 'secret note';
+    d.programs['squat-focus']!.slots[0]!.hint = `slow down ${'x'.repeat(4000)}`;
+    d.limits = [{ on: { joint: 'knee' }, level: 'careful', note: 'fine once warm' }];
+    const id = '7b0c4c1e-6f0a-4a55-9a53-0d7f5a0f3a01';
+    d.sessions[id] = {
+      id,
+      date: '2026-12-30',
+      started: 1,
+      program: 'squat-focus',
+      programName: 'Squat focus',
+      entries: [
+        {
+          slot: 's1',
+          exercise: 'hack-squat',
+          name: 'Hack squat',
+          sets: [{ w: 123.5, r: 8 }],
+          note: 'secret session',
+          skipped: false,
+        },
+      ],
+    };
+    let question = '';
+    const { call } = setUp(
+      async (q) => {
+        question = JSON.stringify(q);
+        return { changes: [], name: '', summary: '', missing: ['x'] };
       },
-      { on: { joint: 'knee' }, level: 'avoid', note: '' },
-    ];
-    expect((await setUp().call('/v1/programs', make({ person: personOf(d) }))).json.status).toBe(
-      'done',
+      {},
+      d,
     );
+    const { json } = await call('/v1/changes', {
+      id: 'q1',
+      request: { program: 'squat-focus', wish: 'Shorter', equipment: 'gym', level: 2 },
+    });
+    expect(question).toContain('slow down');
+    expect(question).toContain('Hinge focus');
+    expect(question).toContain('not suitable');
+    expect(question).not.toContain('secret');
+    expect(question).not.toContain('123.5');
+    expect(question).not.toContain('x'.repeat(400)); // only the beginning of a long text…
+    expect(json.after.slots[0].hint.length).toBeGreaterThan(4000); // …but none of it is lost
   });
 });

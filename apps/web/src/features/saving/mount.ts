@@ -6,7 +6,7 @@ import * as store from '@shared/store';
 import { clone } from '@trana/core/data';
 import type { Data } from '@trana/core/types';
 import { createSignal, snapshot } from 'solid-js';
-import { createSaving, type Saving, type Status } from './saving';
+import { createSaving, type Saving, type Sent, type Status } from './saving';
 
 /** After the last change: no need to send every set by itself, and
  * comparing everything takes too long to do for every letter that's typed. */
@@ -22,6 +22,10 @@ export let saving: Saving | null = null;
 
 /** Send and fetch now, as before an export. */
 export const saveNow = (): Promise<void> => saving?.run() ?? Promise.resolve();
+
+/** Send everything, before asking the server for something that builds on it. */
+export const sendAll = (): Promise<Sent> =>
+  saving?.send() ?? Promise.resolve<Sent>({ is: 'not-now' });
 
 export function mount(ctx: AppContext): void {
   let timer: ReturnType<typeof setTimeout> | undefined;

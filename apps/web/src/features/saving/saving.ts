@@ -79,6 +79,15 @@ export type Status =
       failed: boolean;
     };
 
+/** Does the server have everything that's on this phone? */
+export type Sent =
+  /** Yes, apart from what it doesn't accept: "program legs". */
+  | { is: 'sent'; refused: string[] }
+  /** Not now: try again. */
+  | { is: 'not-now' }
+  /** Not until they've done something: logged in, or chosen what to do with two logs. */
+  | { is: 'login' | 'uninvited' | 'choose' | 'failed' };
+
 /** What's remembered about what's on the server. */
 interface Kept {
   email: string;
@@ -98,7 +107,15 @@ class Stop extends Error {
   }
 }
 
-export function createSaving(d: Deps) {
+export function createSaving(deps: Deps) {
+  let last: Status = { is: 'off' };
+  const d: Deps = {
+    ...deps,
+    show: (s) => {
+      last = s;
+      deps.show(s);
+    },
+  };
   let kept: Kept | null = null;
   /** What the account had when we looked, before the first time. */
   let ask: Extract<Status, { is: 'ask' }> | null = null;
@@ -403,6 +420,21 @@ export function createSaving(d: Deps) {
       load();
       if (!kept) join();
       await run();
+    },
+    /** Send everything, before the server is asked for something that builds on it. */
+    async send(): Promise<Sent> {
+      if (!d.email()) return { is: 'login' };
+      await run();
+      if (last.is === 'on') {
+        if (last.offline) return { is: 'not-now' };
+        if (last.failed) return { is: 'failed' };
+        const all = left();
+        const no = refused(all).map((w) => w.key);
+        return no.length === all.length ? { is: 'sent', refused: no } : { is: 'not-now' };
+      }
+      if (last.is === 'uninvited') return { is: 'uninvited' };
+      if (last.is === 'off') return { is: d.email() ? 'not-now' : 'login' };
+      return { is: 'choose' };
     },
     /** Is there something that would be lost? Tries to send it first. */
     async unsent(): Promise<number> {
