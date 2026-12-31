@@ -183,83 +183,10 @@ export interface components {
         MakeBody: {
             /** @description Made up by the app, once per question: the same id gives the same answer */
             id: string;
-            /** @description The privacy notice that was accepted */
-            privacy: number;
-            person: components["schemas"]["Person"];
+            /** @description The catalogue version the app has, so nothing it doesn’t know is suggested */
+            catalogue?: number;
             request: components["schemas"]["ProgramRequest"];
         };
-        Person: {
-            /** @description The catalogue version the app has */
-            catalogue: number;
-            /** @description Their own, and the app’s where they’ve changed something */
-            exercises: components["schemas"]["Exercise"][];
-            /** @description The app’s exercises that they’ve deleted */
-            removed: string[];
-            limits: components["schemas"]["Limit"][];
-        };
-        Exercise: {
-            id: string;
-            name: string;
-            /** @enum {string} */
-            measure: "reps" | "time" | "distance";
-            weighted: boolean;
-            /** @enum {string} */
-            load: "total" | "per-hand";
-            /** @enum {string|null} */
-            pattern: "squat" | "lunge" | "hinge" | "horizontal-push" | "vertical-push" | "horizontal-pull" | "vertical-pull" | "carry" | "trunk-flexion" | "anti-extension" | "anti-rotation" | "anti-lateral-flexion" | "rotation" | "jump" | "isolation" | null;
-            muscles: {
-                muscle: components["schemas"]["Muscle"];
-                activation: number;
-            }[];
-            equipment?: components["schemas"]["Equipment"][];
-            joints?: {
-                shoulder?: components["schemas"]["Strain"];
-                elbow?: components["schemas"]["Strain"];
-                wrist?: components["schemas"]["Strain"];
-                "lower-back"?: components["schemas"]["Strain"];
-                hip?: components["schemas"]["Strain"];
-                knee?: components["schemas"]["Strain"];
-                ankle?: components["schemas"]["Strain"];
-            };
-            positions?: components["schemas"]["Position"][];
-            unilateral?: boolean;
-            level?: components["schemas"]["Level"];
-            /** @enum {string} */
-            feels?: "works" | "hurts";
-            archived: boolean;
-            /** @description Never read: send it empty */
-            notes: string;
-        };
-        /** @enum {string} */
-        Muscle: "chest" | "front-delts" | "side-delts" | "rear-delts" | "triceps" | "biceps" | "forearms" | "grip" | "lats" | "upper-back" | "traps" | "lower-back" | "abs" | "obliques" | "hip-flexors" | "glutes" | "quads" | "hamstrings" | "adductors" | "calves";
-        /** @enum {string} */
-        Equipment: "barbell" | "rack" | "bench" | "dumbbells" | "kettlebell" | "cable" | "machine" | "trap-bar" | "pull-up-bar" | "dip-bars" | "landmine" | "bands" | "suspension" | "ball" | "ab-wheel";
-        /**
-         * @description What it asks of a joint: 1 a little, 2 real load, 3 heavy or at the end of the range
-         * @enum {integer}
-         */
-        Strain: 1 | 2 | 3;
-        /** @enum {string} */
-        Position: "hanging" | "arms-overhead" | "arms-back" | "wrists-bent-back" | "bent-forward" | "back-rounding" | "twisting" | "deep-knee-bend" | "kneeling" | "jumping" | "held-still";
-        /**
-         * @description 1 beginner, 2 some experience, 3 advanced
-         * @enum {integer}
-         */
-        Level: 1 | 2 | 3;
-        Limit: {
-            on: {
-                joint: components["schemas"]["Joint"];
-            } | {
-                position: components["schemas"]["Position"];
-            };
-            /** @enum {string} */
-            level: "careful" | "avoid";
-            note: string;
-            /** @description YYYY-MM-DD */
-            until?: string;
-        };
-        /** @enum {string} */
-        Joint: "shoulder" | "elbow" | "wrist" | "lower-back" | "hip" | "knee" | "ankle";
         ProgramRequest: {
             days: number;
             /** @description Per workout, warm-up included */
@@ -284,15 +211,21 @@ export interface components {
                 programs: components["schemas"]["GeneratedProgram"][];
             };
         };
+        /**
+         * @description 1 beginner, 2 some experience, 3 advanced
+         * @enum {integer}
+         */
+        Level: 1 | 2 | 3;
+        /** @enum {string} */
+        Equipment: "barbell" | "rack" | "bench" | "dumbbells" | "kettlebell" | "cable" | "machine" | "trap-bar" | "pull-up-bar" | "dip-bars" | "landmine" | "bands" | "suspension" | "ball" | "ab-wheel";
+        /** @enum {string} */
+        Muscle: "chest" | "front-delts" | "side-delts" | "rear-delts" | "triceps" | "biceps" | "forearms" | "grip" | "lats" | "upper-back" | "traps" | "lower-back" | "abs" | "obliques" | "hip-flexors" | "glutes" | "quads" | "hamstrings" | "adductors" | "calves";
         ChangeBody: {
             /** @description Made up by the app, once per question: the same id gives the same answer */
             id: string;
-            /** @description The privacy notice that was accepted */
-            privacy: number;
-            person: components["schemas"]["Person"];
+            /** @description The catalogue version the app has, so nothing it doesn’t know is suggested */
+            catalogue?: number;
             request: components["schemas"]["ChangeRequest"];
-            /** @description The ones in use, with the one to change among them */
-            programs: components["schemas"]["Program"][];
         };
         ChangeRequest: {
             program: string;
@@ -329,7 +262,7 @@ export interface components {
             /** @enum {string} */
             kind: "exercise";
             id: string;
-            data: components["schemas"]["KeptExercise"] | null;
+            data: components["schemas"]["Exercise"] | null;
             version: number;
         } | {
             /** @enum {string} */
@@ -392,12 +325,12 @@ export interface components {
             id: string;
             name: string;
             order: number;
-            slots: components["schemas"]["KeptSlot"][];
+            slots: components["schemas"]["Slot"][];
             archived: boolean;
             /** @description How it was before the last change that was asked for */
             previous?: {
                 name: string;
-                slots: components["schemas"]["KeptSlot"][];
+                slots: components["schemas"]["Slot"][];
                 wish: string;
                 /**
                  * Format: int64
@@ -406,15 +339,7 @@ export interface components {
                 at: number;
             };
         };
-        KeptSlot: {
-            id: string;
-            exercise: string;
-            sets: number;
-            reps: string;
-            rest: string;
-            hint: string;
-        };
-        KeptExercise: {
+        Exercise: {
             id: string;
             name: string;
             /** @enum {string} */
@@ -443,9 +368,31 @@ export interface components {
             level?: components["schemas"]["Level"];
             /** @enum {string} */
             feels?: "works" | "hurts";
-            archived: boolean;
+            /** @description Never passed on to Claude */
             notes: string;
+            archived: boolean;
         };
+        /**
+         * @description What it asks of a joint: 1 a little, 2 real load, 3 heavy or at the end of the range
+         * @enum {integer}
+         */
+        Strain: 1 | 2 | 3;
+        /** @enum {string} */
+        Position: "hanging" | "arms-overhead" | "arms-back" | "wrists-bent-back" | "bent-forward" | "back-rounding" | "twisting" | "deep-knee-bend" | "kneeling" | "jumping" | "held-still";
+        Limit: {
+            on: {
+                joint: components["schemas"]["Joint"];
+            } | {
+                position: components["schemas"]["Position"];
+            };
+            /** @enum {string} */
+            level: "careful" | "avoid";
+            note: string;
+            /** @description YYYY-MM-DD */
+            until?: string;
+        };
+        /** @enum {string} */
+        Joint: "shoulder" | "elbow" | "wrist" | "lower-back" | "hip" | "knee" | "ankle";
         Settings: {
             privacy?: {
                 version: number;
@@ -492,7 +439,7 @@ export interface components {
             /** @enum {string} */
             kind: "exercise";
             id: string;
-            data: components["schemas"]["KeptExercise"] | null;
+            data: components["schemas"]["Exercise"] | null;
             /** @description The version it was changed from; 0 if it’s new */
             base: number;
         } | {

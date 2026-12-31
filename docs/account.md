@@ -1,6 +1,6 @@
 # Stage 2: your data with your account
 
-Status: **agreed 29 Dec.** Steps 1 to 3 are done. The decisions are at the end.
+Status: **agreed 29 Dec.** Steps 1 to 4 are done. The decisions are at the end.
 
 What you get: your log and programs are stored with your account and are the same on every phone. If the phone is lost, nothing is. For what comes after, it's what the Kotlin and Swift apps will stand on.
 
@@ -137,9 +137,13 @@ Not in this stage, but two things here make it easier later (`docs/plan.md`, "Tr
 - **The server answers with codes and numbers,** not sentences, wherever it can: `{ "limit": "careful", "joint": "shoulder" }`. The app has the words.
 - **Dates and numbers are sent plain** (`2026-12-29`, `52.5`), and the app writes them as the person is used to.
 
-## Asking for programs gets simpler
+## Asking for programs
 
-The server knows your exercises, limits and programs, so the app only sends the form. `Person`, which picks out what to send today, disappears. What goes on to Claude is the same as now: never notes or sessions.
+The server knows your exercises, limits and programs, so the app only sends the form (since 31 Dec). What goes on to Claude is the same as before: never notes on exercises, and never sessions.
+
+- **The app sends everything that's waiting first** (`saving.send`), and asks only when the server has it. So Claude never works from an old version, and gets what was changed on your other phones too.
+- **If something can't be sent, it says why:** two logs that haven't been put together, or a program with a too long text. That program can't be changed by asking, since the server only has an older version of it.
+- **On the server,** `person.ts` reads the exercises, limits, programs and the yes to the notice. Sessions aren't read at all. Long texts in a program are cut in the question to Claude, but never in the program you get back.
 
 ## Privacy
 
@@ -177,7 +181,7 @@ Each is released by itself, and the app works after each one.
 2. ~~**Records on the server:**~~ (30 Dec) saving, reading, versions, deleting; what the records may look like; tests, also for getting at someone else's. Nothing shows in the app. *Terraform: point-in-time recovery.*
 3. ~~**The web app saves with the account:**~~ (30 Dec) random ids for workouts, the first time, "3 changes waiting" and "Saved with your account" on the App page, logging out. All logic still in the app. **From here on your log is safe.**
    **The new notice, download everything, delete the account.** Released at the same time, since nothing may be stored before it. *Terraform: permission to delete a login.*
-4. **Asking for programs reads from the account.**
+4. ~~**Asking for programs reads from the account.**~~ (31 Dec) The app sends the form and an id, nothing else.
 5. **Logic moves,** one area at a time: history and progress, then muscles and the finish summary, then the prepared workouts, and last programs, exercises and limits. The app gets smaller each time.
 
 Steps 1–4 make your log safe. Step 5 is for the native apps, and so that new features are built the new way from the start.

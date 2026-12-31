@@ -183,6 +183,24 @@ for (const [name, make] of kinds)
       expect([r.fresh, r.version, r.records.length]).toEqual([true, 1, 1]);
     });
 
+    test('some kinds can be read by themselves, deleted ones marked', async () => {
+      const s = make();
+      await save(s, 'me', [session(a, 'x', now), program('legs', 'Legs'), program('b', 'B')], now);
+      await save(s, 'me', [{ kind: 'program', id: 'b', base: 3, data: null }], now);
+      await save(s, 'me', [{ kind: 'settings', id: 'settings', base: 0, data: {} }], now);
+      const read = async (user: string, ...kinds: Parameters<Records['read']>[1]) =>
+        (await s.read(user, kinds))?.map((r) => `${r.kind} ${r.id} ${r.data ? 'here' : 'gone'}`);
+      expect((await read('me', 'program', 'settings'))?.sort()).toEqual([
+        'program b gone',
+        'program legs here',
+        'settings settings here',
+      ]);
+      expect(await read('me', 'session')).toEqual([`session ${a} here`]);
+      expect(await read('me', 'limit')).toEqual([]);
+      expect(await read('you', 'program')).toEqual([]);
+      await s.remove('me', now);
+      expect(await s.read('me', ['program'])).toBeNull();
+    });
     test('nobody sees or changes anyone else’s', async () => {
       const s = make();
       await s.save('u', [program('legs', 'Mine')], now);

@@ -37,6 +37,10 @@ Resting 0 seconds means going straight into the next exercise. If you split up s
 
 If the wish has nothing to do with their training, make no changes and say so in "missing".`;
 
+/** People write as much as they like in their programs. Claude gets the beginning of it. */
+const start = (text: string, most: number): string =>
+  text.length > most ? `${text.slice(0, most)}…` : text;
+
 function programLines(data: Pick<Data, 'exercises' | 'limits'>, p: Program, own: boolean): string {
   return p.slots
     .map((s) => {
@@ -45,9 +49,9 @@ function programLines(data: Pick<Data, 'exercises' | 'limits'>, p: Program, own:
       return [
         ...(own ? [s.id] : []),
         s.exercise,
-        `${s.sets} × ${s.reps}`,
-        `rest: ${s.rest || 'none'}`,
-        ...(own && s.hint ? [`note: ${s.hint}`] : []),
+        `${s.sets} × ${start(s.reps, 60)}`,
+        `rest: ${start(s.rest, 60) || 'none'}`,
+        ...(own && s.hint ? [`note: ${start(s.hint, 300)}`] : []),
         ...(own && unsuited?.level === 'avoid'
           ? [`not suitable, ${verdictText(unsuited).toLowerCase()}`]
           : []),
@@ -71,13 +75,13 @@ export function changeMessage(
       all.flatMap((p) => p.slots),
     ),
   );
-  return `<program_to_change name="${own.name}" minutes="about ${wholeMinutes(data, own)} with warm-up">
+  return `<program_to_change name="${start(own.name, 80)}" minutes="about ${wholeMinutes(data, own)} with warm-up">
 slot | exercise | sets × amount | rest
 ${programLines(data, own, true)}
 </program_to_change>
 
 <rest_of_the_week>
-${others.map((p) => `${p.name}:\n${programLines(data, p, false)}`).join('\n\n') || '(no other programs)'}
+${others.map((p) => `${start(p.name, 80)}:\n${programLines(data, p, false)}`).join('\n\n') || '(no other programs)'}
 </rest_of_the_week>
 
 Work per muscle in the whole week now, in hard sets (sets × score ÷ 5): ${muscles.map((m) => `${nice(m.muscle)} ${m.score.toFixed(1)}`).join(', ') || 'none'}

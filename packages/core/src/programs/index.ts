@@ -2,7 +2,7 @@
 // need. The server makes them (apps/server/src/generate); the app asks for them, shows them
 // and saves them.
 
-export { type Person, PRIVACY, PRIVACY_KEEPING } from './api';
+export { PRIVACY, PRIVACY_KEEPING } from './api';
 export { type Area, area } from './area';
 export {
   applyChanges,
@@ -12,7 +12,6 @@ export {
   readProgram,
   readSlot,
 } from './change-apply';
-export { dataOf, personOf } from './person';
 export { type Activity, isLegWork, landings, type Phase, PROFILES, type Purpose } from './profiles';
 export type {
   ChangeRequest,

@@ -13,8 +13,8 @@ const done = {
 };
 type Say = 'offline' | 'loggedout' | [number, unknown];
 
-function setUp(says: Say[], stored = '') {
-  const box = { stored, now: 1000, bodies: [] as any[], answered: 0, n: 0 };
+function setUp(says: Say[], stored = '', ready: (boolean | string)[] = []) {
+  const box = { checked: 0, stored, now: 1000, bodies: [] as any[], answered: 0, n: 0 };
   const deps: AskingDeps<ProgramRequest> = {
     storage: {
       getItem: () => box.stored,
@@ -29,7 +29,11 @@ function setUp(says: Say[], stored = '') {
       if (say === 'offline') throw new TypeError('offline');
       return say === 'loggedout' ? [401, { error: 'login' }] : say;
     }),
-    person: () => ({ catalogue: 2, exercises: [], removed: [], limits: [] }),
+    ready: async () => {
+      box.checked++;
+      return ready.shift() ?? true;
+    },
+    catalogue: () => 2,
     now: () => box.now,
     newId: () => `q${++box.n}`,
     wait: async (ms) => {
@@ -135,6 +139,20 @@ describe('asking', () => {
       expect(asking.problem()).toContain(text);
       expect(box.bodies.length).toBe(1);
     }
+  });
+  test('only the form is sent, once everything else is with the account', async () => {
+    const { asking, box } = setUp(['offline', [200, done]], '', [false, false, true]);
+    await asking.ask(request);
+    flush();
+    expect(asking.suggestion()).not.toBeNull();
+    expect(box.bodies).toEqual(Array(2).fill({ id: 'q1', catalogue: 2, request }));
+    expect(box.checked).toBe(3); // not again when only the question got lost
+  });
+  test('if that can’t be done, it says why and asks nothing', async () => {
+    const { asking, box } = setUp([], '', ['Two logs.']);
+    await asking.ask(request);
+    flush();
+    expect([asking.problem(), asking.waiting(), box.bodies.length]).toEqual(['Two logs.', null, 0]);
   });
   test('cancelled: the answer that comes anyway isn’t shown', async () => {
     const { asking, box } = setUp([[200, done]]);

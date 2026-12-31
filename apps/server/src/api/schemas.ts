@@ -46,7 +46,7 @@ const strains = Object.fromEntries(JOINTS.map((j) => [j, Strain.optional()])) as
 
 const exercise = {
   id: Id,
-  name: z.string().min(1).max(80),
+  name: z.string().min(1).max(200),
   measure: z.enum(MEASURES),
   weighted: z.boolean(),
   load: z.enum(['total', 'per-hand']),
@@ -58,22 +58,10 @@ const exercise = {
   unilateral: z.boolean().optional(),
   level: Level.optional(),
   feels: z.enum(['works', 'hurts']).optional(),
+  notes: z.string().max(5000).openapi({ description: 'Never passed on to Claude' }),
   archived: z.boolean(),
 };
-/** As it's sent along when asking Claude for something. */
-export const Exercise = z
-  .object({
-    ...exercise,
-    notes: z
-      .string()
-      .transform(() => '')
-      .openapi({ type: 'string', description: 'Never read: send it empty' }),
-  })
-  .openapi('Exercise');
-/** As it's kept with the account. */
-const KeptExercise = z
-  .object({ ...exercise, name: z.string().min(1).max(200), notes: z.string().max(5000) })
-  .openapi('KeptExercise');
+export const Exercise = z.object(exercise).openapi('Exercise');
 
 export const Limit = z
   .object({
@@ -84,28 +72,8 @@ export const Limit = z
   })
   .openapi('Limit');
 
-const Slot = z
-  .object({
-    id: Id,
-    exercise: Id,
-    sets: whole(1, 50),
-    reps: z.string().max(60),
-    rest: z.string().max(60),
-    hint: z.string().max(300),
-  })
-  .openapi('Slot');
-
-const program = {
-  id: Id,
-  name: z.string().max(80),
-  order: whole(-10_000, 10_000),
-  slots: z.array(Slot).max(40),
-  archived: z.boolean(),
-};
-export const Program = z.object(program).openapi('Program');
-const time = z.int().min(0).openapi({ format: 'int64', description: 'Milliseconds since 1970' });
 /** Programs people have written themselves: room for long texts. */
-const KeptSlot = z
+const Slot = z
   .object({
     id: Id,
     exercise: Id,
@@ -114,16 +82,23 @@ const KeptSlot = z
     rest: z.string().max(300),
     hint: z.string().max(5000),
   })
-  .openapi('KeptSlot');
+  .openapi('Slot');
+const program = {
+  id: Id,
+  name: z.string().max(200),
+  order: whole(-10_000, 10_000),
+  slots: z.array(Slot).max(100),
+  archived: z.boolean(),
+};
+export const Program = z.object(program).openapi('Program');
+const time = z.int().min(0).openapi({ format: 'int64', description: 'Milliseconds since 1970' });
 const KeptProgram = z
   .object({
     ...program,
-    name: z.string().max(200),
-    slots: z.array(KeptSlot).max(100),
     previous: z
       .object({
         name: z.string().max(200),
-        slots: z.array(KeptSlot).max(100),
+        slots: z.array(Slot).max(100),
         wish: z.string().max(1000),
         at: time,
       })
@@ -131,21 +106,6 @@ const KeptProgram = z
       .openapi({ description: 'How it was before the last change that was asked for' }),
   })
   .openapi('KeptProgram');
-
-export const Person = z
-  .object({
-    catalogue: whole(0, 1000).openapi({ description: 'The catalogue version the app has' }),
-    exercises: z
-      .array(Exercise)
-      .max(400)
-      .openapi({ description: 'Their own, and the app’s where they’ve changed something' }),
-    removed: z
-      .array(Id)
-      .max(400)
-      .openapi({ description: 'The app’s exercises that they’ve deleted' }),
-    limits: z.array(Limit).max(40),
-  })
-  .openapi('Person');
 
 /* ---------- Asking for programs, and for a change to one ---------- */
 
@@ -198,29 +158,18 @@ const ChangeRequest = z
   })
   .openapi('ChangeRequest');
 
+/** The rest is read from the account: exercises, limits, programs, and the yes to the notice. */
 const question = {
   id: Id.openapi({
     description: 'Made up by the app, once per question: the same id gives the same answer',
   }),
-  privacy: whole(0, 1000).openapi({ description: 'The privacy notice that was accepted' }),
-  person: Person,
+  catalogue: whole(0, 1000).optional().openapi({
+    description: 'The catalogue version the app has, so nothing it doesn’t know is suggested',
+  }),
 };
 export const MakeBody = z.object({ ...question, request: ProgramRequest }).openapi('MakeBody');
 export type MakeBody = z.input<typeof MakeBody>;
-export const ChangeBody = z
-  .object({
-    ...question,
-    request: ChangeRequest,
-    programs: z
-      .array(Program)
-      .max(30)
-      .openapi({ description: 'The ones in use, with the one to change among them' }),
-  })
-  .refine((b) => b.programs.some((p) => p.id === b.request.program), {
-    path: ['request', 'program'],
-    message: 'has to be one of the programs',
-  })
-  .openapi('ChangeBody');
+export const ChangeBody = z.object({ ...question, request: ChangeRequest }).openapi('ChangeBody');
 export type ChangeBody = z.input<typeof ChangeBody>;
 
 /* ---------- Answers ---------- */
@@ -349,7 +298,7 @@ const orNull = <T extends z.ZodType>(schema: T) => z.union([schema, z.null()]);
 const kept = {
   session: { id: z.uuid(), data: orNull(Session) },
   program: { id: Id, data: orNull(KeptProgram) },
-  exercise: { id: Id, data: orNull(KeptExercise) },
+  exercise: { id: Id, data: orNull(Exercise) },
   limit: {
     id: z.string().regex(/^(joint|position):[a-z-]{1,40}$/),
     data: orNull(Limit),

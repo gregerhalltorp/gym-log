@@ -359,7 +359,7 @@
           },
           "name": {
             "type": "string",
-            "maxLength": 80
+            "maxLength": 200
           },
           "order": {
             "type": "integer",
@@ -371,7 +371,7 @@
             "items": {
               "$ref": "#/components/schemas/Slot"
             },
-            "maxItems": 40
+            "maxItems": 100
           },
           "archived": {
             "type": "boolean"
@@ -403,15 +403,15 @@
           },
           "reps": {
             "type": "string",
-            "maxLength": 60
+            "maxLength": 300
           },
           "rest": {
             "type": "string",
-            "maxLength": 60
+            "maxLength": 300
           },
           "hint": {
             "type": "string",
-            "maxLength": 300
+            "maxLength": 5000
           }
         },
         "required": [
@@ -431,14 +431,11 @@
             "pattern": "^[\\p{L}\\p{N}_-]{1,80}$",
             "description": "Made up by the app, once per question: the same id gives the same answer"
           },
-          "privacy": {
+          "catalogue": {
             "type": "integer",
             "minimum": 0,
             "maximum": 1000,
-            "description": "The privacy notice that was accepted"
-          },
-          "person": {
-            "$ref": "#/components/schemas/Person"
+            "description": "The catalogue version the app has, so nothing it doesn’t know is suggested"
           },
           "request": {
             "$ref": "#/components/schemas/ProgramRequest"
@@ -446,341 +443,7 @@
         },
         "required": [
           "id",
-          "privacy",
-          "person",
           "request"
-        ]
-      },
-      "Person": {
-        "type": "object",
-        "properties": {
-          "catalogue": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 1000,
-            "description": "The catalogue version the app has"
-          },
-          "exercises": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Exercise"
-            },
-            "maxItems": 400,
-            "description": "Their own, and the app’s where they’ve changed something"
-          },
-          "removed": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "pattern": "^[\\p{L}\\p{N}_-]{1,80}$"
-            },
-            "maxItems": 400,
-            "description": "The app’s exercises that they’ve deleted"
-          },
-          "limits": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Limit"
-            },
-            "maxItems": 40
-          }
-        },
-        "required": [
-          "catalogue",
-          "exercises",
-          "removed",
-          "limits"
-        ]
-      },
-      "Exercise": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "pattern": "^[\\p{L}\\p{N}_-]{1,80}$"
-          },
-          "name": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 80
-          },
-          "measure": {
-            "type": "string",
-            "enum": [
-              "reps",
-              "time",
-              "distance"
-            ]
-          },
-          "weighted": {
-            "type": "boolean"
-          },
-          "load": {
-            "type": "string",
-            "enum": [
-              "total",
-              "per-hand"
-            ]
-          },
-          "pattern": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "enum": [
-              "squat",
-              "lunge",
-              "hinge",
-              "horizontal-push",
-              "vertical-push",
-              "horizontal-pull",
-              "vertical-pull",
-              "carry",
-              "trunk-flexion",
-              "anti-extension",
-              "anti-rotation",
-              "anti-lateral-flexion",
-              "rotation",
-              "jump",
-              "isolation",
-              null
-            ]
-          },
-          "muscles": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "muscle": {
-                  "$ref": "#/components/schemas/Muscle"
-                },
-                "activation": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 5
-                }
-              },
-              "required": [
-                "muscle",
-                "activation"
-              ]
-            },
-            "maxItems": 20
-          },
-          "equipment": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Equipment"
-            },
-            "maxItems": 15
-          },
-          "joints": {
-            "type": "object",
-            "properties": {
-              "shoulder": {
-                "$ref": "#/components/schemas/Strain"
-              },
-              "elbow": {
-                "$ref": "#/components/schemas/Strain"
-              },
-              "wrist": {
-                "$ref": "#/components/schemas/Strain"
-              },
-              "lower-back": {
-                "$ref": "#/components/schemas/Strain"
-              },
-              "hip": {
-                "$ref": "#/components/schemas/Strain"
-              },
-              "knee": {
-                "$ref": "#/components/schemas/Strain"
-              },
-              "ankle": {
-                "$ref": "#/components/schemas/Strain"
-              }
-            }
-          },
-          "positions": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Position"
-            },
-            "maxItems": 11
-          },
-          "unilateral": {
-            "type": "boolean"
-          },
-          "level": {
-            "$ref": "#/components/schemas/Level"
-          },
-          "feels": {
-            "type": "string",
-            "enum": [
-              "works",
-              "hurts"
-            ]
-          },
-          "archived": {
-            "type": "boolean"
-          },
-          "notes": {
-            "type": "string",
-            "description": "Never read: send it empty"
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "measure",
-          "weighted",
-          "load",
-          "pattern",
-          "muscles",
-          "archived",
-          "notes"
-        ]
-      },
-      "Muscle": {
-        "type": "string",
-        "enum": [
-          "chest",
-          "front-delts",
-          "side-delts",
-          "rear-delts",
-          "triceps",
-          "biceps",
-          "forearms",
-          "grip",
-          "lats",
-          "upper-back",
-          "traps",
-          "lower-back",
-          "abs",
-          "obliques",
-          "hip-flexors",
-          "glutes",
-          "quads",
-          "hamstrings",
-          "adductors",
-          "calves"
-        ]
-      },
-      "Equipment": {
-        "type": "string",
-        "enum": [
-          "barbell",
-          "rack",
-          "bench",
-          "dumbbells",
-          "kettlebell",
-          "cable",
-          "machine",
-          "trap-bar",
-          "pull-up-bar",
-          "dip-bars",
-          "landmine",
-          "bands",
-          "suspension",
-          "ball",
-          "ab-wheel"
-        ]
-      },
-      "Strain": {
-        "type": "integer",
-        "enum": [
-          1,
-          2,
-          3
-        ],
-        "description": "What it asks of a joint: 1 a little, 2 real load, 3 heavy or at the end of the range"
-      },
-      "Position": {
-        "type": "string",
-        "enum": [
-          "hanging",
-          "arms-overhead",
-          "arms-back",
-          "wrists-bent-back",
-          "bent-forward",
-          "back-rounding",
-          "twisting",
-          "deep-knee-bend",
-          "kneeling",
-          "jumping",
-          "held-still"
-        ]
-      },
-      "Level": {
-        "type": "integer",
-        "enum": [
-          1,
-          2,
-          3
-        ],
-        "description": "1 beginner, 2 some experience, 3 advanced"
-      },
-      "Limit": {
-        "type": "object",
-        "properties": {
-          "on": {
-            "anyOf": [
-              {
-                "type": "object",
-                "properties": {
-                  "joint": {
-                    "$ref": "#/components/schemas/Joint"
-                  }
-                },
-                "required": [
-                  "joint"
-                ]
-              },
-              {
-                "type": "object",
-                "properties": {
-                  "position": {
-                    "$ref": "#/components/schemas/Position"
-                  }
-                },
-                "required": [
-                  "position"
-                ]
-              }
-            ]
-          },
-          "level": {
-            "type": "string",
-            "enum": [
-              "careful",
-              "avoid"
-            ]
-          },
-          "note": {
-            "type": "string",
-            "maxLength": 200
-          },
-          "until": {
-            "type": "string",
-            "maxLength": 10,
-            "description": "YYYY-MM-DD"
-          }
-        },
-        "required": [
-          "on",
-          "level",
-          "note"
-        ]
-      },
-      "Joint": {
-        "type": "string",
-        "enum": [
-          "shoulder",
-          "elbow",
-          "wrist",
-          "lower-back",
-          "hip",
-          "knee",
-          "ankle"
         ]
       },
       "ProgramRequest": {
@@ -901,6 +564,60 @@
           "wishes"
         ]
       },
+      "Level": {
+        "type": "integer",
+        "enum": [
+          1,
+          2,
+          3
+        ],
+        "description": "1 beginner, 2 some experience, 3 advanced"
+      },
+      "Equipment": {
+        "type": "string",
+        "enum": [
+          "barbell",
+          "rack",
+          "bench",
+          "dumbbells",
+          "kettlebell",
+          "cable",
+          "machine",
+          "trap-bar",
+          "pull-up-bar",
+          "dip-bars",
+          "landmine",
+          "bands",
+          "suspension",
+          "ball",
+          "ab-wheel"
+        ]
+      },
+      "Muscle": {
+        "type": "string",
+        "enum": [
+          "chest",
+          "front-delts",
+          "side-delts",
+          "rear-delts",
+          "triceps",
+          "biceps",
+          "forearms",
+          "grip",
+          "lats",
+          "upper-back",
+          "traps",
+          "lower-back",
+          "abs",
+          "obliques",
+          "hip-flexors",
+          "glutes",
+          "quads",
+          "hamstrings",
+          "adductors",
+          "calves"
+        ]
+      },
       "ChangeBody": {
         "type": "object",
         "properties": {
@@ -909,33 +626,19 @@
             "pattern": "^[\\p{L}\\p{N}_-]{1,80}$",
             "description": "Made up by the app, once per question: the same id gives the same answer"
           },
-          "privacy": {
+          "catalogue": {
             "type": "integer",
             "minimum": 0,
             "maximum": 1000,
-            "description": "The privacy notice that was accepted"
-          },
-          "person": {
-            "$ref": "#/components/schemas/Person"
+            "description": "The catalogue version the app has, so nothing it doesn’t know is suggested"
           },
           "request": {
             "$ref": "#/components/schemas/ChangeRequest"
-          },
-          "programs": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Program"
-            },
-            "maxItems": 30,
-            "description": "The ones in use, with the one to change among them"
           }
         },
         "required": [
           "id",
-          "privacy",
-          "person",
-          "request",
-          "programs"
+          "request"
         ]
       },
       "ChangeRequest": {
@@ -1102,7 +805,7 @@
               "data": {
                 "anyOf": [
                   {
-                    "$ref": "#/components/schemas/KeptExercise"
+                    "$ref": "#/components/schemas/Exercise"
                   },
                   {
                     "type": "null"
@@ -1335,7 +1038,7 @@
           "slots": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/KeptSlot"
+              "$ref": "#/components/schemas/Slot"
             },
             "maxItems": 100
           },
@@ -1352,7 +1055,7 @@
               "slots": {
                 "type": "array",
                 "items": {
-                  "$ref": "#/components/schemas/KeptSlot"
+                  "$ref": "#/components/schemas/Slot"
                 },
                 "maxItems": 100
               },
@@ -1384,45 +1087,7 @@
           "archived"
         ]
       },
-      "KeptSlot": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "pattern": "^[\\p{L}\\p{N}_-]{1,80}$"
-          },
-          "exercise": {
-            "type": "string",
-            "pattern": "^[\\p{L}\\p{N}_-]{1,80}$"
-          },
-          "sets": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 50
-          },
-          "reps": {
-            "type": "string",
-            "maxLength": 300
-          },
-          "rest": {
-            "type": "string",
-            "maxLength": 300
-          },
-          "hint": {
-            "type": "string",
-            "maxLength": 5000
-          }
-        },
-        "required": [
-          "id",
-          "exercise",
-          "sets",
-          "reps",
-          "rest",
-          "hint"
-        ]
-      },
-      "KeptExercise": {
+      "Exercise": {
         "type": "object",
         "properties": {
           "id": {
@@ -1550,12 +1215,13 @@
               "hurts"
             ]
           },
-          "archived": {
-            "type": "boolean"
-          },
           "notes": {
             "type": "string",
-            "maxLength": 5000
+            "maxLength": 5000,
+            "description": "Never passed on to Claude"
+          },
+          "archived": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -1566,8 +1232,97 @@
           "load",
           "pattern",
           "muscles",
-          "archived",
-          "notes"
+          "notes",
+          "archived"
+        ]
+      },
+      "Strain": {
+        "type": "integer",
+        "enum": [
+          1,
+          2,
+          3
+        ],
+        "description": "What it asks of a joint: 1 a little, 2 real load, 3 heavy or at the end of the range"
+      },
+      "Position": {
+        "type": "string",
+        "enum": [
+          "hanging",
+          "arms-overhead",
+          "arms-back",
+          "wrists-bent-back",
+          "bent-forward",
+          "back-rounding",
+          "twisting",
+          "deep-knee-bend",
+          "kneeling",
+          "jumping",
+          "held-still"
+        ]
+      },
+      "Limit": {
+        "type": "object",
+        "properties": {
+          "on": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "joint": {
+                    "$ref": "#/components/schemas/Joint"
+                  }
+                },
+                "required": [
+                  "joint"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "position": {
+                    "$ref": "#/components/schemas/Position"
+                  }
+                },
+                "required": [
+                  "position"
+                ]
+              }
+            ]
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "careful",
+              "avoid"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "until": {
+            "type": "string",
+            "maxLength": 10,
+            "description": "YYYY-MM-DD"
+          }
+        },
+        "required": [
+          "on",
+          "level",
+          "note"
+        ]
+      },
+      "Joint": {
+        "type": "string",
+        "enum": [
+          "shoulder",
+          "elbow",
+          "wrist",
+          "lower-back",
+          "hip",
+          "knee",
+          "ankle"
         ]
       },
       "Settings": {
@@ -1757,7 +1512,7 @@
               "data": {
                 "anyOf": [
                   {
-                    "$ref": "#/components/schemas/KeptExercise"
+                    "$ref": "#/components/schemas/Exercise"
                   },
                   {
                     "type": "null"

@@ -1,7 +1,7 @@
 // Records in memory, for tests and for running on your own computer.
 
 import type { RecordChange, Records, Saved, StoredRecord } from '../api/schemas';
-import { carryOut, page, type RecordStore, type Replaced, startFrom } from './rules';
+import { carryOut, type Kind, page, type RecordStore, type Replaced, startFrom } from './rules';
 
 interface Account {
   version: number;
@@ -37,6 +37,12 @@ export class MemoryRecords implements RecordStore {
       .filter((r) => r.version > from)
       .sort((x, y) => x.version - y.version);
     return structuredClone(page(found.slice(0, most + 1), most, from, fresh));
+  }
+
+  async read(user: string, kinds: readonly Kind[]): Promise<StoredRecord[] | null> {
+    if (this.removed.has(user)) return null;
+    const all = [...this.account(user).records.values()];
+    return structuredClone(all.filter((r) => kinds.includes(r.kind)));
   }
 
   async remove(user: string): Promise<void> {

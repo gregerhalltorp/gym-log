@@ -1,7 +1,5 @@
-// What all questions to Claude have in common: the privacy notice, never the same question
-// twice, today's limits, keeping the result, counting what it cost, and the log.
+// What all questions to Claude have in common: never the same question twice, today's limits, keeping the result, counting what it cost, and the log.
 
-import { PRIVACY } from '@trana/core/programs';
 import type { Reply } from './api/schemas';
 import type { Ask } from './generate';
 import { stop } from './http/problem';
@@ -18,11 +16,10 @@ export async function answer(
   { store, limits, log, now, ask }: Setup,
   user: User,
   kind: LogLine['kind'],
-  question: { id: string; privacy: number },
+  id: string,
   work: (ask: Ask) => Promise<Answered>,
 ): Promise<Reply> {
-  if (question.privacy !== PRIVACY) return stop('privacy', `version ${PRIVACY} has to be accepted`);
-  const begun = await store.begin(user.id, question.id, limits, now());
+  const begun = await store.begin(user.id, id, limits, now());
   if (begun === 'too-many-today' || begun === 'busy-today') return stop(begun);
   if (begun !== 'new') return begun; // asked before
 
@@ -39,7 +36,7 @@ export async function answer(
   } catch (e) {
     problem = e instanceof Error ? e.name : 'unknown'; // the message could quote the question
   }
-  await store.finish(user.id, question.id, reply, now());
+  await store.finish(user.id, id, reply, now());
   for (const u of used) await store.addUsage(user.id, u, now());
 
   log({

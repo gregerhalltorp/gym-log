@@ -1,7 +1,9 @@
 import { describe, expect, test } from 'bun:test';
 import { newData } from '@trana/core/catalogue';
-import { dataOf, personOf } from '@trana/core/programs';
 import type { Data, Equipment } from '@trana/core/types';
+import { asRecords } from '../../../scripts/as-records';
+import type { StoredRecord } from '../../api/schemas';
+import { dataFrom } from '../../person';
 import { offer } from '../offer';
 
 const ids = (d: Data, equipment: 'gym' | Equipment[] = 'gym', level: 1 | 2 | 3 = 3) =>
@@ -78,5 +80,7 @@ test('what the app sends is enough to offer the same', () => {
     offer(x, { equipment: 'gym', level: 2 })
       .exercises.map((o) => o.exercise.id)
       .sort();
-  expect(ids(dataOf(JSON.parse(JSON.stringify(personOf(d)))))).toEqual(ids(d));
+  expect(ids(dataFrom(asRecords(d) as unknown as StoredRecord[], d.catalogue ?? 0))).toEqual(
+    ids(d),
+  );
 });
