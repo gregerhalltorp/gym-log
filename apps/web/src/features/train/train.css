@@ -15,7 +15,7 @@
 }
 .prog b {
   display: block;
-  font: 700 21px / 1.05 var(--display);
+  font: 700 21px / 1.05 var(--font);
   margin-bottom: 4px;
 }
 .prog span {

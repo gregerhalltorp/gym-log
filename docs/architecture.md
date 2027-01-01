@@ -48,6 +48,7 @@ src/
   App.tsx                 the root: header, tab links, the routed screen, toast, timer bar
   styles/
     base.css              tokens (colours, type, spacing, radii), reset, page layout
+    fonts/                the app's own copy of Familjen Grotesk, with its licence
     components.css        shared building blocks: buttons, inputs, cards, panels, chips, segmented control, toast
   shared/
     context.ts            the contract between the shell and the slices

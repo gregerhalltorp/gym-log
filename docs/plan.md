@@ -37,11 +37,13 @@ The app is for Greger only for now. Keep choices easy to scale if it finds a mar
   - It comes when the workout has been sent, so not at once without a connection. It should be kept with the workout, to read again in History.
   - **A note about the whole workout, when finishing** (Greger), such as why something was skipped or how the day was. It goes to the report, so that skipping something for a good reason isn't met with advice about not skipping. Today there are only notes on each exercise. The report comes after the note, so Finish has to leave room for writing it. Stored with the workout, so the notice has to mention it too.
   - **After every workout, always,** not when asked for (Greger). To decide: how much of the history it gets.
-- **See the muscles while changing a program.** (1 Jan, Greger) On an iPhone the map in Program → Programs scrolls out of view before you reach the sets, so you can't see what a change does. Part of a look at the UI as a whole, together with the font and the colours below. Ideas, none chosen:
-  - A small line that stays at the top or just above Save while you scroll: how long the program takes and the main muscles, updated as you change things. Tap it for the whole map.
-  - Say what a change did, where you made it: "Quads 6,4 → 4,4" by the exercise.
-  - A smaller map that stays in view. It takes a lot of a phone's height, above all with the keyboard up.
-- **Try another font, and other colours.** (Greger) Compare a few on the app's own screens, on the phone, in light and dark. The colours are tokens in `styles/base.css`, so trying others is quick. They have to work for the muscle map's steps too, and be readable in a bright gym.
+- **A roomier look.** (1 Jan, Greger) The screens felt cramped: one exercise in Train took 600 px and a workout had 31 buttons. Drawn in Claude as "Träna, roomier screens"; the page "Chosen" has what was decided: one exercise open at a time, the colours Blue plate and the font Familjen Grotesk. Red is only for warnings and for what can't be undone. In this order, before the rest of step 5:
+  1. ~~Colours and font everywhere.~~ Done (1 Jan). The font is in the app, so nothing is fetched from Google.
+  2. Train with one exercise open, and Rest and "Next exercise" always at the bottom. Its own release, to try in the gym. The finished workout and the progress graph too.
+  3. History (a line per workout, by month, with how long it took) and App.
+  4. Program, together with 5d: one exercise open, and the muscles and the time always in view at the bottom, with what they were before the changes. On an iPhone the map now scrolls away before you reach the sets.
+  - Not drawn yet: the exercise list, limits, asking for a program, logging in.
+  - Maybe later: the theme as a setting. Four others were drawn.
 
 ### Before anyone else uses the app
 

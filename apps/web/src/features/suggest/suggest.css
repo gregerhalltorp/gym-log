@@ -112,7 +112,7 @@
 }
 .sprog > button b {
   flex: 1;
-  font: 700 23px / 1.1 var(--display);
+  font: 700 23px / 1.1 var(--font);
 }
 .sprog i {
   margin-left: 0;

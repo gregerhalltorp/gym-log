@@ -1,29 +1,49 @@
 /* Shared layer 1: tokens, reset and page layout. Slices use these tokens instead of their own values. */
+/* The app's own copy of the font (licence in fonts/), so it's there without a connection and
+   nothing is fetched from anyone else. One file has every weight from 400 to 700. */
+@font-face {
+  font-family: "Familjen Grotesk";
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("./fonts/familjen-grotesk-latin-wght-normal.woff2") format("woff2");
+}
+/* Letters that the other file lacks, such as ł and š. */
+@font-face {
+  font-family: "Familjen Grotesk";
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("./fonts/familjen-grotesk-latin-ext-wght-normal.woff2") format("woff2");
+  unicode-range:
+    U+0100-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+    U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
 :root {
   color-scheme: light dark;
-  --bg: light-dark(#f1efea, #111111);
-  --ink: light-dark(#161616, #f1efea);
-  --panel: light-dark(#ffffff, #1c1c1c);
-  --line: light-dark(#dcd8cf, #303030);
-  --mute: light-dark(#67635b, #a6a196);
-  --acc: light-dark(#cf3d17, #ff6b3d);
-  --on: #ffffff;
-  --soft: light-dark(#fbe3da, #3a1d13);
-  /* Dark bars (header, timer, notices) look the same in both themes. */
-  --bar: #161616;
-  --bar-ink: #f1efea;
-  --bar-acc: #ff6b3d;
-  --bar-line: #555555;
+  --bg: light-dark(#e9eef4, #0b131d);
+  --ink: light-dark(#0f1c2b, #eaf1f9);
+  --panel: light-dark(#ffffff, #152130);
+  --line: light-dark(#d8e0e9, #2a3b50);
+  --mute: light-dark(#536273, #9fb1c6);
+  --acc: light-dark(#1559b7, #6db3ff);
+  --on: light-dark(#ffffff, #08182b);
+  --soft: light-dark(#dbe8f8, #1b3350);
+  /* Only for warnings, and for what can't be undone. */
+  --warn: light-dark(#b3261e, #ff9b90);
+  /* The header, the timer and notices are dark in both themes. */
+  --bar: light-dark(#0d2747, #060c14);
+  --bar-ink: #f2f6fb;
+  --bar-acc: #6db3ff;
+  --bar-line: light-dark(#4d6a8f, #3d4f66);
   /* Muscle map, from not worked to worked hardest. */
-  --m0: light-dark(#e6e2d9, #33302c);
-  --m1: light-dark(#f8d9cc, #532c1f);
-  --m2: light-dark(#f2ae95, #85402a);
-  --m3: light-dark(#e87f5b, #bd5533);
-  --m4: light-dark(#cf3d17, #ff7a50);
-  --m5: light-dark(#8f2408, #ffc2ab);
+  --m0: light-dark(#e3e9f0, #263240);
+  --m1: light-dark(#c3dbf7, #1f4a78);
+  --m2: light-dark(#93bdee, #2d669f);
+  --m3: light-dark(#5592dd, #4a8fd4);
+  --m4: light-dark(#1559b7, #7dbbff);
+  --m5: light-dark(#0a3470, #cfe6ff);
   --radius: 8px;
   --radius-lg: 14px;
-  --display: "Barlow Condensed", Barlow, system-ui, sans-serif;
+  --font: "Familjen Grotesk", system-ui, sans-serif;
 }
 * {
   box-sizing: border-box;
@@ -33,17 +53,13 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font:
-    16px / 1.5 Barlow,
-    system-ui,
-    sans-serif;
+  font: 16px / 1.5 var(--font);
   overflow-x: clip;
   -webkit-tap-highlight-color: transparent;
 }
 h1,
 h2,
 h3 {
-  font-family: var(--display);
   line-height: 1.05;
   margin: 0;
 }
