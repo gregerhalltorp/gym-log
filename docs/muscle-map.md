@@ -36,20 +36,20 @@ A new slice, `apps/web/src/features/muscles/`, used by Train and Programs throug
 
 | File | Role |
 |---|---|
-| `@trana/core/muscle-load` | Rules: scores for a program or a session, exercises behind a muscle. Shared, because program generation uses them too |
-| `load.ts` | Rules: colour steps and the "Mainly" line |
+| `apps/server/src/workload/load.ts` | Rules: scores for a program or a session, exercises behind a muscle |
+| `apps/server/src/workload/worked.ts` | Rules: the steps, and which muscles to name |
 | `body.ts` | The drawing: outline and one path per muscle, front and back |
-| `MuscleMap.tsx` | The component: takes scores, shows both views |
+| `MuscleMap.tsx` | The component: takes the server's answer, shows both views |
 | `muscles.css` | Layout |
 
 Tests: the scoring; that every muscle in the bank has a path; that the summary's map follows skips, swaps and missing sets.
 
-The scoring is also what program generation needs later, to check that a suggested program matches the goal. That's a reason to keep `load.ts` free of anything to do with the screen.
+The scoring and the steps moved to the server on 1 Jan (`docs/logic-on-the-server.md`, part 5b), so that every app shows the same. The app gets a step for each muscle, and has the drawing, the colours and the words.
 
 ## Where to open it
 
-- **Program tab → Programs:** a "Show muscles" button under the program's name folds the map out. It follows the draft, so it changes as you add, remove or swap exercises, before you save.
-- **Finish summary:** shown straight away under the summary line.
+- **Program tab → Programs:** a "Show muscles" button under the program's name folds the map out. It follows the draft: the server is asked about it half a second after the last change, before you save. It says how long the program takes, too.
+- **Finish summary:** shown when the workout has been sent, so without a connection it comes later.
 
 ## A whole week
 

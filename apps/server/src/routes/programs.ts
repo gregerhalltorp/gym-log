@@ -7,6 +7,9 @@ import { MakeBody, Reply } from '../api/schemas';
 import { type Ask, generate } from '../generate';
 import { personsData } from '../person';
 import type { Setup } from '../setup';
+import { muscleLoads, plannedWork } from '../workload/load';
+import { programMinutes, warmupMinutes } from '../workload/time';
+import { WEEK, worked } from '../workload/worked';
 
 const post = createRoute({
   method: 'post',
@@ -29,12 +32,26 @@ export function programs(setup: Setup) {
       const { ok, attempts, last } = await generate(data, request, ask);
       if (!ok || !last.answer)
         return { tries: attempts.length, reply: { status: 'failed', reason: 'unusable' } };
+      const { programs } = last.answer;
       return {
         tries: attempts.length,
         reply: {
           status: 'done',
           kind: 'programs',
           answer: last.answer,
+          minutes: programs.map(
+            (p) => programMinutes(data.exercises, p.slots) + warmupMinutes(request.minutes),
+          ),
+          worked: worked(
+            muscleLoads(
+              data,
+              plannedWork(
+                data,
+                programs.flatMap((p) => p.slots),
+              ),
+            ),
+            WEEK,
+          ),
           warnings: last.report.warnings,
         },
       };

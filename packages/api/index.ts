@@ -16,3 +16,5 @@ export type Saved = Schemas['Saved'];
 export type StoredRecord = Schemas['Record'];
 export type History = Schemas['History'];
 export type Progress = Schemas['Progress'];
+export type Summary = Schemas['Summary'];
+export type Worked = Schemas['Worked'];

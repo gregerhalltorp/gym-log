@@ -1,18 +1,30 @@
 // Component tests for the Programs screen, in happy-dom (see test/solid-setup.ts).
 
-import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
+import { afterEach, beforeEach, describe, expect, setSystemTime, test } from 'bun:test';
 import { type JSX, render } from '@solidjs/web';
 import { exampleData } from '@trana/core/testing';
+import type { Slot } from '@trana/core/types';
 import { flush } from 'solid-js';
 import { type FakeContext, fakeContext } from '../../../../test/fake-context';
+import { answered, type FakeLatest, fakeLatest } from '../../../../test/fake-latest';
 import { type Screen, screen } from '../../../../test/screen';
 import { create } from '../Programs';
 
 let fake: FakeContext;
+let server: FakeLatest;
 let view: Screen;
 const data = () => fake.ctx.data();
 
+/** A made-up server: as many hard sets for the quads as the first exercise has sets. */
+const overview: FakeLatest['answer'] = (_, body) => {
+  const { sets } = (body as { slots: Slot[] }).slots[0]!;
+  const from = [{ name: 'Hack squat', sets }];
+  const muscles = [{ muscle: 'quads', sets, step: 3, main: true, from }];
+  return [200, { minutes: 50, worked: { scale: [0, 2, 3, 4, 5], muscles, unknown: [] } }];
+};
+
 beforeEach(() => {
+  setSystemTime(new Date(2026, 11, 30)); // dates this year are shown without it
   const initial = exampleData();
   initial.sessions['2026-12-01_squat-focus'] = {
     id: '2026-12-01_squat-focus',
@@ -32,11 +44,15 @@ beforeEach(() => {
     ],
   };
   fake = fakeContext(initial);
-  view = screen(create(fake.ctx));
+  server = fakeLatest(overview);
+  view = screen(create(fake.ctx, server.latest));
   view.show();
   flush();
 });
-afterEach(() => view.hide());
+afterEach(() => {
+  view.hide();
+  setSystemTime();
+});
 
 const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
 const all = (sel: string) => [...document.querySelectorAll<HTMLElement>(sel)];
@@ -218,18 +234,39 @@ describe('Programs screen', () => {
     expect(fake.toasts.length).toBe(1);
   });
 
-  test('Show muscles follows the draft; tapping a muscle shows what works it', () => {
+  test('Show muscles: how long it takes and what it works, and follows the draft', async () => {
     click('#predit [data-a="muscles"]');
-    const quads = () => $('#prmuscles .detail').textContent;
-    click('#prmuscles .mainly [data-m="quads"]');
-    expect(quads()).toBe('Quads: 6,4 hard sets · Hack squat 4, Walking lunges 2,4');
-    type('#ps-s1', '1');
-    expect(quads()).toBe('Quads: 3,4 hard sets · Walking lunges 2,4, Hack squat 1');
-    expect(
-      document.querySelector('#prmuscles [data-muscle="quads"]')!.classList.contains('m3'),
-    ).toBe(true);
+    await answered(flush);
+    expect(server.asked).toEqual(['/v1/overview']);
+    expect($('#prminutes').textContent).toBe('About 50 min with warm-up');
+    click('#prmuscles [data-m="quads"]');
+    expect($('#prmuscles .detail').textContent).toBe('Quads: 4 hard sets · Hack squat 4');
+    // Asks once when you pause; until then what was there stays.
+    type('#ps-s1', '');
+    type('#ps-s1', '2');
+    await answered(flush);
+    expect(server.asked).toHaveLength(1);
+    expect($('#prminutes').textContent).toBe('About 50 min with warm-up');
+    await Bun.sleep(510);
+    await answered(flush);
+    expect(server.asked).toHaveLength(2);
+    expect($('#prmuscles .detail').textContent).toBe('Quads: 2 hard sets · Hack squat 2');
     click('#predit [data-a="muscles"]');
     expect($('#prmuscles')).toBeNull();
+  });
+  test('Show muscles without a connection: says that it doesn’t count the latest changes', async () => {
+    click('#predit [data-a="muscles"]');
+    await answered(flush);
+    server.answer = () => 'offline';
+    type('#ps-s1', '2');
+    await Bun.sleep(510);
+    await answered(flush);
+    expect($('#prwhy').textContent).toBe('No connection. This was before your latest changes.');
+    expect($('#prminutes')).not.toBeNull();
+    click('#prpick [data-p="hinge-focus"]'); // never asked about
+    await answered(flush);
+    expect($('#prwhy').textContent).toBe('No connection. The muscles come when there is one.');
+    expect($('#prminutes')).toBeNull();
   });
 
   test('a planned exercise to avoid is marked, with a swap that fits', () => {

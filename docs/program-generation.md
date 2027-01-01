@@ -177,9 +177,10 @@ packages/core/src/programs/     what the app needs too
   request.ts        ProgramRequest, ChangeRequest and Generated
   profiles.ts       what another activity asks for, such as running
   area.ts           push, pull, legs or core
-  time.ts           estimated length of a workout
   change-apply.ts   carrying out changes to a program, and describing them
   to-programs.ts    the answer as ordinary programs
+apps/server/src/workload/       muscles and minutes, for other answers too
+  load.ts  worked.ts  time.ts  summary.ts
 apps/server/scripts/
   generate.ts       the command: options, running the requests, writing the reports
   requests.ts       the test requests

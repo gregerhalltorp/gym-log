@@ -47,7 +47,7 @@ export function readSlot(s: Slot): GeneratedSlot {
     why: '',
   };
 }
-export const readProgram = (p: Program): GeneratedProgram => ({
+export const readProgram = (p: Pick<Program, 'name' | 'slots'>): GeneratedProgram => ({
   name: p.name,
   slots: p.slots.map(readSlot),
 });

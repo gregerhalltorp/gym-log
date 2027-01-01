@@ -12,10 +12,12 @@ import { changes } from './routes/changes';
 import { health } from './routes/health';
 import { history } from './routes/history';
 import { me } from './routes/me';
+import { overview } from './routes/overview';
 import { programs } from './routes/programs';
 import { progress } from './routes/progress';
 import { records } from './routes/records';
 import { results } from './routes/results';
+import { sessions } from './routes/sessions';
 import type { Setup } from './setup';
 
 /** In bytes. */
@@ -65,6 +67,8 @@ export function createApp(given: Given): OpenAPIHono {
   v1.route('/records', records(setup));
   v1.route('/history', history(setup));
   v1.route('/progress', progress(setup));
+  v1.route('/sessions', sessions(setup));
+  v1.route('/overview', overview(setup));
   app.route('/v1', v1);
 
   return app;

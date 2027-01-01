@@ -1,25 +1,30 @@
 // The muscle map: the body from the front and back, coloured by how much each muscle is
-// worked. Tapping a muscle (or its name) shows the exercises behind it. What to show is
-// worked out in load.ts; the shapes are in body.ts.
+// worked. Tapping a muscle (or its name) shows the exercises behind it. The server works out
+// the numbers; the shapes are in body.ts. See docs/muscle-map.md.
 
 import './muscles.css';
+import type { Worked } from '@trana/api';
 import { capital, fmtNum } from '@trana/core/format';
-import type { Loads } from '@trana/core/muscle-load';
 import type { Muscle } from '@trana/core/types';
 import { createMemo, createSignal, For, Show } from 'solid-js';
 import { BACK, FRONT, HEIGHT, OUTLINE, type Shape, WIDTH } from './body';
-import { mainly, step, WEEK, WORKOUT } from './load';
 
 const nice = (m: Muscle) => capital(m).replace(/-/g, ' ');
-const sets = (score: number) => fmtNum(Math.round(score * 10) / 10);
+const sets = (n: number) => fmtNum(Math.round(n * 10) / 10);
 
-/** `week`: the loads are for a whole week, which has its own scale. */
-export function MuscleMap(props: { loads: Loads; week?: boolean }) {
-  const scale = () => (props.week ? WEEK : WORKOUT);
+/** What each step means: "under 2", "2–3", …, "5 or more". */
+const labels = (scale: readonly number[]) =>
+  scale.map((from, i) => {
+    const to = scale[i + 1];
+    return to === undefined ? `${from} or more` : i ? `${from}–${to}` : `under ${to}`;
+  });
+
+/** `week`: it's for a whole week. */
+export function MuscleMap(props: { worked: Worked; week?: boolean }) {
   const [picked, setPicked] = createSignal<Muscle | null>(null);
-  const load = (m: Muscle) => props.loads.muscles.find((x) => x.muscle === m);
+  const load = (m: Muscle) => props.worked.muscles.find((x) => x.muscle === m);
   const pick = (m: Muscle) => setPicked((p) => (p === m ? null : m));
-  const names = createMemo(() => mainly(props.loads, scale()));
+  const names = createMemo(() => props.worked.muscles.filter((m) => m.main));
 
   /** One side of the body, drawn once and mirrored. */
   function Half(p: { shapes: readonly Shape[] }) {
@@ -31,11 +36,7 @@ export function MuscleMap(props: { loads: Loads; week?: boolean }) {
             <path
               d={d}
               data-muscle={muscle}
-              class={[
-                'm',
-                `m${step(load(muscle)?.score ?? 0, scale())}`,
-                { on: picked() === muscle },
-              ]}
+              class={['m', `m${load(muscle)?.step ?? 0}`, { on: picked() === muscle }]}
               onClick={() => pick(muscle)}
             />
           )}
@@ -89,7 +90,7 @@ export function MuscleMap(props: { loads: Loads; week?: boolean }) {
           {(m) => (
             <>
               <b>
-                {nice(m())}: {sets(load(m())?.score ?? 0)} hard sets
+                {nice(m())}: {sets(load(m())?.sets ?? 0)} hard sets
               </b>
               <Show when={load(m())}>
                 {(l) => (
@@ -97,7 +98,7 @@ export function MuscleMap(props: { loads: Loads; week?: boolean }) {
                     {' '}
                     ·{' '}
                     {l()
-                      .from.map((f) => `${f.name} ${sets(f.score)}`)
+                      .from.map((f) => `${f.name} ${sets(f.sets)}`)
                       .join(', ')}
                   </>
                 )}
@@ -107,8 +108,8 @@ export function MuscleMap(props: { loads: Loads; week?: boolean }) {
         </Show>
       </p>
       <div class="scale">
-        <span>{scale().title}</span>
-        <For each={scale().labels}>
+        <span>{props.week ? 'Hard sets a week' : 'Hard sets'}</span>
+        <For each={labels(props.worked.scale)}>
           {(label, i) => (
             <span>
               <i class={`m${i() + 1}`} />
@@ -117,8 +118,10 @@ export function MuscleMap(props: { loads: Loads; week?: boolean }) {
           )}
         </For>
       </div>
-      <Show when={props.loads.unknown.length}>
-        <p class="mute unknown">Not on the map, no muscles set: {props.loads.unknown.join(', ')}</p>
+      <Show when={props.worked.unknown.length}>
+        <p class="mute unknown">
+          Not on the map, no muscles set: {props.worked.unknown.join(', ')}
+        </p>
       </Show>
     </div>
   );

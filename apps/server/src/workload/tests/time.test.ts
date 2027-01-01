@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { asAnswer, exampleData } from '../../testing';
+import { asAnswer, exampleData } from '@trana/core/testing';
 import { programMinutes, slotSeconds, warmupMinutes } from '../time';
 
 describe('time', () => {

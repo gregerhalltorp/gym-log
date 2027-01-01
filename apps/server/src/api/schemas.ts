@@ -201,6 +201,32 @@ const ChangeAnswer = z
   })
   .openapi('ChangeAnswer');
 
+/** For the muscle map. */
+export const Worked = z
+  .object({
+    scale: z
+      .array(z.number())
+      .openapi({ description: 'Hard sets where each step begins: step 1 first' }),
+    muscles: z
+      .array(
+        z.object({
+          muscle: z.enum(MUSCLES),
+          sets: z.number().openapi({ description: 'Hard sets' }),
+          step: whole(0, 5).openapi({ description: '0 for not worked, 5 for the most' }),
+          main: z.boolean().openapi({ description: 'Worth naming' }),
+          from: z
+            .array(z.object({ name: z.string(), sets: z.number() }))
+            .openapi({ description: 'The exercises behind it, biggest first' }),
+        }),
+      )
+      .openapi({ description: 'Those that are worked, most first' }),
+    unknown: z
+      .array(z.string())
+      .openapi({ description: 'Exercises with no muscles set: not counted' }),
+  })
+  .openapi('Worked');
+const Minutes = z.int().openapi({ description: 'About how long it takes, with warm-up' });
+
 export const Reply = z
   .union([
     z.object({ status: z.literal('working') }),
@@ -208,6 +234,8 @@ export const Reply = z
       status: z.literal('done'),
       kind: z.literal('programs'),
       answer: Generated,
+      minutes: z.array(Minutes).openapi({ description: 'For each program' }),
+      worked: Worked.openapi({ description: 'By the whole week' }),
       warnings: z.array(z.string()),
     }),
     z.object({
@@ -215,6 +243,7 @@ export const Reply = z
       kind: z.literal('change'),
       answer: ChangeAnswer,
       after: Program,
+      minutes: z.object({ before: Minutes, after: Minutes }),
       warnings: z.array(z.string()),
     }),
     z.object({
@@ -229,6 +258,24 @@ export const Reply = z
 export type Reply = z.infer<typeof Reply>;
 
 /* ---------- Made from what's saved ---------- */
+
+export const Summary = z
+  .object({
+    exercises: z.int().openapi({ description: 'With something logged' }),
+    sets: z.int(),
+    skipped: z.int().openapi({ description: 'Exercises' }),
+    kg: z.number().openapi({
+      description: 'Weight × reps, twice for weights in each hand; nothing for time and distance',
+    }),
+    worked: Worked,
+  })
+  .openapi('Summary');
+export const OverviewBody = z
+  .object({
+    slots: z.array(Slot.pick({ exercise: true, sets: true, reps: true, rest: true })).max(100),
+  })
+  .openapi('OverviewBody');
+export const Overview = z.object({ minutes: Minutes, worked: Worked }).openapi('Overview');
 
 const DoneSet = z.object({ w: z.number().nullable(), r: z.number().nullable() });
 const howCounted = {

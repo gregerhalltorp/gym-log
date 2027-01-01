@@ -55,7 +55,7 @@ Each is released by itself, and the app works after each one.
 | | What moves | Offline afterwards |
 |---|---|---|
 | **5a. Groundwork, and History** ✓ 31 Dec | Asking and keeping answers, the sign in the header, the login screen. History's list and filter, the graph | Last seen |
-| **5b. Muscles** | Hard sets per muscle, "Mainly", how long a program takes, the finish summary | Last seen; the finish summary has no map |
+| **5b. Muscles** ✓ 1 Jan | Hard sets per muscle, "Mainly", how long a program takes, the finish summary | Last seen; the finish summary comes when the workout has been sent |
 | **5c. The workouts, prepared** | Up next, last time, what to swap to, warnings. Train is rebuilt on top of it | **Everything** |
 | **5d. Programs** | What's allowed, new ids, archive, going back after a change | Last seen, no editing |
 | **5e. Exercises and limits** | The catalogue, what's allowed, alternatives, the questions about limits | Last seen, no editing |
@@ -69,7 +69,7 @@ Each is released by itself, and the app works after each one.
 ## In the code
 
 - **On the server,** `saved.ts` is what every such answer goes through: it reads what's needed, and adds the label (HTTP's `ETag`; with the same label, the reply is `304`). The release is part of the label, so a new version of a rule is never hidden by an old answer.
-- **In the app,** `features/latest/` asks and keeps. A screen says `useLatest(key, get)` and gets what there is, whether it's loading, and why it couldn't be fetched. The last twelve answers are kept.
+- **In the app,** `features/latest/` asks and keeps. A screen says `useLatest(key, get)` and gets what there is, whether it's loading, and why it couldn't be fetched. The last twelve answers are kept. For a program being edited there's `POST /v1/overview`, which answers about the draft without storing it; `useLatest` waits for a pause before it asks again.
 - **Reading all workouts for one page of History** is fine for one person, but it's a read for each workout every time something has changed. Before there are many people: keep the date next to the record in Firestore, and read only the page.
 - `apps/server/src/` gets a folder per area with its rules and tests, like the slices in the app. The rules mostly move as they are, with their tests.
 - **Core disappears, bit by bit.** What's left when both sides don't need a rule any more is types, and those come from the API's description. Writing dates and numbers the way you're used to goes to the app.

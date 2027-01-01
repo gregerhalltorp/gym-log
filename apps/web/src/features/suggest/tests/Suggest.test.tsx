@@ -1,5 +1,6 @@
 import { afterEach, expect, test } from 'bun:test';
 import type { Account } from '@features/account';
+import type { Worked } from '@trana/api';
 import { PRIVACY } from '@trana/core/programs';
 import { exampleData, upperLower } from '@trana/core/testing';
 import { createSignal, flush } from 'solid-js';
@@ -42,7 +43,14 @@ function setUp(loggedIn = true) {
     api: fakeApi((_, body) => {
       bodies.push(body);
       const answer = { ...upperLower(), summary: 'Four days.', missing: ['No muscle-ups.'] };
-      return [200, { status: 'done', kind: 'programs', answer, warnings: [] }];
+      const minutes = answer.programs.map(() => 55);
+      const from = [{ name: 'Bench press', sets: 8 }];
+      const worked: Worked = {
+        scale: [0, 4, 7, 10, 13],
+        muscles: [{ muscle: 'chest', sets: 8, step: 3, main: true, from }],
+        unknown: [],
+      };
+      return [200, { status: 'done', kind: 'programs', answer, minutes, worked, warnings: [] }];
     }),
     now: Date.now,
     newId: () => `q${bodies.length}`,
@@ -80,6 +88,8 @@ test('from the form to programs of your own', async () => {
   expect(bodies[0].request).toMatchObject({ days: 4, goal: 'muscle' });
   expect($('#ssummary')!.textContent).toBe('Four days.');
   expect($('#smissing')!.textContent).toContain('No muscle-ups.');
+  expect($('.sprog')!.textContent).toContain('about 55 min');
+  expect($('#smuscles .mainly')!.textContent).toBe('MainlyChest');
   expect(document.querySelectorAll('.sprog').length).toBe(4);
   expect($('.sprog li')!.textContent).toContain('Bench press');
   click('#suse');

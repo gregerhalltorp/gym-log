@@ -10,7 +10,7 @@ export interface FakeLatest {
   /** While this isn't done, there's no answer. */
   wait: Promise<void> | null;
   /** 'offline', or what the server answers. */
-  answer: (path: string) => 'offline' | [status: number, json: unknown];
+  answer: (path: string, body: unknown) => 'offline' | [status: number, json: unknown];
 }
 export function fakeLatest(answer: FakeLatest['answer']): FakeLatest {
   const kept = new Map<string, string>();
@@ -19,9 +19,9 @@ export function fakeLatest(answer: FakeLatest['answer']): FakeLatest {
     wait: null,
     answer,
     latest: createLatest({
-      api: fakeApi((path, _body, query) => {
+      api: fakeApi((path, body, query) => {
         f.asked.push(path + query);
-        const a = f.answer(path + query);
+        const a = f.answer(path + query, body);
         if (a === 'offline') throw new TypeError('offline');
         return a;
       }),

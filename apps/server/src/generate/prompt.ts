@@ -9,9 +9,9 @@ import {
   type ProgramRequest,
   type Purpose,
   type Split,
-  warmupMinutes,
 } from '@trana/core/programs';
 import type { Exercise } from '@trana/core/types';
+import { warmupMinutes } from '../workload/time';
 import { FULL_WEEK_MINUTES, LIMITS, least, wanted } from './check';
 import type { Offer, Offered } from './offer';
 

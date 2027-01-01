@@ -27,8 +27,8 @@ export type Get<T> = (
 ) => Promise<{ data?: T; error?: Problem; response: Response }>;
 
 export type Answer<T> =
-  | { is: 'new'; data: T }
-  | { is: 'same' }
+  /** Also when nothing had changed since last time. */
+  | { is: 'there'; data: T }
   | { is: 'offline' }
   /** `why`: what the server said. */
   | { is: 'no'; why: Problem['error'] };
@@ -94,11 +94,11 @@ export function createLatest(d: LatestDeps) {
       }
       if (r.response.status === 304 && last) {
         keep(key, { ...last, at: d.now() });
-        return { is: 'same' };
+        return { is: 'there', data: last.data as T };
       }
       if (!r.data) return { is: 'no', why: r.error?.error ?? 'broken' };
       keep(key, { label: r.response.headers.get('etag') ?? '', data: r.data, at: d.now() });
-      return { is: 'new', data: r.data };
+      return { is: 'there', data: r.data };
     },
   };
 }

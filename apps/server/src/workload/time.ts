@@ -1,9 +1,8 @@
 // How long a workout takes, roughly.
 
-import { frozen } from '../data';
-import type { Data, Exercise, Measure, Program } from '../types';
-import { readProgram } from './change-apply';
-import type { GeneratedSlot } from './request';
+import { frozen } from '@trana/core/data';
+import { type GeneratedSlot, readProgram } from '@trana/core/programs';
+import type { Data, Exercise, Measure, Program } from '@trana/core/types';
 
 /** Seconds per rep, second or metre. Jumps are quick. */
 const PACE: Record<Measure, number> = frozen({ reps: 4, time: 1, distance: 1.2 });
@@ -41,5 +40,7 @@ export function programMinutes(
 }
 
 /** The same with warm-up, for a program someone has. */
-export const wholeMinutes = (data: Pick<Data, 'exercises'>, p: Program): number =>
-  programMinutes(data.exercises, readProgram(p).slots) + WARMUP;
+export const wholeMinutes = (
+  data: Pick<Data, 'exercises'>,
+  p: Pick<Program, 'name' | 'slots'>,
+): number => programMinutes(data.exercises, readProgram(p).slots) + WARMUP;

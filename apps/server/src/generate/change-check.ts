@@ -3,16 +3,16 @@
 
 import { programIn } from '@trana/core/data';
 import { nice } from '@trana/core/format';
-import { muscleLoads, plannedWork } from '@trana/core/muscle-load';
 import {
   type Area,
   applyChanges,
   area,
   type ChangeAnswer,
   type ChangeRequest,
-  wholeMinutes,
 } from '@trana/core/programs';
 import type { Data, Program } from '@trana/core/types';
+import { muscleLoads, plannedWork } from '../workload/load';
+import { wholeMinutes } from '../workload/time';
 import { ENOUGH, MAIN, OUR_WORDS, type Report, slotErrors, TOO_LONG } from './check';
 import type { Offer } from './offer';
 

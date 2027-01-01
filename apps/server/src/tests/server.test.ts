@@ -194,6 +194,8 @@ describe('asking', () => {
     const { status, json } = await call('/v1/programs', make());
     expect(status).toBe(200);
     expect(json).toMatchObject({ status: 'done', kind: 'programs', warnings: [] });
+    expect(json.minutes).toHaveLength(json.answer.programs.length);
+    expect(json.worked.scale).toEqual([0, 4, 7, 10, 13]); // the week’s
     expect(json.answer.programs.length).toBe(4);
     expect(log).toEqual([
       {
@@ -220,6 +222,7 @@ describe('asking', () => {
     };
     const { json } = await call('/v1/changes', body);
     expect(json).toMatchObject({ status: 'done', kind: 'change', after: { id: 'squat-focus' } });
+    expect(json.minutes).toEqual({ before: expect.any(Number), after: expect.any(Number) });
     expect(json.after.slots.length).toBe(5);
     expect(
       (await call('/v1/changes', { ...body, request: { ...body.request, program: 'other' } })).json,

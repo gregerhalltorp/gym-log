@@ -16,7 +16,9 @@ const limits = { perPerson: 2, everybody: 3 };
 const done: Reply = {
   status: 'done',
   kind: 'programs',
-  answer: { programs: [], summary: 'x', missing: [] } as never,
+  answer: { programs: [], summary: 'x', missing: [] },
+  minutes: [],
+  worked: { scale: [], muscles: [], unknown: [] },
   warnings: ['w'],
 };
 const none: Reply = { status: 'failed', reason: 'unavailable' };

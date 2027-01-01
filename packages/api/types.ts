@@ -116,6 +116,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/sessions/{id}/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getSummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["getOverview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -141,6 +173,9 @@ export interface components {
             /** @enum {string} */
             kind: "programs";
             answer: components["schemas"]["Generated"];
+            /** @description For each program */
+            minutes: number[];
+            worked: components["schemas"]["Worked"];
             warnings: string[];
         } | {
             /** @enum {string} */
@@ -149,6 +184,12 @@ export interface components {
             kind: "change";
             answer: components["schemas"]["ChangeAnswer"];
             after: components["schemas"]["Program"];
+            minutes: {
+                /** @description About how long it takes, with warm-up */
+                before: number;
+                /** @description About how long it takes, with warm-up */
+                after: number;
+            };
             warnings: string[];
         } | {
             /** @enum {string} */
@@ -176,6 +217,29 @@ export interface components {
                 rest: number;
                 why: string;
             }[];
+        };
+        /** @description By the whole week */
+        Worked: {
+            /** @description Hard sets where each step begins: step 1 first */
+            scale: number[];
+            /** @description Those that are worked, most first */
+            muscles: {
+                /** @enum {string} */
+                muscle: "chest" | "front-delts" | "side-delts" | "rear-delts" | "triceps" | "biceps" | "forearms" | "grip" | "lats" | "upper-back" | "traps" | "lower-back" | "abs" | "obliques" | "hip-flexors" | "glutes" | "quads" | "hamstrings" | "adductors" | "calves";
+                /** @description Hard sets */
+                sets: number;
+                /** @description 0 for not worked, 5 for the most */
+                step: number;
+                /** @description Worth naming */
+                main: boolean;
+                /** @description The exercises behind it, biggest first */
+                from: {
+                    name: string;
+                    sets: number;
+                }[];
+            }[];
+            /** @description Exercises with no muscles set: not counted */
+            unknown: string[];
         };
         ChangeAnswer: {
             changes: components["schemas"]["Change"][];
@@ -556,6 +620,29 @@ export interface components {
                     w: number | null;
                     r: number | null;
                 }[][];
+            }[];
+        };
+        Summary: {
+            /** @description With something logged */
+            exercises: number;
+            sets: number;
+            /** @description Exercises */
+            skipped: number;
+            /** @description Weight × reps, twice for weights in each hand; nothing for time and distance */
+            kg: number;
+            worked: components["schemas"]["Worked"];
+        };
+        Overview: {
+            /** @description About how long it takes, with warm-up */
+            minutes: number;
+            worked: components["schemas"]["Worked"];
+        };
+        OverviewBody: {
+            slots: {
+                exercise: string;
+                sets: number;
+                reps: string;
+                rest: string;
             }[];
         };
     };
@@ -1358,6 +1445,203 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description bad-request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description login */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description not-invited, or privacy: a newer notice has to be accepted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description not-found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description update-needed: the app is too old */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description too-many-today */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description broken */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description busy-today */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getSummary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description What was done, added up */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Summary"];
+                };
+            };
+            /** @description The same as last time: `if-none-match` had the latest `etag` */
+            304: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description bad-request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description login */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description not-invited, or privacy: a newer notice has to be accepted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description not-found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description update-needed: the app is too old */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description too-many-today */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description broken */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description busy-today */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getOverview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OverviewBody"];
+            };
+        };
+        responses: {
+            /** @description How long it takes, and the muscles it works */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Overview"];
+                };
             };
             /** @description bad-request */
             400: {

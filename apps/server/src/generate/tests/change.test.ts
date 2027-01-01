@@ -1,12 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  type Change,
-  type ChangeAnswer,
-  type ChangeRequest,
-  wholeMinutes,
-} from '@trana/core/programs';
+import type { Change, ChangeAnswer, ChangeRequest } from '@trana/core/programs';
 import { change, exampleData, slot } from '@trana/core/testing';
 import type { Data } from '@trana/core/types';
+import { wholeMinutes } from '../../workload/time';
 import { checkChange } from '../change-check';
 import { changeMessage, changeSchema, readChanges } from '../change-prompt';
 import { changeProgram, type Question } from '../generate';

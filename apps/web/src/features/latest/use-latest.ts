@@ -18,6 +18,8 @@ export const theLatest = createLatest({
   now: Date.now,
 });
 
+const isSame = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
 /** A moment after a change, so that several at once are one question. */
 const SOON = 300;
 /** Goes up when there may be something new. */
@@ -53,11 +55,19 @@ export interface Shown<T> {
   why: 'offline' | Problem['error'] | null;
 }
 
-/** `key` names the question, and is where the answer is kept. Asks again when it changes. */
+/** How long typing has to stop before it's asked about. */
+const PAUSE = 500;
+
+/**
+ * `key` names the question, and is where the answer is kept. Asks again when it changes.
+ * `typed`: something in the question that is being typed. What's shown stays until there's an
+ * answer about what it was changed to.
+ */
 export function useLatest<T>(
   key: () => string,
   get: Get<T>,
   source: Latest = theLatest,
+  typed: () => string = () => '',
 ): () => Shown<T> {
   const [state, setState] = createSignal<Shown<T> & { key: string }>({
     key: '',
@@ -79,7 +89,8 @@ export function useLatest<T>(
     if (turn !== mine) return;
     setState((s) => ({
       key: k,
-      data: a.is === 'new' ? a.data : s.data,
+      // The same as what's shown stays as it is, so nothing is drawn again.
+      data: a.is === 'there' && !isSame(a.data, s.data) ? a.data : s.data,
       loading: false,
       why: a.is === 'offline' ? 'offline' : a.is === 'no' ? a.why : null,
     }));
@@ -92,7 +103,19 @@ export function useLatest<T>(
       queueMicrotask(() => void load(k)); // as its own task: it changes what's shown
     },
   );
+  let pause: ReturnType<typeof setTimeout> | undefined;
+  createEffect(
+    () => [key(), typed()] as const,
+    ([k, t], before) => {
+      clearTimeout(pause);
+      // The first time, and for another question, the effect above asks.
+      if (!before || before[0] !== k || before[1] === t) return;
+      turn++; // an answer on its way is about what it was
+      pause = setTimeout(() => void load(k), PAUSE);
+    },
+  );
   onCleanup(() => {
+    clearTimeout(pause);
     turn++;
   });
   return state;

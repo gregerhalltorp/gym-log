@@ -53,10 +53,12 @@ async function setUp() {
       origins: ['https://app.example'],
       release,
     });
-  const get = async (path: string, label = '', who = 'me', release = 'r1') => {
+  const get = async (path: string, label = '', who = 'me', release = 'r1', body?: unknown) => {
     const res = await start(release)(
       new Request(`https://server.example/v1/${path}`, {
+        ...(body ? { method: 'POST', body: JSON.stringify(body) } : {}),
         headers: {
+          ...(body ? { 'content-type': 'application/json' } : {}),
           authorization: `Bearer ${who}`,
           origin: 'https://app.example',
           ...(label ? { 'if-none-match': label } : {}),
@@ -71,7 +73,8 @@ async function setUp() {
       res,
     };
   };
-  return { records, get, reads: () => reads };
+  const post = (path: string, body: unknown, who = 'me') => get(path, '', who, 'r1', body);
+  return { records, get, post, reads: () => reads };
 }
 
 test('history and progress, only one’s own', async () => {
@@ -84,6 +87,36 @@ test('history and progress, only one’s own', async () => {
     json: { error: 'not-found' },
   });
   expect((await get('history?before=x')).status).toBe(400);
+});
+
+test('a workout added up, only one’s own', async () => {
+  const { get } = await setUp();
+  const { json, label } = await get(`sessions/${id}/summary`);
+  expect(json).toMatchObject({ exercises: 1, sets: 1, skipped: 0, kg: 400 });
+  expect(json.worked.muscles[0]).toMatchObject({ muscle: 'quads', sets: 1, step: 1, main: true });
+  expect((await get(`sessions/${id}/summary`, label)).status).toBe(304);
+  expect((await get(`sessions/${id}/summary`, '', 'you')).status).toBe(404);
+  expect((await get('sessions/x/summary')).status).toBe(400);
+});
+
+test('a program being edited: how long it takes and what it works, with one’s own exercises', async () => {
+  const { post, records } = await setUp();
+  const slots = [{ exercise: 'hack-squat', sets: 4, reps: '8–10', rest: '2 min' }];
+  const { status, json } = await post('overview', { slots });
+  expect(status).toBe(200);
+  // 2 min to set up, and 4 × (10 reps of 4 s, and 2 min of rest), and 8 of warm-up
+  expect(json.minutes).toBe(21);
+  expect(json.worked.muscles[0]).toMatchObject({ muscle: 'quads', sets: 4 });
+  expect((await post('overview', { slots: [] })).json.worked.muscles).toEqual([]);
+  expect((await post('overview', { slots: [{ exercise: 'x' }] })).status).toBe(400);
+  const mine = { ...exampleData().exercises['hack-squat']!, id: 'my-squat', name: 'My squat' };
+  const before = (await records.version('me'))!;
+  await records.save('me', [{ kind: 'exercise', id: mine.id, base: 0, data: mine }], 5);
+  const own = { slots: [{ ...slots[0]!, exercise: mine.id }] };
+  const { from } = (await post('overview', own)).json.worked.muscles[0];
+  expect(from).toEqual([{ name: 'My squat', sets: 4 }]);
+  expect((await post('overview', own, 'you')).json.worked.unknown).toEqual(['my-squat']);
+  expect(await records.version('me')).toBe(before + 1); // only what was saved here
 });
 
 test('nothing has changed: says so without reading it all', async () => {

@@ -75,9 +75,9 @@ export function startApp(opts: StartOptions): { ctx: AppContext; dispose: () => 
   };
 
   const screens: Screens = {
-    train: train.create(ctx),
+    train: train.create(ctx, opts.latest),
     history: history.create(ctx, opts.latest),
-    programs: programs.create(ctx),
+    programs: programs.create(ctx, opts.latest),
     exercises: exercises.create(ctx),
     limits: limits.create(ctx),
     ...suggest.create(ctx),

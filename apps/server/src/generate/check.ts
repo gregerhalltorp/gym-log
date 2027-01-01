@@ -2,7 +2,7 @@
 // warnings say what could be better. The texts are read by the LLM and by people.
 
 import { nice, unitLabel } from '@trana/core/format';
-import { mainMuscles, muscleLoads, plannedWork } from '@trana/core/muscle-load';
+import { mainMuscles } from '@trana/core/muscle-load';
 import {
   type Area,
   area,
@@ -13,11 +13,11 @@ import {
   landings,
   PROFILES,
   type ProgramRequest,
-  programMinutes,
   type Split,
-  warmupMinutes,
 } from '@trana/core/programs';
 import type { Data, Exercise, Measure, Muscle } from '@trana/core/types';
+import { muscleLoads, plannedWork } from '../workload/load';
+import { programMinutes, warmupMinutes } from '../workload/time';
 import type { Offer } from './offer';
 
 export interface Report {
@@ -50,7 +50,7 @@ export const MAIN: readonly Muscle[] = [
   'glutes',
   'abs',
 ];
-/** Hard sets a week (see shared/muscle-load.ts). Starting values, to be adjusted from real results. */
+/** Hard sets a week (see workload/load.ts). Starting values, to be adjusted from real results. */
 export const ENOUGH = 4;
 const LITTLE = 2;
 const PLENTY = 8;

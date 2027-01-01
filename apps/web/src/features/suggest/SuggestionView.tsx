@@ -1,17 +1,9 @@
 // The suggestion: the programs, the week's muscles, and what to do with it.
 
 import { MuscleMap } from '@features/muscles';
-import { muscleLoads, plannedWork } from '@trana/core/muscle-load';
-import {
-  type GeneratedProgram,
-  PROFILES,
-  programMinutes,
-  repsText,
-  restText,
-  warmupMinutes,
-} from '@trana/core/programs';
+import { type GeneratedProgram, PROFILES, repsText, restText } from '@trana/core/programs';
 import type { Data } from '@trana/core/types';
-import { createMemo, createSignal, For, Show } from 'solid-js';
+import { createSignal, For, Show } from 'solid-js';
 import type { Suggestion } from './asking';
 
 export interface SuggestionViewProps {
@@ -30,15 +22,6 @@ export function SuggestionView(props: SuggestionViewProps) {
   const answer = () => props.suggestion.answer;
   const bank = () => props.data.exercises;
   const name = (id: string) => bank()[id]?.name ?? id;
-  const loads = createMemo(() =>
-    muscleLoads(
-      props.data,
-      plannedWork(
-        props.data,
-        answer().programs.flatMap((p) => p.slots),
-      ),
-    ),
-  );
   const hasOld = () => Object.values(props.data.programs).some((p) => !p.archived);
 
   function Slots(p: { program: GeneratedProgram }) {
@@ -94,11 +77,9 @@ export function SuggestionView(props: SuggestionViewProps) {
               onClick={() => setOpen((o) => (o === i() ? null : i()))}
             >
               <b>{p.name}</b>
-              <span class="mute">
-                about{' '}
-                {programMinutes(bank(), p.slots) + warmupMinutes(props.suggestion.request.minutes)}{' '}
-                min
-              </span>
+              <Show when={answer().minutes?.[i()]}>
+                {(n) => <span class="mute">about {n()} min</span>}
+              </Show>
               <i>{open() === i() ? '−' : '+'}</i>
             </button>
             <Show
@@ -110,10 +91,14 @@ export function SuggestionView(props: SuggestionViewProps) {
           </div>
         )}
       </For>
-      <div class="panel" id="smuscles">
-        <h3>The week’s muscles</h3>
-        <MuscleMap week loads={loads()} />
-      </div>
+      <Show when={answer().worked}>
+        {(worked) => (
+          <div class="panel" id="smuscles">
+            <h3>The week’s muscles</h3>
+            <MuscleMap week worked={worked()} />
+          </div>
+        )}
+      </Show>
       <div class="panel">
         <Show when={hasOld()}>
           <h3>Your programs now</h3>
