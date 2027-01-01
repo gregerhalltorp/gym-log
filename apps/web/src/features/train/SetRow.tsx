@@ -1,5 +1,5 @@
 // One set: weight (if the exercise logs weight) × reps, seconds or metres.
-// Last time's numbers show as placeholders.
+// What to aim for, from last time, shows as placeholders.
 
 import { fmtNum, unitLabel, weightLabel } from '@trana/core/format';
 import type { Exercise, LoggedSet } from '@trana/core/types';
@@ -12,7 +12,7 @@ export interface SetRowProps {
   locked: boolean;
   set: SetText;
   exercise: Exercise | undefined;
-  last: LoggedSet | undefined;
+  hint: LoggedSet;
   onInput: (field: 'w' | 'r', text: string) => void;
   /** The weight field was left with another weight than it had. */
   onWeightDone: () => void;
@@ -32,7 +32,7 @@ export function SetRow(props: SetRowProps) {
             disabled={props.locked}
             id={`w-${props.entryIndex}-${props.index}`}
             aria-label={`Set ${props.index + 1} weight`}
-            placeholder={fmtNum(props.last?.w)}
+            placeholder={fmtNum(props.hint.w)}
             value={props.set.w}
             onFocus={(e) => {
               before = e.currentTarget.value;
@@ -52,7 +52,7 @@ export function SetRow(props: SetRowProps) {
           disabled={props.locked}
           id={`r-${props.entryIndex}-${props.index}`}
           aria-label={`Set ${props.index + 1} ${unit()}`}
-          placeholder={fmtNum(props.last?.r)}
+          placeholder={fmtNum(props.hint.r)}
           value={props.set.r}
           onInput={(e) => props.onInput('r', e.currentTarget.value)}
         />

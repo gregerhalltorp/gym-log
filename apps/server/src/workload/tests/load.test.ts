@@ -1,10 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { MUSCLES } from '@trana/core/data';
-import { doneWork, muscleLoads, plannedWork } from '@trana/core/muscle-load';
 import { exampleData } from '@trana/core/testing';
 import type { Entry, LoggedSet } from '@trana/core/types';
-import { BACK, FRONT } from '../body';
-import { mainly, step, WEEK } from '../load';
+import { doneWork, muscleLoads, plannedWork } from '../load';
 
 const d = exampleData();
 const squat = d.programs['squat-focus']!;
@@ -31,7 +28,6 @@ describe('muscle loads', () => {
         { name: 'Walking lunges', score: 2.4 },
       ],
     });
-    expect(mainly(loads).map((m) => m.muscle)).toEqual(['quads', 'glutes', 'abs', 'chest']);
     expect(loads.unknown).toEqual([]);
   });
 
@@ -54,18 +50,5 @@ describe('muscle loads', () => {
     expect(doneWork([entry('plank', 0, { sets: [{ w: null, r: null }] })])).toEqual([]);
     const loads = muscleLoads(d, doneWork([entry('gone', 3)]));
     expect(loads).toEqual({ muscles: [], unknown: ['gone'] });
-    expect(mainly(loads)).toEqual([]);
-  });
-
-  test('a week has its own scale', () => {
-    expect([0, 1, 4, 8.5, 12.9, 16].map((n) => step(n, WEEK))).toEqual([0, 1, 2, 3, 4, 5]);
-  });
-  test('colour steps', () => {
-    expect([0, 0.4, 1.9, 2, 3, 4.9, 5, 12].map((n) => step(n))).toEqual([0, 1, 1, 2, 3, 4, 5, 5]);
-  });
-
-  test('every muscle in the bank has a place on the body', () => {
-    const drawn = new Set([...FRONT, ...BACK].map(([m]) => m));
-    expect(MUSCLES.filter((m) => !drawn.has(m))).toEqual([]);
   });
 });

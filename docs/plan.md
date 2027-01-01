@@ -28,6 +28,17 @@ The app is for Greger only for now. Keep choices easy to scale if it finds a mar
    - Running, with its own sessions and programs
    - Data from Garmin and similar
 
+### From the gym (31 Dec)
+
+- ~~**The weight hint should be the highest from last time.**~~ Done (1 Jan). The hint for reps is what was done with that weight, and "Use last weights" fills in the same weight. An exercise without weights still hints set by set.
+- **A report after a workout, by Claude.** (Greger) Encouragement, tips, and which exercises are ready for more weight. Will matter even more for running.
+  - **Ready for more weight can be a rule on the server,** such as every set at the top of the rep range. Then it's the same every time, works without Claude, and can show in the next workout. Claude gets the result, and puts it in words together with the rest.
+  - **Needs a new privacy notice:** today's says that Claude never gets workouts or notes on them. Limits and "This hurt" matter for the tips too.
+  - It comes when the workout has been sent, so not at once without a connection. It should be kept with the workout, to read again in History.
+  - **A note about the whole workout, when finishing** (Greger), such as why something was skipped or how the day was. It goes to the report, so that skipping something for a good reason isn't met with advice about not skipping. Today there are only notes on each exercise. The report comes after the note, so Finish has to leave room for writing it. Stored with the workout, so the notice has to mention it too.
+  - **After every workout, always,** not when asked for (Greger). To decide: how much of the history it gets.
+- **Try another font, and other colours.** (Greger) Compare a few on the app's own screens, on the phone, in light and dark. The colours are tokens in `styles/base.css`, so trying others is quick. They have to work for the muscle map's steps too, and be readable in a bright gym.
+
 ### Before anyone else uses the app
 
 - **A test copy of the server and the database.** (30 Dec, Greger and Claude) A new server version can then be tried without being near anyone's log. Until then Greger tries things with a test account, which keeps the data apart but uses the same server and database.
@@ -72,7 +83,7 @@ The app is for Greger only for now. Keep choices easy to scale if it finds a mar
 - **Swap a day to other equipment.** When travelling there may be only a small gym, or none. For a scheduled day it must be easy to swap in another program, or make one on the spot, that targets the same muscles as closely as possible with the equipment at hand.
   - Only that day changes; the rest of the schedule stays. (Another app forced a new 8-week plan for this.)
   - Could be a primary program with ready-made secondary versions, or a swap when needed. Decide when we get there.
-  - Building blocks: equipment per exercise (the exercise bank) and hard sets per muscle (`shared/muscle-load.ts`) to compare how close two programs are.
+  - Building blocks: equipment per exercise (the exercise bank) and hard sets per muscle (`apps/server/src/workload/load.ts`) to compare how close two programs are.
 
 ## Restructure into vertical slices
 

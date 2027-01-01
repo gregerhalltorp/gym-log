@@ -4,7 +4,7 @@
 
 import './suggest.css';
 import type { Slice } from '@shared/context';
-import { describeChanges, wholeMinutes } from '@trana/core/programs';
+import { describeChanges } from '@trana/core/programs';
 import { createSignal, For, Match, onSettled, Show, Switch } from 'solid-js';
 import type { SuggestedChange } from './asking';
 import { Consent } from './Consent';
@@ -212,8 +212,6 @@ export function createChange(parts: Parts): Slice<ChangeProps> {
             const answer = () => s().answer.answer;
             const list = () => describeChanges(ctx.data(), was(), after(), answer());
             const fits = () => stillFits(ctx.data(), s());
-            const minutes = () =>
-              [wholeMinutes(ctx.data(), after()), wholeMinutes(ctx.data(), was())] as const;
             return (
               <div class="ask" id="csuggestion">
                 <div>
@@ -236,8 +234,14 @@ export function createChange(parts: Parts): Slice<ChangeProps> {
                       </For>
                     </ul>
                     <p class="mute">
-                      About {minutes()[0]} min with warm-up
-                      {minutes()[0] === minutes()[1] ? ', as before' : `, ${minutes()[1]} before`}.
+                      <Show when={s().answer.minutes}>
+                        {(m) => (
+                          <>
+                            About {m().after} min with warm-up
+                            {m().after === m().before ? ', as before' : `, ${m().before} before`}.{' '}
+                          </>
+                        )}
+                      </Show>
                       Everything else stays the same.
                     </p>
                   </div>

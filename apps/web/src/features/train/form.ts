@@ -75,19 +75,22 @@ export function removeSet(e: EntryForm): void {
 }
 
 /**
- * Fill empty weight fields with last time's weights: set by set, and the last weight used
- * for sets beyond what was done last time. Fields already typed in are left alone.
- * Changes `e` in place.
+ * What to aim for in set `i`, from last time: the heaviest weight, since the first sets are
+ * often lighter, and the reps that were done with it.
  */
+export function hint(last: LastTime | null, i: number): LoggedSet {
+  const sets = last?.entry.sets ?? [];
+  const weights = sets.map((s) => s.w).filter((w) => w !== null);
+  if (!weights.length) return sets[i] ?? { w: null, r: null };
+  const w = Math.max(...weights);
+  const same = sets[i];
+  return { w, r: (same?.w === w ? same : sets.find((s) => s.w === w))?.r ?? null };
+}
+
+/** Fill empty weight fields with last time's heaviest weight. Changes `e` in place. */
 export function useLastWeights(e: EntryForm, last: LastTime | null): void {
-  if (!last) return;
-  const weights = last.entry.sets.map((s) => s.w);
-  const lastUsed = [...weights].reverse().find((w) => w != null) ?? null;
-  e.sets.forEach((s, i) => {
-    if (s.w.trim()) return;
-    const w = weights[i] ?? lastUsed;
-    if (w != null) s.w = fmtNum(w);
-  });
+  const { w } = hint(last, 0);
+  if (w !== null) for (const s of e.sets) if (!s.w.trim()) s.w = fmtNum(w);
 }
 
 /**

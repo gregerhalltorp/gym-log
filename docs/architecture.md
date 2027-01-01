@@ -61,7 +61,7 @@ src/
       Train.tsx           screen: state, saving, opening what the URL asks for
       ProgramTiles.tsx  EntryCard.tsx  SetRow.tsx  FinishedPanel.tsx   components; display only, changes go out as callbacks
       session.ts          rules: in progress, up next, last time, default pick, new/open session, new day
-      finish.ts           rules: the summary of a finished session
+      finish.ts           rules: how long it took, and the summary in words
       form.ts             rules: the session as edited on screen (text fields), add/remove set, last weights
       train.css
     history/              Solid. Past sessions, from the server; filter, open, delete
@@ -74,6 +74,7 @@ src/
       Connection.tsx  latest.css   the sign in the header, and what it means
     programs/             Solid. Program editor (a draft until Save)
       index.ts  Programs.tsx  SlotEditor.tsx  programs.css
+      Overview.tsx        how long it takes and its muscles, from the server; follows the draft
       editor.ts           rules: the draft (sets as text), catching up with changes made elsewhere, slots, going back
     exercises/            Solid. Exercise bank editor (a draft until Save); alternatives
       index.ts  Exercises.tsx  ExerciseForm.tsx  exercises.css
@@ -115,7 +116,6 @@ src/
       use.ts              rules: from an answer to programs of your own, or a changed one
     muscles/              Solid. The muscle map, shown by Programs and Train's finish summary
       index.ts  MuscleMap.tsx  muscles.css
-      load.ts             rules: colour steps, which muscles to name
       body.ts             the drawing: one shape per muscle, front and back
     timer/                Solid. Rest timer bar; start(seconds) is its public API
       index.ts  Timer.tsx  timer.css
@@ -140,7 +140,7 @@ format.ts               numbers, dates, units, summaries, rest seconds
 catalogue.ts            the exercises that come with the app, starting data (no programs), and bringing older data up to date
 catalogue.json          one exercise per line (scored by docs/exercise-scoring.md)
 limits.ts               what to be careful with or avoid: verdict() (docs/limits.md)
-muscle-load.ts          hard sets per muscle for a program or a session, an exercise's main muscles
+muscle-load.ts          an exercise's main muscles
 programs/               asking for programs and changes: what's sent and answered, and showing and saving the answer
 testing/                made-up data for the tests in all parts
 ```

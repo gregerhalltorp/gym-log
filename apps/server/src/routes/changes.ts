@@ -8,6 +8,7 @@ import { type Ask, changeProgram } from '../generate';
 import { stop } from '../http/problem';
 import { personsData } from '../person';
 import type { Setup } from '../setup';
+import { wholeMinutes } from '../workload/time';
 
 const post = createRoute({
   method: 'post',
@@ -25,7 +26,7 @@ export function changes(setup: Setup) {
     const { id, catalogue, request } = c.req.valid('json');
     const user = c.get('user');
     const data = await personsData(setup.records, user.id, catalogue);
-    if (!data.programs[request.program]) return stop('not-found', 'there is no such program');
+    const before = data.programs[request.program] ?? stop('not-found', 'there is no such program');
 
     async function makeChange(ask: Ask): Promise<Answered> {
       const { ok, attempts, last } = await changeProgram(data, request, ask);
@@ -38,6 +39,7 @@ export function changes(setup: Setup) {
           kind: 'change',
           answer: last.answer,
           after: last.after,
+          minutes: { before: wholeMinutes(data, before), after: wholeMinutes(data, last.after) },
           warnings: last.report.warnings,
         },
       };

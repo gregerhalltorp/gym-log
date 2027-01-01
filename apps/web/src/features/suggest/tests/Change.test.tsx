@@ -72,7 +72,8 @@ function setUp(answer: ChangeAnswer = legPress) {
       bodies.push(b);
       const was = clone(snapshot(fake.ctx.data()).programs[b.request.program]) as Program;
       const after = applyChanges(fake.ctx.data(), was, answer).program;
-      return [200, { status: 'done', kind: 'change', answer, after, warnings: [] }];
+      const minutes = { before: 50, after: 45 };
+      return [200, { status: 'done', kind: 'change', answer, after, minutes, warnings: [] }];
     }),
     now: Date.now,
     newId: () => `q${bodies.length}`,

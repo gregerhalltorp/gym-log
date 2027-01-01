@@ -37,10 +37,13 @@ const get: Get<{ email: string }> = (api, headers) => api.GET('/v1/me', { header
 describe('asking and keeping', () => {
   test('the answer is there next time, and its label goes with the question', async () => {
     expect(open().seen('x')).toBeNull();
-    expect(await open().ask('x', get)).toEqual({ is: 'new', data: { email: 'one' } });
+    expect(await open().ask('x', get)).toEqual({ is: 'there', data: { email: 'one' } });
     expect(open().seen<unknown>('x')).toEqual({ email: 'one' });
     answer = () => new Response(null, { status: 304 });
-    expect(await open().ask('x', get)).toEqual({ is: 'same' });
+    expect(await open().ask('x', get)).toEqual({
+      is: 'there',
+      data: { email: 'one' }, // whoever asked may not have seen the first answer
+    });
     expect(labels).toEqual([null, '"1"']);
     expect(open().seen<unknown>('x')).toEqual({ email: 'one' });
   });

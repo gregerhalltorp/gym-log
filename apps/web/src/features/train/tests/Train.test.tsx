@@ -3,12 +3,14 @@
 
 import { afterEach, beforeEach, describe, expect, setSystemTime, test } from 'bun:test';
 import type { Slice } from '@shared/context';
+import type { Summary } from '@trana/api';
 import { clone, sessionsOn } from '@trana/core/data';
 import { today } from '@trana/core/format';
 import { exampleData } from '@trana/core/testing';
 import type { Data, Session } from '@trana/core/types';
 import { createSignal, flush, snapshot } from 'solid-js';
 import { type FakeContext, fakeContext } from '../../../../test/fake-context';
+import { answered, type FakeLatest, fakeLatest } from '../../../../test/fake-latest';
 import { type Screen, screen } from '../../../../test/screen';
 import { create, type TrainProps } from '../Train';
 
@@ -30,11 +32,27 @@ const old: Session = {
     },
   ],
 };
+/** What the server says about a finished workout. */
+let server: FakeLatest;
 let view: Screen | undefined;
 let train: Slice<TrainProps>;
 /** The route params Train is shown with (#/train/:program/:date). */
 const [params, setParams] = createSignal<TrainProps['params']>({});
 const data = () => fake.ctx.data();
+
+const summary: Summary = {
+  exercises: 1,
+  sets: 2,
+  skipped: 0,
+  kg: 800,
+  worked: {
+    scale: [0, 2, 3, 4, 5],
+    muscles: [
+      { muscle: 'quads', sets: 2, step: 2, main: true, from: [{ name: 'Hack squat', sets: 2 }] },
+    ],
+    unknown: [],
+  },
+};
 
 async function setUp(prepare: (d: Data) => void = () => {}, canSave = true): Promise<void> {
   view?.hide(); // some tests set up twice
@@ -42,7 +60,8 @@ async function setUp(prepare: (d: Data) => void = () => {}, canSave = true): Pro
   const initial = exampleData();
   prepare(initial);
   fake = fakeContext(initial, canSave);
-  train = create(fake.ctx);
+  server = fakeLatest(() => [200, summary]);
+  train = create(fake.ctx, server.latest);
   view = screen(train, () => ({ params: params() }));
   view.show();
   await settle(); // Train opens what the URL asks for as its own task
@@ -328,13 +347,14 @@ describe('Train screen with history', () => {
   test('shows last time and fills empty weights from it', () => {
     click('.prog[data-p="squat-focus"]');
     expect($('.card[data-e="0"] .last').textContent).toContain('Djupare');
-    expect($<HTMLInputElement>('#w-0-0').placeholder).toBe('30');
+    expect($<HTMLInputElement>('#w-0-0').placeholder).toBe('32,5'); // the heaviest
+    expect($<HTMLInputElement>('#r-0-0').placeholder).toBe('8');
     type('#w-0-1', '35');
     click('.card[data-e="0"] [data-a="copy"]');
     const ws = all('.card[data-e="0"] .set input[id^="w-"]').map(
       (i) => (i as HTMLInputElement).value,
     );
-    expect(ws).toEqual(['30', '35', '32,5', '32,5']);
+    expect(ws).toEqual(['32,5', '35', '32,5', '32,5']);
   });
 
   test('opens a past session from History', async () => {
@@ -372,13 +392,13 @@ describe('how long it has been going', () => {
     flush();
     expect(lookAt(18, 12)).toBe('42 min');
     click('#finish');
-    expect($('#fsummary').textContent).toEndWith(' · 42 min');
+    expect($('#fsummary').textContent).toBe('42 min');
     expect(lookAt(18, 30)).toBeUndefined();
-    expect($('#fsummary').textContent).toEndWith(' · 42 min');
+    expect($('#fsummary').textContent).toBe('42 min');
     click('#unfinish');
     expect(lookAt(18, 35)).toBe('1 h 5 min');
     click('#finish');
-    expect($('#fsummary').textContent).toEndWith(' · 1 h 5 min');
+    expect($('#fsummary').textContent).toBe('1 h 5 min');
   });
 });
 
@@ -454,19 +474,29 @@ describe('finishing, and a second session', () => {
     type('#r-0-0', '10');
     click('#finish');
     expect(first()!.finished).toBeGreaterThan(0);
-    expect($('#fsummary').textContent).toBe('1 exercise · 1 set · 400 kg lifted');
     expect($('#fnext').textContent).toBe('Up next: Hinge focus');
     expect($('.prog[data-p="hinge-focus"] .nx').textContent).toBe('Up next');
     expect($('#finish')).toBeNull();
   });
 
-  test('the summary shows the muscles of what was done, not of the whole program', () => {
-    type('#w-0-0', '40');
+  test('the summary and the muscles come from the server', async () => {
     type('#r-0-0', '10');
     click('#finish');
-    const step = (m: string) => $(`#finished [data-muscle="${m}"]`).getAttribute('class');
-    expect(step('quads')).toContain('m1'); // one set of hack squats
-    expect(step('chest')).toContain('m0'); // no bench press
+    expect($('#fwait').textContent).toBe('Adding it up…');
+    await answered(flush);
+    expect(server.asked).toEqual([`/v1/sessions/${first()!.id}/summary`]);
+    expect($('#fsummary').textContent).toBe('1 exercise · 2 sets · 800 kg lifted');
+    expect($('#finished [data-muscle="quads"]').getAttribute('class')).toContain('m2');
+    expect($('#fwait')).toBeNull();
+  });
+  test('without a connection it’s still finished, and says when the rest comes', async () => {
+    server.answer = () => 'offline';
+    type('#r-0-0', '10');
+    click('#finish');
+    await answered(flush);
+    expect($('#finished h2').textContent).toBe('Session finished');
+    expect($('#fwait').textContent).toStartWith('No connection.');
+    expect($('#finished .musclemap')).toBeNull();
   });
 
   test('a finished workout is locked until "Not finished"', () => {

@@ -4,7 +4,7 @@
 // again with the same id gives the same answer, and isn't counted twice (docs/cloud.md).
 
 import type { Api } from '@features/account';
-import type { Problem, Reply } from '@trana/api';
+import type { Problem, Reply, Worked } from '@trana/api';
 import type { ChangeAnswer, ChangeRequest, Generated, ProgramRequest } from '@trana/core/programs';
 import type { Program } from '@trana/core/types';
 import { createSignal } from 'solid-js';
@@ -178,13 +178,22 @@ type Asking<Q, A, F> = ReturnType<typeof createAsking<Q, A, F>>;
 
 // New programs
 
-export type Suggestion = Suggested<ProgramRequest, Generated>;
-export type ProgramAsking = Asking<ProgramRequest, Generated, Form>;
+/** The server works out the rest; a suggestion kept since before it did doesn't have it. */
+export interface Programs extends Generated {
+  /** About how long each program takes. */
+  minutes?: number[];
+  worked?: Worked;
+}
+export type Suggestion = Suggested<ProgramRequest, Programs>;
+export type ProgramAsking = Asking<ProgramRequest, Programs, Form>;
 export const askForPrograms = (d: AskingDeps<ProgramRequest>): ProgramAsking =>
   createAsking(d, {
     key: 'trana.suggest',
     send: (api, from, request) => api.POST('/v1/programs', { body: { ...from, request } }),
-    read: (r) => (r.status === 'done' && r.kind === 'programs' ? r.answer : null),
+    read: (r) =>
+      r.status === 'done' && r.kind === 'programs'
+        ? { ...r.answer, minutes: r.minutes, worked: r.worked }
+        : null,
     unusable:
       'Claude didn’t manage to put together a week that fits. Change something and try again.',
   });
@@ -201,22 +210,25 @@ export interface ChangeQuestion {
   request: ChangeRequest;
   was: Program;
 }
-export type SuggestedChange = Suggested<ChangeQuestion, { answer: ChangeAnswer; after: Program }>;
+export interface Changed {
+  answer: ChangeAnswer;
+  after: Program;
+  minutes?: { before: number; after: number };
+}
+export type SuggestedChange = Suggested<ChangeQuestion, Changed>;
 export interface WishForm {
   program: string;
   wish: string;
 }
-export type ChangeAsking = Asking<
-  ChangeQuestion,
-  { answer: ChangeAnswer; after: Program },
-  WishForm
->;
+export type ChangeAsking = Asking<ChangeQuestion, Changed, WishForm>;
 export const askForChange = (d: AskingDeps<ChangeQuestion>): ChangeAsking =>
   createAsking(d, {
     key: 'trana.change',
     send: (api, from, q) => api.POST('/v1/changes', { body: { ...from, request: q.request } }),
     read: (r) =>
-      r.status === 'done' && r.kind === 'change' ? { answer: r.answer, after: r.after } : null,
+      r.status === 'done' && r.kind === 'change'
+        ? { answer: r.answer, after: r.after, minutes: r.minutes }
+        : null,
     unusable:
       'Claude didn’t manage to make a change that fits. Say it in another way and try again.',
   });

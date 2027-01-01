@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test';
+import { afterEach, beforeEach, describe, expect, setSystemTime, test } from 'bun:test';
 import { emptyData } from '@trana/core/data';
 import { exampleData } from '@trana/core/testing';
 import type { Session } from '@trana/core/types';
@@ -14,6 +14,12 @@ const session = (date: string): Session => ({
 });
 
 describe('App page summaries', () => {
+  beforeEach(() => {
+    setSystemTime(new Date(2026, 11, 30)); // dates this year are shown without it
+  });
+  afterEach(() => {
+    setSystemTime();
+  });
   test('device line: count and last export', () => {
     const d = emptyData();
     expect(deviceLine(d)).toBe('0 sessions on this device. Not exported yet.');

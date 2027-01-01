@@ -3,9 +3,10 @@
 import { programIn } from '@trana/core/data';
 import { nice } from '@trana/core/format';
 import { verdict, verdictText } from '@trana/core/limits';
-import { muscleLoads, plannedWork } from '@trana/core/muscle-load';
-import { type ChangeAnswer, type ChangeRequest, wholeMinutes } from '@trana/core/programs';
+import type { ChangeAnswer, ChangeRequest } from '@trana/core/programs';
 import type { Data, Program } from '@trana/core/types';
+import { muscleLoads, plannedWork } from '../workload/load';
+import { wholeMinutes } from '../workload/time';
 import { week } from './change-check';
 import type { Offer } from './offer';
 import { AMOUNTS, exerciseLine, form, isRecord, TIME, WORDS } from './prompt';

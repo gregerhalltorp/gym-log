@@ -5,13 +5,12 @@
 
 import './programs.css';
 import { alternatives, ExerciseFinder, emptyQuery, type Query } from '@features/exercises';
-import { MuscleMap } from '@features/muscles';
+import type { Latest } from '@features/latest';
 import type { AppContext, Slice } from '@shared/context';
 import { hideToast } from '@shared/toast';
 import { clone } from '@trana/core/data';
 import { dateLabel, ymd } from '@trana/core/format';
 import { verdict, verdictText } from '@trana/core/limits';
-import { muscleLoads, plannedWork } from '@trana/core/muscle-load';
 import type { Data, Program } from '@trana/core/types';
 import {
   createMemo,
@@ -24,9 +23,11 @@ import {
   snapshot,
 } from 'solid-js';
 import * as E from './editor';
+import { Overview } from './Overview';
 import { SlotEditor } from './SlotEditor';
 
-export function create(ctx: AppContext): Slice {
+/** `latest`: another, for tests. */
+export function create(ctx: AppContext, latest?: Latest): Slice {
   const data = (): Data => ctx.data();
   const [form, setForm] = createStore<E.Draft>({ programs: {}, saved: {} });
   const [current, setCurrent] = createSignal<string | null>(null);
@@ -363,18 +364,7 @@ export function create(ctx: AppContext): Slice {
                 {/* Follows the draft, so a change shows before it's saved. */}
                 <Show when={showMuscles()}>
                   <div class="panel" id="prmuscles">
-                    <MuscleMap
-                      loads={muscleLoads(
-                        data(),
-                        plannedWork(
-                          data(),
-                          p().slots.map((s) => ({
-                            exercise: s.exercise,
-                            sets: E.parseSets(s.sets),
-                          })),
-                        ),
-                      )}
-                    />
+                    <Overview program={p()} latest={latest} />
                   </div>
                 </Show>
                 <For each={p().slots}>

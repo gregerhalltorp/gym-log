@@ -3,18 +3,11 @@
 import { programIn } from '@trana/core/data';
 import { nice } from '@trana/core/format';
 import { limitLabel } from '@trana/core/limits';
-import { muscleLoads, plannedWork } from '@trana/core/muscle-load';
-import {
-  describeChanges,
-  PROFILES,
-  programMinutes,
-  repsText,
-  restText,
-  warmupMinutes,
-  wholeMinutes,
-} from '@trana/core/programs';
+import { describeChanges, PROFILES, repsText, restText } from '@trana/core/programs';
 import type { Data } from '@trana/core/types';
 import type { Attempt, ChangeAttempt, Result } from '../src/generate';
+import { muscleLoads, plannedWork } from '../src/workload/load';
+import { programMinutes, warmupMinutes, wholeMinutes } from '../src/workload/time';
 import type { TestChange, TestRequest } from './requests';
 
 /** The model's text goes into tables and lists: keep it on one line and in its cell. */

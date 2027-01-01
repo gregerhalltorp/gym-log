@@ -100,6 +100,17 @@
               "answer": {
                 "$ref": "#/components/schemas/Generated"
               },
+              "minutes": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "description": "About how long it takes, with warm-up"
+                },
+                "description": "For each program"
+              },
+              "worked": {
+                "$ref": "#/components/schemas/Worked"
+              },
               "warnings": {
                 "type": "array",
                 "items": {
@@ -111,6 +122,8 @@
               "status",
               "kind",
               "answer",
+              "minutes",
+              "worked",
               "warnings"
             ]
           },
@@ -135,6 +148,23 @@
               "after": {
                 "$ref": "#/components/schemas/Program"
               },
+              "minutes": {
+                "type": "object",
+                "properties": {
+                  "before": {
+                    "type": "integer",
+                    "description": "About how long it takes, with warm-up"
+                  },
+                  "after": {
+                    "type": "integer",
+                    "description": "About how long it takes, with warm-up"
+                  }
+                },
+                "required": [
+                  "before",
+                  "after"
+                ]
+              },
               "warnings": {
                 "type": "array",
                 "items": {
@@ -147,6 +177,7 @@
               "kind",
               "answer",
               "after",
+              "minutes",
               "warnings"
             ]
           },
@@ -259,6 +290,105 @@
           "name",
           "slots"
         ]
+      },
+      "Worked": {
+        "type": "object",
+        "properties": {
+          "scale": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "description": "Hard sets where each step begins: step 1 first"
+          },
+          "muscles": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "muscle": {
+                  "type": "string",
+                  "enum": [
+                    "chest",
+                    "front-delts",
+                    "side-delts",
+                    "rear-delts",
+                    "triceps",
+                    "biceps",
+                    "forearms",
+                    "grip",
+                    "lats",
+                    "upper-back",
+                    "traps",
+                    "lower-back",
+                    "abs",
+                    "obliques",
+                    "hip-flexors",
+                    "glutes",
+                    "quads",
+                    "hamstrings",
+                    "adductors",
+                    "calves"
+                  ]
+                },
+                "sets": {
+                  "type": "number",
+                  "description": "Hard sets"
+                },
+                "step": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 5,
+                  "description": "0 for not worked, 5 for the most"
+                },
+                "main": {
+                  "type": "boolean",
+                  "description": "Worth naming"
+                },
+                "from": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "sets": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "sets"
+                    ]
+                  },
+                  "description": "The exercises behind it, biggest first"
+                }
+              },
+              "required": [
+                "muscle",
+                "sets",
+                "step",
+                "main",
+                "from"
+              ]
+            },
+            "description": "Those that are worked, most first"
+          },
+          "unknown": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Exercises with no muscles set: not counted"
+          }
+        },
+        "required": [
+          "scale",
+          "muscles",
+          "unknown"
+        ],
+        "description": "By the whole week"
       },
       "ChangeAnswer": {
         "type": "object",
@@ -1831,6 +1961,92 @@
           "weighted",
           "points"
         ]
+      },
+      "Summary": {
+        "type": "object",
+        "properties": {
+          "exercises": {
+            "type": "integer",
+            "description": "With something logged"
+          },
+          "sets": {
+            "type": "integer"
+          },
+          "skipped": {
+            "type": "integer",
+            "description": "Exercises"
+          },
+          "kg": {
+            "type": "number",
+            "description": "Weight × reps, twice for weights in each hand; nothing for time and distance"
+          },
+          "worked": {
+            "$ref": "#/components/schemas/Worked"
+          }
+        },
+        "required": [
+          "exercises",
+          "sets",
+          "skipped",
+          "kg",
+          "worked"
+        ]
+      },
+      "Overview": {
+        "type": "object",
+        "properties": {
+          "minutes": {
+            "type": "integer",
+            "description": "About how long it takes, with warm-up"
+          },
+          "worked": {
+            "$ref": "#/components/schemas/Worked"
+          }
+        },
+        "required": [
+          "minutes",
+          "worked"
+        ]
+      },
+      "OverviewBody": {
+        "type": "object",
+        "properties": {
+          "slots": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "exercise": {
+                  "type": "string",
+                  "pattern": "^[\\p{L}\\p{N}_-]{1,80}$"
+                },
+                "sets": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 50
+                },
+                "reps": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "rest": {
+                  "type": "string",
+                  "maxLength": 300
+                }
+              },
+              "required": [
+                "exercise",
+                "sets",
+                "reps",
+                "rest"
+              ]
+            },
+            "maxItems": 100
+          }
+        },
+        "required": [
+          "slots"
+        ]
       }
     },
     "parameters": {}
@@ -2759,6 +2975,234 @@
           },
           "304": {
             "description": "The same as last time: `if-none-match` had the latest `etag`"
+          },
+          "400": {
+            "description": "bad-request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "login",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "not-invited, or privacy: a newer notice has to be accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not-found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "update-needed: the app is too old",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "too-many-today",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "broken",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "busy-today",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/sessions/{id}/summary": {
+      "get": {
+        "operationId": "getSummary",
+        "security": [
+          {
+            "google": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "What was done, added up",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Summary"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "The same as last time: `if-none-match` had the latest `etag`"
+          },
+          "400": {
+            "description": "bad-request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "login",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "not-invited, or privacy: a newer notice has to be accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not-found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "update-needed: the app is too old",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "too-many-today",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "broken",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "busy-today",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/overview": {
+      "post": {
+        "operationId": "getOverview",
+        "security": [
+          {
+            "google": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OverviewBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "How long it takes, and the muscles it works",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Overview"
+                }
+              }
+            }
           },
           "400": {
             "description": "bad-request",

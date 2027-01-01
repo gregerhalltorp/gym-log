@@ -22,5 +22,4 @@ export type {
   ProgramRequest,
   Split,
 } from './request';
-export { programMinutes, slotSeconds, WARMUP, warmupMinutes, wholeMinutes } from './time';
 export { repsText, restText, toPrograms } from './to-programs';

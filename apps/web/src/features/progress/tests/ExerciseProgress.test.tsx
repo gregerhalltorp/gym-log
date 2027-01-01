@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, expect, test } from 'bun:test';
+import { afterEach, beforeEach, expect, setSystemTime, test } from 'bun:test';
 import { render } from '@solidjs/web';
 import type { Progress } from '@trana/api';
 import { flush } from 'solid-js';
@@ -23,9 +23,13 @@ const progress: Progress = {
 let server: FakeLatest;
 let hide = () => {};
 beforeEach(() => {
+  setSystemTime(new Date(2026, 11, 30)); // dates this year are shown without it
   server = fakeLatest(() => [200, progress]);
 });
-afterEach(() => hide());
+afterEach(() => {
+  hide();
+  setSystemTime();
+});
 function show(quiet = false): void {
   hide();
   const root = document.body.appendChild(document.createElement('div'));

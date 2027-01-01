@@ -1,6 +1,6 @@
 // Component tests for the App page (backup), in happy-dom (see test/solid-setup.ts).
 
-import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
+import { afterEach, beforeEach, describe, expect, setSystemTime, test } from 'bun:test';
 import { exampleData } from '@trana/core/testing';
 import type { Session } from '@trana/core/types';
 import { flush } from 'solid-js';
@@ -22,6 +22,7 @@ const session = (date: string, program: string): Session => ({
 });
 
 beforeEach(() => {
+  setSystemTime(new Date(2026, 11, 30)); // dates this year are shown without it
   const initial = exampleData();
   initial.sessions['2026-12-01_squat-focus'] = session('2026-12-01', 'squat-focus');
   fake = fakeContext(initial);
@@ -29,7 +30,10 @@ beforeEach(() => {
   view.show();
   flush();
 });
-afterEach(() => view.hide());
+afterEach(() => {
+  view.hide();
+  setSystemTime();
+});
 
 const text = (sel: string) => document.querySelector(sel)?.textContent ?? null;
 function click(sel: string): void {

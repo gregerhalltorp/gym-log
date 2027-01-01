@@ -4,6 +4,7 @@
 
 import './train.css';
 import { alternatives } from '@features/exercises';
+import type { Latest } from '@features/latest';
 import { start as startTimer } from '@features/timer';
 import type { AppContext, Slice } from '@shared/context';
 import * as store from '@shared/store';
@@ -16,7 +17,6 @@ import {
 } from '@trana/core/data';
 import { dateLabel, today } from '@trana/core/format';
 import { verdict, verdictText } from '@trana/core/limits';
-import { doneWork, muscleLoads } from '@trana/core/muscle-load';
 import type { Data, Exercise } from '@trana/core/types';
 import {
   createEffect,
@@ -31,7 +31,7 @@ import {
 } from 'solid-js';
 import { EntryCard, type PickerOption } from './EntryCard';
 import { FinishedPanel } from './FinishedPanel';
-import { minutes, minutesText, sessionSummary, summaryLine } from './finish';
+import { minutes, minutesText } from './finish';
 import {
   addSet,
   carryWeight,
@@ -71,7 +71,8 @@ export interface TrainProps extends Record<string, unknown> {
   params?: { program?: string; date?: string; n?: string };
 }
 
-export function create(ctx: AppContext): Slice<TrainProps> {
+/** `latest`: another, for tests. */
+export function create(ctx: AppContext, latest?: Latest): Slice<TrainProps> {
   const data = (): Data => ctx.data();
   const [programId, setProgramId] = createSignal<string | null>(null);
   const [date, setDate] = createSignal(today());
@@ -413,8 +414,9 @@ export function create(ctx: AppContext): Slice<TrainProps> {
           </Show>
           <Show when={form.finished}>
             <FinishedPanel
-              summary={summaryLine(sessionSummary(data(), fromForm(form)), minutes(form, now()))}
-              loads={muscleLoads(data(), doneWork(fromForm(form).entries))}
+              session={form.id}
+              took={minutes(form, now())}
+              latest={latest}
               next={nextName()}
               againLabel={
                 date() === today() ? 'Start a new session' : `Add another on ${dateLabel(date())}`
@@ -437,6 +439,7 @@ export function create(ctx: AppContext): Slice<TrainProps> {
                   locked={locked()}
                   entry={e}
                   slot={slotOf(e)}
+                  latest={latest}
                   exercise={data().exercises[e.exercise]}
                   last={lastFor(data(), e.exercise, form.id)}
                   options={options(e)}
