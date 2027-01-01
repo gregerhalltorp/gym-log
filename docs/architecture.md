@@ -60,7 +60,8 @@ src/
       index.ts            public API
       Train.tsx           screen: state, saving, opening what the URL asks for
       ProgramTiles.tsx  EntryCard.tsx  SetRow.tsx  FinishedPanel.tsx   components; display only, changes go out as callbacks
-      session.ts          rules: in progress, up next, last time, default pick, new/open session, new day
+      ask.ts              asking the server for the workouts, also when Train isn't on screen
+      session.ts          rules: a workout from what the server prepared, up next after one done here, new day
       finish.ts           rules: how long it took, and the summary in words
       form.ts             rules: the session as edited on screen (text fields), add/remove set, last weights
       train.css
@@ -81,7 +82,6 @@ src/
       ExerciseFinder.tsx  the searchable list, also used by Programs to pick an exercise
       find.ts             rules: search, movement and equipment filters
       bank.ts             rules: the draft, new exercises and their ids, muscles, in use, alternatives shown
-      alternatives.ts     rules: similarity and alternatives (also used by Train)
     saving/               Solid. Saves the log with the account (docs/account.md), shown on the App page
       index.ts  AccountPanel.tsx  saving.css
       Welcome.tsx         the login screen, in place of the others when there's no account here
@@ -141,6 +141,7 @@ catalogue.ts            the exercises that come with the app, starting data (no 
 catalogue.json          one exercise per line (scored by docs/exercise-scoring.md)
 limits.ts               what to be careful with or avoid: verdict() (docs/limits.md)
 muscle-load.ts          an exercise's main muscles
+alternatives.ts         what an exercise can be swapped to: similarity, softer or harder
 programs/               asking for programs and changes: what's sent and answered, and showing and saving the answer
 testing/                made-up data for the tests in all parts
 ```
@@ -149,7 +150,7 @@ Tests aren't listed: each folder has its own `tests/` with them (`src/features/t
 
 ## Rules
 
-1. **A slice's public API is its `index.ts`.** Other slices import a slice only as `@features/<slice>`, never its other files; the app's shared code as `@shared/<file>`, and core as `@trana/core/<file>`. Inside a slice, imports are relative. Example: Train imports `alternatives` from `@features/exercises`.
+1. **A slice's public API is its `index.ts`.** Other slices import a slice only as `@features/<slice>`, never its other files; the app's shared code as `@shared/<file>`, and core as `@trana/core/<file>`. Inside a slice, imports are relative. Example: Programs imports `ExerciseFinder` from `@features/exercises`.
 2. **Slices never import another slice's screen.** Public APIs export rules and data functions, plus the slice's own `create`. Only the shell (`start.tsx`) calls `create`, and only the shell uses the router: slices move between screens with `ctx.navigate`.
 3. **Shared code never imports from `features/`.** `src/shared/` is for the app only: the store, `ctx`, the toast.
 4. **Rules are pure and tested.** Screen files (`Train.tsx` etc.) hold DOM code only; anything worth testing goes in a rules file next to it, with a test in the slice's `tests/` folder. Solid screens also get component tests (`<Slice>.test.tsx`) for behaviour: typing, saving, buttons.

@@ -41,15 +41,10 @@ const entry = (sets: [string, string][]): EntryForm => ({
   sets: sets.map(([w, r]) => ({ w, r })),
 });
 const last = (ws: (number | null)[]): LastTime => ({
-  session: session,
-  entry: {
-    slot: 's1',
-    exercise: 'x',
-    name: 'X',
-    note: '',
-    skipped: false,
-    sets: ws.map((w) => ({ w, r: 8 })),
-  },
+  session: session.id,
+  date: session.date,
+  note: '',
+  sets: ws.map((w) => ({ w, r: 8 })),
 });
 
 describe('form', () => {
@@ -85,7 +80,7 @@ describe('form', () => {
   test('every set aims for the heaviest from last time, with the reps done with it', () => {
     const of = (...sets: [number | null, number | null][]) => ({
       ...last([]),
-      entry: { ...last([]).entry, sets: sets.map(([w, r]) => ({ w, r })) },
+      sets: sets.map(([w, r]) => ({ w, r })),
     });
     const ramp = of([40, 12], [60, 8], [60, 6], [50, 10]);
     expect([0, 1, 2, 3, 4].map((i) => hint(ramp, i))).toEqual([

@@ -9,6 +9,8 @@ import type { Problem } from '@trana/api';
 export const SEEN_KEY = 'trana.seen';
 /** How many answers are kept: the ones asked for last. */
 const MOST = 12;
+/** And always this one: without it there's no logging in a basement. */
+export const WORKOUTS = 'workouts';
 
 export interface LatestDeps {
   api: Api;
@@ -60,7 +62,7 @@ export function createLatest(d: LatestDeps) {
     const b = box();
     b.answers[key] = k;
     const latest = Object.entries(b.answers).sort(([, x], [, y]) => y.at - x.at);
-    b.answers = Object.fromEntries(latest.slice(0, MOST));
+    b.answers = Object.fromEntries(latest.filter(([name], i) => i < MOST || name === WORKOUTS));
     try {
       d.storage.setItem(SEEN_KEY, JSON.stringify(b));
     } catch {

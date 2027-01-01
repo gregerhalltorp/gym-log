@@ -94,7 +94,7 @@ export function create(ctx: AppContext, latest: Latest = theLatest): Slice {
     const shown = useLatest<History>(
       () => keyFor(filter()),
       (api, headers) => api.GET('/v1/history', { params: { query: query() }, headers }),
-      latest,
+      { source: latest },
     );
     /** Older ones, fetched with the button, and which list they go on from. */
     const [older, setOlder] = createSignal<{

@@ -10,6 +10,7 @@ import type { Data } from '@trana/core/types';
 import { createSignal, flush } from 'solid-js';
 import { startApp } from '../src/start';
 import { fakeLatest } from './fake-latest';
+import { fakeWorkouts } from './fake-workouts';
 
 let history: MemoryHistoryAdapter;
 let dispose = () => {};
@@ -61,7 +62,10 @@ async function start(
       return true;
     },
     connected: false,
-    latest: fakeLatest(() => [200, pastSessions(app.ctx.data())]).latest,
+    latest: fakeLatest((path) => [
+      200,
+      path.startsWith('/v1/workouts') ? fakeWorkouts(app.ctx.data()) : pastSessions(app.ctx.data()),
+    ]).latest,
     needsAccount,
   });
   dispose = () => {

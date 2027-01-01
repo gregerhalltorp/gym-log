@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, test } from 'bun:test';
 import { createApi } from '@features/account';
 import type { Sent } from '@features/saving';
-import { createLatest, type Get } from '../latest';
+import { createLatest, type Get, WORKOUTS } from '../latest';
 
 let kept: Map<string, string>;
 let email: string | null;
@@ -78,8 +78,10 @@ describe('asking and keeping', () => {
     email = 'me@example.com';
     expect(open().seen('y')).toBeNull();
   });
-  test('only the ones asked for last are kept', async () => {
+  test('only the ones asked for last are kept, and always the workouts', async () => {
+    await open().ask(WORKOUTS, get);
     for (let i = 0; i < 20; i++) await open().ask(`k${i}`, get);
     expect([open().seen('k0'), open().seen('k19')]).toEqual([null, { email: 'one' }]);
+    expect(open().seen<unknown>(WORKOUTS)).toEqual({ email: 'one' });
   });
 });

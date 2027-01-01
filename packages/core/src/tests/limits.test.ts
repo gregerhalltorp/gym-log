@@ -3,6 +3,7 @@ import { JOINTS, POSITIONS } from '../data';
 import {
   JOINT_POSITIONS,
   limitLabel,
+  reasonText,
   removeLimit,
   setLimit,
   suggestion,
@@ -42,11 +43,14 @@ describe('verdict', () => {
     const b = bank();
     const knee = (level: LimitLevel): Limit[] => [{ on: { joint: 'knee' }, level, note: '' }];
     expect(b['leg-press']!.joints!.knee).toBe(2);
-    expect(verdict(b['leg-press']!, knee('avoid'))).toEqual({
+    const some = verdict(b['leg-press']!, knee('avoid'));
+    expect(some).toEqual({
       level: 'careful',
-      reason: 'some strain on the knee',
+      why: 'limits',
+      limits: [{ on: { joint: 'knee' }, note: '' }],
       moderate: true,
     });
+    expect(reasonText(some)).toBe('some strain on the knee');
     expect(verdict(b['leg-press']!, knee('careful')).level).toBe('ok');
     expect(b['leg-extension']!.joints!.knee).toBe(3);
     expect([

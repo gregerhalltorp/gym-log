@@ -1,4 +1,4 @@
 // Train slice: public API.
 
-export { upNext } from './session';
+export { mount } from './ask';
 export { create, type TrainProps } from './Train';

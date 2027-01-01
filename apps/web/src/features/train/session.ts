@@ -1,52 +1,62 @@
-// Train's rules: which program is up next, last time, the default pick in a slot, and
-// building or reopening a session. Pure functions only. See docs/data-model.md.
+// Train's rules: making a workout from what the server has prepared, and the little that has to
+// be worked out here because it also has to work without a connection. Pure functions only.
+// See docs/logic-on-the-server.md.
 
-import { alternatives } from '@features/exercises';
-import {
-  clone,
-  entryHasData,
-  programList,
-  sessionHasData,
-  sessionsNewestFirst,
-  sessionsOn,
-} from '@trana/core/data';
-import type { Data, Entry, Session, Slot } from '@trana/core/types';
+import type { Workouts } from '@trana/api';
+import { clone, inProgress, programList, sessionsOn } from '@trana/core/data';
+import type { Data, Entry, Session } from '@trana/core/types';
+
+type Sessions = Pick<Data, 'sessions'>;
+export type PreparedProgram = Workouts['programs'][number];
+export type PreparedSlot = PreparedProgram['slots'][number];
+export type PreparedExercise = Workouts['exercises'][string];
+export type LastTime = PreparedExercise['last'][number];
+
+export const NOTHING: Workouts = { programs: [], next: [], exercises: {} };
 
 /**
- * The workout going on: the session last saved today, if it isn't finished. Older sessions
- * never count, so forgetting to tap Finish only matters until the next day.
+ * For when the server has never answered on this phone, as in a basement just after the app was
+ * updated: the programs from the phone's own copy, without last time and what to swap to.
+ * Goes away together with that copy (5f).
  */
-export function inProgress(data: Data, today: string): Session | null {
-  let latest: Session | null = null;
-  for (const s of Object.values(data.sessions)) {
-    if (
-      s.date === today &&
-      sessionHasData(s) &&
-      (!latest || (s.updated ?? 0) > (latest.updated ?? 0))
-    )
-      latest = s;
-  }
-  return latest && !latest.finished ? latest : null;
+export function fromCopy(data: Data): Workouts {
+  const programs = programList(data).map(({ id, name, slots }) => ({
+    id,
+    name,
+    lastDate: null,
+    slots: slots.map((s) => ({ ...s, start: s.exercise, options: [] })),
+  }));
+  const exercises: Workouts['exercises'] = {};
+  for (const [id, { name, measure, load, weighted }] of Object.entries(data.exercises))
+    exercises[id] = { name, measure, load, weighted, warning: null, last: [] };
+  return { programs, next: programs.map((p) => p.id), exercises };
 }
 
+export const programOf = (w: Workouts, id: string | null): PreparedProgram | undefined =>
+  w.programs.find((p) => p.id === id);
+
 /**
- * The active program done least recently; programs never done come first, in their order.
- * A workout in progress doesn't count as done yet.
+ * When each program was last done: what the server said, or later if it has been done on this
+ * phone since. A workout in progress doesn't count as done yet.
  */
-export function upNext(data: Data, today: string): string | null {
-  const last: Record<string, string> = {};
+export function lastDates(w: Workouts, data: Sessions, today: string): Map<string, string> {
+  const last = new Map(w.programs.map((p) => [p.id, p.lastDate ?? '']));
   const going = inProgress(data, today)?.id;
   for (const s of Object.values(data.sessions)) {
-    if (s.id === going) continue;
-    const d = last[s.program];
-    if (!d || s.date > d) last[s.program] = s.date;
+    const there = last.get(s.program);
+    if (s.id !== going && there !== undefined && s.date > there) last.set(s.program, s.date);
   }
-  let best: { id: string; d: string } | null = null;
-  for (const p of programList(data)) {
-    const d = last[p.id] || '';
-    if (!best || d < best.d) best = { id: p.id, d };
-  }
-  return best ? best.id : null;
+  return last;
+}
+
+/** The program up next. One that's been done since the server answered goes last. */
+export function upNext(w: Workouts, data: Sessions, today: string): string | null {
+  const last = lastDates(w, data, today);
+  const since = (id: string) => {
+    const d = last.get(id) ?? '';
+    return d > (programOf(w, id)?.lastDate ?? '') ? d : '';
+  };
+  return w.next.toSorted((a, b) => since(a).localeCompare(since(b)))[0] ?? null;
 }
 
 /** A workout this recently edited is still going, even if midnight has passed. */
@@ -69,76 +79,43 @@ export function isNewDay(at: {
   );
 }
 
-export interface LastTime {
-  session: Session;
-  entry: Entry;
-}
+/** The latest time for an exercise that isn't the workout on screen. */
+export const lastFor = (w: Workouts, exercise: string, session: string): LastTime | null =>
+  w.exercises[exercise]?.last.find((l) => l.session !== session) ?? null;
 
-/** The newest session other than `excludeId` with logged sets for this exercise. */
-export function lastFor(data: Data, exId: string, excludeId?: string): LastTime | null {
-  for (const s of sessionsNewestFirst(data)) {
-    if (s.id === excludeId) continue;
-    const e = s.entries.find((e) => e.exercise === exId && entryHasData(e));
-    if (e) return { session: s, entry: e };
-  }
-  return null;
-}
-
-/** Which exercise to preselect in a slot: last time's pick in this slot if it's still allowed, else the planned one. */
-export function defaultPick(data: Data, programId: string, slot: Slot, excludeId?: string): string {
-  const allowed = new Set([slot.exercise, ...alternatives(data, slot.exercise).map((a) => a.id)]);
-  for (const s of sessionsNewestFirst(data)) {
-    if (s.id === excludeId || s.program !== programId) continue;
-    const e = s.entries.find((e) => e.slot === slot.id && entryHasData(e));
-    if (e)
-      return allowed.has(e.exercise) && data.exercises[e.exercise] ? e.exercise : slot.exercise;
-  }
-  return slot.exercise;
-}
-
-function newEntry(data: Data, programId: string, slot: Slot, excludeId: string): Entry {
-  const exId = defaultPick(data, programId, slot, excludeId);
-  const ex = data.exercises[exId];
+function newEntry(w: Workouts, slot: PreparedSlot): Entry {
   return {
     slot: slot.id,
-    exercise: exId,
-    name: ex ? ex.name : exId,
-    sets: Array.from({ length: Math.max(1, +slot.sets || 1) }, () => ({ w: null, r: null })),
+    exercise: slot.start,
+    name: w.exercises[slot.start]?.name ?? slot.start,
+    sets: Array.from({ length: Math.max(1, slot.sets) }, () => ({ w: null, r: null })),
     note: '',
     skipped: false,
   };
 }
 
 /** The highest session number of a program on a date; 0 if there are none. */
-export function latestNumber(
-  data: Pick<Data, 'sessions'>,
-  date: string,
-  programId: string,
-): number {
+export function latestNumber(data: Sessions, date: string, programId: string): number {
   return sessionsOn(data, date, programId).length;
 }
 
 /** The number of a session that day, whether it's saved or about to be. */
-export function numberOf(
-  data: Pick<Data, 'sessions'>,
-  s: Pick<Session, 'id' | 'date' | 'program'>,
-): number {
+export function numberOf(data: Sessions, s: Pick<Session, 'id' | 'date' | 'program'>): number {
   const saved = sessionsOn(data, s.date, s.program);
   const i = saved.findIndex((x) => x.id === s.id);
   return i < 0 ? saved.length + 1 : i + 1;
 }
 
 /** A new, empty session for a program on a date. */
-export function newSession(data: Data, date: string, programId: string): Session {
-  const p = data.programs[programId];
-  const id = crypto.randomUUID();
+export function newSession(w: Workouts, date: string, program: string): Session {
+  const p = programOf(w, program);
   return {
-    id,
+    id: crypto.randomUUID(),
     date,
     started: Date.now(),
-    program: programId,
-    programName: p ? p.name : programId,
-    entries: p ? p.slots.map((sl) => newEntry(data, programId, sl, id)) : [],
+    program,
+    programName: p?.name ?? program,
+    entries: p?.slots.map((slot) => newEntry(w, slot)) ?? [],
   };
 }
 
@@ -146,32 +123,35 @@ export function newSession(data: Data, date: string, programId: string): Session
  * The session to show for a program and date: the saved one (with entries added for slots
  * that are new in the program), or a new one. Always a copy.
  */
-export function openSession(data: Data, date: string, programId: string, n = 1): Session {
-  const saved = sessionsOn(data, date, programId)[n - 1];
-  if (!saved) return newSession(data, date, programId);
+export function openSession(
+  w: Workouts,
+  data: Sessions,
+  date: string,
+  program: string,
+  n = 1,
+): Session {
+  const saved = sessionsOn(data, date, program)[n - 1];
+  if (!saved) return newSession(w, date, program);
   const s = clone(saved);
-  s.entries.push(...newEntries(data, s));
+  s.entries.push(...newEntries(w, s));
   return s;
 }
 
 /** Empty entries for what has been added to the program since. */
-export function newEntries(
-  data: Data,
-  s: { id: string; program: string; entries: Pick<Entry, 'slot'>[] },
-): Entry[] {
-  return (data.programs[s.program]?.slots ?? [])
-    .filter((sl) => !s.entries.some((e) => e.slot === sl.id))
-    .map((sl) => newEntry(data, s.program, sl, s.id));
-}
+export const newEntries = (
+  w: Workouts,
+  s: { program: string; entries: Pick<Entry, 'slot'>[] },
+): Entry[] =>
+  (programOf(w, s.program)?.slots ?? [])
+    .filter((slot) => !s.entries.some((e) => e.slot === slot.id))
+    .map((slot) => newEntry(w, slot));
 
 /** Switch an entry to another exercise, keeping the sets typed so far. Changes `entry` in place. */
-export function pickExercise<E extends Pick<Entry, 'exercise' | 'name'>>(
-  data: Data,
-  entry: E,
-  exId: string,
-): E {
-  const ex = data.exercises[exId];
-  entry.exercise = exId;
-  entry.name = ex ? ex.name : exId;
-  return entry;
+export function pickExercise(
+  w: Workouts,
+  entry: Pick<Entry, 'exercise' | 'name'>,
+  exercise: string,
+): void {
+  entry.exercise = exercise;
+  entry.name = w.exercises[exercise]?.name ?? exercise;
 }

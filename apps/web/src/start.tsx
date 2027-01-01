@@ -88,6 +88,7 @@ export function startApp(opts: StartOptions): { ctx: AppContext; dispose: () => 
     updates.mount(ctx);
     saving.mount(ctx);
     latest.mount(ctx);
+    train.mount(ctx);
   }
 
   const Router = createAppRouter(screens, opts.history ?? hashHistory());

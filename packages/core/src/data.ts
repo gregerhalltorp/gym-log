@@ -230,6 +230,23 @@ export function sessionsNewestFirst(data: Pick<Data, 'sessions'>): Session[] {
   return Object.values(data.sessions).sort((a, b) => inOrder(b, a));
 }
 
+/**
+ * The workout going on: the session last saved today, if it isn't finished. Older sessions
+ * never count, so forgetting to tap Finish only matters until the next day.
+ */
+export function inProgress(data: Pick<Data, 'sessions'>, today: string): Session | null {
+  let latest: Session | null = null;
+  for (const s of Object.values(data.sessions)) {
+    if (
+      s.date === today &&
+      sessionHasData(s) &&
+      (!latest || (s.updated ?? 0) > (latest.updated ?? 0))
+    )
+      latest = s;
+  }
+  return latest && !latest.finished ? latest : null;
+}
+
 /** The sessions of a program on a date, first one first. */
 export function sessionsOn(data: Pick<Data, 'sessions'>, date: string, program: string): Session[] {
   return Object.values(data.sessions)
@@ -254,11 +271,10 @@ export function sessionNumbers(data: Pick<Data, 'sessions'>): Map<string, number
 
 /** Entries in the program's slot order, then any others (removed slots, extras) in logged order. */
 export function orderedEntries<E extends { slot: string | null }>(
-  data: Pick<Data, 'programs'>,
-  session: { program: string; entries: E[] },
+  slots: readonly { id: string }[],
+  session: { entries: E[] },
 ): E[] {
-  const p = data.programs[session.program];
-  const order = p ? p.slots.map((s) => s.id) : [];
+  const order = slots.map((s) => s.id);
   const rank = (e: E) => {
     const i = e.slot == null ? -1 : order.indexOf(e.slot);
     return i < 0 ? order.length : i;

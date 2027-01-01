@@ -70,7 +70,7 @@ describe('entries', () => {
     };
     s.entries.push({ slot: null });
     assert.deepEqual(
-      D.orderedEntries(d, s).map((e) => e.slot),
+      D.orderedEntries(d.programs[s.program]!.slots, s).map((e) => e.slot),
       ['s1', 's2', 's3', 's4', 's5', 's6', null],
     );
   });

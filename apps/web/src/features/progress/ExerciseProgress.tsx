@@ -18,7 +18,7 @@ export function ExerciseProgress(props: {
         params: { path: { exercise: props.exercise } },
         headers,
       }),
-    props.latest,
+    { source: props.latest },
   );
   const drawn = () => {
     const p = shown().data;

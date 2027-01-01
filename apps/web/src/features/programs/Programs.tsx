@@ -4,10 +4,11 @@
 // one slot and reports changes.
 
 import './programs.css';
-import { alternatives, ExerciseFinder, emptyQuery, type Query } from '@features/exercises';
+import { ExerciseFinder, emptyQuery, type Query } from '@features/exercises';
 import type { Latest } from '@features/latest';
 import type { AppContext, Slice } from '@shared/context';
 import { hideToast } from '@shared/toast';
+import { alternatives } from '@trana/core/alternatives';
 import { clone } from '@trana/core/data';
 import { dateLabel, ymd } from '@trana/core/format';
 import { verdict, verdictText } from '@trana/core/limits';

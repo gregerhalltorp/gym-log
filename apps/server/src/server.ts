@@ -18,6 +18,7 @@ import { progress } from './routes/progress';
 import { records } from './routes/records';
 import { results } from './routes/results';
 import { sessions } from './routes/sessions';
+import { workouts } from './routes/workouts';
 import type { Setup } from './setup';
 
 /** In bytes. */
@@ -69,6 +70,7 @@ export function createApp(given: Given): OpenAPIHono {
   v1.route('/progress', progress(setup));
   v1.route('/sessions', sessions(setup));
   v1.route('/overview', overview(setup));
+  v1.route('/workouts', workouts(setup));
   app.route('/v1', v1);
 
   return app;

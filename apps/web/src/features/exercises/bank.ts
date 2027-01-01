@@ -2,6 +2,7 @@
 // changes the screen can make, and what it shows. Pure functions; the ones that change the
 // draft change it in place.
 
+import { alternatives, type Direction } from '@trana/core/alternatives';
 import { clone, EQUIPMENT, MUSCLES, PATTERNS, POSITIONS, uniqueId } from '@trana/core/data';
 import { nice } from '@trana/core/format';
 import { positionLabel } from '@trana/core/limits';
@@ -16,7 +17,6 @@ import type {
   Position,
   Strain,
 } from '@trana/core/types';
-import { alternatives, type Direction } from './alternatives';
 
 /** An exercise not saved yet: it gets its id from its name on Save. */
 export type ExerciseDraft = Exercise & { _new?: true };

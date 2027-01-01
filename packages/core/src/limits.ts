@@ -7,8 +7,10 @@ import type { Data, Exercise, Joint, Limit, LimitLevel, Position } from './types
 
 export interface Verdict {
   level: 'ok' | LimitLevel;
-  /** Why, in words; empty when it's ok. */
-  reason: string;
+  /** Why: marked as hurting, its limits, or it doesn't say enough. Missing when it's ok. */
+  why?: 'hurts' | 'limits' | 'unknown';
+  /** For `limits`: which ones. */
+  limits?: Pick<Limit, 'on' | 'note'>[];
   /** Careful only because of moderate strain on a joint to avoid: something to try out. */
   moderate?: boolean;
 }
@@ -49,34 +51,41 @@ function apply(x: Exercise, { on, level }: Limit): Hit | null {
  * the app never claims something is fine without knowing.
  */
 export function verdict(x: Exercise, limits: readonly Limit[] = []): Verdict {
-  if (x.feels === 'hurts') return { level: 'avoid', reason: 'you’ve marked it as hurting' };
-  if (x.feels === 'works') return { level: 'ok', reason: '' };
+  if (x.feels === 'hurts') return { level: 'avoid', why: 'hurts' };
+  if (x.feels === 'works') return { level: 'ok' };
   const hits = limits.map((limit) => ({ limit, hit: apply(x, limit) }));
   const worst = (['avoid', 'careful', 'moderate'] as const).find((h) =>
     hits.some(({ hit }) => hit === h),
   );
   if (worst) {
-    const why = hits
+    const those = hits
       .filter(({ hit }) => hit === worst)
-      .map(
-        ({ limit: { on, note } }) =>
-          (worst === 'moderate' ? 'some ' : '') +
-          limitLabel(on).toLowerCase() +
-          (note.trim() ? ` (${note.trim()})` : ''),
-      )
-      .join(', ');
+      .map(({ limit: { on, note } }) => ({ on, note }));
     return worst === 'moderate'
-      ? { level: 'careful', reason: why, moderate: true }
-      : { level: worst, reason: why };
+      ? { level: 'careful', why: 'limits', limits: those, moderate: true }
+      : { level: worst, why: 'limits', limits: those };
   }
-  if (hits.some(({ hit }) => hit === null))
-    return { level: 'careful', reason: 'its joints or positions aren’t filled in' };
-  return { level: 'ok', reason: '' };
+  if (hits.some(({ hit }) => hit === null)) return { level: 'careful', why: 'unknown' };
+  return { level: 'ok' };
+}
+
+/** "hanging (fine once warm), some strain on the knee"; empty when it's ok. */
+export function reasonText({ why, limits = [], moderate }: Verdict): string {
+  if (why === 'hurts') return 'you’ve marked it as hurting';
+  if (why === 'unknown') return 'its joints or positions aren’t filled in';
+  return limits
+    .map(
+      ({ on, note }) =>
+        (moderate ? 'some ' : '') +
+        limitLabel(on).toLowerCase() +
+        (note.trim() ? ` (${note.trim()})` : ''),
+    )
+    .join(', ');
 }
 
 /** "Avoid: hanging", "Careful: hanging (fine once warm)"; empty when it's ok. */
 export function verdictText(v: Verdict): string {
-  return v.level === 'ok' ? '' : `${v.level === 'avoid' ? 'Avoid' : 'Careful'}: ${v.reason}`;
+  return v.level === 'ok' ? '' : `${v.level === 'avoid' ? 'Avoid' : 'Careful'}: ${reasonText(v)}`;
 }
 
 /** Positions worth asking about when a joint hurts. */

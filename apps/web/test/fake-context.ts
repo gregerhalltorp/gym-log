@@ -23,11 +23,16 @@ export function fakeContext(initial: Data, canSave = true): FakeContext {
     saves++;
     return canSave;
   });
+  const listeners: (() => void)[] = [];
+  const changed = (ok: boolean): boolean => {
+    for (const tell of listeners) tell();
+    return ok;
+  };
   const ctx: AppContext = {
     data: () => app.data,
-    update: (change) => app.update(change),
-    replaceData: (next) => app.replace(next),
-    whenChanged: () => {},
+    update: (change) => changed(app.update(change)),
+    replaceData: (next) => changed(app.replace(next)),
+    whenChanged: (tell) => void listeners.push(tell),
     navigate: (v, p) => {
       went.push([v, p]);
     },

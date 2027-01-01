@@ -99,6 +99,17 @@ test('a workout added up, only one’s own', async () => {
   expect((await get('sessions/x/summary')).status).toBe(400);
 });
 
+test('the workouts, prepared: for one day, only one’s own', async () => {
+  const { get } = await setUp();
+  const { json, label } = await get('workouts?date=2026-12-30');
+  expect(json.exercises['hack-squat'].last).toMatchObject([{ session: id, sets: [{ w: 50 }] }]);
+  expect(json.next).toHaveLength(3);
+  expect((await get('workouts?date=2026-12-30', label)).status).toBe(304);
+  expect((await get('workouts?date=2026-12-31', label)).status).toBe(200); // up next can differ
+  expect((await get('workouts?date=2026-12-30', '', 'you')).json.programs).toEqual([]);
+  expect((await get('workouts')).status).toBe(400);
+});
+
 test('a program being edited: how long it takes and what it works, with one’s own exercises', async () => {
   const { post, records } = await setUp();
   const slots = [{ exercise: 'hack-squat', sets: 4, reps: '8–10', rest: '2 min' }];

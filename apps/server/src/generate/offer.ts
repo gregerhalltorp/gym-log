@@ -2,7 +2,7 @@
 // with them. The LLM only ever sees what's offered.
 
 import { exerciseList } from '@trana/core/data';
-import { verdict } from '@trana/core/limits';
+import { reasonText, verdict } from '@trana/core/limits';
 import type { ProgramRequest } from '@trana/core/programs';
 import type { Data, Exercise, Pattern } from '@trana/core/types';
 
@@ -48,7 +48,11 @@ export function offer(data: Pick<Data, 'exercises' | 'limits'>, request: Asked):
   for (const exercise of exerciseList(data)) {
     const v = verdict(exercise, data.limits);
     if (v.level !== 'avoid' && fits(exercise, request))
-      exercises.push({ exercise, careful: v.reason, late: v.level === 'careful' && !v.moderate });
+      exercises.push({
+        exercise,
+        careful: reasonText(v),
+        late: v.level === 'careful' && !v.moderate,
+      });
   }
   const gaps: Gap[] = [];
   for (const { movement, patterns } of MOVEMENTS) {

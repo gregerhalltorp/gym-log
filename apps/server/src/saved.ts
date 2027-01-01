@@ -15,12 +15,14 @@ export async function fromSaved<T>(
   { records, release }: Setup,
   kinds: readonly Kind[],
   make: (data: Data) => T,
+  /** What else the answer depends on, such as the day. */
+  about = '',
 ): Promise<T | null> {
   const user = c.get('user').id;
   // The version first: if something is saved in between, the label is too old, and the app asks
   // once more than it had to. The other way around it would miss it.
   const version = (await records.version(user)) ?? stop('login');
-  const label = `"${release}.${version}"`;
+  const label = `"${release}.${version}${about && `.${about}`}"`;
   c.header('etag', label);
   if (c.req.header('if-none-match') === label) return null;
   return make(dataFrom((await records.read(user, kinds)) ?? stop('login')));
