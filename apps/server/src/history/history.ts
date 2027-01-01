@@ -33,7 +33,7 @@ export function history(
       // As it's called now, or then if it's gone.
       programName: data.programs[s.program]?.name ?? s.programName,
       n: numbers.get(s.id) ?? 1,
-      entries: orderedEntries(data, s)
+      entries: orderedEntries(data.programs[s.program]?.slots ?? [], s)
         .filter((e) => entryHasData(e) || e.skipped || e.note)
         .map((e) => {
           const x = data.exercises[e.exercise];

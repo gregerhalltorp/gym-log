@@ -1,9 +1,9 @@
 // Alternatives and progression: exercises with the same movement pattern and a similar
 // enough muscle profile. Pure functions only. See docs/data-model.md.
 
-import { verdict } from '@trana/core/limits';
-import { mainMuscles } from '@trana/core/muscle-load';
-import type { Data, Exercise, Muscle } from '@trana/core/types';
+import { verdict } from './limits';
+import { mainMuscles } from './muscle-load';
+import type { Data, Exercise, Muscle } from './types';
 
 export const SIMILARITY_THRESHOLD = 0.85;
 

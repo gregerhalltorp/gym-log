@@ -17,6 +17,8 @@ export interface FinishedPanelProps {
   next: string | null;
   /** Label for starting another session, e.g. "Start a new session". */
   againLabel: string;
+  /** The program is in use, so there can be another session of it. */
+  canAgain: boolean;
   onAgain: () => void;
   /** "Not finished", or for an older one "Edit" and "Done". */
   undoLabel: string;
@@ -28,7 +30,7 @@ export function FinishedPanel(props: FinishedPanelProps) {
     () => `summary ${props.session}`,
     (api, headers) =>
       api.GET('/v1/sessions/{id}/summary', { params: { path: { id: props.session } }, headers }),
-    props.latest,
+    { source: props.latest },
   );
   return (
     <div class="panel finished" id="finished">
@@ -60,9 +62,11 @@ export function FinishedPanel(props: FinishedPanelProps) {
         )}
       </Show>
       <div class="acts">
-        <button class="btn" id="again" onClick={() => props.onAgain()}>
-          {props.againLabel}
-        </button>
+        <Show when={props.canAgain}>
+          <button class="btn" id="again" onClick={() => props.onAgain()}>
+            {props.againLabel}
+          </button>
+        </Show>
         <button class="btn" id="unfinish" onClick={() => props.onUndo()}>
           {props.undoLabel}
         </button>

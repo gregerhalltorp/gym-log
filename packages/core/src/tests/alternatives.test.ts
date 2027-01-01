@@ -1,8 +1,8 @@
 import { describe, test } from 'bun:test';
 import assert from 'node:assert/strict';
-import { mainMuscles } from '@trana/core/muscle-load';
-import { exampleData } from '@trana/core/testing';
 import * as A from '../alternatives';
+import { mainMuscles } from '../muscle-load';
+import { exampleData } from '../testing';
 
 /** The first 27 exercises: the ones the table in docs/data-model.md covers. */
 function seed() {
@@ -67,20 +67,20 @@ describe('alternatives', () => {
   test('need the same movement pattern', () => {
     const d = seed();
     assert.ok(
-      A.similarity(d.exercises['lat-pulldown'], d.exercises['dumbbell-row']) >=
+      A.similarity(d.exercises['lat-pulldown']!, d.exercises['dumbbell-row']!) >=
         A.SIMILARITY_THRESHOLD,
     );
     assert.ok(!A.alternatives(d, 'dumbbell-row').some((a) => a.id === 'lat-pulldown'));
   });
   test('leave out archived exercises and exercises with no pattern', () => {
     const d = seed();
-    d.exercises['hanging-knee-raises'].archived = true;
+    d.exercises['hanging-knee-raises']!.archived = true;
     assert.ok(
       !A.alternatives(d, 'captains-chair-knee-raises', 0.5).some(
         (a) => a.id === 'hanging-knee-raises',
       ),
     );
-    d.exercises['lying-leg-raises'].pattern = null;
+    d.exercises['lying-leg-raises']!.pattern = null;
     assert.ok(
       !A.alternatives(d, 'captains-chair-knee-raises').some((a) => a.id === 'lying-leg-raises'),
     );
@@ -88,7 +88,7 @@ describe('alternatives', () => {
   });
   test('leave out exercises that hurt', () => {
     const d = seed();
-    d.exercises['leg-press'].feels = 'hurts';
+    d.exercises['leg-press']!.feels = 'hurts';
     assert.deepEqual(
       A.alternatives(d, 'hack-squat').map((a) => a.id),
       ['goblet-squat'],
@@ -96,19 +96,19 @@ describe('alternatives', () => {
   });
   test('similarity is symmetric and 1 for identical profiles', () => {
     const d = seed();
-    const a = d.exercises['bench-press'];
-    const b = d.exercises['overhead-press'];
+    const a = d.exercises['bench-press']!;
+    const b = d.exercises['overhead-press']!;
     assert.equal(A.similarity(a, b), A.similarity(b, a));
     assert.equal(A.similarity(a, a), 1);
     assert.equal(A.similarity(a, { muscles: [] }), 0);
   });
   test('main muscles are those at 4–5, else the hardest worked', () => {
     const d = seed();
-    assert.deepEqual(mainMuscles(d.exercises['captains-chair-knee-raises']).sort(), [
+    assert.deepEqual(mainMuscles(d.exercises['captains-chair-knee-raises']!).sort(), [
       'abs',
       'hip-flexors',
     ]);
-    assert.deepEqual(mainMuscles(d.exercises['reverse-crunch']), ['abs']);
+    assert.deepEqual(mainMuscles(d.exercises['reverse-crunch']!), ['abs']);
     assert.deepEqual(mainMuscles({ muscles: [] }), []);
   });
 });

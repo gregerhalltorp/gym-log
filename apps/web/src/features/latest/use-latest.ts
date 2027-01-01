@@ -58,16 +58,23 @@ export interface Shown<T> {
 /** How long typing has to stop before it's asked about. */
 const PAUSE = 500;
 
-/**
- * `key` names the question, and is where the answer is kept. Asks again when it changes.
- * `typed`: something in the question that is being typed. What's shown stays until there's an
- * answer about what it was changed to.
- */
+export interface LatestOptions {
+  /** Another, for tests. */
+  source?: Latest;
+  /**
+   * Something in the question that is being typed. What's shown stays until there's an answer
+   * about what it was changed to.
+   */
+  typed?: () => string;
+  /** While true, what there is will do: news isn't asked about until it's over. */
+  hold?: () => boolean;
+}
+
+/** `key` names the question, and is where the answer is kept. Asks again when it changes. */
 export function useLatest<T>(
   key: () => string,
   get: Get<T>,
-  source: Latest = theLatest,
-  typed: () => string = () => '',
+  { source = theLatest, typed = () => '', hold = () => false }: LatestOptions = {},
 ): () => Shown<T> {
   const [state, setState] = createSignal<Shown<T> & { key: string }>({
     key: '',
@@ -76,6 +83,8 @@ export function useLatest<T>(
     why: null,
   });
   let turn = 0;
+  /** The last time didn't work, so what there is may be from long ago. */
+  let failed = false;
   async function load(k: string): Promise<void> {
     const mine = ++turn;
     setState((s) => ({
@@ -87,6 +96,7 @@ export function useLatest<T>(
     setAsking((n) => n + 1);
     const a = await source.ask(k, get).finally(() => setAsking((n) => n - 1));
     if (turn !== mine) return;
+    failed = a.is !== 'there';
     setState((s) => ({
       key: k,
       // The same as what's shown stays as it is, so nothing is drawn again.
@@ -98,8 +108,9 @@ export function useLatest<T>(
   }
   const connected = createMemo(() => !offline());
   createEffect(
-    () => [key(), news(), connected()] as const,
-    ([k]) => {
+    () => [key(), news(), connected(), hold()] as const,
+    ([k, , , held], before) => {
+      if (held && before?.[0] === k && !failed) return;
       queueMicrotask(() => void load(k)); // as its own task: it changes what's shown
     },
   );

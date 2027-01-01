@@ -79,7 +79,7 @@ export function removeSet(e: EntryForm): void {
  * often lighter, and the reps that were done with it.
  */
 export function hint(last: LastTime | null, i: number): LoggedSet {
-  const sets = last?.entry.sets ?? [];
+  const sets = last?.sets ?? [];
   const weights = sets.map((s) => s.w).filter((w) => w !== null);
   if (!weights.length) return sets[i] ?? { w: null, r: null };
   const w = Math.max(...weights);

@@ -72,6 +72,9 @@ export const Limit = z
   })
   .openapi('Limit');
 
+/** Not .nullable(): then the description says that a Session can be null, everywhere it's used. */
+const orNull = <T extends z.ZodType>(schema: T) => z.union([schema, z.null()]);
+
 /** Programs people have written themselves: room for long texts. */
 const Slot = z
   .object({
@@ -328,6 +331,81 @@ export const Progress = z
   })
   .openapi('Progress');
 
+const Warning = z
+  .object({
+    level: z.enum(['careful', 'avoid']),
+    why: z.enum(['hurts', 'limits', 'unknown']).openapi({
+      description:
+        'They’ve marked it as hurting; it’s about their limits; or the exercise doesn’t say enough to know',
+    }),
+    limits: z.array(Limit.pick({ on: true, note: true })).optional(),
+    moderate: z
+      .boolean()
+      .optional()
+      .openapi({ description: 'Only some strain on a joint to avoid: something to try out' }),
+  })
+  .openapi('Warning');
+export const Workouts = z
+  .object({
+    programs: z
+      .array(
+        z
+          .object({
+            id: Id,
+            name: z.string(),
+            lastDate: orNull(z.iso.date()).openapi({
+              description: 'When it was last done; a workout that’s going on doesn’t count',
+            }),
+            slots: z.array(
+              Slot.extend({
+                start: Id.openapi({ description: 'Which exercise to begin with: last time’s' }),
+                options: z
+                  .array(
+                    z.object({
+                      exercise: Id,
+                      than: z.enum(['similar', 'softer', 'harder']).openapi({
+                        description: 'Compared with the planned one',
+                      }),
+                    }),
+                  )
+                  .openapi({ description: 'What it can be swapped to, closest first' }),
+              }).openapi('PreparedSlot'),
+            ),
+          })
+          .openapi('PreparedProgram'),
+      )
+      .openapi({ description: 'Those in use, in the person’s own order' }),
+    next: z.array(Id).openapi({ description: 'The programs in the order they’re up next' }),
+    exercises: z
+      .record(
+        Id,
+        z
+          .object({
+            name: z.string(),
+            ...howCounted,
+            weighted: z.boolean(),
+            warning: orNull(Warning),
+            last: z
+              .array(
+                z.object({
+                  session: z.uuid(),
+                  date: z.iso.date(),
+                  note: z.string(),
+                  sets: z.array(DoneSet),
+                }),
+              )
+              .max(2)
+              .openapi({
+                description:
+                  'The two latest times, newest first: the second is for when the first is the workout on screen',
+              }),
+          })
+          .openapi('PreparedExercise'),
+      )
+      .openapi({ description: 'Everything in the programs, and everything that’s been logged' }),
+  })
+  .openapi('Workouts');
+
 export const Problem = z
   .object({
     error: z.enum([
@@ -390,9 +468,6 @@ const Settings = z
     notLimits: z.array(Position).max(POSITIONS.length).optional(),
   })
   .openapi('Settings');
-
-/** Not .nullable(): then the description says that a Session can be null, everywhere it's used. */
-const orNull = <T extends z.ZodType>(schema: T) => z.union([schema, z.null()]);
 
 /** The id and the contents of each kind. A workout's id is random, so two are never mixed up. */
 const kept = {

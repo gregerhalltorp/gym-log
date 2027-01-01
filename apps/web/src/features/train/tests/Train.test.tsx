@@ -11,6 +11,7 @@ import type { Data, Session } from '@trana/core/types';
 import { createSignal, flush, snapshot } from 'solid-js';
 import { type FakeContext, fakeContext } from '../../../../test/fake-context';
 import { answered, type FakeLatest, fakeLatest } from '../../../../test/fake-latest';
+import { fakeWorkouts } from '../../../../test/fake-workouts';
 import { type Screen, screen } from '../../../../test/screen';
 import { create, type TrainProps } from '../Train';
 
@@ -32,7 +33,7 @@ const old: Session = {
     },
   ],
 };
-/** What the server says about a finished workout. */
+/** Prepares the workouts, and sums up a finished one. */
 let server: FakeLatest;
 let view: Screen | undefined;
 let train: Slice<TrainProps>;
@@ -60,11 +61,15 @@ async function setUp(prepare: (d: Data) => void = () => {}, canSave = true): Pro
   const initial = exampleData();
   prepare(initial);
   fake = fakeContext(initial, canSave);
-  server = fakeLatest(() => [200, summary]);
+  server = fakeLatest((path) => [
+    200,
+    path.startsWith('/v1/workouts') ? fakeWorkouts(snapshot(data()) as Data) : summary,
+  ]);
   train = create(fake.ctx, server.latest);
   view = screen(train, () => ({ params: params() }));
   view.show();
   await settle(); // Train opens what the URL asks for as its own task
+  await answered(flush);
 }
 afterEach(() => view?.hide());
 
@@ -85,6 +90,12 @@ async function settle(): Promise<void> {
   flush();
   await Promise.resolve();
   flush();
+}
+/** Open Train again, and let the server answer. */
+async function comeBack(): Promise<void> {
+  view!.show();
+  await settle();
+  await answered(flush);
 }
 function click(sel: string): void {
   $<HTMLButtonElement>(sel).click();
@@ -107,12 +118,11 @@ describe('when something arrives from another phone', () => {
     const before = field();
     before.focus();
     arrives((d) => {
-      d.programs['hinge-focus']!.name = 'Hinges';
+      d.sessions[old.id] = old;
     });
     expect(field()).toBe(before);
     expect(document.activeElement).toBe(before);
     expect(pressed()).toEqual(['Squat focus']);
-    expect(all('.prog b').map((b) => b.textContent)).toContain('Hinges');
     type('#w-0-1', '45');
     view!.hide();
     expect(sessionsOn(data(), today(), 'squat-focus')[0]!.entries[0]!.sets[1]!.w).toBe(45);
@@ -203,8 +213,7 @@ describe('changes made elsewhere in the app', () => {
   async function visitProgram(): Promise<void> {
     view!.hide();
     addSlot();
-    view!.show();
-    await settle();
+    await comeBack();
   }
 
   test('an exercise added to the program shows up in a workout that’s going on', async () => {
@@ -293,10 +302,12 @@ describe('Train screen', () => {
     expect(sets()).toBe(before);
   });
 
-  test('follows the data: a renamed program and the first save show at once', () => {
+  test('a renamed program shows when you come back, and the first save at once', async () => {
+    view!.hide();
     fake.ctx.update((d) => {
       d.programs['hinge-focus']!.name = 'Hinge day';
     });
+    await comeBack();
     expect(all('.prog b').map((b) => b.textContent)).toContain('Hinge day');
     expect($('.prog[data-p="squat-focus"] .nx')).not.toBeNull();
     type('#w-0-0', '20');
@@ -484,7 +495,7 @@ describe('finishing, and a second session', () => {
     click('#finish');
     expect($('#fwait').textContent).toBe('Adding it up…');
     await answered(flush);
-    expect(server.asked).toEqual([`/v1/sessions/${first()!.id}/summary`]);
+    expect(server.asked).toContain(`/v1/sessions/${first()!.id}/summary`);
     expect($('#fsummary').textContent).toBe('1 exercise · 2 sets · 800 kg lifted');
     expect($('#finished [data-muscle="quads"]').getAttribute('class')).toContain('m2');
     expect($('#fwait')).toBeNull();
@@ -548,8 +559,7 @@ describe('finishing, and a second session', () => {
         hint: '',
       });
     });
-    view!.show();
-    await settle();
+    await comeBack();
     expect(all('.card')).toHaveLength(cards + 1);
     const field = () => $<HTMLInputElement>(`#w-${cards}-0`);
     expect([field().value, field().disabled]).toEqual(['', true]);
@@ -569,12 +579,13 @@ describe('finishing, and a second session', () => {
     expect($('.prog[data-p="squat-focus"] .nx').textContent).toBe('In progress');
   });
 
-  test('a new session starts empty and leaves the first one alone', () => {
+  test('a new session starts empty and leaves the first one alone', async () => {
     type('#w-0-0', '40');
     click('#finish');
     click('#again');
     expect($('#finished')).toBeNull();
     expect($<HTMLInputElement>('#w-0-0').value).toBe('');
+    await answered(flush);
     expect($<HTMLInputElement>('#w-0-0').placeholder).toBe('40');
     type('#w-0-0', '45');
     train.leave!();
@@ -716,10 +727,106 @@ describe('limits in Train', () => {
       'Careful: strain on the knee (after warming up)',
     );
     expect($('#x-0').textContent).toContain('Smith machine squat · careful');
+    view!.hide();
     fake.ctx.update((d) => {
       d.limits![0]!.level = 'avoid';
     });
+    await comeBack();
     expect($('#x-0').textContent).not.toContain('Smith machine squat'); // strains the knee most: left out
     expect($('#x-0').textContent).toContain('Leg press · careful'); // moderately: there to try
+  });
+});
+
+describe('what the server prepared', () => {
+  const warning = () => document.querySelector('.card[data-e="0"] .warn')?.textContent;
+  const asked = () => server.asked.filter((p) => p.startsWith('/v1/workouts')).length;
+
+  test('is asked for with today’s date, and not again until the workout is finished', async () => {
+    await setUp();
+    expect(server.asked).toEqual([`/v1/workouts?date=${today()}`]);
+    type('#w-0-0', '40');
+    train.leave!();
+    await answered(flush);
+    expect(asked()).toBe(1);
+    click('#finish');
+    await answered(flush);
+    expect(asked()).toBe(2);
+  });
+
+  test('without a connection everything is there that was there last time', async () => {
+    await setUp((d) => {
+      d.sessions[old.id] = old;
+      d.limits = [{ on: { joint: 'knee' }, level: 'careful', note: '' }];
+    });
+    view!.hide();
+    server.answer = () => 'offline';
+    train = create(fake.ctx, server.latest); // the app is started again
+    view = screen(train, () => ({ params: params() }));
+    await comeBack();
+    expect(pressed()).toEqual(['Hinge focus']);
+    click('.prog[data-p="squat-focus"]');
+    expect($('.card[data-e="0"] .last').textContent).toContain('30 kg × 8');
+    expect(warning()).toBe('Careful: strain on the knee');
+    expect($('#x-0').textContent).toContain('Smith machine squat');
+    // Two workouts in a row: up next follows, and both are saved here.
+    type('#r-0-0', '8');
+    click('#finish');
+    expect($('#fnext').textContent).toBe('Up next: Hinge focus');
+    click('.prog[data-p="hinge-focus"]');
+    type('#r-0-0', '8');
+    click('#finish');
+    expect($('#fnext').textContent).toBe('Up next: Strength and carries');
+    expect(sessionsOn(data(), today(), 'hinge-focus')).toHaveLength(1);
+  });
+
+  test('never an answer on this phone, and no connection: the programs are there all the same', async () => {
+    fake = fakeContext(exampleData());
+    server = fakeLatest(() => 'offline');
+    view?.hide();
+    setParams({});
+    train = create(fake.ctx, server.latest);
+    view = screen(train, () => ({ params: params() }));
+    await comeBack();
+    expect(all('.prog')).toHaveLength(3);
+    expect(all('.card h3').map((h) => h.textContent)).toContain('Hack squat');
+    expect($('.card .last').textContent).toBe('Last time shows when there’s a connection');
+    type('#r-0-0', '8');
+    train.leave!();
+    expect(sessionsOn(data(), today(), 'squat-focus')).toHaveLength(1);
+  });
+
+  test('an answer that comes while you’re typing changes what’s around it, not the text', async () => {
+    let answer = () => {};
+    await setUp();
+    view!.hide();
+    fake.ctx.update((d) => {
+      d.sessions[old.id] = old;
+    });
+    server.wait = new Promise((r) => {
+      answer = r;
+    });
+    view!.show();
+    await settle();
+    const field = $<HTMLInputElement>('#w-0-0');
+    field.focus();
+    type('#w-0-0', '17,');
+    expect($('.card[data-e="0"] .last').textContent).toBe('No earlier sessions logged');
+    answer();
+    await answered(flush);
+    expect($('.card[data-e="0"] .last').textContent).toContain('30 kg × 8');
+    expect($<HTMLInputElement>('#w-0-0')).toBe(field);
+    expect([field.value, document.activeElement === field]).toEqual(['17,', true]);
+  });
+
+  test('an old workout of a program that’s no longer in use can be looked at, but not done again', async () => {
+    await setUp((d) => {
+      d.sessions[old.id] = { ...old, finished: 1 };
+      d.programs['squat-focus']!.archived = true;
+    });
+    setParams({ program: 'squat-focus', date: old.date });
+    await settle();
+    expect($<HTMLInputElement>('#w-0-0').value).toBe('30');
+    expect($('.card .tgt').textContent).toBe('');
+    expect(document.querySelector('#again')).toBeNull();
   });
 });

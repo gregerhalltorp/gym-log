@@ -17,8 +17,7 @@ export function Overview(props: { program: ProgramForm; latest?: Latest }) {
   const shown = useLatest(
     () => `overview ${props.program.id}`,
     (api) => api.POST('/v1/overview', { body: { slots: slots() } }),
-    props.latest,
-    () => JSON.stringify(slots()),
+    { source: props.latest, typed: () => JSON.stringify(slots()) },
   );
   const problem = () => (
     <Switch fallback="The muscles couldn’t be fetched. Try again in a while.">

@@ -4,11 +4,10 @@
 import type { Latest } from '@features/latest';
 import { ExerciseProgress } from '@features/progress';
 import { dateLabel, mmss, restSeconds, summarize } from '@trana/core/format';
-import type { Exercise, Slot } from '@trana/core/types';
 import { createSignal, For, Show } from 'solid-js';
 import { type EntryForm, hint } from './form';
 import { SetRow } from './SetRow';
-import type { LastTime } from './session';
+import type { LastTime, PreparedExercise, PreparedSlot } from './session';
 
 export interface PickerOption {
   id: string;
@@ -20,11 +19,17 @@ export interface EntryCardProps {
   /** The workout is finished: only for looking at. */
   locked: boolean;
   entry: EntryForm;
-  slot: Slot | undefined;
-  exercise: Exercise | undefined;
+  /** False for an old workout of a program that isn't in use any more. */
+  inUse: boolean;
+  slot: PreparedSlot | undefined;
+  exercise: PreparedExercise | undefined;
+  /** It's been marked as hurting. */
+  hurts: boolean;
   /** Another, for tests. */
   latest?: Latest;
   last: LastTime | null;
+  /** The server has never said, so there may well be a last time. */
+  noAnswer: boolean;
   /** Exercises to choose from in this slot; empty when there's no choice. */
   options: PickerOption[];
   /** "Careful: hanging"; empty when there's nothing to watch out for. */
@@ -67,7 +72,9 @@ export function EntryCard(props: EntryCardProps) {
   const target = () =>
     props.slot
       ? `${props.slot.sets} × ${props.slot.reps}${props.slot.rest ? ` · rest ${props.slot.rest}` : ''}`
-      : 'Not in the program';
+      : props.inUse
+        ? 'Not in the program'
+        : '';
   const rest = () => (props.slot ? restSeconds(props.slot.rest) : 0);
 
   return (
@@ -95,7 +102,7 @@ export function EntryCard(props: EntryCardProps) {
         <Show when={props.warning}>
           <div class="warn">
             {props.warning}
-            <Show when={props.exercise?.feels === 'hurts'}>
+            <Show when={props.hurts}>
               {' '}
               <button class="undo" data-a="unhurt" onClick={() => props.onHurt(false)}>
                 Undo
@@ -125,14 +132,21 @@ export function EntryCard(props: EntryCardProps) {
           </label>
         </Show>
         <div class="last">
-          <Show when={props.last} fallback="No earlier sessions logged">
+          <Show
+            when={props.last}
+            fallback={
+              props.noAnswer
+                ? 'Last time shows when there’s a connection'
+                : 'No earlier sessions logged'
+            }
+          >
             {(last) => (
               <>
-                Last time, {dateLabel(last().session.date)}:{' '}
-                <strong>{summarize(last().entry, props.exercise)}</strong>
-                <Show when={last().entry.note}>
+                Last time, {dateLabel(last().date)}:{' '}
+                <strong>{summarize(last(), props.exercise)}</strong>
+                <Show when={last().note}>
                   {' '}
-                  · <em>{last().entry.note}</em>
+                  · <em>{last().note}</em>
                 </Show>
               </>
             )}
@@ -202,7 +216,7 @@ export function EntryCard(props: EntryCardProps) {
               Skip
             </button>
           </Show>
-          <Show when={props.exercise && props.exercise.feels !== 'hurts'}>
+          <Show when={props.exercise && !props.hurts}>
             <button class="btn" data-a="hurt" onClick={() => props.onHurt(true)}>
               This hurt
             </button>

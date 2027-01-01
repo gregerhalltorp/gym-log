@@ -18,3 +18,4 @@ export type History = Schemas['History'];
 export type Progress = Schemas['Progress'];
 export type Summary = Schemas['Summary'];
 export type Worked = Schemas['Worked'];
+export type Workouts = Schemas['Workouts'];

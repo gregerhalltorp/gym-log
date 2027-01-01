@@ -122,7 +122,7 @@ Sources: [Garmin's levels](https://developerportal.garmin.com/developer-programs
 | File | What |
 |---|---|
 | `server.ts` | Which addresses there are, and what every request passes through: the app's address, login, size. Built with [Hono](https://hono.dev) |
-| `routes/` | One file per address: `me`, `programs`, `changes`, `results`, `records`, `history`, `progress`, `sessions`, `overview`, `health` |
+| `routes/` | One file per address: `me`, `programs`, `changes`, `results`, `records`, `history`, `progress`, `sessions`, `overview`, `workouts`, `health` |
 | `answer.ts` | What all questions to Claude have in common: limits, keeping the result, usage, the log |
 | `http/app-version.ts` | Turns away apps that are too old (`docs/api-versions.md`) |
 | `http/login.ts`, `http/problem.ts` | Who's asking, as `c.get('user')`; `stop('…')`, which ends a request with an error |
@@ -135,6 +135,7 @@ Sources: [Garmin's levels](https://developerportal.garmin.com/developer-programs
 | `records/` | What's kept with an account: the rules, in memory, and in Firestore (`docs/account.md`) |
 | `saved.ts` | Answers made from what's saved, with a label so nothing is read twice in vain (`docs/logic-on-the-server.md`) |
 | `history/` | The rules for past workouts, and for how an exercise has developed |
+| `workouts/` | The rules for what Train needs: up next, last time, what to start with and swap to, warnings |
 | `workload/` | The rules for hard sets per muscle, how long a program takes, and what was done in a workout |
 | `firebase-auth.ts` | Is the login token real, and from our own app |
 | `claude-api.ts` | `ask` through the Claude API, with a key or with Google vouching |

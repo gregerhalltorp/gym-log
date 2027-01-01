@@ -2,16 +2,17 @@
 // What to aim for, from last time, shows as placeholders.
 
 import { fmtNum, unitLabel, weightLabel } from '@trana/core/format';
-import type { Exercise, LoggedSet } from '@trana/core/types';
+import type { LoggedSet } from '@trana/core/types';
 import { Show } from 'solid-js';
 import type { SetText } from './form';
+import type { PreparedExercise } from './session';
 
 export interface SetRowProps {
   entryIndex: number;
   index: number;
   locked: boolean;
   set: SetText;
-  exercise: Exercise | undefined;
+  exercise: PreparedExercise | undefined;
   hint: LoggedSet;
   onInput: (field: 'w' | 'r', text: string) => void;
   /** The weight field was left with another weight than it had. */
