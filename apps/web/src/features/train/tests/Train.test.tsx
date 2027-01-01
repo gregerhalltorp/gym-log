@@ -328,13 +328,14 @@ describe('Train screen with history', () => {
   test('shows last time and fills empty weights from it', () => {
     click('.prog[data-p="squat-focus"]');
     expect($('.card[data-e="0"] .last').textContent).toContain('Djupare');
-    expect($<HTMLInputElement>('#w-0-0').placeholder).toBe('30');
+    expect($<HTMLInputElement>('#w-0-0').placeholder).toBe('32,5'); // the heaviest
+    expect($<HTMLInputElement>('#r-0-0').placeholder).toBe('8');
     type('#w-0-1', '35');
     click('.card[data-e="0"] [data-a="copy"]');
     const ws = all('.card[data-e="0"] .set input[id^="w-"]').map(
       (i) => (i as HTMLInputElement).value,
     );
-    expect(ws).toEqual(['30', '35', '32,5', '32,5']);
+    expect(ws).toEqual(['32,5', '35', '32,5', '32,5']);
   });
 
   test('opens a past session from History', async () => {

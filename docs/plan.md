@@ -30,8 +30,7 @@ The app is for Greger only for now. Keep choices easy to scale if it finds a mar
 
 ### From the gym (31 Dec)
 
-- **The weight hint should be the highest from last time.** Today each set hints at the same set's weight last time (`SetRow.tsx`), so after a lighter first set the hint is too low. To settle: the same for "Use last weights", and whether the hint for reps then comes from the set with that weight.
-
+- ~~**The weight hint should be the highest from last time.**~~ Done (1 Jan). The hint for reps is what was done with that weight, and "Use last weights" fills in the same weight. An exercise without weights still hints set by set.
 - **A report after a workout, by Claude.** (Greger) Encouragement, tips, and which exercises are ready for more weight. Will matter even more for running.
   - **Ready for more weight can be a rule on the server,** such as every set at the top of the rep range. Then it's the same every time, works without Claude, and can show in the next workout. Claude gets the result, and puts it in words together with the rest.
   - **Needs a new privacy notice:** today's says that Claude never gets workouts or notes on them. Limits and "This hurt" matter for the tips too.
@@ -84,7 +83,7 @@ The app is for Greger only for now. Keep choices easy to scale if it finds a mar
 - **Swap a day to other equipment.** When travelling there may be only a small gym, or none. For a scheduled day it must be easy to swap in another program, or make one on the spot, that targets the same muscles as closely as possible with the equipment at hand.
   - Only that day changes; the rest of the schedule stays. (Another app forced a new 8-week plan for this.)
   - Could be a primary program with ready-made secondary versions, or a swap when needed. Decide when we get there.
-  - Building blocks: equipment per exercise (the exercise bank) and hard sets per muscle (`shared/muscle-load.ts`) to compare how close two programs are.
+  - Building blocks: equipment per exercise (the exercise bank) and hard sets per muscle (`apps/server/src/workload/load.ts`) to compare how close two programs are.
 
 ## Restructure into vertical slices
 

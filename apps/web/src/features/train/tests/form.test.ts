@@ -5,6 +5,7 @@ import {
   carryWeight,
   type EntryForm,
   fromForm,
+  hint,
   removeSet,
   toForm,
   useLastWeights,
@@ -81,7 +82,25 @@ describe('form', () => {
     removeSet(e);
     expect(e.sets).toEqual([{ w: '55', r: '8' }]);
   });
-  test('last weights fill only empty fields, set by set, then the last weight used', () => {
+  test('every set aims for the heaviest from last time, with the reps done with it', () => {
+    const of = (...sets: [number | null, number | null][]) => ({
+      ...last([]),
+      entry: { ...last([]).entry, sets: sets.map(([w, r]) => ({ w, r })) },
+    });
+    const ramp = of([40, 12], [60, 8], [60, 6], [50, 10]);
+    expect([0, 1, 2, 3, 4].map((i) => hint(ramp, i))).toEqual([
+      { w: 60, r: 8 },
+      { w: 60, r: 8 },
+      { w: 60, r: 6 }, // the same set had that weight: its own reps
+      { w: 60, r: 8 },
+      { w: 60, r: 8 },
+    ]);
+    // Without weights: set by set.
+    const plank = of([null, 45], [null, 30]);
+    expect([0, 1, 2].map((i) => hint(plank, i).r)).toEqual([45, 30, null]);
+    expect(hint(null, 0)).toEqual({ w: null, r: null });
+  });
+  test('last weights fill only empty fields, with the heaviest', () => {
     const e = entry([
       ['', ''],
       ['60', ''],
@@ -89,7 +108,7 @@ describe('form', () => {
       ['', ''],
     ]);
     useLastWeights(e, last([50, 55, 57.5]));
-    expect(e.sets.map((s) => s.w)).toEqual(['50', '60', '57,5', '57,5']);
+    expect(e.sets.map((s) => s.w)).toEqual(['57,5', '60', '57,5', '57,5']);
   });
   test('last weights do nothing without a last time', () => {
     const e = entry([['', '']]);

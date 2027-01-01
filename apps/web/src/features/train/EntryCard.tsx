@@ -1,11 +1,12 @@
 // One exercise in the session: target, exercise picker, last time, sets, note and actions.
 // Presentational: every change goes out through a callback.
 
+import type { Latest } from '@features/latest';
 import { ExerciseProgress } from '@features/progress';
 import { dateLabel, mmss, restSeconds, summarize } from '@trana/core/format';
 import type { Exercise, Slot } from '@trana/core/types';
 import { createSignal, For, Show } from 'solid-js';
-import type { EntryForm } from './form';
+import { type EntryForm, hint } from './form';
 import { SetRow } from './SetRow';
 import type { LastTime } from './session';
 
@@ -21,6 +22,8 @@ export interface EntryCardProps {
   entry: EntryForm;
   slot: Slot | undefined;
   exercise: Exercise | undefined;
+  /** Another, for tests. */
+  latest?: Latest;
   last: LastTime | null;
   /** Exercises to choose from in this slot; empty when there's no choice. */
   options: PickerOption[];
@@ -88,7 +91,7 @@ export function EntryCard(props: EntryCardProps) {
       <div class="card" data-e={props.index}>
         <h3>{name()}</h3>
         <div class="tgt">{target()}</div>
-        <Show when={props.slot?.hint}>{(hint) => <div class="hint">{hint()}</div>}</Show>
+        <Show when={props.slot?.hint}>{(text) => <div class="hint">{text()}</div>}</Show>
         <Show when={props.warning}>
           <div class="warn">
             {props.warning}
@@ -145,7 +148,7 @@ export function EntryCard(props: EntryCardProps) {
             {showProgress() ? 'Hide progress' : 'Show progress'}
           </button>
           <Show when={showProgress()}>
-            <ExerciseProgress exercise={props.entry.exercise} />
+            <ExerciseProgress exercise={props.entry.exercise} latest={props.latest} />
           </Show>
         </Show>
         <div class="sets">
@@ -157,7 +160,7 @@ export function EntryCard(props: EntryCardProps) {
                 locked={props.locked}
                 set={set}
                 exercise={props.exercise}
-                last={props.last?.entry.sets[i()]}
+                hint={hint(props.last, i())}
                 onInput={(field, text) => props.onSet(i(), field, text)}
                 onWeightDone={() => props.onWeightDone(i())}
               />
