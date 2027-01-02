@@ -40,6 +40,7 @@ The app is for Greger only for now. Keep choices easy to scale if it finds a mar
 - **A roomier look.** (1 Jan, Greger) The screens felt cramped: one exercise in Train took 600 px and a workout had 31 buttons. Drawn in Claude as "Träna, roomier screens"; the page "Chosen" has what was decided: one exercise open at a time, the colours Blue plate and the font Familjen Grotesk. Red is only for warnings and for what can't be undone. In this order, before the rest of step 5:
   1. ~~Colours and font everywhere.~~ Done (1 Jan). The font is in the app, so nothing is fetched from Google.
   2. Train with one exercise open, and Rest and "Next exercise" always at the bottom. Its own release, to try in the gym. The finished workout and the progress graph too.
+     - **Plus and minus for weight and reps,** so the keyboard stays away (2 Jan, Greger). The number can still be tapped to type it. Two ways are drawn, on the page "Plus and minus": on every set, or only on the set you're doing, with "Set 2 done" at the bottom. To settle: how much a tap changes the weight, which differs between gyms and exercises.
   3. History (a line per workout, by month, with how long it took) and App.
   4. Program, together with 5d: one exercise open, and the muscles and the time always in view at the bottom, with what they were before the changes. On an iPhone the map now scrolls away before you reach the sets.
   - Not drawn yet: the exercise list, limits, asking for a program, logging in.
