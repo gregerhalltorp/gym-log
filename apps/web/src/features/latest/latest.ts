@@ -83,6 +83,25 @@ export function createLatest(d: LatestDeps) {
     /** What the server answered last time. */
     seen: <T>(key: string): T | null => (box().answers[key]?.data as T | undefined) ?? null,
 
+    /**
+     * Change something on the server. First it gets what's been changed here, since this may build
+     * on it; afterwards what it led to is fetched, for the log on this phone.
+     */
+    async change<T>(make: (api: Api) => ReturnType<Get<T>>): Promise<Answer<T>> {
+      const sent = await d.sendAll();
+      if (sent.is === 'not-now') return { is: 'offline' };
+      if (sent.is === 'login') return { is: 'no', why: 'login' };
+      let r: Awaited<ReturnType<Get<T>>>;
+      try {
+        r = await make(d.api);
+      } catch {
+        return { is: 'offline' };
+      }
+      if (!r.data) return { is: 'no', why: r.error?.error ?? 'broken' };
+      await d.sendAll();
+      return { is: 'there', data: r.data };
+    },
+
     async ask<T>(key: string, get: Get<T>): Promise<Answer<T>> {
       const sent = await d.sendAll();
       if (sent.is === 'not-now') return { is: 'offline' };

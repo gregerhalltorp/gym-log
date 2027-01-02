@@ -189,7 +189,7 @@ export type ProgramAsking = Asking<ProgramRequest, Programs, Form>;
 export const askForPrograms = (d: AskingDeps<ProgramRequest>): ProgramAsking =>
   createAsking(d, {
     key: 'trana.suggest',
-    send: (api, from, request) => api.POST('/v1/programs', { body: { ...from, request } }),
+    send: (api, from, request) => api.POST('/v1/suggestions', { body: { ...from, request } }),
     read: (r) =>
       r.status === 'done' && r.kind === 'programs'
         ? { ...r.answer, minutes: r.minutes, worked: r.worked }

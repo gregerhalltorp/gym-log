@@ -157,6 +157,13 @@
 .btn.wide:not(.pri, .danger, :disabled) {
   border-color: var(--ink);
 }
+.btn.round {
+  flex: none;
+  padding: 0 16px;
+  border-color: var(--mute);
+  border-radius: 999px;
+  font-size: 16px;
+}
 /* In line with a list. */
 .inset {
   padding-inline: 4px;
@@ -240,7 +247,7 @@
 }
 .seg {
   display: inline-flex;
-  margin: 16px 0 4px;
+  margin: 16px 4px 4px;
   border: 1px solid var(--line);
   border-radius: 10px;
   overflow: hidden;

@@ -2,6 +2,7 @@
 // and the way there: log in, say yes to the privacy notice, then ask.
 
 import { type Account, account as theAccount } from '@features/account';
+import { type Answer, type Latest, theLatest } from '@features/latest';
 import { type Sent, sendAll } from '@features/saving';
 import type { AppContext, View, ViewParams } from '@shared/context';
 import { hideToast } from '@shared/toast';
@@ -24,6 +25,7 @@ export interface Replace {
   asking?: ProgramAsking;
   changing?: ChangeAsking;
   sendAll?: () => Promise<Sent>;
+  latest?: Latest;
 }
 
 const NOT_READY: Record<Exclude<Sent['is'], 'sent' | 'not-now'>, string> = {
@@ -130,9 +132,18 @@ export function createParts(ctx: AppContext, replace: Replace = {}) {
     setAfterYes(null);
     ask?.();
   }
+  /** What to say when a suggestion couldn't be used; empty when it went well. */
+  const notUsed = (a: Answer<unknown>): string =>
+    a.is === 'there'
+      ? ''
+      : a.is === 'offline'
+        ? 'No connection. Try again when there is one.'
+        : 'Couldn’t save it. Try again in a while.';
   return {
     ctx,
     account,
+    latest: replace.latest ?? theLatest,
+    notUsed,
     shown,
     asking,
     changing,

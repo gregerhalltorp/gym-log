@@ -72,7 +72,7 @@ const { numbers, changes } = readOptions(args.length ? args : ['1']);
 for (const n of numbers) {
   const t = numbered(REQUESTS, n);
   await saveAs({ ...exampleData(), limits: t.limits ?? [] });
-  await send(`${n}. ${t.name}`, '/v1/programs', {
+  await send(`${n}. ${t.name}`, '/v1/suggestions', {
     id: crypto.randomUUID(),
     request: t.request,
   });

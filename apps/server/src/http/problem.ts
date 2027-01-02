@@ -14,6 +14,7 @@ const STATUS = {
   'too-many-today': 429,
   'busy-today': 503,
   'not-found': 404,
+  changed: 409,
   broken: 500,
 } as const satisfies Record<Problem['error'], number>;
 

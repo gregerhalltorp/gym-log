@@ -11,6 +11,7 @@ export interface SuggestionViewProps {
   suggestion: Suggestion;
   problem: string;
   onUse: (keepOld: boolean) => void;
+  using: boolean;
   onAgain: (comment: string) => void;
   onDiscard: () => void;
 }
@@ -122,7 +123,12 @@ export function SuggestionView(props: SuggestionViewProps) {
             Keep them as well
           </label>
         </Show>
-        <button class="btn pri big" id="suse" onClick={() => props.onUse(keepOld())}>
+        <button
+          class="btn pri big"
+          id="suse"
+          disabled={props.using}
+          onClick={() => props.onUse(keepOld())}
+        >
           {answer().programs.length === 1 ? 'Use this program' : 'Use these programs'}
         </button>
         <p class="mute">You can change them afterwards, like any program.</p>

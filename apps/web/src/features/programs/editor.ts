@@ -1,105 +1,88 @@
-// The Programs editor's rules: the programs as edited on screen (a draft until Save), and
-// the changes the screen can make to it. Archiving and deleting aren't part of the draft:
-// they're done at once, with an undo. Sets are kept as typed text, so clearing the field
-// to type a new number doesn't snap back to 1; they become numbers on Save.
+// The Programs editor's rules: the programs as edited on screen, a draft until Save, and the
+// changes the screen can make to it. What a program may be, its id and what can be done with it
+// is up to the server (apps/server/src/programs/programs.ts).
 // Pure functions; the ones that change the draft change it in place.
 
-import { exerciseList, programList, uniqueId } from '@trana/core/data';
-import type { Data, Program, Slot } from '@trana/core/types';
+import type { Api } from '@features/account';
+import type { Get } from '@features/latest';
+import type { Programs } from '@trana/api';
+import type { Data, Slot } from '@trana/core/types';
 
-export interface SlotForm extends Omit<Slot, 'sets'> {
-  sets: string;
-}
-export interface ProgramForm extends Omit<Program, 'slots'> {
-  slots: SlotForm[];
-}
-export type ProgramsForm = Record<string, ProgramForm>;
+/** Where the answer is kept, and the question. */
+export const PROGRAMS = 'programs';
+export const getPrograms: Get<Programs> = (api, headers) => api.GET('/v1/programs', { headers });
 
-export const toProgramForm = (p: Program): ProgramForm => ({
-  ...p,
-  slots: p.slots.map((s) => ({ ...s, sets: String(s.sets) })),
-});
-export function toForm(programs: Record<string, Program>): ProgramsForm {
-  const out: ProgramsForm = {};
-  for (const [id, p] of Object.entries(programs)) out[id] = toProgramForm(p);
-  return out;
-}
-
-/** Sets: a whole number, at least 1. */
-export function parseSets(text: string): number {
-  return Math.max(1, parseInt(text, 10) || 1);
-}
-
-export const fromForm = (p: ProgramForm): Program => ({
-  ...p,
-  slots: p.slots.map((s) => ({ ...s, sets: parseSets(s.sets) })),
-});
+export type OwnProgram = Programs['programs'][number];
 
 /** What's on screen: the programs as edited, and as they were saved. */
 export interface Draft {
-  programs: ProgramsForm;
-  saved: ProgramsForm;
+  programs: Record<string, OwnProgram>;
+  saved: Record<string, OwnProgram>;
 }
 
-/** Are there changes to this program that aren't saved? Typing something and taking it back isn't one. */
-export const isChanged = ({ programs, saved }: Draft, id: string): boolean =>
-  JSON.stringify(programs[id]) !== JSON.stringify(saved[id]);
+/** New here, until the server has given it an id. */
+const NEW = 'new ';
+export const isNew = (id: string): boolean => id.startsWith(NEW);
+const newId = (taken: (id: string) => boolean): string => {
+  let n = 1;
+  while (taken(NEW + n)) n++;
+  return NEW + n;
+};
 
-/**
- * Take in programs that were changed somewhere else: by a suggestion, an import or another
- * tab. Unsaved changes to a program are kept, but never hide what happened to the others.
- */
-export function catchUp(draft: Draft, programs: Record<string, Program>): void {
-  const now = toForm(programs);
+/** Are there changes to this program that aren't saved? Changing something and back isn't one. */
+export function isChanged({ programs, saved }: Draft, id: string): boolean {
+  const [a, b] = [programs[id], saved[id]];
+  return !!a && (!b || a.name !== b.name || JSON.stringify(a.slots) !== JSON.stringify(b.slots));
+}
+
+/** Take in what the server has. Unsaved changes are kept, but never hide the rest. */
+export function takeIn(draft: Draft, { programs }: Programs): void {
+  const now = structuredClone(programs);
+  const ids = new Set(now.map((p) => p.id));
   for (const id of Object.keys(draft.programs))
-    if (!now[id] && draft.saved[id]) delete draft.programs[id]; // not one that's new here
-  for (const [id, p] of Object.entries(now)) {
-    const mine = draft.programs[id];
-    if (!mine || !draft.saved[id] || !isChanged(draft, id)) draft.programs[id] = p;
-    else {
-      mine.archived = p.archived;
-      mine.order = p.order;
-    }
+    if (!ids.has(id) && !isNew(id)) delete draft.programs[id];
+  for (const p of now) {
+    const mine = draft.programs[p.id];
+    draft.programs[p.id] =
+      mine && isChanged(draft, p.id) ? { ...p, name: mine.name, slots: mine.slots } : p;
   }
-  draft.saved = toForm(programs);
+  draft.saved = Object.fromEntries(structuredClone(programs).map((p) => [p.id, p]));
 }
 
 /** The programs in screen order, archived ones included. */
-export function programTabs(form: ProgramsForm): ProgramForm[] {
-  return programList({ programs: form }, { includeArchived: true });
-}
+export const inOrder = (programs: Draft['programs']): OwnProgram[] =>
+  Object.values(programs).sort((a, b) => a.order - b.order || a.name.localeCompare(b.name));
 
 /** What a program is called until it gets a name. */
 export const NO_NAME = 'New program';
-export const nameOf = (p: Pick<Program, 'name'>): string => p.name.trim() || NO_NAME;
+export const nameOf = (p: Pick<OwnProgram, 'name'>): string => p.name.trim() || NO_NAME;
 
 /** Add an empty program without a name after the others; returns its id. */
-export function addProgram(form: ProgramsForm): string {
-  const id = uniqueId(NO_NAME, form);
-  const order = Math.max(-1, ...Object.values(form).map((p) => p.order ?? 0)) + 1;
-  form[id] = { id, name: '', order, slots: [], archived: false };
+export function addProgram(programs: Draft['programs']): string {
+  const id = newId((x) => x in programs);
+  const order = Math.max(-1, ...Object.values(programs).map((p) => p.order)) + 1;
+  programs[id] = {
+    id,
+    name: '',
+    order,
+    slots: [],
+    archived: false,
+    version: 1,
+    logged: false,
+    previous: null,
+  };
   return id;
 }
 
-/** Add a slot at the end with the first exercise in the bank and everyday defaults. */
-/** Returns the new slot's id. */
-export function addSlot(p: ProgramForm, firstExercise: string): string {
-  let n = 1;
-  while (p.slots.some((s) => s.id === `s${n}`)) n++;
-  const id = `s${n}`;
-  p.slots.push({
-    id,
-    exercise: firstExercise,
-    sets: '3',
-    reps: '10',
-    rest: '60–90 s',
-    hint: '',
-  });
+/** Add a slot at the end with everyday sets, reps and rest; returns its id. */
+export function addSlot(p: OwnProgram, exercise: string): string {
+  const id = newId((x) => p.slots.some((s) => s.id === x));
+  p.slots.push({ id, exercise, sets: 3, reps: '10', rest: '60–90 s', hint: '' });
   return id;
 }
 
 /** Move slot `i` one step up (-1) or down (+1); does nothing at the ends. */
-export function moveSlot(p: ProgramForm, i: number, step: -1 | 1): void {
+export function moveSlot(p: OwnProgram, i: number, step: -1 | 1): void {
   const j = i + step;
   const a = p.slots[i];
   const b = p.slots[j];
@@ -108,24 +91,49 @@ export function moveSlot(p: ProgramForm, i: number, step: -1 | 1): void {
   p.slots[j] = a;
 }
 
-export function removeSlot(p: ProgramForm, i: number): void {
+export function removeSlot(p: OwnProgram, i: number): void {
   if (i >= 0 && i < p.slots.length) p.slots.splice(i, 1);
 }
 
-/** Back to how the program was before the last change that was asked for. */
-export function goBack(p: Program): void {
-  if (!p.previous) return;
-  p.name = p.previous.name;
-  p.slots = p.previous.slots;
-  delete p.previous;
-}
-
-/** An exercise's name for a slot, also when it has been archived or is unknown. */
+/** An exercise's name, also when it's archived or gone. */
 export function exerciseLabel(data: Pick<Data, 'exercises'>, id: string): string {
   const x = data.exercises[id];
   return (x?.name ?? id) + (!x || x.archived ? ' (archived)' : '');
 }
 
-/** What a new slot starts with, until one is picked. */
-export const firstExercise = (data: Pick<Data, 'exercises'>): string =>
-  exerciseList(data)[0]?.id ?? '';
+/* ---------- Saving ---------- */
+
+/** New slots get their ids from the server. */
+const slotsToSave = (slots: readonly Slot[]) =>
+  slots.map((s) => ({ ...s, id: isNew(s.id) ? null : s.id }));
+
+/** Save one program, new or not. The answer has its id. */
+export const saving = (p: OwnProgram) => (api: Api) => {
+  const edited = { name: p.name, slots: slotsToSave(p.slots) };
+  return isNew(p.id)
+    ? api.POST('/v1/programs', { body: { programs: [edited], archiveOthers: false } })
+    : api.PUT('/v1/programs/{program}', {
+        params: { path: { program: p.id } },
+        body: { ...edited, version: p.version },
+      });
+};
+/** Undo for a program that was deleted. It gets another id, which doesn't matter: it was never done. */
+export const puttingBack = (p: OwnProgram) => (api: Api) =>
+  api.POST('/v1/programs', {
+    body: {
+      programs: [{ name: p.name, slots: slotsToSave(p.slots), order: p.order }],
+      archiveOthers: false,
+    },
+  });
+export const archiving = (program: string, archived: boolean) => (api: Api) =>
+  api.PUT('/v1/programs/{program}/archived', {
+    params: { path: { program } },
+    body: { archived },
+  });
+export const deleting = (program: string) => (api: Api) =>
+  api.DELETE('/v1/programs/{program}', { params: { path: { program } } });
+/** Done with the last change that was asked for: `back` to how it was, or keep it. */
+export const settling = (program: string, back: boolean) => (api: Api) =>
+  api.DELETE('/v1/programs/{program}/previous', {
+    params: { path: { program }, query: { back: back ? 'true' : 'false' } },
+  });

@@ -1,23 +1,15 @@
 /* Programs editor. */
-#prname {
-  max-width: 360px;
+#prpick .filt {
+  flex-wrap: nowrap;
+  gap: 8px;
+  margin: 0 calc(50% - 50vw);
+  padding: 14px max(20px, calc(50vw - 380px + 16px)) 0;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
-#prmuscles {
-  margin-top: 8px;
-}
-#predit > .acts:has([data-a="muscles"]) {
-  margin-bottom: 10px;
-}
-.slotex {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  font-size: 18px;
-}
-.pex .flist {
-  max-height: 50vh;
-  overflow: auto;
+#prpick button {
+  flex: none;
+  border-color: transparent;
 }
 /* A dot on a program with unsaved changes */
 #prpick [data-unsaved]::after {
@@ -33,4 +25,225 @@
 #prpick .quiet {
   background: none;
   color: var(--mute);
+}
+.ptitle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 16px;
+}
+.ptitle h2 {
+  font-size: 28px;
+  line-height: 1.1;
+}
+.ptitle .lab {
+  flex: 1;
+}
+.ptitle input {
+  font-size: 20px;
+  font-weight: 600;
+  background: var(--panel);
+}
+#prprev {
+  margin-bottom: 12px;
+}
+#prprev .under {
+  padding-top: 18px;
+}
+.slot {
+  border-bottom: 1px solid var(--line);
+  scroll-margin-top: calc(64px + env(safe-area-inset-top));
+}
+.slot .line {
+  min-height: 64px;
+  font-size: 21px;
+  line-height: 1.1;
+}
+.slot small {
+  flex: none;
+  max-width: 50%;
+  color: var(--mute);
+  font-size: 16px;
+  font-weight: 400;
+  text-align: right;
+}
+.slot.open .line {
+  padding: 20px 0 16px;
+  min-height: 0;
+  font-size: 28px;
+  font-weight: 700;
+}
+.slot .under {
+  padding-bottom: 10px;
+  gap: 14px;
+}
+.slot .sets {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 18px;
+}
+.slot .sets span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.slot .sets b {
+  width: 44px;
+  text-align: center;
+  font-size: 32px;
+  line-height: 1;
+}
+.slot .sets button {
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--bg);
+  color: var(--acc);
+  font-size: 26px;
+  line-height: 1;
+  touch-action: manipulation;
+}
+.slot .two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.slot .lab {
+  font-size: 15px;
+  font-weight: 400;
+}
+.slot .lab input {
+  min-height: 52px;
+  margin-top: 4px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  font-size: 18px;
+  font-weight: 600;
+}
+.words {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.words button {
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 16px;
+  font-weight: 600;
+}
+#predit .flist {
+  max-height: 50vh;
+  overflow: auto;
+}
+.pend {
+  display: grid;
+  gap: 8px;
+  padding-block: 16px;
+}
+
+/* Always in view at the bottom: what it works, how long it takes, and Save. */
+#pbar {
+  position: fixed;
+  z-index: 4; /* the rest timer goes on top */
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 75vh;
+  overflow-y: auto;
+  background: var(--panel);
+  border-top: 1px solid var(--mute);
+  padding: 4px 0 calc(14px + env(safe-area-inset-bottom));
+}
+#pbar .wrap {
+  padding-inline: max(20px, env(safe-area-inset-left));
+}
+#pbar p {
+  margin: 8px 0 0;
+}
+#pbar p:empty {
+  display: none;
+}
+.phead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 17px;
+}
+.phead b {
+  font-weight: 600;
+}
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.tile {
+  padding: 8px;
+  border-radius: 10px;
+  background: var(--m0);
+  font-size: 14px;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tile b {
+  display: block;
+  font-size: 24px;
+  line-height: 1.1;
+}
+.tile small {
+  display: block;
+  min-height: 18px;
+  font-size: 14px;
+}
+.t1 {
+  background: var(--m1);
+}
+.t2 {
+  background: var(--m2);
+}
+.t3 {
+  background: var(--m3);
+  color: var(--m3-ink);
+}
+.t4 {
+  background: var(--m4);
+  color: var(--on);
+}
+.t5 {
+  background: var(--m5);
+  color: var(--on);
+}
+.psave {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 12px;
+  margin-top: 12px;
+}
+main:has(#pbar) {
+  padding-bottom: calc(260px + env(safe-area-inset-bottom));
+}
+/* Lying down there isn't room for both. */
+@media (max-height: 480px) {
+  #pbar {
+    position: static;
+    margin: 0 calc(50% - 50vw);
+  }
+  main:has(#pbar) {
+    padding-bottom: 0;
+  }
 }

@@ -4,6 +4,7 @@
 
 import type { Data } from '@trana/core/types';
 import type { Context } from 'hono';
+import type { StoredRecord } from './api/schemas';
 import type { LoggedIn } from './http/login';
 import { stop } from './http/problem';
 import { dataFrom } from './person';
@@ -14,7 +15,7 @@ export async function fromSaved<T>(
   c: Context<LoggedIn>,
   { records, release }: Setup,
   kinds: readonly Kind[],
-  make: (data: Data) => T,
+  make: (data: Data, records: readonly StoredRecord[]) => T,
   /** What else the answer depends on, such as the day. */
   about = '',
 ): Promise<T | null> {
@@ -25,5 +26,6 @@ export async function fromSaved<T>(
   const label = `"${release}.${version}${about && `.${about}`}"`;
   c.header('etag', label);
   if (c.req.header('if-none-match') === label) return null;
-  return make(dataFrom((await records.read(user, kinds)) ?? stop('login')));
+  const found = (await records.read(user, kinds)) ?? stop('login');
+  return make(dataFrom(found), found);
 }

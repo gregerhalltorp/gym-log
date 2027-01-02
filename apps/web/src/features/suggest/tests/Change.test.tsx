@@ -7,6 +7,8 @@ import type { Program } from '@trana/core/types';
 import { createSignal, flush, snapshot } from 'solid-js';
 import { fakeApi } from '../../../../test/fake-api';
 import { fakeContext } from '../../../../test/fake-context';
+import { fakeLatest } from '../../../../test/fake-latest';
+import { fakePrograms } from '../../../../test/fake-programs';
 import { type Screen, screen } from '../../../../test/screen';
 import { askForChange } from '../asking';
 import { createChange } from '../Change';
@@ -20,7 +22,7 @@ const click = (sel: string) => {
   flush();
 };
 const settle = async () => {
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < 12; i++) {
     await Bun.sleep(1);
     flush();
   }
@@ -85,7 +87,9 @@ function setUp(answer: ChangeAnswer = legPress) {
     busy: createSignal(false)[0],
     problem: createSignal('')[0],
   } as unknown as Account;
-  view = screen(createChange(createParts(fake.ctx, { account, changing })), () => ({
+  const programs = fakePrograms(fake);
+  const { latest } = fakeLatest((path, body, method) => programs(path, body, method) ?? [404, {}]);
+  view = screen(createChange(createParts(fake.ctx, { account, changing, latest })), () => ({
     params: { program: 'squat-focus' },
   }));
   view.show();
@@ -117,6 +121,7 @@ test('ask, see what would change, make it; the program remembers how it was', as
   expect($('#clist li')!.textContent).toBe('Hack squat → Leg press, 4 × 8–10Easier on your knees.');
   expect(program().slots[0]!.exercise).toBe('hack-squat'); // not before a yes
   click('#cmake');
+  await settle();
   expect(program().slots[0]!.exercise).toBe('leg-press');
   expect(program().previous).toMatchObject({ name: 'Squat focus', wish: 'My knees hurt' });
   expect(JSON.stringify(program().previous!.slots)).toBe(was);

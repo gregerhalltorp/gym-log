@@ -23,7 +23,7 @@ function setUp(says: Say[], stored = '', ready: (boolean | string)[] = []) {
       },
     },
     api: fakeApi((path, body) => {
-      expect(path).toBe('/v1/programs');
+      expect(path).toBe('/v1/suggestions');
       box.bodies.push(body);
       const say = says.shift() ?? 'offline';
       if (say === 'offline') throw new TypeError('offline');

@@ -48,13 +48,6 @@
   margin: 0;
   font-size: 15px;
 }
-.btn.round {
-  flex: none;
-  padding: 0 16px;
-  border-color: var(--mute);
-  border-radius: 999px;
-  font-size: 16px;
-}
 #choose {
   padding-bottom: 16px;
 }

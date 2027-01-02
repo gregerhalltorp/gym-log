@@ -31,6 +31,7 @@ export const gives = <T extends z.ZodType>(schema: T, description: string) => ({
   401: problem('login'),
   403: problem('not-invited, or privacy: a newer notice has to be accepted'),
   404: problem('not-found'),
+  409: problem('changed: somewhere else, since what this builds on'),
   410: problem('update-needed: the app is too old'),
   429: problem('too-many-today'),
   500: problem('broken'),

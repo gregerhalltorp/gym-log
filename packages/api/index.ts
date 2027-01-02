@@ -19,3 +19,5 @@ export type Progress = Schemas['Progress'];
 export type Summary = Schemas['Summary'];
 export type Worked = Schemas['Worked'];
 export type Workouts = Schemas['Workouts'];
+export type Programs = Schemas['Programs'];
+export type Overview = Schemas['Overview'];

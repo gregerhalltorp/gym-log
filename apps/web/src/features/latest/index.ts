@@ -2,5 +2,5 @@
 // until it comes, and the sign in the header that says how it's going.
 
 export { Connection } from './Connection';
-export { createLatest, type Get, type Latest, WORKOUTS } from './latest';
+export { type Answer, createLatest, type Get, type Latest, WORKOUTS } from './latest';
 export { mount, type Shown, theLatest, useLatest } from './use-latest';

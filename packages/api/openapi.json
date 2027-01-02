@@ -43,6 +43,7 @@
               "too-many-today",
               "busy-today",
               "not-found",
+              "changed",
               "broken"
             ]
           },
@@ -64,6 +65,302 @@
         },
         "required": [
           "deleted"
+        ]
+      },
+      "Programs": {
+        "type": "object",
+        "properties": {
+          "programs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OwnProgram"
+            },
+            "description": "In order, archived ones too"
+          }
+        },
+        "required": [
+          "programs"
+        ]
+      },
+      "OwnProgram": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[\\p{L}\\p{N}_-]{1,80}$"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "order": {
+            "type": "integer",
+            "minimum": -10000,
+            "maximum": 10000
+          },
+          "slots": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Slot"
+            },
+            "maxItems": 100
+          },
+          "archived": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "format": "int64",
+            "description": "Sent along when it’s saved, so nobody else’s change is lost"
+          },
+          "logged": {
+            "type": "boolean",
+            "description": "There are workouts of it: it can be archived but not deleted"
+          },
+          "previous": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "wish": {
+                "type": "string",
+                "maxLength": 1000
+              },
+              "at": {
+                "type": "integer",
+                "minimum": 0,
+                "format": "int64",
+                "description": "Milliseconds since 1970"
+              }
+            },
+            "required": [
+              "wish",
+              "at"
+            ],
+            "description": "The last change that was asked for; it can be gone back from"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "order",
+          "slots",
+          "archived",
+          "version",
+          "logged",
+          "previous"
+        ]
+      },
+      "Slot": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[\\p{L}\\p{N}_-]{1,80}$"
+          },
+          "exercise": {
+            "type": "string",
+            "pattern": "^[\\p{L}\\p{N}_-]{1,80}$"
+          },
+          "sets": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "reps": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "rest": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "hint": {
+            "type": "string",
+            "maxLength": 5000
+          }
+        },
+        "required": [
+          "id",
+          "exercise",
+          "sets",
+          "reps",
+          "rest",
+          "hint"
+        ]
+      },
+      "ProgramIds": {
+        "type": "object",
+        "properties": {
+          "programs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[\\p{L}\\p{N}_-]{1,80}$"
+            }
+          }
+        },
+        "required": [
+          "programs"
+        ]
+      },
+      "NewPrograms": {
+        "type": "object",
+        "properties": {
+          "programs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "maxLength": 200,
+                  "description": "Without one it’s called New program"
+                },
+                "slots": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "pattern": "^[\\p{L}\\p{N}_-]{1,80}$",
+                        "description": "null for a new one"
+                      },
+                      "exercise": {
+                        "type": "string",
+                        "pattern": "^[\\p{L}\\p{N}_-]{1,80}$"
+                      },
+                      "sets": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 50
+                      },
+                      "reps": {
+                        "type": "string",
+                        "maxLength": 300
+                      },
+                      "rest": {
+                        "type": "string",
+                        "maxLength": 300
+                      },
+                      "hint": {
+                        "type": "string",
+                        "maxLength": 5000
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "exercise",
+                      "sets",
+                      "reps",
+                      "rest",
+                      "hint"
+                    ]
+                  },
+                  "maxItems": 100
+                },
+                "order": {
+                  "type": "integer",
+                  "minimum": -10000,
+                  "maximum": 10000
+                }
+              },
+              "required": [
+                "name",
+                "slots"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 10,
+            "description": "`order`: where it was, when deleting is undone; otherwise last"
+          },
+          "archiveOthers": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "programs"
+        ]
+      },
+      "EditedProgram": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Without one it’s called New program"
+          },
+          "slots": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "^[\\p{L}\\p{N}_-]{1,80}$",
+                  "description": "null for a new one"
+                },
+                "exercise": {
+                  "type": "string",
+                  "pattern": "^[\\p{L}\\p{N}_-]{1,80}$"
+                },
+                "sets": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 50
+                },
+                "reps": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "rest": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "hint": {
+                  "type": "string",
+                  "maxLength": 5000
+                }
+              },
+              "required": [
+                "id",
+                "exercise",
+                "sets",
+                "reps",
+                "rest",
+                "hint"
+              ]
+            },
+            "maxItems": 100
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "format": "int64",
+            "description": "The one that was changed"
+          },
+          "wish": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "It was asked for, with this: remember how the program was"
+          }
+        },
+        "required": [
+          "name",
+          "slots",
+          "version"
         ]
       },
       "Reply": {
@@ -513,44 +810,6 @@
           "order",
           "slots",
           "archived"
-        ]
-      },
-      "Slot": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "pattern": "^[\\p{L}\\p{N}_-]{1,80}$"
-          },
-          "exercise": {
-            "type": "string",
-            "pattern": "^[\\p{L}\\p{N}_-]{1,80}$"
-          },
-          "sets": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 50
-          },
-          "reps": {
-            "type": "string",
-            "maxLength": 300
-          },
-          "rest": {
-            "type": "string",
-            "maxLength": 300
-          },
-          "hint": {
-            "type": "string",
-            "maxLength": 5000
-          }
-        },
-        "required": [
-          "id",
-          "exercise",
-          "sets",
-          "reps",
-          "rest",
-          "hint"
         ]
       },
       "MakeBody": {
@@ -2019,11 +2278,46 @@
           },
           "worked": {
             "$ref": "#/components/schemas/Worked"
+          },
+          "before": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "minutes": {
+                "type": "integer",
+                "description": "About how long it takes, with warm-up"
+              },
+              "muscles": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "muscle": {
+                      "$ref": "#/components/schemas/Muscle"
+                    },
+                    "sets": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "muscle",
+                    "sets"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "minutes",
+              "muscles"
+            ]
           }
         },
         "required": [
           "minutes",
-          "worked"
+          "worked",
+          "before"
         ]
       },
       "OverviewBody": {
@@ -2060,6 +2354,39 @@
               ]
             },
             "maxItems": 100
+          },
+          "before": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "exercise": {
+                  "type": "string",
+                  "pattern": "^[\\p{L}\\p{N}_-]{1,80}$"
+                },
+                "sets": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 50
+                },
+                "reps": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "rest": {
+                  "type": "string",
+                  "maxLength": 300
+                }
+              },
+              "required": [
+                "exercise",
+                "sets",
+                "reps",
+                "rest"
+              ]
+            },
+            "maxItems": 100,
+            "description": "How it was, to compare with"
           }
         },
         "required": [
@@ -2417,6 +2744,16 @@
               }
             }
           },
+          "409": {
+            "description": "changed: somewhere else, since what this builds on",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
           "410": {
             "description": "update-needed: the app is too old",
             "content": {
@@ -2517,6 +2854,16 @@
               }
             }
           },
+          "409": {
+            "description": "changed: somewhere else, since what this builds on",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
           "410": {
             "description": "update-needed: the app is too old",
             "content": {
@@ -2561,6 +2908,773 @@
       }
     },
     "/v1/programs": {
+      "get": {
+        "operationId": "getPrograms",
+        "security": [
+          {
+            "google": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Your programs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Programs"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "The same as last time: `if-none-match` had the latest `etag`"
+          },
+          "400": {
+            "description": "bad-request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "login",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "not-invited, or privacy: a newer notice has to be accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not-found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "changed: somewhere else, since what this builds on",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "update-needed: the app is too old",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "too-many-today",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "broken",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "busy-today",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createPrograms",
+        "security": [
+          {
+            "google": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewPrograms"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgramIds"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "bad-request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "login",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "not-invited, or privacy: a newer notice has to be accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not-found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "changed: somewhere else, since what this builds on",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "update-needed: the app is too old",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "too-many-today",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "broken",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "busy-today",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/programs/{program}": {
+      "put": {
+        "operationId": "saveProgram",
+        "security": [
+          {
+            "google": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[\\p{L}\\p{N}_-]{1,80}$"
+            },
+            "required": true,
+            "name": "program",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EditedProgram"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgramIds"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "bad-request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "login",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "not-invited, or privacy: a newer notice has to be accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not-found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "changed: somewhere else, since what this builds on",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "update-needed: the app is too old",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "too-many-today",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "broken",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "busy-today",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteProgram",
+        "description": "Only one without workouts",
+        "security": [
+          {
+            "google": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[\\p{L}\\p{N}_-]{1,80}$"
+            },
+            "required": true,
+            "name": "program",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgramIds"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "bad-request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "login",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "not-invited, or privacy: a newer notice has to be accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not-found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "changed: somewhere else, since what this builds on",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "update-needed: the app is too old",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "too-many-today",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "broken",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "busy-today",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/programs/{program}/archived": {
+      "put": {
+        "operationId": "archiveProgram",
+        "security": [
+          {
+            "google": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[\\p{L}\\p{N}_-]{1,80}$"
+            },
+            "required": true,
+            "name": "program",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "archived": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "archived"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgramIds"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "bad-request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "login",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "not-invited, or privacy: a newer notice has to be accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not-found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "changed: somewhere else, since what this builds on",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "update-needed: the app is too old",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "too-many-today",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "broken",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "busy-today",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/programs/{program}/previous": {
+      "delete": {
+        "operationId": "settleProgram",
+        "description": "Done with the last change that was asked for: go back to how it was, or keep it",
+        "security": [
+          {
+            "google": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[\\p{L}\\p{N}_-]{1,80}$"
+            },
+            "required": true,
+            "name": "program",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            },
+            "required": true,
+            "name": "back",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgramIds"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "bad-request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "login",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "not-invited, or privacy: a newer notice has to be accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not-found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "changed: somewhere else, since what this builds on",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "update-needed: the app is too old",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "too-many-today",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "broken",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "busy-today",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/suggestions": {
       "post": {
         "operationId": "makePrograms",
         "security": [
@@ -2621,6 +3735,16 @@
           },
           "404": {
             "description": "not-found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "changed: somewhere else, since what this builds on",
             "content": {
               "application/json": {
                 "schema": {
@@ -2741,6 +3865,16 @@
               }
             }
           },
+          "409": {
+            "description": "changed: somewhere else, since what this builds on",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
           "410": {
             "description": "update-needed: the app is too old",
             "content": {
@@ -2845,6 +3979,16 @@
           },
           "404": {
             "description": "not-found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "changed: somewhere else, since what this builds on",
             "content": {
               "application/json": {
                 "schema": {
@@ -2967,6 +4111,16 @@
               }
             }
           },
+          "409": {
+            "description": "changed: somewhere else, since what this builds on",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
           "410": {
             "description": "update-needed: the app is too old",
             "content": {
@@ -3069,6 +4223,16 @@
           },
           "404": {
             "description": "not-found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "changed: somewhere else, since what this builds on",
             "content": {
               "application/json": {
                 "schema": {
@@ -3206,6 +4370,16 @@
               }
             }
           },
+          "409": {
+            "description": "changed: somewhere else, since what this builds on",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
           "410": {
             "description": "update-needed: the app is too old",
             "content": {
@@ -3314,6 +4488,16 @@
           },
           "404": {
             "description": "not-found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "changed: somewhere else, since what this builds on",
             "content": {
               "application/json": {
                 "schema": {
@@ -3438,6 +4622,16 @@
               }
             }
           },
+          "409": {
+            "description": "changed: somewhere else, since what this builds on",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
           "410": {
             "description": "update-needed: the app is too old",
             "content": {
@@ -3542,6 +4736,16 @@
           },
           "404": {
             "description": "not-found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "changed: somewhere else, since what this builds on",
             "content": {
               "application/json": {
                 "schema": {
@@ -3660,6 +4864,16 @@
           },
           "404": {
             "description": "not-found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "changed: somewhere else, since what this builds on",
             "content": {
               "application/json": {
                 "schema": {

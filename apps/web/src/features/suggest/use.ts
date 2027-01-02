@@ -1,16 +1,16 @@
 // From a suggestion to programs of your own, and changes to them. Pure.
 
-import { clone, programIn } from '@trana/core/data';
+import { clone } from '@trana/core/data';
 import { type Generated, toPrograms } from '@trana/core/programs';
 import type { Data, Program } from '@trana/core/types';
 import type { ChangeQuestion, SuggestedChange } from './asking';
 
-/** Adds the programs. The old ones are put away (archived) unless they're kept; history isn't touched. */
-export function useSuggestion(d: Data, answer: Generated, keepOld: boolean): void {
-  const programs = toPrograms(d, answer);
-  if (!keepOld) for (const p of Object.values(d.programs)) p.archived = true;
-  for (const p of programs) d.programs[p.id] = p;
-}
+/** The suggested programs, as the server takes them. */
+export const suggested = (d: Data, answer: Generated) =>
+  toPrograms(d, answer).map(({ name, slots }) => ({
+    name,
+    slots: slots.map((s) => ({ ...s, id: null })),
+  }));
 
 export const changeQuestion = (
   was: Program,
@@ -33,10 +33,10 @@ export function stillFits(d: Data, s: SuggestedChange): boolean {
   );
 }
 
-/** Make the change, and remember how the program was. */
-export function makeChange(d: Data, s: SuggestedChange, now: number): void {
-  const p = programIn(d, s.request.request.program);
-  p.previous = { name: p.name, slots: p.slots, wish: s.request.request.wish, at: now };
-  p.name = s.answer.after.name;
-  p.slots = s.answer.after.slots;
-}
+/** The changed program, as the server takes it. New slots have got their ids already. */
+export const changed = (s: SuggestedChange, version: number) => ({
+  name: s.answer.after.name,
+  slots: s.answer.after.slots,
+  version,
+  wish: s.request.request.wish,
+});

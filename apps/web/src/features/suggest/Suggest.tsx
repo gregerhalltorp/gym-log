@@ -10,12 +10,14 @@ import { FormView } from './FormView';
 import { type Form, formProblem, inShort, toRequest } from './form';
 import type { Parts } from './parts';
 import { SuggestionView } from './SuggestionView';
-import { useSuggestion } from './use';
+import { suggested } from './use';
 import { Waiting } from './Waiting';
 
 export function createSuggest(parts: Parts): Slice {
   const { ctx, account, asking, form, consent } = parts;
   const [wrong, setWrong] = createSignal('');
+  /** They're being saved. */
+  const [using, setUsing] = createSignal(false);
   const change = (part: Partial<Form>): void => {
     setWrong('');
     parts.change(part);
@@ -26,15 +28,17 @@ export function createSuggest(parts: Parts): Slice {
     setWrong(problem);
     if (!problem) parts.go('#/program/suggest', () => void asking.ask(toRequest(form())));
   }
-  function use(keepOld: boolean): void {
+  async function use(keepOld: boolean): Promise<void> {
     const s = asking.suggestion();
-    if (!s) return;
-    if (
-      !ctx.update((d) => {
-        useSuggestion(d, s.answer, keepOld);
-      })
-    ) {
-      ctx.toast('Couldn’t save on this device.');
+    if (!s || using()) return;
+    setUsing(true);
+    const programs = suggested(ctx.data(), s.answer);
+    const a = await parts.latest.change((api) =>
+      api.POST('/v1/programs', { body: { programs, archiveOthers: !keepOld } }),
+    );
+    setUsing(false);
+    if (a.is !== 'there') {
+      ctx.toast(parts.notUsed(a));
       return;
     }
     asking.discard();
@@ -86,7 +90,8 @@ export function createSuggest(parts: Parts): Slice {
               data={ctx.data()}
               suggestion={s()}
               problem={asking.problem()}
-              onUse={use}
+              onUse={(keepOld) => void use(keepOld)}
+              using={using()}
               onAgain={(comment) => {
                 window.scrollTo(0, 0);
                 void asking.ask(again(s(), comment));

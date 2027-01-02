@@ -18,6 +18,7 @@ import { progress } from './routes/progress';
 import { records } from './routes/records';
 import { results } from './routes/results';
 import { sessions } from './routes/sessions';
+import { suggestions } from './routes/suggestions';
 import { workouts } from './routes/workouts';
 import type { Setup } from './setup';
 
@@ -41,7 +42,7 @@ export function createApp(given: Given): OpenAPIHono {
   app.use(
     cors({
       origin: [...setup.origins],
-      allowMethods: ['GET', 'POST', 'DELETE'],
+      allowMethods: ['GET', 'POST', 'PUT', 'DELETE'],
       allowHeaders: ['authorization', 'content-type', 'if-none-match', APP_HEADER],
       exposeHeaders: ['etag'],
       maxAge: 86_400,
@@ -63,6 +64,7 @@ export function createApp(given: Given): OpenAPIHono {
   v1.use(bodyLimit({ maxSize: MAX_BODY, onError: () => stop('bad-request', 'too large') }));
   v1.route('/me', me(setup));
   v1.route('/programs', programs(setup));
+  v1.route('/suggestions', suggestions(setup));
   v1.route('/changes', changes(setup));
   v1.route('/results', results(setup));
   v1.route('/records', records(setup));

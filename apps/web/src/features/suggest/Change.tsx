@@ -2,6 +2,7 @@
 // changed and why, and say yes or no. The program remembers how it was (use.ts), and can go
 // back to that on the Programs screen.
 
+import { getPrograms, PROGRAMS } from '@features/programs';
 import './suggest.css';
 import type { Slice } from '@shared/context';
 import { describeChanges } from '@trana/core/programs';
@@ -11,7 +12,7 @@ import { Consent } from './Consent';
 import { Kit, Pick } from './FormView';
 import { formProblem, KIT, LEVELS, labelOf } from './form';
 import type { Parts } from './parts';
-import { changeQuestion, makeChange, stillFits } from './use';
+import { changed, changeQuestion, stillFits } from './use';
 import { Waiting } from './Waiting';
 
 /** The router passes the URL's parts. */
@@ -45,6 +46,8 @@ export function createChange(parts: Parts): Slice<ChangeProps> {
     const program = () => ctx.data().programs[id()];
     const text = () => (wish().program === id() ? wish().wish : '');
     const [kit, setKit] = createSignal(false);
+    /** It's being saved. */
+    const [making, setMaking] = createSignal(false);
     onSettled(() => {
       parts.shown.change = true;
       // A suggestion for another program that was never answered: this is a new question.
@@ -71,13 +74,29 @@ export function createChange(parts: Parts): Slice<ChangeProps> {
         () => void changing.ask(changeQuestion(was, text(), suits)),
       );
     }
-    function make(s: SuggestedChange): void {
-      if (
-        !ctx.update((d) => {
-          makeChange(d, s, Date.now());
-        })
-      ) {
-        ctx.toast('Couldn’t save on this device.');
+    async function make(s: SuggestedChange): Promise<void> {
+      if (making()) return;
+      setMaking(true);
+      const program = s.request.request.program;
+      const { latest } = parts;
+      // Which version it is now; that it still fits has been checked.
+      const now = await latest.ask(PROGRAMS, getPrograms);
+      const version =
+        now.is === 'there' ? now.data.programs.find((p) => p.id === program)?.version : undefined;
+      const a =
+        now.is === 'there' && version && stillFits(ctx.data(), s)
+          ? await latest.change((api) =>
+              api.PUT('/v1/programs/{program}', {
+                params: { path: { program } },
+                body: changed(s, version),
+              }),
+            )
+          : now;
+      setMaking(false);
+      // If it no longer fits, the screen says so.
+      if (a.is !== 'there' || a === now) {
+        const why = parts.notUsed(a);
+        if (why) ctx.toast(why);
         return;
       }
       changing.discard();
@@ -265,7 +284,12 @@ export function createChange(parts: Parts): Slice<ChangeProps> {
                         </p>
                       }
                     >
-                      <button class="btn pri big" id="cmake" onClick={() => make(s())}>
+                      <button
+                        class="btn pri big"
+                        id="cmake"
+                        disabled={making()}
+                        onClick={() => void make(s())}
+                      >
                         Make the change
                       </button>
                       <p class="mute">

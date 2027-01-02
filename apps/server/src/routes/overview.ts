@@ -22,14 +22,26 @@ const post = createRoute({
 
 export const overview = ({ records }: Setup) =>
   newRoutes().openapi(post, async (c) => {
-    const { slots } = c.req.valid('json');
+    const { slots, before } = c.req.valid('json');
     const own = (await records.read(c.get('user').id, ['exercise'])) ?? stop('login');
     const data = dataFrom(own);
-    const program = { name: '', slots: slots.map((s) => ({ ...s, id: '', hint: '' })) };
+    const look = (planned: typeof slots) => ({
+      minutes: wholeMinutes(data, {
+        name: '',
+        slots: planned.map((s) => ({ ...s, id: '', hint: '' })),
+      }),
+      worked: worked(muscleLoads(data, plannedWork(data, planned))),
+    });
+    const was = before && look(before);
     return c.json(
       {
-        minutes: wholeMinutes(data, program),
-        worked: worked(muscleLoads(data, plannedWork(data, slots))),
+        ...look(slots),
+        before: was
+          ? {
+              minutes: was.minutes,
+              muscles: was.worked.muscles.map(({ muscle, sets }) => ({ muscle, sets })),
+            }
+          : null,
       },
       200,
     );

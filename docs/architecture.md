@@ -77,9 +77,10 @@ src/
       latest.ts           asking and keeping answers; no screens, no browser
       use-latest.ts       `useLatest`, for a component
       Connection.tsx  latest.css   the sign in the header, and what it means
-    programs/             Solid. Program editor (a draft until Save)
+    programs/             Solid. Program editor: one exercise open, a draft until Save. The programs are on the server
       index.ts  Programs.tsx  SlotEditor.tsx  programs.css
-      Overview.tsx        how long it takes and its muscles, from the server; follows the draft
+      ProgramBar.tsx      at the bottom: its muscles and how long it takes, from the server; follows the draft
+      muscles.ts          rules: which muscles to show there
       editor.ts           rules: the draft (sets as text), catching up with changes made elsewhere, slots, going back
     exercises/            Solid. Exercise bank editor (a draft until Save); alternatives
       index.ts  Exercises.tsx  ExerciseForm.tsx  exercises.css

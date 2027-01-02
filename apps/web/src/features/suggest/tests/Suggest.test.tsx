@@ -6,6 +6,8 @@ import { exampleData, upperLower } from '@trana/core/testing';
 import { createSignal, flush } from 'solid-js';
 import { fakeApi } from '../../../../test/fake-api';
 import { fakeContext } from '../../../../test/fake-context';
+import { fakeLatest } from '../../../../test/fake-latest';
+import { fakePrograms } from '../../../../test/fake-programs';
 import { type Screen, screen } from '../../../../test/screen';
 import { askForPrograms } from '../asking';
 import { createParts } from '../parts';
@@ -19,7 +21,7 @@ const click = (sel: string) => {
   flush();
 };
 const settle = async () => {
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < 12; i++) {
     await Bun.sleep(1);
     flush();
   }
@@ -63,7 +65,9 @@ function setUp(loggedIn = true) {
     problem: createSignal('')[0],
     logIn: (back: string) => went.push(back),
   } as unknown as Account;
-  view = screen(createSuggest(createParts(fake.ctx, { account, asking })));
+  const programs = fakePrograms(fake);
+  const { latest } = fakeLatest((path, body, method) => programs(path, body, method) ?? [404, {}]);
+  view = screen(createSuggest(createParts(fake.ctx, { account, asking, latest })));
   view.show();
   return { fake, bodies, went, setEmail, stored: () => stored };
 }
@@ -93,6 +97,7 @@ test('from the form to programs of your own', async () => {
   expect(document.querySelectorAll('.sprog').length).toBe(4);
   expect($('.sprog li')!.textContent).toContain('Bench press');
   click('#suse');
+  await settle();
   const programs = Object.values(fake.ctx.data().programs);
   expect(programs.filter((p) => !p.archived).map((p) => p.name)).toEqual([
     'Upper 1',
@@ -123,6 +128,7 @@ test('keeping the old programs; trying again; discarding', async () => {
   keep.dispatchEvent(new Event('change', { bubbles: true }));
   flush();
   click('#suse');
+  await settle();
   expect(Object.values(fake.ctx.data().programs).filter((p) => !p.archived).length).toBe(7);
   await settle();
   click('#ssubmit'); // yes was said before

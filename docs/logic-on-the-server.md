@@ -53,8 +53,16 @@ The app keeps the latest and makes a workout from it. It asks again when it open
 - **`GET /v1/workouts?date=…`**, about 15 KB. The rules are in `apps/server/src/workouts/`. Warnings are codes. Each exercise has its two latest times, so that the workout on screen is never its own "last time".
 - **It's always kept on the phone,** however many other answers there are (`WORKOUTS` in `features/latest/`). After a change on another screen it's asked for in the background (`train/ask.ts`), so what you changed at home is there in the basement.
 - **If there's never been an answer on this phone,** such as right after an update without a connection, Train makes do with the phone's own copy: the programs, without last time and what to swap to (`fromCopy` in `train/session.ts`). That goes away in 5f.
-- **Until 5d:** a program can still be edited without a connection, but Train shows the change when the connection is back.
 - **An old workout of a program that isn't in use any more** can be looked at and corrected, but its targets (4 × 8) aren't shown.
+
+## Programs (5d)
+
+- **`/v1/programs`** has your programs: list, create, save, archive, delete, and go back after a change that was asked for. The rules are in `apps/server/src/programs/`. The server gives programs and slots their ids, and says what may be deleted (one without workouts).
+- **Each program has a version,** and saving says which one was changed. If someone else was first the answer is `409 changed`: the app fetches theirs, keeps what you typed, and lets you choose.
+- **Asking Claude for programs moved** from `POST /v1/programs` to `POST /v1/suggestions`. Using a suggestion is creating programs; making a suggested change is saving a program with the wish along.
+- **In the app** a program is a draft until Save. You can go on typing without a connection, but not save. `latest.change` sends what's waiting first (a new exercise may be used in the program), and fetches the result to the phone's own copy afterwards, which Train and the backup use until 5f.
+- **`POST /v1/overview`** can be given how the program was, and answers with that too, for "was 4".
+- **Left for 5e:** warnings and swaps in the editor, and the list of exercises, still come from the phone's copy.
 
 ## The parts
 
@@ -65,7 +73,7 @@ Each is released by itself, and the app works after each one.
 | **5a. Groundwork, and History** ✓ 31 Dec | Asking and keeping answers, the sign in the header, the login screen. History's list and filter, the graph | Last seen |
 | **5b. Muscles** ✓ 1 Jan | Hard sets per muscle, "Mainly", how long a program takes, the finish summary | Last seen; the finish summary comes when the workout has been sent |
 | **5c. The workouts, prepared** ✓ 1 Jan | Up next, last time, what to swap to, warnings. Train is rebuilt on top of it | **Everything** |
-| **5d. Programs** | What's allowed, new ids, archive, going back after a change | Last seen, no editing |
+| **5d. Programs** ✓ 2 Jan | What's allowed, new ids, archive, going back after a change | Last seen, no editing |
 | **5e. Exercises and limits** | The catalogue, what's allowed, alternatives, the questions about limits | Last seen, no editing |
 | **5f. Cleaning up** | Export and import. The phone's full copy of your data goes away, and with it most of the code that keeps two phones alike | |
 

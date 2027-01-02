@@ -10,6 +10,7 @@ import type { Data } from '@trana/core/types';
 import { createSignal, flush } from 'solid-js';
 import { startApp } from '../src/start';
 import { fakeLatest } from './fake-latest';
+import { fakePrograms } from './fake-programs';
 import { fakeWorkouts } from './fake-workouts';
 
 let history: MemoryHistoryAdapter;
@@ -55,6 +56,7 @@ async function start(
   prepare(initial);
   saved = [];
   history = memoryHistory(url);
+  let programs: ReturnType<typeof fakePrograms> | undefined;
   const app = startApp({
     root,
     history,
@@ -64,10 +66,17 @@ async function start(
       return true;
     },
     connected: false,
-    latest: fakeLatest((path) => [
-      200,
-      path.startsWith('/v1/workouts') ? fakeWorkouts(app.ctx.data()) : pastSessions(app.ctx.data()),
-    ]).latest,
+    latest: fakeLatest((path, body, method) => {
+      programs ??= fakePrograms(app);
+      if (path === '/v1/overview') return [400, { error: 'bad-request' }]; // not looked at here
+      const data = app.ctx.data();
+      return (
+        programs(path, body, method) ?? [
+          200,
+          path.startsWith('/v1/workouts') ? fakeWorkouts(data) : pastSessions(data),
+        ]
+      );
+    }).latest,
     needsAccount,
   });
   dispose = () => {
@@ -154,12 +163,13 @@ describe('app routes', () => {
 
   test('a Programs draft survives going to Train and back', async () => {
     await tap('#nav a[data-v="program"]');
+    await tap('#predit [data-a="rename"]');
     await type('#prname', 'Legs');
     await tap('#nav a[data-v="train"]');
-    expect($('#prname')).toBeNull(); // the screen is gone…
+    expect($('#predit')).toBeNull(); // the screen is gone…
     await tap('#nav a[data-v="program"]');
-    expect($<HTMLInputElement>('#prname')!.value).toBe('Legs'); // …its draft isn't
-    expect($('#prstat')!.textContent).toBe('Unsaved changes');
+    expect($('.ptitle h2')!.textContent).toBe('Legs'); // …its draft isn't
+    expect($('#prsave')).not.toBeNull();
   });
 
   test('leaving Train saves what was just typed', async () => {
@@ -272,7 +282,9 @@ describe('a new install', () => {
     expect(url()).toBe('/program/programs');
     await tap('[data-a="newprog"]');
     await tap('[data-a="newslot"]');
+    await tap('.flist [data-x]');
     await tap('#prsave');
+    for (let i = 0; i < 4; i++) await tap('#prpick'); // the questions after each other
     await tap('#nav a[data-v="train"]');
     expect($('#start')).toBeNull();
     expect(document.querySelectorAll('#train .prog').length).toBe(1);

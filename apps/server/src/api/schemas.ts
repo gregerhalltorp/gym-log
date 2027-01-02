@@ -279,12 +279,81 @@ export const Summary = z
     worked: Worked,
   })
   .openapi('Summary');
+const PlannedSlot = Slot.pick({ exercise: true, sets: true, reps: true, rest: true });
 export const OverviewBody = z
   .object({
-    slots: z.array(Slot.pick({ exercise: true, sets: true, reps: true, rest: true })).max(100),
+    slots: z.array(PlannedSlot).max(100),
+    before: z
+      .array(PlannedSlot)
+      .max(100)
+      .optional()
+      .openapi({ description: 'How it was, to compare with' }),
   })
   .openapi('OverviewBody');
-export const Overview = z.object({ minutes: Minutes, worked: Worked }).openapi('Overview');
+export const Overview = z
+  .object({
+    minutes: Minutes,
+    worked: Worked,
+    before: z
+      .object({
+        minutes: Minutes,
+        muscles: z.array(z.object({ muscle: Muscle, sets: z.number() })),
+      })
+      .nullable(),
+  })
+  .openapi('Overview');
+
+/* ---------- Your programs ---------- */
+
+const wish = z.string().max(1000);
+const OwnProgram = z
+  .object({
+    ...program,
+    version: whole(1, Number.MAX_SAFE_INTEGER).openapi({
+      format: 'int64',
+      description: 'Sent along when it’s saved, so nobody else’s change is lost',
+    }),
+    logged: z.boolean().openapi({
+      description: 'There are workouts of it: it can be archived but not deleted',
+    }),
+    previous: z
+      .object({ wish, at: time })
+      .nullable()
+      .openapi({ description: 'The last change that was asked for; it can be gone back from' }),
+  })
+  .openapi('OwnProgram');
+export const Programs = z
+  .object({ programs: z.array(OwnProgram).openapi({ description: 'In order, archived ones too' }) })
+  .openapi('Programs');
+
+const edited = {
+  name: z.string().max(200).openapi({ description: 'Without one it’s called New program' }),
+  slots: z
+    .array(
+      z.object({ ...Slot.shape, id: Id.nullable().openapi({ description: 'null for a new one' }) }),
+    )
+    .max(100),
+};
+export const NewPrograms = z
+  .object({
+    programs: z
+      .array(z.object({ ...edited, order: program.order.optional() }))
+      .min(1)
+      .max(10)
+      .openapi({ description: '`order`: where it was, when deleting is undone; otherwise last' }),
+    archiveOthers: z.boolean().default(false),
+  })
+  .openapi('NewPrograms');
+export const EditedProgram = z
+  .object({
+    ...edited,
+    version: OwnProgram.shape.version.openapi({ description: 'The one that was changed' }),
+    wish: wish
+      .optional()
+      .openapi({ description: 'It was asked for, with this: remember how the program was' }),
+  })
+  .openapi('EditedProgram');
+export const ProgramIds = z.object({ programs: z.array(Id) }).openapi('ProgramIds');
 
 const DoneSet = z.object({ w: z.number().nullable(), r: z.number().nullable() });
 const howCounted = {
@@ -431,6 +500,7 @@ export const Problem = z
       'too-many-today',
       'busy-today',
       'not-found',
+      'changed',
       'broken',
     ]),
     detail: z

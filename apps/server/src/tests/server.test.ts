@@ -76,17 +76,17 @@ function setUp(
 describe('getting in', () => {
   test('login first, and only those invited', async () => {
     const { call, asked } = setUp();
-    expect(await call('/v1/programs', make(), null)).toEqual({
+    expect(await call('/v1/suggestions', make(), null)).toEqual({
       status: 401,
       json: { error: 'login' },
     });
-    expect((await call('/v1/programs', make(), 'nonsense')).status).toBe(401);
+    expect((await call('/v1/suggestions', make(), 'nonsense')).status).toBe(401);
     expect(await call('/v1/me')).toEqual({ status: 200, json: { email: 'Me@example.com' } });
     expect(await call('/v1/me', undefined, 'stranger')).toEqual({
       status: 403,
       json: { error: 'not-invited' },
     });
-    expect(await call('/v1/programs', make(), 'stranger')).toEqual({
+    expect(await call('/v1/suggestions', make(), 'stranger')).toEqual({
       status: 403,
       json: { error: 'not-invited' },
     });
@@ -94,14 +94,14 @@ describe('getting in', () => {
   });
   test('not without having accepted the privacy notice', async () => {
     const { call, asked } = setUp(undefined, {}, exampleData(), 1);
-    expect((await call('/v1/programs', make())).json).toMatchObject({
+    expect((await call('/v1/suggestions', make())).json).toMatchObject({
       error: 'privacy',
     });
     expect(asked()).toBe(0);
   });
   test('only the app’s own address may read answers in a browser', async () => {
     const { server } = setUp();
-    const url = 'https://server.example/v1/programs';
+    const url = 'https://server.example/v1/suggestions';
     const preflight = (origin: string) =>
       server(
         new Request(url, {
@@ -153,11 +153,11 @@ describe('getting in', () => {
   test('addresses that don’t exist, and the wrong method', async () => {
     const { call } = setUp();
     const nothing = { status: 404, json: { error: 'not-found' } };
-    expect([await call('/v1/nope'), await call('/v1/programs'), await call('/v1/me', {})]).toEqual([
-      nothing,
-      nothing,
-      nothing,
-    ]);
+    expect([
+      await call('/v1/nope'),
+      await call('/v1/suggestions'),
+      await call('/v1/me', {}),
+    ]).toEqual([nothing, nothing, nothing]);
     expect((await call('/v1/nope', undefined, null)).status).toBe(401);
   });
   test('health says what it can reach, without looking every time', async () => {
@@ -191,7 +191,7 @@ describe('getting in', () => {
 describe('asking', () => {
   test('new programs', async () => {
     const { call, log } = setUp();
-    const { status, json } = await call('/v1/programs', make());
+    const { status, json } = await call('/v1/suggestions', make());
     expect(status).toBe(200);
     expect(json).toMatchObject({ status: 'done', kind: 'programs', warnings: [] });
     expect(json.minutes).toHaveLength(json.answer.programs.length);
@@ -230,14 +230,14 @@ describe('asking', () => {
   });
   test('the same question again gives the same answer, without asking or counting twice', async () => {
     const { call, asked } = setUp();
-    const first = await call('/v1/programs', make());
-    expect(await call('/v1/programs', make())).toEqual(first);
+    const first = await call('/v1/suggestions', make());
+    expect(await call('/v1/suggestions', make())).toEqual(first);
     expect(await call('/v1/results/q1')).toEqual(first);
     expect(asked()).toBe(1);
   });
   test('a result is only for the one who asked, and not for ever', async () => {
     const { call, clock } = setUp();
-    await call('/v1/programs', make());
+    await call('/v1/suggestions', make());
     expect((await call('/v1/results/q1', undefined, 'friend')).status).toBe(404);
     clock.now += KEEP + 1;
     expect((await call('/v1/results/q1')).status).toBe(404);
@@ -250,7 +250,7 @@ describe('asking', () => {
           answer = r;
         }),
     );
-    const waiting = call('/v1/programs', make());
+    const waiting = call('/v1/suggestions', make());
     await Bun.sleep(1);
     expect((await call('/v1/results/q1')).json).toEqual({ status: 'working' });
     clock.now += GIVE_UP + 1;
@@ -267,7 +267,7 @@ describe('limits', () => {
   test('per person and for everybody, starting over the next day', async () => {
     const { call, clock } = setUp();
     const ask = async (id: string, who: string) => {
-      const r = await call('/v1/programs', make({ id }), who);
+      const r = await call('/v1/suggestions', make({ id }), who);
       return r.json.error ?? r.json.status;
     };
     expect([await ask('a', 'me'), await ask('b', 'me'), await ask('c', 'me')]).toEqual([
@@ -286,17 +286,17 @@ describe('limits', () => {
       return upperLower();
     });
     for (let i = 0; i < 3; i++)
-      expect((await call('/v1/programs', make())).json).toEqual({
+      expect((await call('/v1/suggestions', make())).json).toEqual({
         status: 'failed',
         reason: 'unavailable',
       });
     down = false;
-    expect((await call('/v1/programs', make())).json.status).toBe('done');
+    expect((await call('/v1/suggestions', make())).json.status).toBe('done');
     expect(JSON.stringify(log)).not.toContain('secret');
   });
   test('two unusable answers do count, and what they used is kept per person', async () => {
     const { call, store } = setUp(async () => ({ hello: 1 }));
-    expect((await call('/v1/programs', make())).json).toEqual({
+    expect((await call('/v1/suggestions', make())).json).toEqual({
       status: 'failed',
       reason: 'unusable',
     });
@@ -355,7 +355,7 @@ describe('the app’s version', () => {
 
 describe('what comes in', () => {
   const says = async (body: unknown) => {
-    const { status, json } = await setUp().call('/v1/programs', body);
+    const { status, json } = await setUp().call('/v1/suggestions', body);
     expect(status).toBe(400);
     return json.detail as string;
   };
@@ -401,7 +401,7 @@ describe('what comes in', () => {
   test('a second suggestion can say what the first one was', async () => {
     const again = { programs: upperLower().programs, comment: 'No dips' };
     expect(
-      (await setUp().call('/v1/programs', make({ request: { ...four, again } }))).json.status,
+      (await setUp().call('/v1/suggestions', make({ request: { ...four, again } }))).json.status,
     ).toBe('done');
     expect(
       await bad((b) => {

@@ -80,7 +80,7 @@ export function startApp(opts: StartOptions): { ctx: AppContext; dispose: () => 
     programs: programs.create(ctx, opts.latest),
     exercises: exercises.create(ctx),
     limits: limits.create(ctx),
-    ...suggest.create(ctx),
+    ...suggest.create(ctx, opts.latest),
     app: backup.create(ctx),
   };
   const connected = opts.connected !== false;

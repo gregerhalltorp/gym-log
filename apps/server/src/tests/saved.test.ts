@@ -118,6 +118,10 @@ test('a program being edited: how long it takes and what it works, with one’s 
   // 2 min to set up, and 4 × (10 reps of 4 s, and 2 min of rest), and 8 of warm-up
   expect(json.minutes).toBe(21);
   expect(json.worked.muscles[0]).toMatchObject({ muscle: 'quads', sets: 4 });
+  expect(json.before).toBeNull();
+  const was = (await post('overview', { slots: [], before: slots })).json.before;
+  expect(was.minutes).toBe(json.minutes);
+  expect(was.muscles[0].sets).toBe(json.worked.muscles[0].sets);
   expect((await post('overview', { slots: [] })).json.worked.muscles).toEqual([]);
   expect((await post('overview', { slots: [{ exercise: 'x' }] })).status).toBe(400);
   const mine = { ...exampleData().exercises['hack-squat']!, id: 'my-squat', name: 'My squat' };

@@ -1,98 +1,91 @@
 import { describe, expect, test } from 'bun:test';
-import { exampleData } from '@trana/core/testing';
 import * as E from '../editor';
 
-const form = () => E.toForm(exampleData().programs);
-const slotIds = (p: E.ProgramForm) => p.slots.map((s) => s.id);
+const slot = (id: string, exercise = 'plank') => ({
+  id,
+  exercise,
+  sets: 3,
+  reps: '10',
+  rest: '60 s',
+  hint: '',
+});
+const program = (id: string, more: Partial<E.OwnProgram> = {}): E.OwnProgram => ({
+  id,
+  name: id,
+  order: 0,
+  archived: false,
+  slots: [slot('s1'), slot('s2')],
+  version: 1,
+  logged: false,
+  previous: null,
+  ...more,
+});
+function draft(...programs: E.OwnProgram[]): E.Draft {
+  const d: E.Draft = { programs: {}, saved: {} };
+  E.takeIn(d, { programs });
+  return d;
+}
 
-describe('programs editor', () => {
-  test('sets are text while editing and whole numbers of at least 1 when saved', () => {
-    const f = form();
-    const p = f['squat-focus']!;
-    expect(p.slots[0]!.sets).toBe('4');
-    p.slots[0]!.sets = '';
-    p.slots[1]!.sets = '5';
-    p.slots[2]!.sets = '2,5';
-    const out = E.fromForm(p);
-    expect(out.slots.slice(0, 3).map((s) => s.sets)).toEqual([1, 5, 2]);
-    expect(out.name).toBe('Squat focus');
+describe('the draft', () => {
+  test('is changed until it’s as it was saved; archiving isn’t part of it', () => {
+    const d = draft(program('a'));
+    const a = d.programs['a']!;
+    a.name = 'b';
+    expect(E.isChanged(d, 'a')).toBe(true);
+    a.name = 'a';
+    a.archived = true;
+    expect(E.isChanged(d, 'a')).toBe(false);
+    a.slots[0]!.sets = 4;
+    expect(E.isChanged(d, 'a')).toBe(true);
+    expect(E.isChanged(d, 'gone')).toBe(false);
   });
 
-  test('a new program goes after the others, with a unique id', () => {
-    const f = form();
-    const a = E.addProgram(f);
-    const b = E.addProgram(f);
-    expect([a, b]).toEqual(['new-program', 'new-program-2']);
-    expect(
-      E.programTabs(f)
-        .map((p) => p.id)
-        .slice(-2),
-    ).toEqual([a, b]);
-  });
-
-  test('a new slot gets the next free id and defaults', () => {
-    const f = form();
-    const p = f['squat-focus']!;
-    E.removeSlot(p, 1); // s2 is free again
-    E.addSlot(p, 'plank');
-    expect(p.slots.at(-1)).toEqual({
-      id: 's2',
-      exercise: 'plank',
-      sets: '3',
-      reps: '10',
-      rest: '60–90 s',
-      hint: '',
+  test('takes in what’s on the server, but keeps unsaved changes', () => {
+    const d = draft(program('a'), program('b'), program('c'));
+    d.programs['a']!.name = 'Mine';
+    const id = E.addProgram(d.programs);
+    E.takeIn(d, {
+      programs: [program('a', { version: 5, archived: true }), program('b', { name: 'B' })],
     });
+    expect(d.programs['a']).toMatchObject({ name: 'Mine', version: 5, archived: true });
+    expect(d.saved['a']!.name).toBe('a');
+    expect(Object.keys(d.programs)).toEqual(['a', 'b', id]);
+    expect(d.programs['b']!.name).toBe('B');
   });
 
-  test('moving slots stops at the ends', () => {
-    const p = form()['squat-focus']!;
-    const start = slotIds(p);
-    E.moveSlot(p, 0, -1);
-    expect(slotIds(p)).toEqual(start);
-    E.moveSlot(p, 0, 1);
-    expect(slotIds(p).slice(0, 2)).toEqual([start[1], start[0]]);
-    E.moveSlot(p, p.slots.length - 1, 1);
-    expect(slotIds(p).length).toBe(start.length);
-  });
-
-  test('typing something and taking it back is no change', () => {
-    const d: E.Draft = { programs: form(), saved: form() };
-    const p = d.programs['squat-focus']!;
-    p.name = 'Legs';
-    expect(E.isChanged(d, 'squat-focus')).toBe(true);
-    p.name = 'Squat focus';
-    expect(E.isChanged(d, 'squat-focus')).toBe(false);
-  });
-
-  test('catching up: what happened elsewhere shows, and unsaved changes are kept', () => {
-    const d: E.Draft = { programs: form(), saved: form() };
-    const now = exampleData().programs;
-    d.programs['squat-focus']!.name = 'Legs';
-    const mine = E.addProgram(d.programs);
-    now['squat-focus']!.archived = true;
-    now['hinge-focus']!.name = 'Hinge';
-    delete now['strength-and-carries'];
-    now['upper'] = { id: 'upper', name: 'Upper', order: 9, archived: false, slots: [] };
-    E.catchUp(d, now);
-    expect(Object.keys(d.programs).sort()).toEqual(['hinge-focus', mine, 'squat-focus', 'upper']);
-    expect(d.programs['squat-focus']).toMatchObject({ name: 'Legs', archived: true });
-    expect(d.programs['hinge-focus']!.name).toBe('Hinge');
-    expect(['squat-focus', mine, 'hinge-focus', 'upper'].map((id) => E.isChanged(d, id))).toEqual([
-      true,
+  test('a new program comes last, without a name', () => {
+    const d = draft(program('a', { order: 3 }));
+    const id = E.addProgram(d.programs);
+    const other = E.addProgram(d.programs);
+    expect([E.isNew(id), E.isNew('a'), id === other, E.isChanged(d, id)]).toEqual([
       true,
       false,
       false,
+      true,
     ]);
+    expect(E.inOrder(d.programs).map((p) => p.id)).toEqual(['a', id, other]);
+    expect(E.nameOf(d.programs[id]!)).toBe('New program');
   });
+});
 
-  test('a slot names its exercise even when it is archived or gone', () => {
-    const d = exampleData();
-    d.exercises['plank']!.archived = true;
-    expect(['hack-squat', 'plank', 'gone'].map((id) => E.exerciseLabel(d, id))).toEqual([
-      'Hack squat',
-      'Plank (archived)',
-      'gone (archived)',
-    ]);
-  });
+test('slots are added last, moved and removed', () => {
+  const p = program('a');
+  const id = E.addSlot(p, 'push-ups');
+  const ids = () => p.slots.map((s) => s.id);
+  expect(ids()).toEqual(['s1', 's2', id]);
+  E.moveSlot(p, 2, -1);
+  E.moveSlot(p, 0, -1); // already first
+  expect(ids()).toEqual(['s1', id, 's2']);
+  E.removeSlot(p, 0);
+  expect(ids()).toEqual([id, 's2']);
+});
+
+test('an exercise that’s archived or gone says so', () => {
+  const x = (archived: boolean) => ({ name: 'Plank', archived }) as never;
+  const data = { exercises: { a: x(false), b: x(true) } };
+  expect(['a', 'b', 'c'].map((id) => E.exerciseLabel(data, id))).toEqual([
+    'Plank',
+    'Plank (archived)',
+    'c (archived)',
+  ]);
 });
