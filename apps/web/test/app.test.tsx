@@ -96,13 +96,19 @@ async function type(sel: string, text: string): Promise<void> {
   await settle();
 }
 
+/** The first set of the first exercise, as a line. */
+async function firstSet(): Promise<string> {
+  if (!$('.entry[data-e="0"] .ebody')) await tap('.entry[data-e="0"] [data-a="open"]');
+  return $('.entry[data-e="0"] [data-s="0"]')!.textContent.slice(1);
+}
+
 describe('app routes', () => {
   beforeEach(() => start());
 
   test('#/ goes to Train, with the Train tab marked', () => {
     expect(url()).toBe('/train');
     expect(activeTab()).toEqual(['train']);
-    expect($('#train .card')).not.toBeNull();
+    expect($('#train .entry')).not.toBeNull();
   });
 
   test('each tab shows its screen; back goes to the previous tab', async () => {
@@ -191,7 +197,7 @@ describe('app routes with history', () => {
     expect(url()).toBe('/train/squat-focus/2026-12-01');
     expect(activeTab()).toEqual(['train']);
     expect($<HTMLInputElement>('#date')!.value).toBe('2026-12-01');
-    expect($<HTMLInputElement>('#w-0-0')!.value).toBe('30');
+    expect(await firstSet()).toBe('30 kg × 8');
     await back();
     expect(url()).toBe('/history');
   });
@@ -201,7 +207,7 @@ describe('app routes with history', () => {
     await tap('.ses [data-a="open"]');
     await tap('.prog[data-p="hinge-focus"]');
     expect(url()).toBe('/train');
-    expect($('.card h3')!.textContent).toBe('Romanian deadlift');
+    expect($('.entry h3')!.textContent).toBe('Romanian deadlift');
     await back();
     expect(url()).toBe('/history'); // replaced, not added
   });
@@ -209,7 +215,7 @@ describe('app routes with history', () => {
   test('a session URL opens that session straight away (reload, or a link)', async () => {
     await start('/train/squat-focus/2026-12-01', withSession);
     expect($<HTMLInputElement>('#date')!.value).toBe('2026-12-01');
-    expect($<HTMLInputElement>('#w-0-0')!.value).toBe('30');
+    expect(await firstSet()).toBe('30 kg × 8');
   });
 
   test('History’s Edit opens the second session of a day at its own URL', async () => {
@@ -222,11 +228,11 @@ describe('app routes with history', () => {
     expect($('.ses .sh span')!.textContent).toBe('Squat focus · session 2');
     await tap('.ses[data-id="2026-12-01_squat-focus_2"] [data-a="open"]');
     expect(url()).toBe('/train/squat-focus/2026-12-01/2');
-    expect($<HTMLInputElement>('#w-0-0')!.value).toBe('35');
+    expect(await firstSet()).toBe('35 kg × 8');
     await back();
     await tap('.ses[data-id="2026-12-01_squat-focus"] [data-a="open"]');
     expect(url()).toBe('/train/squat-focus/2026-12-01');
-    expect($<HTMLInputElement>('#w-0-0')!.value).toBe('30');
+    expect(await firstSet()).toBe('30 kg × 8');
   });
 
   test('an unknown URL goes to Train', async () => {
@@ -247,7 +253,7 @@ test('asking for a change opens it for the program on screen', async () => {
 describe('a new install', () => {
   test('Train points to making a program or importing; a new program can be trained', async () => {
     await start('/', () => {}, newData());
-    expect($('#train .card')).toBeNull();
+    expect($('#train .entry')).toBeNull();
     await tap('#start [data-a="import"]');
     expect(url()).toBe('/app');
     await back();
@@ -264,7 +270,7 @@ describe('a new install', () => {
     await tap('#nav a[data-v="train"]');
     expect($('#start')).toBeNull();
     expect(document.querySelectorAll('#train .prog').length).toBe(1);
-    expect(document.querySelectorAll('#train .card').length).toBe(1);
+    expect(document.querySelectorAll('#train .entry').length).toBe(1);
   });
 });
 
@@ -283,5 +289,5 @@ test('without an account there’s only the way to one, and a way to export what
   await back();
   setNeeded(false); // logged in
   await settle();
-  expect([$('#welcome'), !!$('#nav'), !!$('#train .card')]).toEqual([null, true, true]);
+  expect([$('#welcome'), !!$('#nav'), !!$('#train .entry')]).toEqual([null, true, true]);
 });

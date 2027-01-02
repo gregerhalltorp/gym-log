@@ -17,7 +17,7 @@ export interface ProgramTilesProps {
   onSelect: (programId: string) => void;
 }
 
-const when = (t: Tile) =>
+export const when = (t: Tile): string =>
   t.inProgress
     ? 'In progress'
     : t.upNext

@@ -1345,6 +1345,12 @@
               "hurts"
             ]
           },
+          "step": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 50,
+            "description": "How many kg one tap on plus or minus changes the weight"
+          },
           "notes": {
             "type": "string",
             "maxLength": 5000,
@@ -2189,6 +2195,10 @@
           "weighted": {
             "type": "boolean"
           },
+          "step": {
+            "type": "number",
+            "description": "How many kg one tap on plus or minus changes the weight"
+          },
           "warning": {
             "anyOf": [
               {
@@ -2256,6 +2266,7 @@
           "measure",
           "load",
           "weighted",
+          "step",
           "warning",
           "last"
         ]

@@ -7,6 +7,7 @@ import { entryHasData, inProgress, programList, sessionsNewestFirst } from '@tra
 import { today } from '@trana/core/format';
 import { verdict } from '@trana/core/limits';
 import type { Data } from '@trana/core/types';
+import { weightStep } from '@trana/core/weight-step';
 
 export function fakeWorkouts(data: Data): Workouts {
   const sessions = sessionsNewestFirst(data);
@@ -29,6 +30,7 @@ export function fakeWorkouts(data: Data): Workouts {
       measure: x.measure,
       load: x.load,
       weighted: x.weighted,
+      step: weightStep(x),
       warning: level !== 'ok' && why ? { level, why, ...more } : null,
       last: sessions
         .flatMap((s) => {

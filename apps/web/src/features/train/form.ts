@@ -4,7 +4,6 @@
 
 import { fmtNum, parseNum } from '@trana/core/format';
 import type { Entry, LoggedSet, Session } from '@trana/core/types';
-import type { LastTime } from './session';
 
 export interface SetText {
   w: string;
@@ -63,42 +62,12 @@ export function follow(f: SessionForm, next: SessionForm): boolean {
   return true;
 }
 
-/** Add a set below the last one, carrying over its weight. Changes `e` in place. */
+/** Add a set below the last one. Changes `e` in place. */
 export function addSet(e: EntryForm): void {
-  const prev = e.sets[e.sets.length - 1];
-  e.sets.push({ w: prev ? prev.w : '', r: '' });
+  e.sets.push({ w: '', r: '' });
 }
 
 /** Remove the last set, keeping at least one. Changes `e` in place. */
 export function removeSet(e: EntryForm): void {
   if (e.sets.length > 1) e.sets.pop();
-}
-
-/**
- * What to aim for in set `i`, from last time: the heaviest weight, since the first sets are
- * often lighter, and the reps that were done with it.
- */
-export function hint(last: LastTime | null, i: number): LoggedSet {
-  const sets = last?.sets ?? [];
-  const weights = sets.map((s) => s.w).filter((w) => w !== null);
-  if (!weights.length) return sets[i] ?? { w: null, r: null };
-  const w = Math.max(...weights);
-  const same = sets[i];
-  return { w, r: (same?.w === w ? same : sets.find((s) => s.w === w))?.r ?? null };
-}
-
-/** Fill empty weight fields with last time's heaviest weight. Changes `e` in place. */
-export function useLastWeights(e: EntryForm, last: LastTime | null): void {
-  const { w } = hint(last, 0);
-  if (w !== null) for (const s of e.sets) if (!s.w.trim()) s.w = fmtNum(w);
-}
-
-/**
- * After the weight of set `from` was changed: the sets after it get the same weight. Sets
- * already done (with reps) keep what was logged. Changes `e` in place.
- */
-export function carryWeight(e: EntryForm, from: number): void {
-  const w = e.sets[from]?.w;
-  if (!w?.trim()) return;
-  for (const s of e.sets.slice(from + 1)) if (!s.r.trim()) s.w = w;
 }

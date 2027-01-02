@@ -1,15 +1,16 @@
-// Train screen: program tiles, the session for the chosen program and date, and one card
-// per exercise. State lives here; ProgramTiles and EntryCard only display and report changes.
-// Rules: session.ts (what to show), form.ts (editing) and finish.ts (the summary).
+// Train screen: the session for the chosen program and date, as a list of exercises with one
+// open at a time, and a bar with the rest and what comes next. State lives here; the components
+// only display and report changes. Rules: session.ts (what to show), form.ts (editing), sets.ts
+// (set by set) and finish.ts (the summary).
 
 import './train.css';
 import { type Latest, theLatest, useLatest, WORKOUTS } from '@features/latest';
-import { start as startTimer } from '@features/timer';
+import { start as startTimer, stop as stopTimer } from '@features/timer';
 import type { AppContext, Slice } from '@shared/context';
 import * as store from '@shared/store';
 import type { Workouts } from '@trana/api';
 import { clone, inProgress, orderedEntries, sessionHasData, sessionsOn } from '@trana/core/data';
-import { dateLabel, today } from '@trana/core/format';
+import { dateLabel, restSeconds, today } from '@trana/core/format';
 import { verdictText } from '@trana/core/limits';
 import type { Data, Exercise } from '@trana/core/types';
 import {
@@ -29,7 +30,6 @@ import { FinishedPanel } from './FinishedPanel';
 import { minutes, minutesText } from './finish';
 import {
   addSet,
-  carryWeight,
   type EntryForm,
   follow,
   fromForm,
@@ -37,9 +37,8 @@ import {
   type SessionForm,
   toEntryForm,
   toForm,
-  useLastWeights,
 } from './form';
-import { ProgramTiles, type Tile } from './ProgramTiles';
+import { ProgramTiles, type Tile, when } from './ProgramTiles';
 import {
   fromCopy,
   isNewDay,
@@ -54,6 +53,8 @@ import {
   programOf,
   upNext,
 } from './session';
+import { isDone, isOver, nextEntry, nextSet, shownSet, startFrom } from './sets';
+import { WorkoutBar } from './WorkoutBar';
 
 const blank = (): SessionForm => ({
   id: '',
@@ -105,6 +106,22 @@ export function create(ctx: AppContext, latest: Latest = theLatest): Slice<Train
   /** A finished workout is locked; this opens an older one for changes. */
   const [editing, setEditing] = createSignal(false);
   const locked = () => !!form.finished && !editing();
+  /** The exercise that's open, by its place in the form. */
+  const [opened, setOpened] = createSignal<number | null>(null);
+  /**
+   * The set that was tapped or is being changed; null for the first that isn't done. `again`: it
+   * was done already, and is being corrected.
+   */
+  const [at, setAt] = createSignal<{ set: number; again: boolean } | null>(null);
+  /** The programs and the date, to choose another. */
+  const [choosing, setChoosing] = createSignal(false);
+  const inOrder = (f: SessionForm) => orderedEntries(programOf(w, f.program)?.slots ?? [], f);
+  /** Open the first exercise with something left to do; none in a finished workout. */
+  function openFirst(f: SessionForm): void {
+    const first = f.finished ? null : nextEntry(inOrder(f), null);
+    setOpened(first ? f.entries.indexOf(first) : null);
+    setAt(null);
+  }
   /** The time, for how long the workout has been going. */
   const [now, setNow] = createSignal(Date.now());
   /** What "today" was when the date on screen was chosen; see isNewDay. */
@@ -141,6 +158,14 @@ export function create(ctx: AppContext, latest: Latest = theLatest): Slice<Train
     setProgramId(pid);
     setDate(sessionDate);
     const next = session ? toForm(session) : blank();
+    // The same workout, or still the one nothing has been logged in: what's open stays open.
+    const same =
+      form.id === next.id ||
+      (!stored &&
+        !(session && d.sessions[session.id]) &&
+        form.program === next.program &&
+        form.date === next.date);
+    if (!same) openFirst(next);
     setForm((f) => (follow(f, next) ? undefined : next));
     unsaved = false;
     stored = !!session && !!d.sessions[session.id];
@@ -240,11 +265,13 @@ export function create(ctx: AppContext, latest: Latest = theLatest): Slice<Train
   }
   /** Mark the session finished and show the summary; "Up next" moves on. */
   function finish(): void {
+    stopTimer();
     saveNow(); // so it has a start, also if everything was typed just now
     setForm((f) => {
       f.finished = Date.now();
     });
     changed();
+    setOpened(null);
     lastEdit = 0; // the workout is over: a new day may start (isNewDay)
     saveNow();
     window.scrollTo(0, 0);
@@ -260,6 +287,8 @@ export function create(ctx: AppContext, latest: Latest = theLatest): Slice<Train
     });
     changed();
     saveNow();
+    flush();
+    openFirst(form);
   }
   /** What exercises were marked as before "This hurt", for Undo. */
   const before: Record<string, Exercise['feels']> = {};
@@ -272,6 +301,14 @@ export function create(ctx: AppContext, latest: Latest = theLatest): Slice<Train
         x.feels = 'hurts';
       } else if (before[id]) x.feels = before[id];
       else delete x.feels;
+    });
+  }
+
+  /** How much a tap changes the weight of an exercise; remembered with it. */
+  function chooseStep(id: string, kg: number): void {
+    ctx.update((d) => {
+      const x = d.exercises[id];
+      if (x) x.step = kg;
     });
   }
 
@@ -309,6 +346,7 @@ export function create(ctx: AppContext, latest: Latest = theLatest): Slice<Train
       saveNow();
       followed = today();
       setEditing(false);
+      setChoosing(false);
       open(program, sessionDate, n);
       if (props.params?.program) ctx.navigate('train', undefined, { replace: true });
     }
@@ -320,6 +358,76 @@ export function create(ctx: AppContext, latest: Latest = theLatest): Slice<Train
       choose(pid, date(), latestNumber(ctx.data(), date(), pid) + 1);
       window.scrollTo(0, 0);
     }
+    const openEntry = () => {
+      const i = opened();
+      return i === null ? null : (form.entries[i] ?? null);
+    };
+    /** The set being done in the exercise that's open. */
+    const currentSet = () => {
+      const e = openEntry();
+      if (!e || locked()) return null;
+      const picked = at();
+      return picked && picked.set < e.sets.length ? picked.set : nextSet(e);
+    };
+    /** Open an exercise, and make sure its top is in view: the one above it just closed. */
+    function openOne(i: number | null): void {
+      setOpened(i);
+      setAt(null);
+      flush();
+      const el = document.querySelector(`.entry[data-e="${i}"]`);
+      const top = el?.getBoundingClientRect().top ?? 100;
+      if (top < 60 || top > innerHeight * 0.6) el?.scrollIntoView();
+    }
+    function changeSet(e: EntryForm, i: number, field: 'w' | 'r', text: string): void {
+      // It stays the one being done, also once it has reps.
+      const s = e.sets[i];
+      if (s && at()?.set !== i) setAt({ set: i, again: isDone(s) });
+      edit(e, (x) => {
+        const mine = x.sets[i];
+        if (mine) mine[field] = text;
+      });
+    }
+    const fromOf = (e: EntryForm, i: number) =>
+      startFrom(e, i, lastFor(w, e.exercise, form.id), slotOf(e));
+    /** What the button at the bottom does, and says. */
+    const next = (): { label: string; can: boolean; go: () => void } => {
+      const e = openEntry();
+      const i = currentSet();
+      const set = e && i !== null ? e.sets[i] : undefined;
+      if (e && set && i !== null) {
+        if (at()?.again) return { label: 'Done', can: true, go: () => setAt(null) };
+        const shown = shownSet(set, fromOf(e, i));
+        return {
+          label: `Set ${i + 1} done`,
+          can: isDone(shown),
+          go: () => {
+            edit(e, (x) => {
+              const mine = x.sets[i];
+              if (!mine) return;
+              if (exercise(x.exercise)?.weighted !== false) mine.w = shown.w;
+              mine.r = shown.r;
+            });
+            setAt(null);
+            const rest = restOf(e);
+            if (rest) startTimer(rest);
+          },
+        };
+      }
+      const then = nextEntry(entries(), e);
+      return then
+        ? { label: 'Next exercise', can: true, go: () => openOne(form.entries.indexOf(then)) }
+        : { label: 'Finish', can: hasData(), go: finish };
+    };
+    const restOf = (e: EntryForm) => restSeconds(slotOf(e)?.rest);
+    const openRest = () => {
+      const e = openEntry();
+      return e ? restOf(e) : 0;
+    };
+    /** "1 of 6 done". */
+    const progress = () => {
+      const counted = form.entries.filter((e) => !e.skipped);
+      return `${counted.filter(isOver).length} of ${counted.length} done`;
+    };
     const hasData = createMemo(() => sessionHasData(fromForm(form)));
     /** "42 min", while it's going on. */
     const elapsed = () => {
@@ -368,10 +476,16 @@ export function create(ctx: AppContext, latest: Latest = theLatest): Slice<Train
       }));
     });
     const program = () => programOf(workouts(), form.program);
+    /** Before anything is logged: "Up next", or when it was last done. */
+    const about = () => {
+      const t = tiles().find((x) => x.id === programId());
+      return t ? when(t) : '';
+    };
     const entries = createMemo(() => orderedEntries(program()?.slots ?? [], form));
     const slotOf = (e: EntryForm) => program()?.slots.find((s) => s.id === e.slot);
     const exercise = (id: string) => workouts().exercises[id];
-    /** From the phone's copy, where "This hurt" puts it, until exercises move too (5e). */
+    /** These two are from the phone's copy, where they're changed, until exercises move too (5e). */
+    const stepOf = (id: string) => data().exercises[id]?.step ?? exercise(id)?.step ?? 2.5;
     const hurts = (id: string) => data().exercises[id]?.feels === 'hurts';
     const warning = (id: string) => {
       if (hurts(id)) return verdictText({ level: 'avoid', why: 'hurts' });
@@ -400,12 +514,38 @@ export function create(ctx: AppContext, latest: Latest = theLatest): Slice<Train
     return (
       <>
         <Show when={tiles().length}>
-          <ProgramTiles
-            tiles={tiles()}
-            selected={programId()}
-            onSelect={(id) => choose(id, date())}
-          />
-          <div class="bar">
+          <div class="thead">
+            <div>
+              <h2>{program()?.name ?? form.programName}</h2>
+              <p class="mute">
+                <Show when={date() !== today()}>{dateLabel(date())}, </Show>
+                <Show when={data().sessions[form.id]} fallback={about()}>
+                  <span id="tdone">{form.finished ? 'finished' : progress()}</span>
+                  <Show when={elapsed()}>
+                    {(t) => (
+                      <>
+                        , <span id="elapsed">{t()}</span>
+                      </>
+                    )}
+                  </Show>
+                </Show>
+              </p>
+            </div>
+            <button
+              class="btn round"
+              id="change"
+              aria-expanded={choosing() ? 'true' : 'false'}
+              onClick={() => setChoosing((c) => !c)}
+            >
+              {choosing() ? 'Close' : 'Change'}
+            </button>
+          </div>
+          <div id="choose" hidden={!choosing()}>
+            <ProgramTiles
+              tiles={tiles()}
+              selected={programId()}
+              onSelect={(id) => choose(id, date())}
+            />
             <input
               type="date"
               id="date"
@@ -413,7 +553,6 @@ export function create(ctx: AppContext, latest: Latest = theLatest): Slice<Train
               value={date()}
               onChange={(e) => choose(programId(), e.currentTarget.value || today())}
             />
-            <Show when={elapsed()}>{(t) => <span id="elapsed">{t()}</span>}</Show>
           </div>
         </Show>
         {/* Always there, so screen readers announce it; visible while it has text. */}
@@ -466,62 +605,78 @@ export function create(ctx: AppContext, latest: Latest = theLatest): Slice<Train
             />
           </Show>
           <Show when={programId()}>
-            <For
-              each={entries()}
-              fallback={
-                <p class="empty">This program has no exercises yet. Add some under Program.</p>
-              }
-            >
-              {(e) => (
-                <EntryCard
-                  index={form.entries.indexOf(e)}
-                  locked={locked()}
-                  entry={e}
-                  slot={slotOf(e)}
-                  latest={latest}
-                  inUse={!!program()}
-                  exercise={exercise(e.exercise)}
-                  hurts={hurts(e.exercise)}
-                  noAnswer={!isPrepared()}
-                  last={lastFor(workouts(), e.exercise, form.id)}
-                  options={options(e)}
-                  onSet={(i, field, text) =>
-                    edit(e, (x) => {
-                      const s = x.sets[i];
-                      if (s) s[field] = text;
-                    })
-                  }
-                  onWeightDone={(i) => edit(e, (x) => carryWeight(x, i))}
-                  warning={warning(e.exercise)}
-                  onHurt={(hurts) => markHurt(e.exercise, hurts)}
-                  onNote={(text) =>
-                    edit(e, (x) => {
-                      x.note = text;
-                    })
-                  }
-                  onPick={(id) =>
-                    edit(e, (x) => {
-                      pickExercise(w, x, id);
-                    })
-                  }
-                  onAddSet={() => edit(e, addSet)}
-                  onRemoveSet={() => edit(e, removeSet)}
-                  onSkip={(skipped) =>
-                    edit(e, (x) => {
-                      x.skipped = skipped;
-                    })
-                  }
-                  onUseLast={() =>
-                    edit(e, (x) => useLastWeights(x, lastFor(w, x.exercise, form.id)))
-                  }
-                  onRest={startTimer}
-                />
-              )}
-            </For>
+            <div class="list">
+              <For
+                each={entries()}
+                fallback={
+                  <p class="empty">This program has no exercises yet. Add some under Program.</p>
+                }
+              >
+                {(e) => (
+                  <EntryCard
+                    index={form.entries.indexOf(e)}
+                    locked={locked()}
+                    open={openEntry() === e}
+                    onOpen={() => openOne(openEntry() === e ? null : form.entries.indexOf(e))}
+                    set={openEntry() === e ? currentSet() : null}
+                    onPickSet={(set) => {
+                      const s = e.sets[set];
+                      if (s) setAt({ set, again: isDone(s) });
+                    }}
+                    entry={e}
+                    slot={slotOf(e)}
+                    latest={latest}
+                    inUse={!!program()}
+                    exercise={exercise(e.exercise)}
+                    hurts={hurts(e.exercise)}
+                    noAnswer={!isPrepared()}
+                    last={lastFor(workouts(), e.exercise, form.id)}
+                    options={options(e)}
+                    onSet={(i, field, text) => changeSet(e, i, field, text)}
+                    step={stepOf(e.exercise)}
+                    onStep={(kg) => chooseStep(e.exercise, kg)}
+                    warning={warning(e.exercise)}
+                    onHurt={(hurts) => markHurt(e.exercise, hurts)}
+                    onNote={(text) =>
+                      edit(e, (x) => {
+                        x.note = text;
+                      })
+                    }
+                    onPick={(id) =>
+                      edit(e, (x) => {
+                        pickExercise(w, x, id);
+                      })
+                    }
+                    onAddSet={() => {
+                      edit(e, addSet);
+                      setAt(null);
+                    }}
+                    onRemoveSet={() => {
+                      edit(e, removeSet);
+                      setAt(null);
+                    }}
+                    onSkip={(skipped) => {
+                      edit(e, (x) => {
+                        x.skipped = skipped;
+                      });
+                      if (skipped) openOne(null);
+                    }}
+                  />
+                )}
+              </For>
+            </div>
             <Show when={entries().length && !form.finished}>
-              <button class="btn pri" id="finish" disabled={!hasData()} onClick={finish}>
+              <button class="btn" id="finish" disabled={!hasData()} onClick={finish}>
                 Finish session
               </button>
+            </Show>
+            <Show when={entries().length && !locked()}>
+              <WorkoutBar
+                rest={openRest()}
+                label={next().label}
+                disabled={!next().can}
+                onNext={() => next().go()}
+              />
             </Show>
           </Show>
         </div>

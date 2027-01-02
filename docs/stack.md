@@ -73,7 +73,7 @@ Screens become Solid components, one slice at a time, starting with Train, which
 
 - **Contract (during the move):** each slice kept `mount(ctx)` with `show`, `hide` and `reset`, so Solid and not-yet-converted slices could live side by side. With the router it became `create(ctx)` → `{ View, leave, reset }` (`docs/routing.md`).
 - **Shared data:** the data is one Solid store passed through `ctx` (`src/shared/app-data.ts`); all writes go through `ctx.update`. See `docs/architecture.md`, "The data store".
-- **Component files:** `<Slice>.tsx` for the screen, smaller components beside it when it grows (`SetRow.tsx`, `ExercisePicker.tsx`). Rules stay in plain `.ts` files with their tests.
+- **Component files:** `<Slice>.tsx` for the screen, smaller components beside it when it grows (`Stepper.tsx`, `ExercisePicker.tsx`). Rules stay in plain `.ts` files with their tests.
 - **Component tests:** `bun test` with happy-dom as the DOM, for the parts with behaviour (typing, saving, skip, set filling). See below.
 
 ### Progress

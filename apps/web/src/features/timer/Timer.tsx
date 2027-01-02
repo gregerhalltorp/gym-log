@@ -3,7 +3,7 @@
 
 import './timer.css';
 import { mmss } from '@trana/core/format';
-import { createSignal } from 'solid-js';
+import { createSignal, onSettled } from 'solid-js';
 import { plus30, secondsLeft } from './countdown';
 
 type State = 'off' | 'on' | 'done';
@@ -66,7 +66,7 @@ function tick(): void {
   }
 }
 
-function stop(): void {
+export function stop(): void {
   clearInterval(interval);
   setState('off');
   document.body.classList.remove('timing');
@@ -77,10 +77,21 @@ function more(): void {
   else run(plus30(endAt, Date.now()));
 }
 
+/** How many others are showing the rest right now; then the bar stays away. */
+const [others, setOthers] = createSignal(0);
+/** For a screen that shows the rest in a place of its own. */
+export function useRest() {
+  onSettled(() => {
+    setOthers((n) => n + 1);
+    return () => setOthers((n) => n - 1);
+  });
+  return { state, left, start, stop, more };
+}
+
 /** The bar itself; the App root renders it once. */
 export function TimerBar() {
   return (
-    <div id="timer" class={{ on: state() !== 'off', done: state() === 'done' }}>
+    <div id="timer" class={{ on: state() !== 'off' && !others(), done: state() === 'done' }}>
       <div class="wrap">
         <span id="tleft" role="timer">
           {state() === 'done' ? 'Rest done' : mmss(left())}

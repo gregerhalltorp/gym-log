@@ -125,7 +125,7 @@ main.wrap {
 }
 .top nav {
   display: flex;
-  gap: 4px;
+  gap: 24px;
 }
 /* Tabs are links; the router marks the current one (or one above the current URL) with data-active. */
 .top nav a {
@@ -133,22 +133,20 @@ main.wrap {
   align-items: center;
   color: inherit;
   text-decoration: none;
-  padding: 10px 12px;
-  border-radius: var(--radius);
+  padding: 10px 0;
   min-height: 44px;
   font-weight: 600;
   opacity: 0.7;
 }
 .top nav a[data-active] {
-  background: var(--acc);
-  color: var(--on);
+  box-shadow: inset 0 -3px 0 var(--bar-acc);
   opacity: 1;
 }
 .top nav .gear {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 44px;
+  min-width: 24px;
 }
 @media (max-width: 460px) {
   .top:not(.alone) h1 {
@@ -160,6 +158,6 @@ main.wrap {
   }
   .top nav {
     flex: 1;
-    justify-content: space-between;
+    padding: 0 4px;
   }
 }
