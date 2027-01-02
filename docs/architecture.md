@@ -48,6 +48,7 @@ src/
   App.tsx                 the root: header, tab links, the routed screen, toast, timer bar
   styles/
     base.css              tokens (colours, type, spacing, radii), reset, page layout
+    fonts/                the app's own copy of Familjen Grotesk, with its licence
     components.css        shared building blocks: buttons, inputs, cards, panels, chips, segmented control, toast
   shared/
     context.ts            the contract between the shell and the slices
@@ -56,14 +57,15 @@ src/
     dom.ts                $(), app version
     toast.tsx             the notice at the top of the screen (text or JSX, with a close button)
   features/
-    train/                Solid. Program tiles, session cards, exercise picker, skip
+    train/                Solid. The workout: one exercise open, set by set, and a bar with the rest and what comes next
       index.ts            public API
       Train.tsx           screen: state, saving, opening what the URL asks for
-      ProgramTiles.tsx  EntryCard.tsx  SetRow.tsx  FinishedPanel.tsx   components; display only, changes go out as callbacks
+      ProgramTiles.tsx  EntryCard.tsx  Stepper.tsx  WorkoutBar.tsx  FinishedPanel.tsx   components; display only, changes go out as callbacks
       ask.ts              asking the server for the workouts, also when Train isn't on screen
       session.ts          rules: a workout from what the server prepared, up next after one done here, new day
       finish.ts           rules: how long it took, and the summary in words
-      form.ts             rules: the session as edited on screen (text fields), add/remove set, last weights
+      form.ts             rules: the session as edited on screen (text fields), add/remove set
+      sets.ts             rules: set by set: what a set starts from, plus and minus, what comes next
       train.css
     history/              Solid. Past sessions, from the server; filter, open, delete
       index.ts  History.tsx  history.css
@@ -186,7 +188,7 @@ Each screen slice's `index.ts` exports `create(ctx)`, which runs once when the a
 Every slice is Solid, and so is the shell: `App.tsx` is the root component, and the router decides which screen sits in it.
 
 - Screens read `ctx.data()` directly in JSX and memos, and update when the parts they read change (see "The data store" below).
-- The screen file owns the state; smaller components (`EntryCard.tsx`, `SetRow.tsx`) only display props and report changes through callbacks, so all writes happen in one place.
+- The screen file owns the state; smaller components (`EntryCard.tsx`, `Stepper.tsx`) only display props and report changes through callbacks, so all writes happen in one place.
 - What's being typed lives in the store as text (`form.ts`), and numbers are parsed only when saving, so a field never changes under your fingers (`17,` stays `17,` while you type `17,5`).
 - Train opens what the URL asks for when its params change. The effect only notices the change; the opening itself (save what's pending, read the data, fill the draft) runs as its own task right after, like a tap would. Opening reads a plain `snapshot` of the data, because the draft is a copy that must not follow the store while you type.
 

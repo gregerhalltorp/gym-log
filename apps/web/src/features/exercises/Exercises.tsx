@@ -51,7 +51,7 @@ export function create(ctx: AppContext): Slice {
       });
     else setDirty(true); // a new exercise that isn't saved yet
   }
-  /** Take over verdicts given elsewhere while a draft was left open. */
+  /** Take over what was set in Train or Limits while a draft was left open. */
   function syncFeels(): void {
     setForm((f) => {
       for (const [id, x] of Object.entries(ctx.data().exercises)) {
@@ -59,6 +59,8 @@ export function create(ctx: AppContext): Slice {
         if (!mine) continue;
         if (x.feels) mine.feels = x.feels;
         else delete mine.feels;
+        if (x.step) mine.step = x.step;
+        else delete mine.step;
       }
     });
   }

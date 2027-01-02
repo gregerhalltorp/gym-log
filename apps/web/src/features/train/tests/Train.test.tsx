@@ -79,11 +79,31 @@ const pressed = () =>
   all('.prog')
     .filter((b) => b.getAttribute('aria-pressed') === 'true')
     .map((b) => b.querySelector('b')!.textContent);
+/** A set's field, "#w-0-1": opens the exercise and taps the set if it has to. */
+function fieldAt(sel: string): HTMLInputElement {
+  const [, e, i] = /-(\d+)-(\d+)$/.exec(sel)!;
+  if (!$(sel) && $(`.entry[data-e="${e}"] .ebody`) === null)
+    click(`.entry[data-e="${e}"] [data-a="open"]`);
+  if (!$(sel)) click(`.entry[data-e="${e}"] [data-s="${i}"]`);
+  return $<HTMLInputElement>(sel);
+}
 function type(sel: string, text: string): void {
-  const el = $<HTMLInputElement>(sel);
+  const el = fieldAt(sel);
   el.value = text;
   el.dispatchEvent(new Event('input', { bubbles: true }));
   flush();
+}
+/** A set that isn't being done, as a line: "40 kg × 8". */
+const line = (e: number, i: number) =>
+  $(`.entry[data-e="${e}"] [data-s="${i}"]`).textContent.slice(1);
+function openEntry(e: number): void {
+  if ($(`.entry[data-e="${e}"] .ebody`) === null) click(`.entry[data-e="${e}"] [data-a="open"]`);
+}
+/** Something under More. */
+function more(e: number, action: string): void {
+  openEntry(e);
+  if ($(`.entry[data-e="${e}"] .more`) === null) click(`.entry[data-e="${e}"] [data-a="more"]`);
+  click(`.entry[data-e="${e}"] [data-a="${action}"]`);
 }
 /** Let a URL change be handled (it runs as its own task, like a tap). */
 async function settle(): Promise<void> {
@@ -103,7 +123,7 @@ function click(sel: string): void {
 }
 
 describe('when something arrives from another phone', () => {
-  const field = () => $<HTMLInputElement>('#w-0-1');
+  const field = () => fieldAt('#w-0-1');
   /** What saving does with news from the account (features/saving). */
   function arrives(change: (d: Data) => void): void {
     const next = clone(snapshot(data()) as Data);
@@ -141,17 +161,19 @@ describe('when something arrives from another phone', () => {
         { w: 50, r: 8 },
         { w: 55, r: 6 },
       ];
-      s.finished = 1;
     });
     expect(field()).toBe(before);
     expect(before.value).toBe('55');
-    expect(all('#w-0-2')).toEqual([]);
+    expect(all('.entry[data-e="0"] .set')).toHaveLength(2);
+    arrives((d) => {
+      Object.values(d.sessions)[0]!.finished = 1;
+    });
     expect(all('#finished')).toHaveLength(1);
   });
 });
 
 describe('a workout that has been deleted', () => {
-  const field = () => $<HTMLInputElement>('#w-0-0');
+  const field = () => fieldAt('#w-0-0');
   const deleteAll = () =>
     fake.ctx.update((d) => {
       d.sessions = {};
@@ -188,7 +210,7 @@ describe('a workout that has been deleted', () => {
     type('#w-0-1', '50');
     train.reset!({ external: true });
     flush();
-    expect([field().value, $<HTMLInputElement>('#w-0-1').value]).toEqual(['40', '50']);
+    expect([field().value, fieldAt('#w-0-1').value]).toEqual(['40', '50']);
     train.leave!();
     deleteAll();
     train.reset!({ external: true });
@@ -218,25 +240,25 @@ describe('changes made elsewhere in the app', () => {
 
   test('an exercise added to the program shows up in a workout that’s going on', async () => {
     type('#w-0-0', '40');
-    const cards = all('.card').length;
+    const cards = all('.entry').length;
     await visitProgram();
-    expect(all('.card')).toHaveLength(cards + 1);
-    expect($<HTMLInputElement>('#w-0-0').value).toBe('40');
+    expect(all('.entry')).toHaveLength(cards + 1);
+    expect(fieldAt('#w-0-0').value).toBe('40');
   });
 
   test('also when there’s nothing worth saving yet, and that isn’t lost', async () => {
-    click('.card[data-e="0"] [data-a="add"]');
-    const [cards, sets] = [all('.card').length, all('.card[data-e="0"] .set').length];
+    click('.entry[data-e="0"] [data-a="add"]');
+    const [cards, sets] = [all('.entry').length, all('.entry[data-e="0"] .set').length];
     await visitProgram();
-    expect(all('.card')).toHaveLength(cards + 1);
-    expect(all('.card[data-e="0"] .set')).toHaveLength(sets);
+    expect(all('.entry')).toHaveLength(cards + 1);
+    expect(all('.entry[data-e="0"] .set')).toHaveLength(sets);
   });
 
   test('what couldn’t be saved stays on screen', async () => {
     await setUp(undefined, false);
     type('#w-0-0', '40');
     await visitProgram();
-    expect($<HTMLInputElement>('#w-0-0').value).toBe('40');
+    expect(fieldAt('#w-0-0').value).toBe('40');
   });
 });
 
@@ -251,7 +273,7 @@ describe('Train screen', () => {
     ]);
     expect(pressed()).toEqual(['Squat focus']);
     expect($('.prog .nx').textContent).toBe('Up next');
-    expect(all('.card h3').map((h) => h.textContent)).toContain('Hack squat');
+    expect(all('.entry h3').map((h) => h.textContent)).toContain('Hack squat');
     expect($<HTMLInputElement>('#date').value).toBe(today());
   });
 
@@ -268,12 +290,12 @@ describe('Train screen', () => {
   test('switching program shows its exercises', () => {
     click('.prog[data-p="hinge-focus"]');
     expect(pressed()).toEqual(['Hinge focus']);
-    expect($('.card h3').textContent).toBe('Romanian deadlift');
+    expect($('.entry h3').textContent).toBe('Romanian deadlift');
   });
 
   test('typed text is kept as typed, and saved as numbers', () => {
     type('#w-0-0', '17,');
-    expect($<HTMLInputElement>('#w-0-0').value).toBe('17,');
+    expect(fieldAt('#w-0-0').value).toBe('17,');
     type('#w-0-0', '17,5');
     type('#r-0-0', '8');
     train.leave!();
@@ -291,14 +313,14 @@ describe('Train screen', () => {
     expect(fake.saves()).toBe(0);
   });
 
-  test('adding a set carries the last set’s weight over; removing takes it away', () => {
-    const sets = () => all('.card[data-e="0"] .set').length;
+  test('an added set starts from the weight of the one before; the last can be removed', () => {
+    const sets = () => all('.entry[data-e="0"] .set').length;
     const before = sets();
     type(`#w-0-${before - 1}`, '20');
-    click('.card[data-e="0"] [data-a="add"]');
+    click('.entry[data-e="0"] [data-a="add"]');
     expect(sets()).toBe(before + 1);
-    expect($<HTMLInputElement>(`#w-0-${before}`).value).toBe('20');
-    click('.card[data-e="0"] [data-a="del"]');
+    expect(line(0, before)).toStartWith('20 kg');
+    more(0, 'del');
     expect(sets()).toBe(before);
   });
 
@@ -317,10 +339,11 @@ describe('Train screen', () => {
   });
 
   test('skip and undo', () => {
-    click('.card[data-e="1"] [data-a="skip"]');
-    expect(all('.card.skipped').length).toBe(1);
-    click('.card[data-e="1"] [data-a="unskip"]');
-    expect(all('.card.skipped').length).toBe(0);
+    more(1, 'skip');
+    expect(all('.entry.skipped').length).toBe(1);
+    expect($('#tdone')).toBeNull(); // nothing is logged yet
+    click('.entry[data-e="1"] [data-a="unskip"]');
+    expect(all('.entry.skipped').length).toBe(0);
   });
 });
 
@@ -355,17 +378,12 @@ describe('Train screen with history', () => {
     expect(pressed()).toEqual(['Hinge focus']);
   });
 
-  test('shows last time and fills empty weights from it', () => {
+  test('shows last time, and starts from it', () => {
     click('.prog[data-p="squat-focus"]');
-    expect($('.card[data-e="0"] .last').textContent).toContain('Djupare');
-    expect($<HTMLInputElement>('#w-0-0').placeholder).toBe('32,5'); // the heaviest
-    expect($<HTMLInputElement>('#r-0-0').placeholder).toBe('8');
-    type('#w-0-1', '35');
-    click('.card[data-e="0"] [data-a="copy"]');
-    const ws = all('.card[data-e="0"] .set input[id^="w-"]').map(
-      (i) => (i as HTMLInputElement).value,
-    );
-    expect(ws).toEqual(['32,5', '35', '32,5', '32,5']);
+    expect($('.entry[data-e="0"] .last').textContent).toContain('Djupare');
+    expect(fieldAt('#w-0-0').placeholder).toBe('32,5'); // the heaviest
+    expect(fieldAt('#r-0-0').placeholder).toBe('8');
+    expect(line(0, 1)).toBe('32,5 kg × 8');
   });
 
   test('opens a past session from History', async () => {
@@ -373,7 +391,7 @@ describe('Train screen with history', () => {
     await settle();
     expect(pressed()).toEqual(['Squat focus']);
     expect($<HTMLInputElement>('#date').value).toBe('2026-12-01');
-    expect($<HTMLInputElement>('#w-0-1').value).toBe('32,5');
+    expect(fieldAt('#w-0-1').value).toBe('32,5');
   });
 });
 
@@ -513,15 +531,19 @@ describe('finishing, and a second session', () => {
   test('a finished workout is locked until "Not finished"', () => {
     type('#w-0-0', '40');
     click('#finish');
-    const fields = () => all('.card input, .card select') as HTMLInputElement[];
-    expect(fields().length).toBeGreaterThan(10);
-    expect(fields().every((f) => f.disabled)).toBe(true);
-    expect(all('.card [data-a="add"], .card [data-a="skip"], .card [data-a="rest"]')).toEqual([]);
-    type('#w-0-0', '99'); // not even if something gets through
-    train.leave!();
-    expect(first()!.entries[0]!.sets[0]!.w).toBe(40);
+    const fields = () => all('.entry input, .entry select') as HTMLInputElement[];
+    expect($('#wbar')).toBeNull();
+    openEntry(0);
+    expect(fields()).toEqual([]);
+    expect(line(0, 0)).toBe('40 kg');
+    expect(line(0, 1)).toBe('–'); // not what it would have started from
+    expect(all('.entry [data-a="add"], .entry [data-a="skip"], .entry [data-a="rest"]')).toEqual(
+      [],
+    );
+    click('.entry[data-e="0"] [data-s="0"]');
+    expect(fields()).toEqual([]);
     click('#unfinish');
-    expect(fields().some((f) => f.disabled)).toBe(false);
+    expect($('#wbar')).not.toBeNull();
     type('#w-0-0', '45');
     train.leave!();
     expect(first()!.entries[0]!.sets[0]!.w).toBe(45);
@@ -533,13 +555,13 @@ describe('finishing, and a second session', () => {
     });
     setParams({ program: old.program, date: old.date });
     await settle();
-    const field = () => $<HTMLInputElement>('#w-0-0');
-    expect([field().disabled, $('#unfinish').textContent]).toEqual([true, 'Edit']);
+    openEntry(0);
+    expect([line(0, 0), $('#unfinish').textContent]).toEqual(['30 kg × 8', 'Edit']);
     click('#unfinish');
-    expect([field().disabled, $('#unfinish').textContent]).toEqual([false, 'Done']);
+    expect($('#unfinish').textContent).toBe('Done');
     type('#w-0-0', '45');
     click('#unfinish');
-    expect(field().disabled).toBe(true);
+    expect(line(0, 0)).toBe('45 kg × 8');
     expect(data().sessions[old.id]).toMatchObject({ finished: 1 });
     expect(data().sessions[old.id]!.entries[0]!.sets[0]!.w).toBe(45);
   });
@@ -547,7 +569,7 @@ describe('finishing, and a second session', () => {
   test('an exercise added to the program afterwards shows up, and can be logged after "Not finished"', async () => {
     type('#w-0-0', '40');
     click('#finish');
-    const cards = all('.card').length;
+    const cards = all('.entry').length;
     view!.hide();
     fake.ctx.update((d) => {
       d.programs['squat-focus']!.slots.push({
@@ -560,9 +582,7 @@ describe('finishing, and a second session', () => {
       });
     });
     await comeBack();
-    expect(all('.card')).toHaveLength(cards + 1);
-    const field = () => $<HTMLInputElement>(`#w-${cards}-0`);
-    expect([field().value, field().disabled]).toEqual(['', true]);
+    expect(all('.entry')).toHaveLength(cards + 1);
     click('#unfinish');
     type(`#w-${cards}-0`, '80');
     train.leave!();
@@ -584,9 +604,9 @@ describe('finishing, and a second session', () => {
     click('#finish');
     click('#again');
     expect($('#finished')).toBeNull();
-    expect($<HTMLInputElement>('#w-0-0').value).toBe('');
+    expect(fieldAt('#w-0-0').value).toBe('');
     await answered(flush);
-    expect($<HTMLInputElement>('#w-0-0').placeholder).toBe('40');
+    expect(fieldAt('#w-0-0').placeholder).toBe('40');
     type('#w-0-0', '45');
     train.leave!();
     flush();
@@ -602,7 +622,7 @@ describe('finishing, and a second session', () => {
     view!.hide();
     view!.show();
     await settle();
-    expect($<HTMLInputElement>('#w-0-0').value).toBe('');
+    expect(fieldAt('#w-0-0').value).toBe('');
     expect($('#finished')).toBeNull();
   });
 
@@ -613,13 +633,14 @@ describe('finishing, and a second session', () => {
     type('#w-0-0', '45');
     click('.prog[data-p="hinge-focus"]');
     click('.prog[data-p="squat-focus"]');
-    expect($<HTMLInputElement>('#w-0-0').value).toBe('45');
+    expect(fieldAt('#w-0-0').value).toBe('45');
     setParams({ program: 'squat-focus', date: today() });
     await settle();
-    expect($<HTMLInputElement>('#w-0-0').value).toBe('40');
+    openEntry(0);
+    expect(line(0, 0)).toBe('40 kg'); // finished, so not a field
     setParams({ program: 'squat-focus', date: today(), n: '2' });
     await settle();
-    expect($<HTMLInputElement>('#w-0-0').value).toBe('45');
+    expect(fieldAt('#w-0-0').value).toBe('45');
   });
 
   test('restarting the app mid-workout goes back to that workout', async () => {
@@ -629,33 +650,11 @@ describe('finishing, and a second session', () => {
     const saved = JSON.parse(JSON.stringify(data())) as Data;
     await setUp((d) => Object.assign(d, saved));
     expect(pressed()).toEqual(['Hinge focus']);
-    expect($<HTMLInputElement>('#w-0-0').value).toBe('60');
+    expect(fieldAt('#w-0-0').value).toBe('60');
   });
 });
 
-describe('saving and weights', () => {
-  const weights = () =>
-    all('.card[data-e="0"] .set input[id^="w-"]').map((i) => (i as HTMLInputElement).value);
-  /** Type in a field the way a person does: tap it, type, leave it. */
-  function enter(sel: string, text: string): void {
-    $(sel).dispatchEvent(new Event('focus'));
-    type(sel, text);
-    $(sel).dispatchEvent(new Event('blur'));
-    flush();
-  }
-
-  test('a weight carries on to the sets after it when you leave the field, not while typing', async () => {
-    await setUp();
-    type('#w-0-0', '4');
-    expect(weights()).toEqual(['4', '', '', '']);
-    enter('#w-0-0', '40');
-    expect(weights()).toEqual(['40', '40', '40', '40']);
-    enter('#w-0-2', '45');
-    expect(weights()).toEqual(['40', '40', '45', '45']);
-    enter('#w-0-0', '42,5');
-    expect(weights()).toEqual(['42,5', '42,5', '42,5', '42,5']);
-  });
-
+describe('saving', () => {
   test('"Saved" shows for a moment', async () => {
     await setUp();
     expect($('#saved').textContent).toBe('');
@@ -691,7 +690,9 @@ describe('saving and weights', () => {
 describe('long lists of alternatives', () => {
   test('show the closest eight first, and the rest on request', async () => {
     await setUp();
-    const card = all('.card').find((c) => c.querySelector('h3')!.textContent === 'Bench press')!;
+    const card = all('.entry').find((c) => c.querySelector('h3')!.textContent === 'Bench press')!;
+    card.querySelector<HTMLElement>('[data-a="open"]')!.click();
+    flush();
     const select = card.querySelector('select')!;
     const values = () => [...select.options].map((o) => o.value);
     expect(values().length).toBe(10); // planned, eight closest, "Show all"
@@ -710,20 +711,20 @@ describe('limits in Train', () => {
     await setUp((d) => {
       d.exercises['hack-squat']!.feels = 'works';
     });
-    click('.card[data-e="0"] [data-a="hurt"]');
+    more(0, 'hurt');
     expect(data().exercises['hack-squat']!.feels).toBe('hurts');
-    expect($('.card[data-e="0"] .warn').textContent).toContain(
+    expect($('.entry[data-e="0"] .warn').textContent).toContain(
       'Avoid: you’ve marked it as hurting',
     );
-    click('.card[data-e="0"] [data-a="unhurt"]');
+    click('.entry[data-e="0"] [data-a="unhurt"]');
     expect(data().exercises['hack-squat']!.feels).toBe('works');
-    expect(document.querySelector('.card[data-e="0"] .warn')).toBeNull();
+    expect(document.querySelector('.entry[data-e="0"] .warn')).toBeNull();
   });
   test('limits mark the card and leave exercises to avoid out of the alternatives', async () => {
     await setUp((d) => {
       d.limits = [{ on: { joint: 'knee' }, level: 'careful', note: 'after warming up' }];
     });
-    expect($('.card[data-e="0"] .warn').textContent).toBe(
+    expect($('.entry[data-e="0"] .warn').textContent).toBe(
       'Careful: strain on the knee (after warming up)',
     );
     expect($('#x-0').textContent).toContain('Smith machine squat · careful');
@@ -738,7 +739,7 @@ describe('limits in Train', () => {
 });
 
 describe('what the server prepared', () => {
-  const warning = () => document.querySelector('.card[data-e="0"] .warn')?.textContent;
+  const warning = () => document.querySelector('.entry[data-e="0"] .warn')?.textContent;
   const asked = () => server.asked.filter((p) => p.startsWith('/v1/workouts')).length;
 
   test('is asked for with today’s date, and not again until the workout is finished', async () => {
@@ -765,7 +766,7 @@ describe('what the server prepared', () => {
     await comeBack();
     expect(pressed()).toEqual(['Hinge focus']);
     click('.prog[data-p="squat-focus"]');
-    expect($('.card[data-e="0"] .last').textContent).toContain('30 kg × 8');
+    expect($('.entry[data-e="0"] .last').textContent).toContain('30 kg × 8');
     expect(warning()).toBe('Careful: strain on the knee');
     expect($('#x-0').textContent).toContain('Smith machine squat');
     // Two workouts in a row: up next follows, and both are saved here.
@@ -788,8 +789,8 @@ describe('what the server prepared', () => {
     view = screen(train, () => ({ params: params() }));
     await comeBack();
     expect(all('.prog')).toHaveLength(3);
-    expect(all('.card h3').map((h) => h.textContent)).toContain('Hack squat');
-    expect($('.card .last').textContent).toBe('Last time shows when there’s a connection');
+    expect(all('.entry h3').map((h) => h.textContent)).toContain('Hack squat');
+    expect($('.entry .last').textContent).toBe('Last time shows when there’s a connection');
     type('#r-0-0', '8');
     train.leave!();
     expect(sessionsOn(data(), today(), 'squat-focus')).toHaveLength(1);
@@ -807,14 +808,14 @@ describe('what the server prepared', () => {
     });
     view!.show();
     await settle();
-    const field = $<HTMLInputElement>('#w-0-0');
+    const field = fieldAt('#w-0-0');
     field.focus();
     type('#w-0-0', '17,');
-    expect($('.card[data-e="0"] .last').textContent).toBe('No earlier sessions logged');
+    expect($('.entry[data-e="0"] .last').textContent).toBe('No earlier sessions logged');
     answer();
     await answered(flush);
-    expect($('.card[data-e="0"] .last').textContent).toContain('30 kg × 8');
-    expect($<HTMLInputElement>('#w-0-0')).toBe(field);
+    expect($('.entry[data-e="0"] .last').textContent).toContain('30 kg × 8');
+    expect(fieldAt('#w-0-0')).toBe(field);
     expect([field.value, document.activeElement === field]).toEqual(['17,', true]);
   });
 
@@ -825,8 +826,119 @@ describe('what the server prepared', () => {
     });
     setParams({ program: 'squat-focus', date: old.date });
     await settle();
-    expect($<HTMLInputElement>('#w-0-0').value).toBe('30');
-    expect($('.card .tgt').textContent).toBe('');
+    openEntry(0);
+    expect(line(0, 0)).toBe('30 kg × 8');
+    expect($('.entry .tgt').textContent).toBe('');
     expect(document.querySelector('#again')).toBeNull();
+  });
+});
+
+describe('set by set', () => {
+  function tap(what: 'w' | 'r', step: '+' | '-'): void {
+    const stepper = $(`[id^="${what}-"]`).closest('.stepper')!;
+    stepper.querySelector<HTMLElement>(`[data-step="${step}"]`)!.click();
+    flush();
+  }
+  const label = () => $('#next').textContent;
+  const openName = () => $('.entry.open h3')?.textContent;
+  const sets = (e = 0) => sessionsOn(data(), today(), 'squat-focus')[0]!.entries[e]!.sets;
+  const timer = () => $('#rstop [role="timer"]')?.textContent;
+  beforeEach(() =>
+    setUp((d) => {
+      d.sessions[old.id] = { ...old, program: 'another' };
+    }),
+  );
+  afterEach(() => {
+    if ($('#rstop')) click('#rstop'); // the rest is the timer's own, and would go on
+  });
+
+  test('one exercise is open, with plus and minus for the set being done', () => {
+    expect(all('.entry.open')).toHaveLength(1);
+    expect([openName(), label()]).toEqual(['Hack squat', 'Set 1 done']);
+    expect(all('.stepper')).toHaveLength(2);
+    expect([line(0, 1), line(0, 3)]).toEqual(['30 kg × 8', '30 kg × 8']);
+    click('.entry[data-e="1"] [data-a="open"]');
+    expect(openName()).toBe('Bench press');
+    expect(all('.entry.open')).toHaveLength(1);
+    click('.entry[data-e="1"] [data-a="open"]');
+    expect(all('.entry.open')).toHaveLength(0);
+  });
+
+  test('if it’s right, one tap logs the set, starts the rest and goes on to the next', () => {
+    click('#next');
+    train.leave!();
+    flush();
+    expect(sets()[0]).toEqual({ w: 30, r: 8 });
+    expect([line(0, 0), label()]).toEqual(['30 kg × 8', 'Set 2 done']);
+    expect(timer()).toBe('2:00');
+    expect($('#tdone').textContent).toBe('0 of 6 done');
+  });
+
+  test('plus and minus start from what’s shown; the set stays until it’s done', () => {
+    tap('w', '+');
+    tap('w', '+');
+    tap('r', '-');
+    flush();
+    expect([fieldAt('#w-0-0').value, fieldAt('#r-0-0').value]).toEqual(['40', '7']); // 5 kg a tap
+    expect(label()).toBe('Set 1 done');
+    expect(line(0, 1)).toBe('40 kg × 8'); // the next ones follow
+    train.leave!(); // saved already, also if the app is closed now
+    expect(sets()[0]).toEqual({ w: 40, r: 7 });
+    click('#next');
+    expect(label()).toBe('Set 2 done');
+  });
+
+  test('a set can be tapped and corrected, without another rest', () => {
+    click('#next');
+    click('#rstop');
+    click('.entry[data-e="0"] [data-s="0"]');
+    expect(label()).toBe('Done');
+    tap('r', '+');
+    flush();
+    expect(label()).toBe('Done');
+    click('#next');
+    expect([line(0, 0), label()]).toEqual(['30 kg × 9', 'Set 2 done']);
+    expect($('#rstop')).toBeNull();
+  });
+
+  test('after the last set comes the next exercise, and at the end Finish', () => {
+    for (let i = 0; i < 4; i++) click('#next');
+    expect(label()).toBe('Next exercise');
+    train.leave!();
+    flush();
+    expect($('#tdone').textContent).toBe('1 of 6 done');
+    click('#next');
+    expect(openName()).toBe('Bench press');
+    expect($('.entry[data-e="0"] .short').textContent).toBe('✓ 30 kg × 8 / 8 / 8 / 8');
+    for (let i = 2; i < 6; i++) more(i, 'skip');
+    openEntry(1);
+    for (let i = 0; i < 3; i++) click('#next');
+    expect(label()).toBe('Finish');
+    click('#next');
+    expect($('#finished')).not.toBeNull();
+    expect(sets(1)).toEqual(Array.from({ length: 3 }, () => ({ w: null, r: 8 })));
+  });
+
+  test('how much a tap changes the weight can be chosen, and is remembered', () => {
+    more(0, 'more');
+    const select = () => $<HTMLSelectElement>('[data-a="step"]');
+    if (!select()) click('.entry[data-e="0"] [data-a="more"]');
+    expect(select().value).toBe('5');
+    select().value = '1.25';
+    select().dispatchEvent(new Event('change', { bubbles: true }));
+    flush();
+    expect(data().exercises['hack-squat']!.step).toBe(1.25);
+    tap('w', '+');
+    flush();
+    expect(fieldAt('#w-0-0').value).toBe('31,25');
+  });
+
+  test('the program and the date are behind Change, which closes when one is chosen', () => {
+    const shown = () => !$<HTMLElement>('#choose').hidden;
+    expect(shown()).toBe(false);
+    click('#change');
+    expect(shown()).toBe(true);
+    click('.prog[data-p="hinge-focus"]');
+    expect([shown(), $('.thead h2').textContent]).toEqual([false, 'Hinge focus']);
   });
 });

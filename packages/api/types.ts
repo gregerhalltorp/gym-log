@@ -480,6 +480,8 @@ export interface components {
             level?: components["schemas"]["Level"];
             /** @enum {string} */
             feels?: "works" | "hurts";
+            /** @description How many kg one tap on plus or minus changes the weight */
+            step?: number;
             /** @description Never passed on to Claude */
             notes: string;
             archived: boolean;
@@ -704,6 +706,8 @@ export interface components {
              */
             load: "total" | "per-hand";
             weighted: boolean;
+            /** @description How many kg one tap on plus or minus changes the weight */
+            step: number;
             warning: components["schemas"]["Warning"] | null;
             /** @description The two latest times, newest first: the second is for when the first is the workout on screen */
             last: {

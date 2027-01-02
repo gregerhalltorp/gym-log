@@ -15,7 +15,7 @@
 }
 .prog b {
   display: block;
-  font: 700 21px / 1.05 var(--display);
+  font: 700 21px / 1.05 var(--font);
   margin-bottom: 4px;
 }
 .prog span {
@@ -32,14 +32,36 @@
   color: var(--acc);
   font-weight: 600;
 }
-.bar {
+/* What's being trained, and a button for choosing something else. */
+.thead {
   display: flex;
   align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-bottom: 12px;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 0;
 }
-.bar input {
+.thead h2 {
+  font-size: 24px;
+  line-height: 1.1;
+}
+.thead p {
+  margin: 0;
+  font-size: 15px;
+}
+.btn.round {
+  flex: none;
+  padding: 0 16px;
+  border-color: var(--mute);
+  border-radius: 999px;
+  font-size: 16px;
+}
+#choose {
+  padding-bottom: 16px;
+}
+#choose .progs {
+  margin: 0 0 12px;
+}
+#date {
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -47,16 +69,21 @@
   min-height: 44px;
   font-size: 16px;
 }
+/* In line with the list, which goes from edge to edge. */
+@media (max-width: 768px) {
+  .thead,
+  #choose {
+    padding-inline: 4px;
+  }
+}
 #elapsed {
-  color: var(--mute);
-  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
-/* A short note under the header, in view however far you've scrolled; it never blocks a tap. */
+/* A short note above the bar at the bottom, in view however far you've scrolled; it never blocks a tap. */
 #saved {
   position: fixed;
   z-index: 6;
-  top: calc(70px + env(safe-area-inset-top));
+  bottom: calc(92px + env(safe-area-inset-bottom));
   left: 50%;
   transform: translateX(-50%);
   background: var(--bar);
@@ -70,129 +97,247 @@
 #saved:empty {
   display: none;
 }
-.tgt {
-  font-size: 14px;
-  color: var(--mute);
-  margin: 3px 0 8px;
+/* The exercises: one surface from edge to edge, with a line between them. */
+.list {
+  background: var(--panel);
+  margin: 0 calc(50% - 50vw);
+  padding: 0 max(20px, calc(50vw - 380px + 16px));
 }
-.hint {
-  font-size: 14px;
-  color: var(--acc);
-  margin: -4px 0 8px;
+.entry {
+  border-bottom: 1px solid var(--line);
+  scroll-margin-top: calc(64px + env(safe-area-inset-top));
 }
-.pick {
+.list .empty {
+  margin: 0;
+}
+.ehead {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 8px;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 66px;
+  padding: 10px 0;
 }
-.pick span {
-  font-size: 13px;
+.ehead h3 {
+  font-size: 21px;
+  line-height: 1.1;
+}
+.ehead h3 button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: 700;
+  text-align: left;
+  opacity: 1;
+}
+/* The whole line can be tapped. */
+.ehead h3 button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.short {
+  flex: none;
+  max-width: 55%;
   color: var(--mute);
-  font-weight: 600;
-}
-.pick select {
-  flex: 1;
-  min-height: 44px;
   font-size: 16px;
-  padding: 8px 10px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--bg);
+  line-height: 1.25;
+  text-align: right;
+}
+.entry.open .ehead {
+  min-height: 0;
+  padding: 20px 0 0;
+}
+.entry.open h3 {
+  font-size: 30px;
+}
+.entry.skipped h3 {
+  color: var(--mute);
+  text-decoration: line-through;
+}
+.ebody {
+  padding-bottom: 12px;
+}
+.tgt {
+  color: var(--mute);
+  margin-top: 6px;
+}
+.hint {
+  color: var(--acc);
+  margin-top: 6px;
+}
+.ebody > .warn {
+  margin-top: 8px;
+  font-size: 16px;
 }
 .last {
-  font-size: 14px;
-  background: var(--bg);
-  border-radius: var(--radius);
-  padding: 7px 10px;
-  margin-bottom: 10px;
+  color: var(--mute);
+  margin: 8px 0 12px;
+}
+.last strong {
+  color: var(--ink);
+  font-weight: 600;
 }
 .last em {
-  color: var(--acc);
-  font-style: normal;
-  font-weight: 600;
-}
-.sets {
-  display: grid;
-  gap: 6px;
-}
-.set {
-  display: grid;
-  grid-template-columns: 26px minmax(0, 1fr) 14px minmax(0, 1fr);
-  align-items: center;
-  gap: 6px;
-}
-.set.nw {
-  grid-template-columns: 26px minmax(0, 1fr);
-}
-.set .n {
-  font-weight: 600;
-  color: var(--mute);
-  text-align: center;
-}
-.set .x {
-  text-align: center;
-  color: var(--mute);
-}
-.f {
-  position: relative;
   display: block;
+  color: var(--ink);
+  font-style: normal;
 }
-.f input {
+
+/* Sets: lines, and plus and minus for the one being done. */
+button.set {
+  display: flex;
+  align-items: center;
   width: 100%;
   min-height: 46px;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
   font-size: 18px;
-  font-weight: 500;
-  padding: 8px 44px 8px 10px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
+  color: var(--mute);
+  opacity: 1;
+}
+button.set.done {
+  color: var(--ink);
+  font-weight: 600;
+}
+.set .n {
+  width: 34px;
+  color: var(--mute);
+  font-weight: 600;
+}
+.set.now {
+  display: flex;
+  gap: 12px;
+  margin: 6px 0 10px;
+}
+.stepper {
+  flex: 1;
+  display: flex;
+  align-items: center;
   background: var(--bg);
+  border-radius: 10px;
 }
-.f input::placeholder {
+.stepper button {
+  flex: none;
+  width: 52px;
+  height: 76px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 28px;
+  line-height: 1;
+  color: var(--acc);
+  touch-action: manipulation; /* quick taps don't zoom */
+}
+.stepper label {
+  flex: 1;
+  text-align: center;
+}
+.stepper input {
+  display: block;
+  width: 100%;
+  height: 50px;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: center;
+  font-size: 32px;
+  font-weight: 700;
+}
+/* What it's logged as if it's right, so it reads like the rest. */
+.stepper input::placeholder {
+  color: var(--ink);
+  opacity: 1;
+}
+.stepper input.unknown::placeholder {
   color: var(--mute);
-  opacity: 0.6;
+  font-weight: 400;
 }
-.f i {
-  position: absolute;
-  right: 10px;
-  top: 50%;
-  transform: translateY(-50%);
+.stepper i {
+  display: block;
+  height: 24px;
+  margin-top: -4px;
   font-style: normal;
-  font-size: 13px;
+  font-size: 15px;
+  line-height: 1;
   color: var(--mute);
-  pointer-events: none;
 }
+
 .note {
   width: 100%;
-  min-height: 44px;
-  font-size: 16px;
-  padding: 8px 10px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
+  min-height: 48px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 10px;
   background: var(--bg);
   margin-top: 8px;
 }
-.card.skipped {
-  opacity: 0.7;
+.note:disabled {
+  padding: 0;
+  background: none;
+  color: var(--ink);
+  -webkit-text-fill-color: var(--ink); /* iPhones fade it otherwise */
+  opacity: 1;
 }
-.card.skipped h3 {
-  text-decoration: line-through;
-  text-decoration-thickness: 2px;
+.eacts {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 4px;
 }
-#finish {
+.eacts button,
+.swap,
+.more > button {
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: 600;
+}
+.swap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.swap select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  font-size: 16px;
+}
+.swap:focus-within {
+  outline: 3px solid var(--acc);
+}
+.more > button,
+.stepby {
+  display: flex;
+  align-items: center;
   width: 100%;
   min-height: 52px;
-  font-size: 17px;
-  margin-bottom: 12px;
+  border-top: 1px solid var(--line);
 }
-.finished {
-  border-color: var(--acc);
-  margin-bottom: 12px;
+.more > button.hurt {
+  color: var(--warn);
 }
-.card .warn {
-  margin-bottom: 8px;
+.stepby {
+  justify-content: space-between;
+  gap: 12px;
+  font-weight: 600;
+}
+.stepby select {
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--bg);
+  font-size: 16px;
 }
 .undo {
+  position: relative; /* above the line that can be tapped */
   min-height: 44px;
   padding: 0 4px;
   border: 0;
@@ -200,24 +345,90 @@
   text-decoration: underline;
   font-weight: 600;
 }
-#start {
-  margin-top: 16px;
+
+/* The bar at the bottom: the rest, and what comes next. */
+#wbar {
+  position: fixed;
+  z-index: 5;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--bar);
+  color: var(--bar-ink);
+  padding: 12px 0 calc(12px + env(safe-area-inset-bottom));
+}
+#wbar .wrap {
+  display: flex;
+  gap: 10px;
+  padding-inline: max(20px, env(safe-area-inset-left));
+}
+#wbar button {
+  min-height: 58px;
+  padding: 0 14px;
+  border: 1px solid var(--bar-line);
+  border-radius: 10px;
+  background: none;
+  font-size: 18px;
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+#wbar #rest,
+#wbar #rstop {
+  flex: 2;
+}
+#wbar #rstop {
+  font-size: 22px;
+}
+#wbar #rstop.over {
+  font-size: 16px;
+  color: var(--bar-acc);
+}
+#wbar .main {
+  flex: 3;
+  border-color: var(--acc);
+  background: var(--acc);
+  color: var(--on);
+  font-size: 19px;
+}
+main:has(#wbar) {
+  padding-bottom: calc(110px + env(safe-area-inset-bottom));
 }
 
-/* A finished workout is locked: what was logged reads as text, not as fields to fill in. */
-.card input:disabled,
-.card select:disabled {
-  background: none;
-  border-color: transparent;
-  color: var(--ink);
-  -webkit-text-fill-color: var(--ink); /* iPhones fade it otherwise */
-  opacity: 1;
+#finish {
+  width: 100%;
+  min-height: 54px;
+  margin-top: 20px;
+  border-color: var(--ink);
+  border-radius: 10px;
+  font-size: 17px;
 }
-/* Last time's numbers would look like they were logged. */
-.card input:disabled::placeholder {
-  color: transparent;
-  -webkit-text-fill-color: transparent;
+#finish:disabled {
+  border-color: var(--line);
 }
-.card select:disabled {
-  appearance: none;
+/* A finished workout: the summary on the same surface as the exercises. */
+.finished {
+  margin: 0 calc(50% - 50vw) 12px;
+  padding: 20px max(20px, calc(50vw - 380px + 16px));
+  border-width: 0;
+  border-radius: 0;
+}
+.finished h2 {
+  font-size: 30px;
+}
+.finished p {
+  font-size: 17px;
+}
+.finished .acts {
+  align-items: stretch;
+}
+.finished .btn {
+  flex: 1;
+  min-height: 54px;
+  border-color: var(--ink);
+  border-radius: 10px;
+  font-size: 17px;
+}
+#start {
+  margin-top: 16px;
 }

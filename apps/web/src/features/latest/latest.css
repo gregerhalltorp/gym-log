@@ -1,6 +1,7 @@
 /* The sign in the header, and what it says when it's tapped. */
 .conn {
   flex: none;
+  margin-left: auto;
   width: 32px;
   height: 44px;
   display: grid;

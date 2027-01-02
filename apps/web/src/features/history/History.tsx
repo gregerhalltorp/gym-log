@@ -77,7 +77,7 @@ export function create(ctx: AppContext, latest: Latest = theLatest): Slice {
               </button>
             }
           >
-            <button class="btn pri" data-a="del2" onClick={() => remove(props.session.id)}>
+            <button class="btn danger" data-a="del2" onClick={() => remove(props.session.id)}>
               Delete for good
             </button>
             <button class="btn" data-a="cancel" onClick={() => setArmed(null)}>

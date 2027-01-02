@@ -122,6 +122,8 @@ export interface Exercise {
   level?: Level;
   /** How it feels to the person using the app. Counts for more than joints and positions. */
   feels?: 'works' | 'hurts';
+  /** How many kg one tap on plus or minus changes the weight, if they've chosen it. */
+  step?: number;
   notes: string;
   /** Hidden from pickers, kept for history. */
   archived: boolean;

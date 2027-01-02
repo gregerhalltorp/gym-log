@@ -5,6 +5,7 @@ import { alternatives } from '@trana/core/alternatives';
 import { entryHasData, inProgress, programList, sessionsNewestFirst } from '@trana/core/data';
 import { verdict } from '@trana/core/limits';
 import type { Data, Exercise, Limit, Session, Slot } from '@trana/core/types';
+import { weightStep } from '@trana/core/weight-step';
 import type { z } from 'zod';
 import type { Workouts } from '../api/schemas';
 
@@ -83,6 +84,7 @@ function about(
     measure: x.measure,
     load: x.load,
     weighted: x.weighted,
+    step: weightStep(x),
     warning: level !== 'ok' && why ? { level, why, ...more } : null,
     last,
   };

@@ -58,6 +58,12 @@ const exercise = {
   unilateral: z.boolean().optional(),
   level: Level.optional(),
   feels: z.enum(['works', 'hurts']).optional(),
+  step: z
+    .number()
+    .positive()
+    .max(50)
+    .optional()
+    .openapi({ description: 'How many kg one tap on plus or minus changes the weight' }),
   notes: z.string().max(5000).openapi({ description: 'Never passed on to Claude' }),
   archived: z.boolean(),
 };
@@ -384,6 +390,9 @@ export const Workouts = z
             name: z.string(),
             ...howCounted,
             weighted: z.boolean(),
+            step: z
+              .number()
+              .openapi({ description: 'How many kg one tap on plus or minus changes the weight' }),
             warning: orNull(Warning),
             last: z
               .array(

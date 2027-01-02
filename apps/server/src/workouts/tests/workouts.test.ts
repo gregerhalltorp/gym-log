@@ -121,6 +121,13 @@ describe('the exercises', () => {
     log(d, '2026-12-01', 'squat-focus', [{ as: rare, sets: done(1) }]);
     expect(workouts(d, TODAY).exercises[rare]!.last).toHaveLength(1);
   });
+  test('how much a tap changes the weight: what was chosen, or else from the equipment', () => {
+    const d = exampleData();
+    const step = (id: string) => workouts(d, TODAY).exercises[id]!.step;
+    expect([step('hack-squat'), step('bench-press')]).toEqual([5, 5]);
+    d.exercises['hack-squat']!.step = 1.25;
+    expect(step('hack-squat')).toBe(1.25);
+  });
   test('warnings in codes, for the app to put in words', () => {
     const d = exampleData();
     const warning = () => workouts(d, TODAY).exercises['hack-squat']!.warning;

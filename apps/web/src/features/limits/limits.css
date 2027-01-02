@@ -15,10 +15,10 @@
   color: var(--mute);
 }
 .llevel.avoid {
-  color: var(--acc);
+  color: var(--warn);
 }
 .over {
-  border-left: 3px solid var(--acc);
+  border-left: 3px solid var(--warn);
   padding-left: 12px;
 }
 .over p {

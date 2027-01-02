@@ -5,6 +5,7 @@
 import type { Workouts } from '@trana/api';
 import { clone, inProgress, programList, sessionsOn } from '@trana/core/data';
 import type { Data, Entry, Session } from '@trana/core/types';
+import { weightStep } from '@trana/core/weight-step';
 
 type Sessions = Pick<Data, 'sessions'>;
 export type PreparedProgram = Workouts['programs'][number];
@@ -27,8 +28,10 @@ export function fromCopy(data: Data): Workouts {
     slots: slots.map((s) => ({ ...s, start: s.exercise, options: [] })),
   }));
   const exercises: Workouts['exercises'] = {};
-  for (const [id, { name, measure, load, weighted }] of Object.entries(data.exercises))
-    exercises[id] = { name, measure, load, weighted, warning: null, last: [] };
+  for (const [id, x] of Object.entries(data.exercises)) {
+    const { name, measure, load, weighted } = x;
+    exercises[id] = { name, measure, load, weighted, step: weightStep(x), warning: null, last: [] };
+  }
   return { programs, next: programs.map((p) => p.id), exercises };
 }
 
