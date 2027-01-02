@@ -98,8 +98,9 @@ describe('account panel', () => {
 
   test('not invited: the log stays here, also when logging out', async () => {
     be({ is: 'uninvited' });
-    expect(text('#awho')).toBe('Logged in as me@example.com.');
+    expect(text('#awho')).toBe('me@example.com');
     expect(text('#asaved')).toContain('isn’t invited');
+    await click('#aout');
     await click('#alogout');
     expect(did).toEqual(['logout']);
   });
@@ -128,6 +129,8 @@ describe('account panel', () => {
   test('logging out when everything is sent takes the log away', async () => {
     be(on);
     expect(text('#asaved')).toBe('Saved with your account.');
+    await click('#aout');
+    expect(text('#account .under')).toContain('comes back when you log in');
     await click('#alogout');
     expect(did).toEqual(['flush', 'clear', 'logout', 'restart']);
   });
@@ -135,10 +138,12 @@ describe('account panel', () => {
   test('logging out with something unsent asks first', async () => {
     unsent = 2;
     be({ ...on, waiting: 2, offline: true });
+    await click('#aout');
     await click('#alogout');
     expect(text('#asure')).toContain('2 changes haven’t been sent, and will be lost');
     await click('#asureno');
     expect(did).toEqual(['flush']);
+    await click('#aout');
     await click('#alogout');
     await click('#asureyes');
     expect(did).toEqual(['flush', 'flush', 'clear', 'logout', 'restart']);
@@ -147,14 +152,15 @@ describe('account panel', () => {
   test('deleting asks first, and logs out only if it worked', async () => {
     be(on);
     await click('#adelete');
-    expect(text('#asure')).toContain('The log on this phone stays here');
+    expect(text('#account .under')).toContain('The log on this phone stays here');
+    expect(did).toEqual([]);
     deleted = false;
-    await click('#asureyes');
+    await click('#adeleteyes');
     expect(did).toEqual(['delete']);
     expect(text('#astat')).toContain('Not everything could be deleted');
     deleted = true;
     await click('#adelete');
-    await click('#asureyes');
+    await click('#adeleteyes');
     expect(did).toEqual(['delete', 'delete', 'logout']);
     expect(text('#astat')).toBe('');
   });

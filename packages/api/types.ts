@@ -591,6 +591,9 @@ export interface components {
             programName: string;
             /** @description 2 if it’s the second of that program that day */
             n: number;
+            /** @description Moments in time, in ms. In a whole minute: made up, as it wasn’t kept then */
+            started: number;
+            finished: number | null;
             entries: {
                 exercise: string;
                 name: string;

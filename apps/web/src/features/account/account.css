@@ -2,8 +2,6 @@
 .privacy {
   display: grid;
   gap: 8px;
-  border-top: 1px solid var(--line);
-  padding-top: 10px;
 }
 .privacy h3 {
   font-size: 19px;

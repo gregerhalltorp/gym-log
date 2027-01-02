@@ -1,16 +1,7 @@
-/* App page: backup panel and the version line. */
-#app {
-  padding-top: 16px;
-  padding-bottom: 40px;
-}
-.filebtn {
-  display: inline-flex;
-  align-items: center;
-}
-/* Last on the page, not pinned to the screen: the account panel can be longer than it. */
+/* App page: the version line. */
+/* Last on the page, not pinned to the screen: the page can be longer than it. */
 .ver {
-  margin: 20px 0 0;
-  font-size: 13px;
+  margin: 0;
+  padding-block: 24px;
   color: var(--mute);
-  text-align: center;
 }

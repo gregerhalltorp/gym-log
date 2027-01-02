@@ -82,6 +82,91 @@
   margin-bottom: 12px;
 }
 
+/* A list: one surface from edge to edge, with a line between what's in it. */
+.list {
+  background: var(--panel);
+  margin: 0 calc(50% - 50vw);
+  padding: 0 max(20px, calc(50vw - 380px + 16px));
+}
+.list .empty {
+  margin: 0;
+}
+/* What a list is, above it. */
+.ghead {
+  display: grid;
+  gap: 2px;
+  padding-block: 22px 14px;
+  font-size: 17px;
+}
+.ghead h2 {
+  margin-bottom: 4px;
+  font-size: 28px;
+}
+.ghead p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.ghead p:empty {
+  display: none;
+}
+/* Something in a list that can be tapped to show more. */
+.line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  min-height: 62px;
+  padding: 10px 0;
+  border: 0;
+  background: none;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: left;
+}
+.line.danger {
+  color: var(--warn);
+}
+.line svg {
+  flex: none;
+  color: var(--mute);
+}
+.fold {
+  border-bottom: 1px solid var(--line);
+}
+.under {
+  display: grid;
+  gap: 12px;
+  padding-bottom: 20px;
+  font-size: 17px;
+}
+.under p {
+  margin: 0;
+}
+/* A button as wide as what it's in. */
+.btn.wide {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 54px;
+  border-radius: 10px;
+  font-size: 17px;
+}
+.btn.wide:not(.pri, .danger, :disabled) {
+  border-color: var(--ink);
+}
+/* In line with a list. */
+.inset {
+  padding-inline: 4px;
+}
+@media (min-width: 769px) {
+  .inset {
+    padding-inline: 0;
+  }
+}
+
 /* Form fields */
 .lab {
   display: block;

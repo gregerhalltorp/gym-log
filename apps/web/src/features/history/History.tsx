@@ -1,13 +1,14 @@
 // History screen: past sessions, newest first, filtered by program. They come from the server,
-// some at a time; until they do, what was there last time is shown. Open shows the session in
-// Train; Delete asks once more. The words on a card are in list.ts.
+// some at a time; until they do, what was there last time is shown. A line per session, by month;
+// tap one to see what was done. Open shows it in Train; Delete asks once more. The words are in
+// list.ts.
 
 import './history.css';
 import { type Latest, theLatest, useLatest } from '@features/latest';
 import type { AppContext, Slice } from '@shared/context';
 import type { History } from '@trana/api';
 import { createMemo, createSignal, For, Match, Show, Switch } from 'solid-js';
-import { card, type PastSession } from './list';
+import { byMonth, type PastSession, words } from './list';
 
 /** 'all', or a program id. */
 type Filter = string;
@@ -16,6 +17,8 @@ const keyFor = (f: Filter) => `history ${f}`;
 /** `latest`: another, for tests. */
 export function create(ctx: AppContext, latest: Latest = theLatest): Slice {
   const [filter, setFilter] = createSignal<Filter>('all');
+  /** The session that shows what was done. */
+  const [opened, setOpened] = createSignal<string | null>(null);
   /** The session whose Delete was pressed once and now asks "Delete for good?". */
   const [armed, setArmed] = createSignal<string | null>(null);
 
@@ -30,61 +33,78 @@ export function create(ctx: AppContext, latest: Latest = theLatest): Slice {
     });
   }
 
-  function SessionCard(props: { session: PastSession }) {
-    const words = () => card(props.session);
+  function SessionLine(props: { session: PastSession }) {
+    const id = () => props.session.id;
+    const open = () => opened() === id();
+    const text = createMemo(() => words(props.session));
     return (
-      <article class="ses" data-id={props.session.id}>
-        <div class="sh">
-          <h3>{words().title}</h3>
-          <span>{words().programName}</span>
-        </div>
-        <table class="rows">
-          <tbody>
-            <For each={words().rows}>
+      <article class="ses" data-id={id()}>
+        <h3>
+          <button
+            class="line"
+            data-a="more"
+            aria-expanded={open() ? 'true' : 'false'}
+            onClick={() => {
+              setOpened(open() ? null : id());
+              setArmed(null);
+            }}
+          >
+            <span>
+              {text().program}
+              <small>{text().day}</small>
+            </span>
+            <span class="sum">
+              <For each={text().short}>{(part) => <small>{part}</small>}</For>
+            </span>
+          </button>
+        </h3>
+        <Show when={open()}>
+          <dl>
+            <For each={text().rows}>
               {(row) => (
-                <tr>
-                  <td>
-                    {row.name}
-                    <Show when={row.note}>
-                      <small>{row.note}</small>
-                    </Show>
-                  </td>
-                  <td>{row.result}</td>
-                </tr>
+                <div>
+                  <dt>{row.name}</dt>
+                  <dd>{row.result}</dd>
+                  <Show when={row.note}>
+                    <dd class="snote">{row.note}</dd>
+                  </Show>
+                </div>
               )}
             </For>
-          </tbody>
-        </table>
-        <div class="acts">
-          <button
-            class="btn"
-            data-a="open"
-            onClick={() =>
-              ctx.navigate('train', {
-                program: props.session.program,
-                date: props.session.date,
-                n: props.session.n,
-              })
-            }
-          >
-            Open
-          </button>
-          <Show
-            when={armed() === props.session.id}
-            fallback={
-              <button class="btn" data-a="del" onClick={() => setArmed(props.session.id)}>
-                Delete
+          </dl>
+          <div class="sacts">
+            <Show
+              when={armed() === id()}
+              fallback={
+                <>
+                  <button
+                    data-a="open"
+                    onClick={() =>
+                      ctx.navigate('train', {
+                        program: props.session.program,
+                        date: props.session.date,
+                        n: props.session.n,
+                      })
+                    }
+                  >
+                    Open
+                  </button>
+                  <button class="warn" data-a="del" onClick={() => setArmed(id())}>
+                    Delete
+                  </button>
+                </>
+              }
+            >
+              <button class="warn" data-a="del2" onClick={() => remove(id())}>
+                Delete for good
               </button>
-            }
-          >
-            <button class="btn danger" data-a="del2" onClick={() => remove(props.session.id)}>
-              Delete for good
-            </button>
-            <button class="btn" data-a="cancel" onClick={() => setArmed(null)}>
-              Keep
-            </button>
-          </Show>
-        </div>
+              {/* Where Delete was, so tapping twice doesn't delete. */}
+              <button data-a="cancel" onClick={() => setArmed(null)}>
+                Keep
+              </button>
+            </Show>
+          </div>
+        </Show>
       </article>
     );
   }
@@ -137,7 +157,11 @@ export function create(ctx: AppContext, latest: Latest = theLatest): Slice {
               <button
                 data-f={o().id}
                 aria-pressed={o().id === filter() ? 'true' : 'false'}
-                onClick={() => setFilter(o().id)}
+                onClick={() => {
+                  setFilter(o().id);
+                  setOpened(null);
+                  setArmed(null);
+                }}
               >
                 {o().name}
               </button>
@@ -146,8 +170,8 @@ export function create(ctx: AppContext, latest: Latest = theLatest): Slice {
         </div>
         <div id="hlist">
           <For
-            each={list()}
-            keyed={(s) => s.id}
+            each={byMonth(list())}
+            keyed={(m) => m.name}
             fallback={
               <p class="empty">
                 <Switch fallback="Couldn’t fetch your workouts. Try again in a while.">
@@ -161,12 +185,21 @@ export function create(ctx: AppContext, latest: Latest = theLatest): Slice {
               </p>
             }
           >
-            {(s) => <SessionCard session={s()} />}
+            {(month) => (
+              <>
+                <h2 class="inset">{month().name}</h2>
+                <div class="list">
+                  <For each={month().sessions} keyed={(s) => s.id}>
+                    {(s) => <SessionLine session={s()} />}
+                  </For>
+                </div>
+              </>
+            )}
           </For>
           <Show when={more()}>
-            <div class="acts">
+            <div class="older inset">
               <button
-                class="btn"
+                class="btn wide"
                 id="hmore"
                 disabled={fetching()}
                 onClick={() => void fetchOlder()}
@@ -187,7 +220,12 @@ export function create(ctx: AppContext, latest: Latest = theLatest): Slice {
 
   return {
     View: HistoryView,
+    leave() {
+      setOpened(null);
+      setArmed(null);
+    },
     reset() {
+      setOpened(null);
       setArmed(null);
     },
   };

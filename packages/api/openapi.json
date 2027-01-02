@@ -1800,6 +1800,16 @@
             "type": "integer",
             "description": "2 if it’s the second of that program that day"
           },
+          "started": {
+            "type": "integer",
+            "description": "Moments in time, in ms. In a whole minute: made up, as it wasn’t kept then"
+          },
+          "finished": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
           "entries": {
             "type": "array",
             "items": {
@@ -1879,6 +1889,8 @@
           "program",
           "programName",
           "n",
+          "started",
+          "finished",
           "entries"
         ]
       },

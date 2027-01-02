@@ -1,42 +1,80 @@
-/* History: session cards with a results table. */
-.ses {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  padding: 14px;
-  margin-bottom: 10px;
+/* History: a line per session, by month. */
+/* On one line, however many programs there are; the rest is a swipe away. */
+#hfilt {
+  flex-wrap: nowrap;
+  gap: 8px;
+  margin: 0 calc(50% - 50vw);
+  padding: 14px max(20px, calc(50vw - 380px + 16px));
+  overflow-x: auto;
+  scrollbar-width: none;
 }
-.sh {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-bottom: 6px;
+#hfilt button {
+  flex: none;
+  border-color: transparent;
 }
-.sh h3 {
-  font-size: 24px;
-}
-.sh span {
+#hlist h2 {
+  padding-block: 14px 10px;
   color: var(--mute);
-  font-size: 14px;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.2;
 }
-.rows {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 15px;
+#hlist .empty {
+  padding-inline: 4px;
 }
-.rows td {
-  padding: 5px 0;
-  border-top: 1px solid var(--line);
-  vertical-align: top;
+.ses {
+  border-bottom: 1px solid var(--line);
 }
-.rows td + td {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-  padding-left: 12px;
+.ses .line {
+  min-height: 76px;
+  font-size: 21px;
+  font-weight: 700;
 }
-.rows small {
+.ses small {
   display: block;
-  color: var(--acc);
-  font-size: 13px;
+  margin-top: 2px;
+  color: var(--mute);
+  font-size: 16px;
+  font-weight: 400;
+}
+.ses .sum {
+  flex: none;
+  text-align: right;
+}
+.ses dl {
+  margin: 0;
+}
+.ses dl > div {
+  padding: 8px 0;
+}
+.ses dt {
+  color: var(--mute);
+}
+.ses dd {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.ses .snote {
+  font-size: 16px;
+  font-weight: 400;
+}
+.sacts {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 0 8px;
+}
+.sacts button {
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 16px;
+  font-weight: 600;
+}
+.older {
+  display: grid;
+  gap: 8px;
+  padding-block: 18px 4px;
 }

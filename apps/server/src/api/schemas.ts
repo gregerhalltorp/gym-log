@@ -304,6 +304,11 @@ export const History = z
           program: Id,
           programName: z.string(),
           n: z.int().openapi({ description: '2 if it’s the second of that program that day' }),
+          started: z.int().openapi({
+            description:
+              'Moments in time, in ms. In a whole minute: made up, as it wasn’t kept then',
+          }),
+          finished: z.int().nullable(),
           entries: z.array(
             z.object({
               exercise: Id,

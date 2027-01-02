@@ -7,6 +7,7 @@ import './train.css';
 import { type Latest, theLatest, useLatest, WORKOUTS } from '@features/latest';
 import { start as startTimer, stop as stopTimer } from '@features/timer';
 import type { AppContext, Slice } from '@shared/context';
+import { minutes, minutesText } from '@shared/duration';
 import * as store from '@shared/store';
 import type { Workouts } from '@trana/api';
 import { clone, inProgress, orderedEntries, sessionHasData, sessionsOn } from '@trana/core/data';
@@ -27,7 +28,6 @@ import {
 import { getWorkouts, setShown } from './ask';
 import { EntryCard, type PickerOption } from './EntryCard';
 import { FinishedPanel } from './FinishedPanel';
-import { minutes, minutesText } from './finish';
 import {
   addSet,
   type EntryForm,

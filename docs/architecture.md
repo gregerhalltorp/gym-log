@@ -55,6 +55,8 @@ src/
     store.ts              saving on the device
     app-data.ts           the data as one Solid store: read reactively, write with update()
     dom.ts                $(), app version
+    duration.ts           how long a workout took
+    Fold.tsx              a line that opens, in a list
     toast.tsx             the notice at the top of the screen (text or JSX, with a close button)
   features/
     train/                Solid. The workout: one exercise open, set by set, and a bar with the rest and what comes next
@@ -63,13 +65,13 @@ src/
       ProgramTiles.tsx  EntryCard.tsx  Stepper.tsx  WorkoutBar.tsx  FinishedPanel.tsx   components; display only, changes go out as callbacks
       ask.ts              asking the server for the workouts, also when Train isn't on screen
       session.ts          rules: a workout from what the server prepared, up next after one done here, new day
-      finish.ts           rules: how long it took, and the summary in words
+      finish.ts           rules: the summary in words
       form.ts             rules: the session as edited on screen (text fields), add/remove set
       sets.ts             rules: set by set: what a set starts from, plus and minus, what comes next
       train.css
     history/              Solid. Past sessions, from the server; filter, open, delete
       index.ts  History.tsx  history.css
-      list.ts             rules: the words on a card
+      list.ts             rules: the words on a line, and the months
     latest/               Solid. The latest from the server, and what was seen last time until it comes
       index.ts            (docs/logic-on-the-server.md)
       latest.ts           asking and keeping answers; no screens, no browser

@@ -97,18 +97,10 @@
 #saved:empty {
   display: none;
 }
-/* The exercises: one surface from edge to edge, with a line between them. */
-.list {
-  background: var(--panel);
-  margin: 0 calc(50% - 50vw);
-  padding: 0 max(20px, calc(50vw - 380px + 16px));
-}
+/* The exercises, in a list. */
 .entry {
   border-bottom: 1px solid var(--line);
   scroll-margin-top: calc(64px + env(safe-area-inset-top));
-}
-.list .empty {
-  margin: 0;
 }
 .ehead {
   position: relative;

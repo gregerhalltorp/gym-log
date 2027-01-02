@@ -3,6 +3,7 @@
 
 import './saving.css';
 import { type Account, PrivacyNotice, account as theAccount } from '@features/account';
+import { Fold } from '@shared/Fold';
 import { createSignal, Match, Show, Switch } from 'solid-js';
 import { saving as theSaving, status as theStatus } from './mount';
 import { isNothing } from './records';
@@ -27,11 +28,17 @@ export function AccountPanel(props: {
     const s = status();
     return s.is === is ? (s as Extract<Status, { is: K }>) : null;
   };
-  const [notice, setNotice] = createSignal(false);
-  /** A question to answer first: how much would be lost by logging out, or whether to delete. */
-  const [sure, setSure] = createSignal<
-    { about: 'out'; unsent: number } | { about: 'delete' } | null
-  >(null);
+  /** The line that's open. */
+  const [opened, setOpened] = createSignal<'notice' | 'out' | 'delete' | null>(null);
+  const fold = (which: 'notice' | 'out' | 'delete') => ({
+    open: opened() === which,
+    onToggle: () => {
+      setOpened((o) => (o === which ? null : which));
+      setUnsent(0);
+    },
+  });
+  /** How much would be lost by logging out now; asked about first. */
+  const [unsent, setUnsent] = createSignal(0);
   const [working, setWorking] = createSignal('');
   const [problem, setProblem] = createSignal('');
 
@@ -45,13 +52,13 @@ export function AccountPanel(props: {
     if (status().is !== 'on') return account.logOut(); // the log was never saved: it stays
     props.flush();
     setWorking('Sending the last changes…');
-    const unsent = (await saving()?.unsent()) ?? 0;
+    const left = (await saving()?.unsent()) ?? 0;
     setWorking('');
-    if (unsent) setSure({ about: 'out', unsent });
+    if (left) setUnsent(left);
     else leave();
   }
   async function remove(): Promise<void> {
-    setSure(null);
+    setOpened(null);
     setProblem('');
     setWorking('Deleting…');
     const done = await saving()?.deleteAccount();
@@ -61,71 +68,75 @@ export function AccountPanel(props: {
   }
 
   const LogOut = () => (
-    <button class="btn" id="alogout" disabled={!!working()} onClick={() => void logOut()}>
+    <button class="btn wide" id="alogout" disabled={!!working()} onClick={() => void logOut()}>
       Log out
     </button>
   );
   const Yes = (p: { children: string }) => (
-    <div class="acts">
-      <button class="btn pri" id="ayes" onClick={() => void saving()?.yes()}>
+    <>
+      <button class="btn wide pri" id="ayes" onClick={() => void saving()?.yes()}>
         {p.children}
       </button>
       <LogOut />
-    </div>
+    </>
   );
+  /** Logged in, with nothing to decide: everything else is a line to open. */
+  const settled = () => account.email() && !as('ask') && !as('other');
 
   return (
-    <div class="panel" id="account">
-      <h2>Account</h2>
-      <Show
-        when={account.email()}
-        fallback={
-          <>
+    <div id="account">
+      <div class="ghead inset">
+        <h2>Account</h2>
+        <Show when={account.email()}>{(email) => <p id="awho">{email()}</p>}</Show>
+        <Show when={settled()}>
+          <p class="mute" id="asaved" role="status">
+            <Switch
+              fallback={
+                as('off')?.offline ? 'Can’t reach your account right now.' : 'Looking it up…'
+              }
+            >
+              <Match when={as('uninvited')}>
+                This account isn’t invited yet, so your log stays on this phone only.
+              </Match>
+              <Match when={as('on')}>{(s) => savedText(s())}</Match>
+            </Switch>
+          </p>
+        </Show>
+        <Show when={as('on')?.refused}>
+          {(n) => (
+            <p class="mute" id="arefused">
+              {n() === 1 ? 'One thing' : `${n()} things`} can’t be saved with your account, and{' '}
+              {n() === 1 ? 'is' : 'are'} on this phone only. A name or a note may be too long.
+            </p>
+          )}
+        </Show>
+        <p class="mute" id="astat" role="status">
+          {working() || problem() || account.problem()}
+        </p>
+      </div>
+      <div class="list">
+        <Show when={!account.email()}>
+          <div class="fold under">
             <p>
               With an account your log is the same on every phone, and isn’t lost with one. You can
               also get help with making programs.
             </p>
-            <div class="acts">
-              <button
-                class="btn pri"
-                id="alogin"
-                disabled={account.busy()}
-                onClick={() => {
-                  props.flush();
-                  account.logIn(props.back);
-                }}
-              >
-                {account.busy() ? 'Logging in…' : 'Log in with Google'}
-              </button>
-            </div>
-          </>
-        }
-      >
-        <p id="awho">
-          Logged in as <b>{account.email()}</b>.
-        </p>
-        <Switch
-          fallback={
-            <>
-              <p class="mute" id="asaved">
-                {as('off')?.offline ? 'Can’t reach your account right now.' : 'Looking it up…'}
-              </p>
-              <div class="acts">
-                <LogOut />
-              </div>
-            </>
-          }
-        >
-          <Match when={as('uninvited')}>
-            <p class="mute" id="asaved">
-              This account isn’t invited yet, so your log stays on this phone only.
-            </p>
-            <div class="acts">
-              <LogOut />
-            </div>
-          </Match>
-          <Match when={as('ask')}>
-            {(s) => (
+            <button
+              class="btn wide pri"
+              id="alogin"
+              disabled={account.busy()}
+              onClick={() => {
+                props.flush();
+                account.logIn(props.back);
+              }}
+            >
+              {account.busy() ? 'Logging in…' : 'Log in with Google'}
+            </button>
+          </div>
+        </Show>
+        <Show when={account.email() ? as('ask') : null}>
+          {(s) => (
+            <div class="fold under">
               <Show
                 when={s().theirs}
                 fallback={
@@ -155,113 +166,85 @@ export function AccountPanel(props: {
                   </>
                 )}
               </Show>
-            )}
-          </Match>
-          <Match when={as('other')}>
-            {(s) => (
-              <>
-                <p id="asaved">
-                  The log on this phone belongs to <b>{s().email}</b>. Log out and in again as them,
-                  or take it off this phone to use your own.
-                </p>
-                <div class="acts">
-                  <button class="btn" onClick={() => account.logOut()}>
-                    Log out
-                  </button>
-                  <button
-                    class="btn"
-                    id="aclear"
-                    onClick={() => {
-                      saving()?.clear();
-                      (props.restart ?? (() => location.reload()))();
-                    }}
-                  >
-                    Take it off
-                  </button>
-                </div>
-              </>
-            )}
-          </Match>
-          <Match when={as('on')}>
-            {(s) => (
-              <>
-                <p id="asaved" role="status">
-                  {savedText(s())}
-                </p>
-                <Show when={s().refused}>
-                  <p class="mute" id="arefused">
-                    {s().refused === 1 ? 'One thing' : `${s().refused} things`} can’t be saved with
-                    your account, and {s().refused === 1 ? 'is' : 'are'} on this phone only. A name
-                    or a note may be too long.
-                  </p>
-                </Show>
-                <Show
-                  when={sure()}
-                  fallback={
-                    <>
-                      <p class="mute">
-                        Logging out takes your log off this phone. It comes back when you log in.
-                      </p>
-                      <div class="acts">
-                        <LogOut />
-                      </div>
-                    </>
-                  }
-                >
-                  {(q) => {
-                    const lost = () => {
-                      const about = q();
-                      return about.about === 'out' ? about.unsent : 0;
-                    };
-                    return (
-                      <div class="sure" id="asure">
-                        <p>
-                          {lost()
-                            ? `${lost() === 1 ? 'One change hasn’t' : `${lost()} changes haven’t`} been sent, and will be lost if you log out now.`
-                            : 'Everything saved with your account is deleted, and so is your login. The log on this phone stays here. Other phones are logged out, and keep what’s on them.'}
-                        </p>
-                        <div class="acts">
-                          <button
-                            class="btn danger"
-                            id="asureyes"
-                            onClick={() => (lost() ? leave() : void remove())}
-                          >
-                            {lost() ? 'Log out anyway' : 'Delete my account'}
-                          </button>
-                          <button class="btn" id="asureno" onClick={() => setSure(null)}>
-                            {lost() ? 'Stay logged in' : 'Keep it'}
-                          </button>
-                        </div>
-                      </div>
-                    );
-                  }}
-                </Show>
-              </>
-            )}
-          </Match>
-        </Switch>
-      </Show>
-      <span class="stat" id="astat" role="status">
-        {working() || problem() || account.problem()}
-      </span>
-      <Show when={!(as('ask') && !as('ask')?.theirs)}>
-        <button
-          class="linkbtn"
-          id="anotice"
-          aria-expanded={notice() ? 'true' : 'false'}
-          onClick={() => setNotice((n) => !n)}
-        >
-          What happens to my information?
-        </button>
-        <Show when={notice()}>
-          <PrivacyNotice />
+            </div>
+          )}
         </Show>
-      </Show>
-      <Show when={account.email() && as('on') && !sure()}>
-        <button class="linkbtn" id="adelete" onClick={() => setSure({ about: 'delete' })}>
-          Delete my account
-        </button>
-      </Show>
+        <Show when={account.email() ? as('other') : null}>
+          {(s) => (
+            <div class="fold under">
+              <p id="asaved">
+                The log on this phone belongs to <b>{s().email}</b>. Log out and in again as them,
+                or take it off this phone to use your own.
+              </p>
+              <button class="btn wide" onClick={() => account.logOut()}>
+                Log out
+              </button>
+              <button
+                class="btn wide"
+                id="aclear"
+                onClick={() => {
+                  saving()?.clear();
+                  (props.restart ?? (() => location.reload()))();
+                }}
+              >
+                Take it off
+              </button>
+            </div>
+          )}
+        </Show>
+        {/* While it's asked about, it's there to read already. */}
+        <Show when={!(as('ask') && !as('ask')?.theirs)}>
+          <Fold id="anotice" label="What happens to my information?" {...fold('notice')}>
+            <PrivacyNotice />
+          </Fold>
+        </Show>
+        <Show when={settled()}>
+          <Fold id="aout" label="Log out" {...fold('out')}>
+            <Show
+              when={unsent()}
+              fallback={
+                <>
+                  <p>
+                    {as('on')
+                      ? 'Your log is taken off this phone. It comes back when you log in.'
+                      : 'Your log stays on this phone.'}
+                  </p>
+                  <LogOut />
+                </>
+              }
+            >
+              <p id="asure">
+                {unsent() === 1 ? 'One change hasn’t' : `${unsent()} changes haven’t`} been sent,
+                and will be lost if you log out now.
+              </p>
+              <button class="btn wide danger" id="asureyes" onClick={leave}>
+                Log out anyway
+              </button>
+              <button
+                class="btn wide"
+                id="asureno"
+                onClick={() => {
+                  setUnsent(0);
+                  setOpened(null);
+                }}
+              >
+                Stay logged in
+              </button>
+            </Show>
+          </Fold>
+        </Show>
+        <Show when={account.email() && as('on')}>
+          <Fold id="adelete" label="Delete my account" danger {...fold('delete')}>
+            <p>
+              Everything saved with your account is deleted, and so is your login. The log on this
+              phone stays here. Other phones are logged out, and keep what’s on them.
+            </p>
+            <button class="btn wide danger" id="adeleteyes" onClick={() => void remove()}>
+              Delete my account
+            </button>
+          </Fold>
+        </Show>
+      </div>
     </div>
   );
 }

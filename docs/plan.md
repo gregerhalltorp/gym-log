@@ -41,7 +41,7 @@ The app is for Greger only for now. Keep choices easy to scale if it finds a mar
   1. ~~Colours and font everywhere.~~ Done (1 Jan). The font is in the app, so nothing is fetched from Google.
   2. ~~Train with one exercise open, and the rest and what comes next always at the bottom.~~ Done (2 Jan), its own release, to try in the gym. The finished workout is in the same style. Programs and the date are under Change; progress, skipping and "This hurt" under More.
      - **Plus and minus for weight and reps,** so the keyboard stays away (2 Jan, Greger). The number can still be tapped to type it. Only the set you're doing has them, and "Set 2 done" at the bottom logs it, starts the rest and goes on. The numbers start from the set before or from last time, so "Use last weights" is gone. A tap is 5 kg for barbells and leg machines and 2,5 kg for the rest, until you choose something else under More; that's remembered for the exercise.
-  3. History (a line per workout, by month, with how long it took) and App.
+  3. ~~History (a line per workout, by month, with how long it took) and App.~~ Done (2 Jan).
   4. Program, together with 5d: one exercise open, and the muscles and the time always in view at the bottom, with what they were before the changes. On an iPhone the map now scrolls away before you reach the sets.
   - Not drawn yet: the exercise list, limits, asking for a program, logging in.
   - Maybe later: the theme as a setting. Four others were drawn.
@@ -82,7 +82,7 @@ The app is for Greger only for now. Keep choices easy to scale if it finds a mar
   - Some of it may not need an LLM: the app already finds alternatives for one exercise.
   - If the same thing is asked for several times, suggest making it lasting: a limit, or a change to the program.
 - **Session time.** (27 Dec) The first part is done (31 Dec): it starts by itself when something is logged, shows on Train, stops at Finish and goes on after "Not finished". Breaks count. More than 12 hours isn't shown: it was left open.
-  - Left: showing it in History, and comparing it with the estimated time in program generation.
+  - It shows in History too (2 Jan). Left: comparing it with the estimated time in program generation.
 - **Timer for timed exercises,** such as a plank. (27 Dec) About 5 seconds to get into position, then the time for the set. It has to work by ear, because it's often hard to see a watch or the phone: a sound for each second of the intro, one at the start and one at the end.
   - Builds on the rest timer (`features/timer`), which already beeps. For one-sided exercises: a pause to change sides, then the other side.
   - To decide: whether the time is filled in as done afterwards, and whether the length of the intro can be changed.

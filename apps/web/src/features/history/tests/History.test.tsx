@@ -21,6 +21,8 @@ const session = (id: string, date: string, program: string): PastSession => ({
   program,
   programName: program === 'legs' ? 'Legs' : 'Arms',
   n: 1,
+  started: Date.parse(`${date}T10:00:01`),
+  finished: Date.parse(`${date}T10:48:30`),
   entries: [
     {
       exercise: 'x',
@@ -71,6 +73,7 @@ function click(sel: string): void {
   $(sel)!.click();
   flush();
 }
+const open = (id: string) => click(`.ses[data-id="${id}"] [data-a="more"]`);
 /** Leave the screen, and come back. */
 function again(): void {
   view.hide();
@@ -90,8 +93,11 @@ describe('History screen', () => {
     go();
     await come();
     expect(ids()).toEqual(['c', 'b']);
-    expect(all('.ses .sh span').map((x) => x.textContent)).toEqual(['Legs', 'Arms']);
-    expect($('.ses .rows')!.textContent).toContain('30 kg × 8');
+    expect($('#hlist h2')!.textContent).toBe('December 2026');
+    expect(all('.ses h3').map((x) => x.textContent)).toEqual([
+      'LegsSaturday 5 December48 min1 set',
+      'ArmsThursday 3 December48 min1 set',
+    ]);
     expect($('#hmore')).toBeNull();
   });
 
@@ -151,14 +157,34 @@ describe('History screen', () => {
     expect(server.asked.slice(-1)).toEqual(['/v1/history?before=d']);
   });
 
+  test('a tap shows what was done, one session at a time', async () => {
+    await come();
+    expect($('.ses dl')).toBeNull();
+    open('c');
+    expect($('.ses[data-id="c"] dl')!.textContent).toBe('First lift30 kg × 8');
+    open('b');
+    expect(all('.ses dl')).toHaveLength(1);
+    open('b');
+    expect(all('.ses dl')).toHaveLength(0);
+  });
+
+  test('a heading for each month', async () => {
+    there = [session('d', '2027-01-01', 'legs'), session('c', '2026-12-05', 'legs')];
+    again();
+    await come();
+    expect(all('#hlist h2').map((h) => h.textContent)).toEqual(['January 2027', 'December 2026']);
+  });
+
   test('Open shows the session in Train', async () => {
     await come();
+    open('b');
     click('.ses[data-id="b"] [data-a="open"]');
     expect(fake.went).toEqual([['train', { program: 'arms', date: '2026-12-03', n: 1 }]]);
   });
 
   test('Delete asks once more; it’s gone at once, also before the server knows', async () => {
     await come();
+    open('c');
     click('.ses[data-id="c"] [data-a="del"]');
     click('.ses[data-id="c"] [data-a="cancel"]');
     expect(ids().length).toBe(2);

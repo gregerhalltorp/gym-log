@@ -1,9 +1,11 @@
-// App page: export and import backups, the account (its own slice) and the version line. File format rules live in backup-file.ts, the wording in summary.ts.
+// App page: the account (its own slice), export and import backups, and the version. File format
+// rules live in backup-file.ts, the wording in summary.ts.
 
 import './backup.css';
 import { AccountPanel, saveNow, status as saving } from '@features/saving';
 import type { AppContext, Slice } from '@shared/context';
 import { appVersion } from '@shared/dom';
+import { Fold } from '@shared/Fold';
 import { today } from '@trana/core/format';
 import type { Data } from '@trana/core/types';
 import { createSignal, Show } from 'solid-js';
@@ -14,6 +16,16 @@ export function create(ctx: AppContext): Slice {
   /** A file read and waiting for "Import" or "Cancel". */
   const [pending, setPending] = createSignal<Data | null>(null);
   const [status, setStatus] = createSignal('');
+  /** The line that's open. */
+  const [opened, setOpened] = createSignal<'out' | 'in' | null>(null);
+  const fold = (which: 'out' | 'in') => ({
+    open: opened() === which,
+    onToggle: () => {
+      setOpened((o) => (o === which ? null : which));
+      setPending(null);
+      setStatus('');
+    },
+  });
 
   async function exportBackup(): Promise<void> {
     ctx.flush();
@@ -80,62 +92,75 @@ export function create(ctx: AppContext): Slice {
   function BackupView() {
     return (
       <>
-        <div class="panel" id="backup">
-          <h2>Backup</h2>
-          <p>
-            {saving().is === 'on'
-              ? 'Your log is saved with your account. A backup is a file of your own with everything in it.'
-              : 'Your log is saved on this device only. Export a backup now and then, and use Import to move your log to another phone or restore it.'}
-          </p>
-          <p class="mute" id="bwhen">
-            {deviceLine(ctx.data())}
-          </p>
-          <div class="acts">
-            <button class="btn pri" id="bexport" onClick={() => void exportBackup()}>
-              Export backup
-            </button>
-            <label class="btn filebtn" for="bfile">
-              Import backup
-            </label>
-            <input
-              type="file"
-              id="bfile"
-              accept="application/json,.json"
-              hidden
-              onChange={(e) => void readFile(e.currentTarget)}
-            />
+        <AccountPanel flush={() => ctx.flush()} />
+        <div id="backup">
+          <div class="ghead inset">
+            <h2>Backup</h2>
+            <p>
+              {saving().is === 'on'
+                ? 'A file of your own with everything in it.'
+                : 'Your log is saved on this phone only. A backup is a file with everything in it.'}
+            </p>
+            <p class="mute" id="bwhen">
+              {deviceLine(ctx.data())}
+            </p>
+            <p class="mute" id="bstat" role="status">
+              {status()}
+            </p>
           </div>
-          <div id="bconfirm">
-            <Show when={pending()}>
-              {(incoming) => {
-                const sum = () => importSummary(incoming());
-                return (
+          <div class="list">
+            <Fold id="bout" label="Export a backup" {...fold('out')}>
+              <p>Save the file somewhere that isn’t this phone.</p>
+              <button class="btn wide pri" id="bexport" onClick={() => void exportBackup()}>
+                Export
+              </button>
+            </Fold>
+            <Fold id="bin" label="Import a backup" {...fold('in')}>
+              <Show
+                when={pending()}
+                fallback={
                   <>
                     <p>
-                      This file has <b>{sum().sessions}</b>
-                      {sum().range}, {sum().rest}. Importing adds them to this device; anything with
-                      the same date and program, or the same name, is replaced.
+                      What’s in the file is added to what you have. Anything with the same date and
+                      program, or the same name, is replaced.
                     </p>
-                    <div class="acts">
-                      <button class="btn pri" id="bdo" onClick={importNow}>
+                    <label class="btn wide" for="bfile">
+                      Choose a file
+                    </label>
+                    <input
+                      type="file"
+                      id="bfile"
+                      accept="application/json,.json"
+                      hidden
+                      onChange={(e) => void readFile(e.currentTarget)}
+                    />
+                  </>
+                }
+              >
+                {(incoming) => {
+                  const sum = () => importSummary(incoming());
+                  return (
+                    <>
+                      <p id="bfound">
+                        This file has <b>{sum().sessions}</b>
+                        {sum().range}, {sum().rest}. Anything with the same date and program, or the
+                        same name, is replaced.
+                      </p>
+                      <button class="btn wide pri" id="bdo" onClick={importNow}>
                         Import
                       </button>
-                      <button class="btn" id="bno" onClick={() => setPending(null)}>
+                      <button class="btn wide" id="bno" onClick={() => setPending(null)}>
                         Cancel
                       </button>
-                    </div>
-                  </>
-                );
-              }}
-            </Show>
+                    </>
+                  );
+                }}
+              </Show>
+            </Fold>
           </div>
-          <span class="stat" id="bstat" role="status">
-            {status()}
-          </span>
         </div>
-        <AccountPanel flush={() => ctx.flush()} />
-        <p class="ver" id="ver">
-          Gym log · Version {appVersion()}
+        <p class="ver inset" id="ver">
+          Gym log, version {appVersion()}
         </p>
       </>
     );

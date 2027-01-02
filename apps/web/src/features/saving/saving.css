@@ -1,30 +1,19 @@
-/* App page: the account panel. */
-#account .stat:empty {
-  display: none;
-}
-#account .linkbtn {
-  justify-self: start;
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--mute);
-  font-size: 15px;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-#account #adelete {
-  color: var(--warn);
-}
+/* The account, on the App page and the login screen. */
 #account h3 {
-  font-size: 19px;
+  font-size: 21px;
 }
-.sure {
-  display: grid;
-  gap: 8px;
+#account .under:first-child {
+  padding-top: 18px;
 }
 #welcome {
   display: grid;
   gap: 14px;
   padding-top: 20px;
+}
+#welcome > :not(#account) {
+  margin: 0;
+  padding-inline: 4px;
+}
+#welcome > h2 {
+  font-size: 30px;
 }

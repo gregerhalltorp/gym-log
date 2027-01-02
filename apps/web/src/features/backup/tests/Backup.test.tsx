@@ -43,6 +43,7 @@ function click(sel: string): void {
 
 /** Pick a file in the hidden file input. */
 async function pick(content: string): Promise<void> {
+  if (!document.querySelector('#bfile')) click('#bin');
   const input = document.querySelector<HTMLInputElement>('#bfile')!;
   const file = new File([content], 'backup.json', { type: 'application/json' });
   Object.defineProperty(input, 'files', { value: [file], configurable: true });
@@ -54,7 +55,7 @@ async function pick(content: string): Promise<void> {
 describe('App page', () => {
   test('says how many sessions are on the device, and shows the version', () => {
     expect(text('#bwhen')).toBe('1 session on this device. Not exported yet.');
-    expect(text('#ver')).toBe('Gym log · Version dev');
+    expect(text('#ver')).toBe('Gym log, version dev');
   });
 
   test('follows the data: a new session shows in the count at once', () => {
@@ -69,7 +70,7 @@ describe('App page', () => {
     other.sessions['2026-11-07_hinge-focus'] = session('2026-11-07', 'hinge-focus');
     other.sessions['2026-12-22_squat-focus'] = session('2026-12-22', 'squat-focus');
     await pick(JSON.stringify(backupOf(other)));
-    expect(text('#bconfirm p')).toStartWith(
+    expect(text('#bfound')).toStartWith(
       'This file has 2 sessions (7 Nov – 22 Dec), 3 programs and',
     );
     click('#bdo');
@@ -80,16 +81,16 @@ describe('App page', () => {
       '2026-12-22 squat-focus',
     ]);
     expect(text('#bstat')).toBe('Import done.');
-    expect(text('#bconfirm p')).toBeNull();
+    expect(text('#bfound')).toBeNull();
   });
 
   test('import: Cancel leaves the data alone; a wrong file is refused', async () => {
     await pick(JSON.stringify(backupOf(exampleData())));
     click('#bno');
-    expect(text('#bconfirm p')).toBeNull();
+    expect(text('#bfound')).toBeNull();
     expect(Object.keys(data().sessions).length).toBe(1);
     await pick('{"not":"a backup"}');
     expect(text('#bstat')).toBe('That file isn’t a Gym log backup.');
-    expect(text('#bconfirm p')).toBeNull();
+    expect(text('#bfound')).toBeNull();
   });
 });

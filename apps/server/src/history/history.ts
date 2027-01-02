@@ -33,6 +33,8 @@ export function history(
       // As it's called now, or then if it's gone.
       programName: data.programs[s.program]?.name ?? s.programName,
       n: numbers.get(s.id) ?? 1,
+      started: s.started,
+      finished: s.finished ?? null,
       entries: orderedEntries(data.programs[s.program]?.slots ?? [], s)
         .filter((e) => entryHasData(e) || e.skipped || e.note)
         .map((e) => {

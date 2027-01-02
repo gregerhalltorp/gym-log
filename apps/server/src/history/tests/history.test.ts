@@ -58,6 +58,7 @@ describe('history', () => {
       'strength-and-carries',
     ]);
     expect(h.more).toBe(false);
+    expect(h.sessions[0]).toMatchObject({ started: 4, finished: null });
   });
   test('what was done: skipped, noted, and not what was only filled in', () => {
     const [s] = history(d, { program: 'squat-focus' }).sessions;

@@ -37,6 +37,8 @@ const pastSessions = (d: Data): History => ({
       program: s.program,
       programName: s.programName,
       n: numberOf(s.id),
+      started: s.started,
+      finished: s.finished ?? null,
       entries: [],
     })),
 });
@@ -193,6 +195,7 @@ describe('app routes with history', () => {
 
   test('History’s Edit opens that session at its own URL; back returns to History', async () => {
     await tap('#nav a[data-v="history"]');
+    await tap('.ses [data-a="more"]');
     await tap('.ses [data-a="open"]');
     expect(url()).toBe('/train/squat-focus/2026-12-01');
     expect(activeTab()).toEqual(['train']);
@@ -204,6 +207,7 @@ describe('app routes with history', () => {
 
   test('picking another program in that session drops the session from the URL', async () => {
     await tap('#nav a[data-v="history"]');
+    await tap('.ses [data-a="more"]');
     await tap('.ses [data-a="open"]');
     await tap('.prog[data-p="hinge-focus"]');
     expect(url()).toBe('/train');
@@ -225,11 +229,13 @@ describe('app routes with history', () => {
       const id = '2026-12-01_squat-focus_2';
       d.sessions[id] = { ...s, id, entries: [{ ...s.entries[0]!, sets: [{ w: 35, r: 8 }] }] };
     });
-    expect($('.ses .sh span')!.textContent).toBe('Squat focus · session 2');
+    expect($('.ses h3')!.textContent).toBe('Squat focusTuesday 1 December, session 2');
+    await tap('.ses[data-id="2026-12-01_squat-focus_2"] [data-a="more"]');
     await tap('.ses[data-id="2026-12-01_squat-focus_2"] [data-a="open"]');
     expect(url()).toBe('/train/squat-focus/2026-12-01/2');
     expect(await firstSet()).toBe('35 kg × 8');
     await back();
+    await tap('.ses[data-id="2026-12-01_squat-focus"] [data-a="more"]');
     await tap('.ses[data-id="2026-12-01_squat-focus"] [data-a="open"]');
     expect(url()).toBe('/train/squat-focus/2026-12-01');
     expect(await firstSet()).toBe('30 kg × 8');
@@ -285,7 +291,7 @@ test('without an account there’s only the way to one, and a way to export what
   expect($('#wmine')!.textContent).toContain('3 programs');
   await tap('#wmine button');
   expect(url()).toBe('/app');
-  expect([$('#welcome'), !!$('#bexport')]).toEqual([null, true]);
+  expect([$('#welcome'), !!$('#bout')]).toEqual([null, true]);
   await back();
   setNeeded(false); // logged in
   await settle();
