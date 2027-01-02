@@ -6,11 +6,19 @@
   padding: 18px 0 28px;
 }
 #sform {
-  gap: 24px;
+  gap: 28px;
+}
+.ask > :not(.panel),
+.consent > :not(.panel) {
+  padding-inline: 4px;
+}
+.ask > .panel,
+.consent > .panel {
+  margin-bottom: 0;
 }
 .ask > div > h2,
 .consent > h2 {
-  font-size: 32px;
+  font-size: 30px;
   margin-bottom: 6px;
 }
 .ask p,
@@ -25,13 +33,13 @@
   font-size: 21px;
 }
 .ask .mute {
-  font-size: 14px;
+  font-size: 16px;
 }
 .ask textarea {
   width: 100%;
-  padding: 10px 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 10px;
   background: var(--panel);
   color: inherit;
   font: inherit;
@@ -40,14 +48,21 @@
 .ask ul {
   margin: 0;
   padding-left: 20px;
-  font-size: 15px;
+  font-size: 16px;
 }
 .q {
   display: grid;
   gap: 8px;
 }
 .big {
-  min-height: 52px;
+  min-height: 54px;
+  border-radius: 10px;
+  font-size: 18px;
+}
+.two .btn {
+  min-height: 54px;
+  border-color: var(--ink);
+  border-radius: 10px;
   font-size: 17px;
 }
 .two {
@@ -71,15 +86,14 @@
   min-height: 44px;
   padding: 8px 14px;
   border-radius: 999px;
-  border: 1px solid var(--line);
+  border: 0;
   background: var(--panel);
   font-weight: 600;
-  font-size: 15px;
+  font-size: 16px;
 }
 .pick button[aria-pressed="true"] {
   background: var(--ink);
   color: var(--bg);
-  border-color: var(--ink);
 }
 .pick.even {
   display: grid;
@@ -142,7 +156,7 @@
   text-align: right;
 }
 .sprog li small {
-  font-size: 14px;
+  font-size: 15px;
   color: var(--mute);
 }
 /* Waiting: nobody knows how far it has come, so the bar only shows the usual time */
@@ -200,6 +214,6 @@
   font-weight: 600;
 }
 .changes li small {
-  font-size: 14px;
+  font-size: 15px;
   color: var(--mute);
 }

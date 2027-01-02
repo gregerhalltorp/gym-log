@@ -1,6 +1,35 @@
 /* Exercise bank: the searchable list (also used by Programs), muscle rows, alternatives line. */
 #expick {
-  margin: 12px 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 4px;
+}
+/* The search is on the page itself, and its list goes from edge to edge. */
+#exedit > .finder {
+  gap: 12px;
+}
+#exedit > .finder > :not(.flist) {
+  padding-inline: 4px;
+}
+#exedit > .finder .lab :is(input, select) {
+  background: var(--panel);
+}
+#exedit > .finder .flist {
+  margin: 0 calc(50% - 50vw);
+  padding: 0 max(20px, calc(50vw - 380px + 16px));
+  border: 0;
+  border-radius: 0;
+}
+#exedit > .finder .flist button {
+  min-height: 64px;
+  padding-inline: 0;
+}
+.savebar p {
+  margin: 0;
+}
+.savebar .psave {
+  margin-top: 0;
 }
 .mrow {
   display: grid;
@@ -9,23 +38,23 @@
   align-items: center;
 }
 .mrow select {
-  min-height: 44px;
-  font-size: 16px;
-  padding: 8px 10px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
+  min-height: 52px;
+  font-size: 17px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
   background: var(--bg);
 }
 .pex h3.sub {
-  font-size: 20px;
+  font-size: 21px;
   margin-top: 6px;
 }
 .pex h3.sub .mute {
-  font: 400 13px var(--font);
+  font: 400 15px var(--font);
 }
 .alts {
   margin: 0;
-  font-size: 15px;
+  font-size: 16px;
 }
 .finder {
   display: grid;
@@ -67,13 +96,17 @@
 .flist button[aria-current] {
   background: var(--soft);
 }
+.flist b {
+  font-size: 19px;
+  line-height: 1.2;
+}
 .flist .fabout {
   flex-basis: 100%;
-  font-size: 13px;
+  font-size: 15px;
 }
 .flist .warn {
   flex-basis: 100%;
-  font-size: 13px;
+  font-size: 15px;
 }
 .more summary {
   min-height: 44px;
@@ -81,9 +114,11 @@
   font-weight: 600;
   cursor: pointer;
 }
-.more[open] {
-  display: grid;
-  gap: 8px;
+/* What's in a <details> can't be laid out as a grid everywhere. */
+.more .toggles,
+.more .pg,
+.more > .lab {
+  margin: 8px 0 20px;
 }
 .toggles {
   display: flex;
@@ -93,13 +128,12 @@
 .toggles button {
   min-height: 44px;
   padding: 6px 14px;
-  border: 1px solid var(--line);
+  border: 0;
   border-radius: 999px;
   background: var(--bg);
-  font-size: 15px;
+  font-size: 16px;
 }
 .toggles button[aria-pressed="true"] {
   background: var(--ink);
   color: var(--bg);
-  border-color: var(--ink);
 }

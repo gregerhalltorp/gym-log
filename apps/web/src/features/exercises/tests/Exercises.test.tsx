@@ -24,7 +24,8 @@ afterEach(() => view.hide());
 const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
 const value = (sel: string) => $<HTMLInputElement>(sel).value;
 const alts = () => $('.alts').textContent;
-const status = () => $('#exstat').textContent;
+/** Save and Discard are there. */
+const unsaved = () => !!$('#exsave');
 function click(sel: string): void {
   $(sel).click();
   flush();
@@ -118,7 +119,7 @@ describe('Exercises screen', () => {
     choose('#ex-measure', 'time');
     tick('#ex-weighted', false);
     choose('#exa-0', '2');
-    expect(status()).toBe('Unsaved changes');
+    expect(unsaved()).toBe(true);
     expect(data().exercises['plank']!.notes).not.toBe('Squeeze glutes');
     click('#exsave');
     const x = data().exercises['plank']!;
@@ -129,7 +130,7 @@ describe('Exercises screen', () => {
       2,
     ]);
     expect(fake.saves()).toBe(1);
-    expect(status()).toBe('Saved');
+    expect(unsaved()).toBe(false);
   });
 
   test('a new exercise is named, given muscles, and saved under an id from its name', () => {
@@ -156,7 +157,7 @@ describe('Exercises screen', () => {
     expect(document.querySelectorAll('.mrow').length).toBe(n - 1);
     click('#exundo');
     expect(document.querySelectorAll('.mrow').length).toBe(n);
-    expect(status()).toBe('');
+    expect(unsaved()).toBe(false);
   });
 
   test('only exercises not in use can be deleted', () => {

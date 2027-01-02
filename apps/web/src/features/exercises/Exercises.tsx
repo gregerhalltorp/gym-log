@@ -32,7 +32,7 @@ export function create(ctx: AppContext): Slice {
       fn(f.exercises);
     });
     setDirty(true);
-    setStatus('Unsaved changes');
+    setStatus('');
   }
 
   /** How an exercise feels is saved at once, not with the draft: it's also set in Train and Limits. */
@@ -75,7 +75,8 @@ export function create(ctx: AppContext): Slice {
     if (c && renamed[c]) setCurrent(renamed[c]);
     load();
     setDirty(!ok);
-    setStatus(ok ? 'Saved' : 'Couldn’t save on this device');
+    setStatus(ok ? '' : 'Couldn’t save on this device');
+    if (ok) ctx.toast('Saved.', 2000);
   }
   function discard(): void {
     load();
@@ -108,13 +109,13 @@ export function create(ctx: AppContext): Slice {
 
     return (
       <>
-        <div id="expick" class="acts">
+        <div id="expick">
           <Show when={shown()}>
-            <button class="btn" data-a="list" onClick={() => setCurrent(null)}>
+            <button class="btn round" data-a="list" onClick={() => setCurrent(null)}>
               ‹ All exercises
             </button>
           </Show>
-          <button class="btn" data-a="newex" onClick={addNew}>
+          <button class="btn round" data-a="newex" onClick={addNew}>
             + New exercise
           </button>
         </div>
@@ -158,17 +159,23 @@ export function create(ctx: AppContext): Slice {
             )}
           </Show>
         </div>
-        <div class="acts savebar">
-          <button class="btn pri" id="exsave" onClick={save}>
-            Save changes
-          </button>
-          <button class="btn" id="exundo" onClick={discard}>
-            Discard
-          </button>
-          <span class="stat" id="exstat" role="status">
-            {status()}
-          </span>
-        </div>
+        <Show when={dirty() || status()}>
+          <div class="savebar">
+            <p class="mute" id="exstat" role="status">
+              {status()}
+            </p>
+            <Show when={dirty()}>
+              <div class="psave">
+                <button class="btn wide pri" id="exsave" onClick={save}>
+                  Save changes
+                </button>
+                <button class="btn wide" id="exundo" onClick={discard}>
+                  Discard
+                </button>
+              </div>
+            </Show>
+          </div>
+        </Show>
       </>
     );
   }

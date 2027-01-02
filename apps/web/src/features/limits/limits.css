@@ -1,16 +1,23 @@
 /* Limits: limit cards, the questions per joint, marked exercises. */
+#limits > :not(.pex, .panel, .marked) {
+  padding-inline: 4px;
+}
 #limits h2 {
-  margin: 20px 0 8px;
+  margin: 24px 0 10px;
+  font-size: 28px;
+}
+#limits #joints {
+  margin: 0 0 16px;
 }
 .lhead {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 10px;
-  font-size: 18px;
+  font-size: 21px;
 }
 .llevel {
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 600;
   color: var(--mute);
 }
@@ -33,17 +40,16 @@
 }
 .lchoice .mute {
   display: block;
-  font-size: 14px;
+  font-size: 15px;
 }
 .levels {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border-radius: 10px;
   overflow: hidden;
 }
 .levels button {
-  min-height: 44px;
+  min-height: 52px;
   border: 0;
   background: var(--bg);
   font-weight: 600;
@@ -54,8 +60,9 @@
 }
 .marked {
   list-style: none;
-  margin: 0;
-  padding: 0;
+  margin: 8px calc(50% - 50vw) 16px;
+  padding: 0 max(20px, calc(50vw - 380px + 16px));
+  background: var(--panel);
 }
 .marked li {
   display: flex;

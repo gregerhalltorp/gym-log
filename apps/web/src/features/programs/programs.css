@@ -41,8 +41,6 @@
   flex: 1;
 }
 .ptitle input {
-  font-size: 20px;
-  font-weight: 600;
   background: var(--panel);
 }
 #prprev {
@@ -111,32 +109,6 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
-}
-.slot .lab {
-  font-size: 15px;
-  font-weight: 400;
-}
-.slot .lab input {
-  min-height: 52px;
-  margin-top: 4px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: 10px;
-  font-size: 18px;
-  font-weight: 600;
-}
-.words {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-}
-.words button {
-  min-height: 48px;
-  padding: 0;
-  border: 0;
-  background: none;
-  font-size: 16px;
-  font-weight: 600;
 }
 #predit .flist {
   max-height: 50vh;
@@ -227,12 +199,6 @@
 .t5 {
   background: var(--m5);
   color: var(--on);
-}
-.psave {
-  display: grid;
-  grid-template-columns: 2fr 1fr;
-  gap: 12px;
-  margin-top: 12px;
 }
 main:has(#pbar) {
   padding-bottom: calc(260px + env(safe-area-inset-bottom));

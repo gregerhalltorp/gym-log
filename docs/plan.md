@@ -43,7 +43,7 @@ The app is for Greger only for now. Keep choices easy to scale if it finds a mar
      - **Plus and minus for weight and reps,** so the keyboard stays away (2 Jan, Greger). The number can still be tapped to type it. Only the set you're doing has them, and "Set 2 done" at the bottom logs it, starts the rest and goes on. The numbers start from the set before or from last time, so "Use last weights" is gone. A tap is 5 kg for barbells and leg machines and 2,5 kg for the rest, until you choose something else under More; that's remembered for the exercise.
   3. ~~History (a line per workout, by month, with how long it took) and App.~~ Done (2 Jan).
   4. ~~Program, together with 5d: one exercise open, and the muscles and the time always in view at the bottom, with what they were before the changes.~~ Done (2 Jan). The muscles shown are those the open exercise works, then the hardest worked; a tap shows the map.
-  - Not drawn yet: the exercise list, limits, asking for a program, logging in.
+  5. ~~Exercises, limits, asking for a program and logging in.~~ Done (2 Jan) in the same style, without drawing them first; they work as before. How an exercise is shown and edited is looked at again in 5e.
   - Maybe later: the theme as a setting. Four others were drawn.
 
 ### Before anyone else uses the app

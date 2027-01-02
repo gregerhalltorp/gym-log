@@ -275,7 +275,7 @@ button.set.done {
 }
 .eacts button,
 .swap,
-.more > button {
+.entry .more > button {
   min-height: 48px;
   padding: 0;
   border: 0;
@@ -297,7 +297,7 @@ button.set.done {
 .swap:focus-within {
   outline: 3px solid var(--acc);
 }
-.more > button,
+.entry .more > button,
 .stepby {
   display: flex;
   align-items: center;
@@ -305,7 +305,7 @@ button.set.done {
   min-height: 52px;
   border-top: 1px solid var(--line);
 }
-.more > button.hurt {
+.entry .more > button.hurt {
   color: var(--warn);
 }
 .stepby {
@@ -392,12 +392,6 @@ main:has(#wbar) {
   border-color: var(--line);
 }
 /* A finished workout: the summary on the same surface as the exercises. */
-.finished {
-  margin: 0 calc(50% - 50vw) 12px;
-  padding: 20px max(20px, calc(50vw - 380px + 16px));
-  border-width: 0;
-  border-radius: 0;
-}
 .finished h2 {
   font-size: 30px;
 }

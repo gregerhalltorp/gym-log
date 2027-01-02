@@ -50,33 +50,21 @@
   color: var(--mute);
 }
 
-/* Surfaces */
-.card {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  padding: 14px;
-  margin-bottom: 12px;
-}
-.card h3 {
-  font-size: 25px;
-}
+/* A surface from edge to edge, like a list, for what isn't lines. */
 .pex,
 .panel {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  padding: 14px;
-  margin-bottom: 10px;
   display: grid;
-  gap: 8px;
+  gap: 12px;
+  margin: 0 calc(50% - 50vw) 12px;
+  padding: 20px max(20px, calc(50vw - 380px + 16px));
+  background: var(--panel);
 }
 .panel h2 {
-  font-size: 24px;
+  font-size: 28px;
 }
 .panel p {
   margin: 0;
-  font-size: 15px;
+  font-size: 17px;
 }
 .notice {
   margin-bottom: 12px;
@@ -174,25 +162,46 @@
   }
 }
 
-/* Form fields */
+/* Small things to do, as words in a row. */
+.words {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.words button {
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 16px;
+  font-weight: 600;
+}
+/* Save and Discard, side by side. */
+.psave {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+/* Form fields, on a surface */
 .lab {
   display: block;
-  font-size: 13px;
+  font-size: 15px;
   color: var(--mute);
-  font-weight: 600;
 }
 .lab input,
 .lab select {
   display: block;
   width: 100%;
-  margin-top: 2px;
-  min-height: 44px;
-  font-size: 16px;
-  font-weight: 400;
+  margin-top: 4px;
+  min-height: 52px;
+  font-size: 18px;
+  font-weight: 600;
   color: var(--ink);
-  padding: 8px 10px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
   background: var(--bg);
 }
 .chk {
@@ -217,12 +226,15 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+/* Save and Discard, in view while there's something to save. */
 .savebar {
   position: sticky;
+  z-index: 4;
   bottom: 0;
-  background: var(--bg);
-  padding: 10px 0 calc(16px + env(safe-area-inset-bottom));
-  margin-top: 4px;
+  margin: 0 calc(50% - 50vw);
+  padding: 14px max(20px, calc(50vw - 380px + 16px)) calc(14px + env(safe-area-inset-bottom));
+  background: var(--panel);
+  border-top: 1px solid var(--mute);
 }
 
 /* Choosers: filter chips and the segmented control */
